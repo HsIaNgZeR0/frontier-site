@@ -334,18 +334,24 @@ window.FrontierBattleFX=(()=>{
   /* 傑斯頓（YouTube tzqE9NDsvFg 1:38–1:43，旁白確認為第 4 擊特殊攻擊、對阻擋者造成兩次物理傷害）：目標身周一道紅色月牙揮弧，接著兩次白色星芒衝擊並冒白煙 */
   enemy_1516_jakill(card,rects){rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2,L=Math.min(170,r.width*.7);slash(x,y+6,L,Math.PI*.95,'#ff2a2a',{delay:i*.05,width:14,curve:.35,life:.3});
     for(const h of [0,1]){const d=.22+h*.18+i*.05;flash(x+R(-10,10),y,70,'#ffffff',{delay:d,life:.22});for(let n=0;n<10;n++)spark(x,y,'#ffffff',{delay:d,speed:R(220,520),gravity:0,width:2.4});for(let n=0;n<4;n++)smoke(x,y,'#e8e8e8',{delay:d+.03})}});return true},
+  /* 歲・爪（IS6 結局二，YouTube nVu-kIDwh-4 1:58–2:02）：巨爪身後向上竄出橙金色火焰狀羽流，附著在本體 */
+  enemy_1583_suizzh(card){return suiPlume(card)},
+  enemy_1584_suiyzh(card){return suiPlume(card)},
   enemy_1509_mousek(card,rects){rects.forEach((r,i)=>sandDome(r.left+r.width/2,r.top+r.height/2,Math.min(r.width*.4,95),Math.max(r.height*.95,46),i*.06));return true}
  };
  /* 複查後撤回（無法確定是首領本身特效，可能是幹員攻擊、選取幹員的範圍顯示或場地效果），回到機制通用演出：
     鼠王沙罩（左側敵人也被覆蓋）、特蕾西婭金格線與粉光（場景／場地增益）、蔓德拉火花（打在她身上，應為我方攻擊）、
     曼弗雷德橙色矩形（選取幹員時的攻擊範圍顯示）、蒸汽騎士深青圓罩（出現在我方召喚物群中，來源不明） */
  /* 只對照到首領本體、沒看清命中畫面的首領：目標仍播通用命中 */
- const keepHit=new Set(['enemy_1521_dslily']);
+ const keepHit=new Set(['enemy_1521_dslily','enemy_1583_suizzh','enemy_1584_suiyzh']);
  for(const k of ['enemy_1509_mousek','enemy_1554_lrtsia','enemy_1523_mandra','enemy_1528_manfri','enemy_1533_stmkgt'])delete observed[k];
  function metalOrb(cx0,cy0,rad,ph,life){add({life,blend:'source-over',draw(p,k){const a=k<.1?k/.1:k>.85?(1-k)/.15:1,t=ph+k*3,x=cx0+Math.cos(t)*rad,y=cy0+Math.sin(t)*rad*.35-8,s=9;const g=cx.createRadialGradient(x-s*.35,y-s*.35,1,x,y,s);g.addColorStop(0,rgba('#d9dde2',a));g.addColorStop(.5,rgba('#5a5f66',a));g.addColorStop(1,rgba('#1c1e22',a));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,s,0,Math.PI*2);cx.fill()}})}
  function lightCone(x0,y0,x1,y1,w,dl){add({life:.55,delay:dl,draw(p,k){const a=k<.2?k/.2:1-(k-.2)/.8,ang=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0)+w;cx.translate(x0,y0);cx.rotate(ang);const g=cx.createLinearGradient(0,0,L,0);g.addColorStop(0,rgba('#fff2c8',.55*a));g.addColorStop(1,rgba('#ff9a3a',.1*a));cx.fillStyle=g;cx.beginPath();cx.moveTo(0,-6);cx.lineTo(L,-w);cx.lineTo(L,w);cx.lineTo(0,6);cx.closePath();cx.fill();
   cx.strokeStyle=rgba('#fff6dc',.7*a);cx.lineWidth=1.5;for(let s=0;s<4;s++){const o=((k*2+s/4)%1)*L;cx.beginPath();cx.moveTo(o,-w*o/L*.8);cx.lineTo(o+18,w*o/L*.5);cx.stroke()}}})}
  function bloodSpike(x,y,h,dl){for(let s=0;s<3;s++){const ox=(s-1)*10,hh=h*(s===1?1:.65),lean=(s-1)*.18;add({life:.9,delay:dl+s*.03,blend:'source-over',draw(p,k){const g=k<.15?k/.15:1,a=k>.7?(1-k)/.3:1;cx.translate(x+ox,y);cx.rotate(lean);cx.fillStyle=rgba('#b80c22',a);cx.beginPath();cx.moveTo(-6,0);cx.lineTo(0,-hh*g);cx.lineTo(6,0);cx.closePath();cx.fill();cx.fillStyle=rgba('#ff5a6a',a*.8);cx.beginPath();cx.moveTo(-1,0);cx.lineTo(0,-hh*g);cx.lineTo(3,0);cx.closePath();cx.fill()}})}}
+ function suiPlume(card){if(!card)return true;const r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.6;
+  for(let i=0;i<9;i++){const ox=R(-r.width*.35,r.width*.35),h=R(.8,1.4)*r.height,sw=R(-1,1);add({life:R(1,1.5),delay:i*.06,blend:'source-over',draw(p,k){const a=(k<.2?k/.2:1-(k-.2)/.8)*.8,top=y-h*Math.min(1,k*1.6);const g=cx.createLinearGradient(0,y,0,top);g.addColorStop(0,rgba('#ff8a2a',a));g.addColorStop(.6,rgba('#ffc860',a*.8));g.addColorStop(1,rgba('#fff0c0',0));cx.fillStyle=g;cx.beginPath();cx.moveTo(x+ox-7,y);cx.quadraticCurveTo(x+ox+sw*30,y-(y-top)*.5,x+ox+sw*18,top);cx.quadraticCurveTo(x+ox+sw*30+6,y-(y-top)*.5,x+ox+7,y);cx.closePath();cx.fill()}})}
+  return true}
  function sandDome(x,y,rw,rh,dl){add({life:1.6,delay:dl,blend:'source-over',draw(p,k){const a=k<.12?k/.12:k>.75?(1-k)/.25:1;const g=cx.createRadialGradient(x,y,rw*.2,x,y,rw*1.05);g.addColorStop(0,rgba('#e8c27a',.18*a));g.addColorStop(.75,rgba('#c8913e',.32*a));g.addColorStop(1,rgba('#a8702a',.05*a));cx.fillStyle=g;cx.beginPath();cx.ellipse(x,y,rw,rh,0,0,Math.PI*2);cx.fill();
   for(let s=0;s<6;s++){const a0=k*9+s*1.05,sy=y+(s-2.5)*rh*.28;cx.strokeStyle=rgba(s%2?'#f3d79a':'#b98543',.55*a);cx.lineWidth=2;cx.beginPath();cx.ellipse(x,sy,rw*.9*(1-Math.abs(s-2.5)*.12),rh*.16,0,a0,a0+2.2);cx.stroke()}}})}
  /* 細長箭矢：白色箭頭＋長拖尾 */
