@@ -1,6 +1,6 @@
 'use strict';
 window.FrontierGrayDepth156 = (() => {
-  const style=document.createElement('link');style.rel='stylesheet';style.href='gray-depth156.css?v=codex159grayisolation';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='gray-depth156.css?v=codex189grayhud';document.head.append(style);
   const rules = FrontierGrayDepthRules156;
   const eliteSpecies=new Set(Object.values(FrontierRegionalEnemies.roster).flatMap(roster=>roster.elite));
   const active = () => !!R()?.grayDepth156 && !R().result;

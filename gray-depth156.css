@@ -26,3 +26,19 @@ body.gray156-active.in-battle #app:has(.v113-battle-board){top:82px!important;he
 .gray158-week>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
 .gray158-week progress{display:block;width:100%;height:8px;accent-color:#d4e995}
 .gray158-week span{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Keep the battle resource strip clear of the safe area and shared dock rules. */
+body.gray156-active{--gray156-safe-top:env(safe-area-inset-top,0px);--gray156-banner:0px;--gray156-head:calc(96px + var(--gray156-safe-top) + var(--gray156-banner))}
+body.gray156-active:has(#developer-banner){--gray156-banner:17px}
+body.gray156-active .gray156-hud.command148-hud{position:fixed!important;top:0!important;height:var(--gray156-head);min-height:var(--gray156-head);padding:calc(8px + var(--gray156-safe-top) + var(--gray156-banner)) 12px 8px!important;overflow:visible;grid-template-columns:minmax(0,1fr) auto 128px!important;gap:8px}
+.gray156-hud.command148-hud .command148-level{min-height:44px}
+.gray156-hud.command148-hud .command148-wallet>.command148-hope{height:44px!important;min-height:44px!important}
+.gray156-hud.command148-hud .command148-wallet>.command148-hope>img{top:4px!important}
+.gray156-hud.command148-hud .command-exp-copy small{font-size:11px}
+.gray156-hud.command148-hud .command-exp-copy em{font-size:10px}
+.gray156-hud.command148-hud .command148-wallet small{font-size:11px}
+body.gray156-active #app,body.gray156-active.in-battle #app:has(.v113-battle-board){top:var(--gray156-head)!important;height:calc(100dvh - var(--gray156-head) - 52px - env(safe-area-inset-bottom))!important}
+.gray156-active .gray156-stage,.gray156-active .gray156-choice{top:var(--gray156-head);bottom:calc(52px + env(safe-area-inset-bottom))}
+.gray156-active .gray156-kills{top:calc(var(--gray156-head) + 8px)}
+
+.gray156-hud.command148-hud .command148-wallet>.command148-hope,.gray156-hud.command148-hud .command148-wallet>.command148-ingot{width:116px!important}
