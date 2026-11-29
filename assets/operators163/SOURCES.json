@@ -1,0 +1,652 @@
+{
+  "operatorArt": [
+    {
+      "id": "char_003_kalts",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_003_kalts.png",
+      "out": "assets/char_003_kalts.png",
+      "sha256": "2ae47d5f9cc7703e28854dc0d2646515ee0a3ab6c58e655ab939904ef8780213"
+    },
+    {
+      "id": "char_003_kalts",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_003_kalts_1.png",
+      "out": "assets/operators/char_003_kalts-full.png",
+      "sha256": "f90957262a72662119f0d38ef836a517985832600b8b8835a8205b92353ce9bd"
+    },
+    {
+      "id": "char_003_kalts",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_003_kalts_2.png",
+      "out": "assets/appearance80/char_003_kalts-e2-avatar.png",
+      "sha256": "792f7d3ef86fda8db8d80d5f17f50f57507aa30fb1ed71f0b138caa6c82316ed"
+    },
+    {
+      "id": "char_003_kalts",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_003_kalts_2.png",
+      "out": "assets/appearance80/char_003_kalts-e2-full.webp",
+      "sha256": "e229794c0e983c0d9f8a14e0169418e8280e3c8a2a3428bc22fabf63bd6236eb"
+    },
+    {
+      "id": "char_401_elysm",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_401_elysm.png",
+      "out": "assets/char_401_elysm.png",
+      "sha256": "4c82ff0f7bca9c167f41137ab7eca4fbbb002bd9171c754432b6563c4523b26c"
+    },
+    {
+      "id": "char_401_elysm",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_401_elysm_1.png",
+      "out": "assets/operators/char_401_elysm-full.png",
+      "sha256": "11d538196f285ce05ee379bedccd1473ae899c8981dfa5ab06dc3ea3c7fa05fa"
+    },
+    {
+      "id": "char_401_elysm",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_401_elysm_2.png",
+      "out": "assets/appearance80/char_401_elysm-e2-avatar.png",
+      "sha256": "9a0266a4e1c5853ea42427813ad5dca3187b48387526b45f7d8d7ef55dc24913"
+    },
+    {
+      "id": "char_401_elysm",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_401_elysm_2.png",
+      "out": "assets/appearance80/char_401_elysm-e2-full.webp",
+      "sha256": "0789b34d729199a406899ac49c26a098e1067fad0e48f914bddbb191cd976912"
+    },
+    {
+      "id": "char_222_bpipe",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_222_bpipe.png",
+      "out": "assets/char_222_bpipe.png",
+      "sha256": "0f832ecd4ad37126feb77a7328e9552098cbebd8d4e87f64c3aacbc9eccc4054"
+    },
+    {
+      "id": "char_222_bpipe",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_222_bpipe_1.png",
+      "out": "assets/operators/char_222_bpipe-full.png",
+      "sha256": "a1fdf8bb81314aa15d3af2aeb8d186628c38135ea4c6c3c85bf373a294a4953d"
+    },
+    {
+      "id": "char_222_bpipe",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_222_bpipe_2.png",
+      "out": "assets/appearance80/char_222_bpipe-e2-avatar.png",
+      "sha256": "6a935098d8aa6f0e786210b4fc6d38a37afa4dd7e840c10c7245d746def75e92"
+    },
+    {
+      "id": "char_222_bpipe",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_222_bpipe_2.png",
+      "out": "assets/appearance80/char_222_bpipe-e2-full.webp",
+      "sha256": "af200dea9086578f8b89d7a920c551271eda21867af0b69ea3630b6970c57c84"
+    },
+    {
+      "id": "char_254_vodfox",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_254_vodfox.png",
+      "out": "assets/char_254_vodfox.png",
+      "sha256": "d8d8b6a0c84c68439316b13aba9f66fb66161b03f721f328bfa79f2ee6ce5cc2"
+    },
+    {
+      "id": "char_254_vodfox",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_254_vodfox_1.png",
+      "out": "assets/operators/char_254_vodfox-full.png",
+      "sha256": "7d79b104f3bc6e346ecf394ffa3b3602e0b12cbcd48f626d37e73c668078cc6e"
+    },
+    {
+      "id": "char_254_vodfox",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_254_vodfox_2.png",
+      "out": "assets/appearance80/char_254_vodfox-e2-avatar.png",
+      "sha256": "fc652003edad882188111a1a577ac6650b0637d550049bfe26a14d6ed2b75af0"
+    },
+    {
+      "id": "char_254_vodfox",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_254_vodfox_2.png",
+      "out": "assets/appearance80/char_254_vodfox-e2-full.webp",
+      "sha256": "be5523e6050372d8b4a6ee0109d25651e015f0fc528e4083924b281efc98ff80"
+    },
+    {
+      "id": "char_1012_skadi2",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1012_skadi2.png",
+      "out": "assets/char_1012_skadi2.png",
+      "sha256": "74236271d8a45ebef1c3dd7504f690aa48f8bfde18b1bcebd547e69d30660e62"
+    },
+    {
+      "id": "char_1012_skadi2",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_1012_skadi2_1.png",
+      "out": "assets/operators/char_1012_skadi2-full.png",
+      "sha256": "d0a35efd94cdd4e14ef47450a97ed360d7f19add3774bc8afd1ada5c520dde24"
+    },
+    {
+      "id": "char_1012_skadi2",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1012_skadi2_2.png",
+      "out": "assets/appearance80/char_1012_skadi2-e2-avatar.png",
+      "sha256": "22a52bf140028c863b05a33e560c97924c410dc6c159a35a1da9cc41366e178e"
+    },
+    {
+      "id": "char_1012_skadi2",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_1012_skadi2_2.png",
+      "out": "assets/appearance80/char_1012_skadi2-e2-full.webp",
+      "sha256": "56793ee148bad8526b7ae25494cb953f5c10cfd30fec3efad741daba2808255e"
+    },
+    {
+      "id": "char_365_aprl",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_365_aprl.png",
+      "out": "assets/char_365_aprl.png",
+      "sha256": "ace69680b6d4cce113bafb8581bb9b24b74d7621999b6d48a1288ee228d5e99e"
+    },
+    {
+      "id": "char_365_aprl",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_365_aprl_1.png",
+      "out": "assets/operators/char_365_aprl-full.png",
+      "sha256": "cdbc56e78f9fb4385bf2ea9a5f9d3672fcb1de175dd269c7048b1ca3d53f78db"
+    },
+    {
+      "id": "char_365_aprl",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_365_aprl_2.png",
+      "out": "assets/appearance80/char_365_aprl-e2-avatar.png",
+      "sha256": "5614f2011ad0a4d049e900767a7d74c2250683aa18d28fbae417623865019818"
+    },
+    {
+      "id": "char_365_aprl",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_365_aprl_2.png",
+      "out": "assets/appearance80/char_365_aprl-e2-full.webp",
+      "sha256": "e2c8e3c04641891db472db4a6fe840f9457a104806f559e4a294d51d449ab1c6"
+    },
+    {
+      "id": "char_4014_lunacu",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4014_lunacu.png",
+      "out": "assets/char_4014_lunacu.png",
+      "sha256": "3644cfd398177b9e494755fdfb29d54972eb3398d2aebced2ba6c94a7bd2d645"
+    },
+    {
+      "id": "char_4014_lunacu",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_4014_lunacu_1.png",
+      "out": "assets/operators/char_4014_lunacu-full.png",
+      "sha256": "12b30ea0eec902bebc8c22c0f7f7b9223ce6bf3066bff83e435ca069c1577908"
+    },
+    {
+      "id": "char_4014_lunacu",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4014_lunacu_2.png",
+      "out": "assets/appearance80/char_4014_lunacu-e2-avatar.png",
+      "sha256": "c1daba14866b991198d0a8870b2f60a188904a3e8896142bae469821ebd9597f"
+    },
+    {
+      "id": "char_4014_lunacu",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_4014_lunacu_2.png",
+      "out": "assets/appearance80/char_4014_lunacu-e2-full.webp",
+      "sha256": "230fa64e20531b64e4d1f3a1825c81500c8a3bb9906fc717f1cd71ecf0f510e1"
+    },
+    {
+      "id": "char_4193_lemuen",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4193_lemuen.png",
+      "out": "assets/char_4193_lemuen.png",
+      "sha256": "81aa0e7608d28a4a46972129130349cef623be7af8e25494b37482084b956bd1"
+    },
+    {
+      "id": "char_4193_lemuen",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4193_lemuen_2.png",
+      "out": "assets/appearance80/char_4193_lemuen-e2-avatar.png",
+      "sha256": "85a1646effdba3187810625081a8a8fc1e8862bd801624c7f6bcfa578f4ad801"
+    },
+    {
+      "id": "char_311_mudrok",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_311_mudrok.png",
+      "out": "assets/char_311_mudrok.png",
+      "sha256": "52abd409cc3df37d0c5031d47bee9c8f0ac8722665d78dec728183909faf27d8"
+    },
+    {
+      "id": "char_311_mudrok",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_311_mudrok_1.png",
+      "out": "assets/operators/char_311_mudrok-full.png",
+      "sha256": "a265b6bcc26df411a01281600b13637ceac210851d962d9e082c69899d48e7cb"
+    },
+    {
+      "id": "char_311_mudrok",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_311_mudrok_2.png",
+      "out": "assets/appearance80/char_311_mudrok-e2-avatar.png",
+      "sha256": "0076ca48066b97b694a2a16c5fd7298874fe1ee161454e09e945dd8e723cef97"
+    },
+    {
+      "id": "char_311_mudrok",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_311_mudrok_2.png",
+      "out": "assets/appearance80/char_311_mudrok-e2-full.webp",
+      "sha256": "5afd413c1fac0a5329dc4972bb6a0dbf6888632e4d5371424795087516229531"
+    },
+    {
+      "id": "char_293_thorns",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_293_thorns.png",
+      "out": "assets/char_293_thorns.png",
+      "sha256": "28e5a8128f7bb5a113f7f8797c86ee2e949128a5349609a41c65d649142370ae"
+    },
+    {
+      "id": "char_293_thorns",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_293_thorns_1.png",
+      "out": "assets/operators/char_293_thorns-full.png",
+      "sha256": "f7f6dbe23dff4cf6d556b6e7169a63ad4c2139ccd61b9bed56649978e87657ff"
+    },
+    {
+      "id": "char_293_thorns",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_293_thorns_2.png",
+      "out": "assets/appearance80/char_293_thorns-e2-avatar.png",
+      "sha256": "715609ffcad0e0ecc43bec8ee296e0e91f6edb92a6f4776aef0dfdcba77f3404"
+    },
+    {
+      "id": "char_293_thorns",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_293_thorns_2.png",
+      "out": "assets/appearance80/char_293_thorns-e2-full.webp",
+      "sha256": "e90ac71805e944e4a9c98c302e71142b60d5e8bc6d86d14e92e42ee30abc7b7b"
+    },
+    {
+      "id": "char_010_chen",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_010_chen.png",
+      "out": "assets/char_010_chen.png",
+      "sha256": "387f24a8817d88576e947a868eba62f3c87715bd2f1c35378fec5109a1c5f0a3"
+    },
+    {
+      "id": "char_010_chen",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_010_chen_1.png",
+      "out": "assets/operators/char_010_chen-full.png",
+      "sha256": "67faf7bc09e6acd2e8de07281445d29cc7ce5c85ba9255cdd2cf825044c00f23"
+    },
+    {
+      "id": "char_010_chen",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_010_chen_2.png",
+      "out": "assets/appearance80/char_010_chen-e2-avatar.png",
+      "sha256": "24abf8fe3775899f54ea367e2a0358d516d3fb6fa722fe827b055e8f8fed9672"
+    },
+    {
+      "id": "char_010_chen",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_010_chen_2.png",
+      "out": "assets/appearance80/char_010_chen-e2-full.webp",
+      "sha256": "3d28baf57a717c2215d2cddc6fc3c1b92d2634fe285470d484352ca00545c6d2"
+    },
+    {
+      "id": "char_1013_chen2",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1013_chen2.png",
+      "out": "assets/char_1013_chen2.png",
+      "sha256": "9c799ef5f520d875ec9ac11fd90b51ef8a0f3262e0792088769bec3fe8202d9d"
+    },
+    {
+      "id": "char_1013_chen2",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_1013_chen2_1.png",
+      "out": "assets/operators/char_1013_chen2-full.png",
+      "sha256": "5b63e6dec5ed2a4e3bd374cacb5b2cf7e01b8fea610bb1164d8b74a3b082b47c"
+    },
+    {
+      "id": "char_1013_chen2",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1013_chen2_2.png",
+      "out": "assets/appearance80/char_1013_chen2-e2-avatar.png",
+      "sha256": "7fff763fe3a1896fccb6ebc824f2bc84c07cb45538ba7eca32724fe752e50b96"
+    },
+    {
+      "id": "char_1013_chen2",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_1013_chen2_2.png",
+      "out": "assets/appearance80/char_1013_chen2-e2-full.webp",
+      "sha256": "2e27f333b36a11a910da6a55b05f3ebff8619cad84070ccc668a23e3e06d15b8"
+    },
+    {
+      "id": "char_4117_ray",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4117_ray.png",
+      "out": "assets/char_4117_ray.png",
+      "sha256": "2a63fd4be396e510eda5a02be289841108710b0a8a43b63de637924c1a4830c5"
+    },
+    {
+      "id": "char_4117_ray",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_4117_ray_1.png",
+      "out": "assets/operators/char_4117_ray-full.png",
+      "sha256": "ce2b2df3f3e432927fbf497f75376fa1cd5ef661d4f7f1e346949710879d2bd8"
+    },
+    {
+      "id": "char_4117_ray",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4117_ray_2.png",
+      "out": "assets/appearance80/char_4117_ray-e2-avatar.png",
+      "sha256": "a5b1d30ac380b2f8f53500b2467d2dcc14e57ebd42f46e3947f15babdfec133b"
+    },
+    {
+      "id": "char_4117_ray",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_4117_ray_2.png",
+      "out": "assets/appearance80/char_4117_ray-e2-full.webp",
+      "sha256": "aa91d096f32624d9af8357eace95e541e0c9ee8e05390534ad319fdb3867cd46"
+    },
+    {
+      "id": "char_204_platnm",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_204_platnm.png",
+      "out": "assets/char_204_platnm.png",
+      "sha256": "8e5b3ae01bd21338463b15f6aebe6430a9029394a735ca482b60825b990da97f"
+    },
+    {
+      "id": "char_204_platnm",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_204_platnm_1.png",
+      "out": "assets/operators/char_204_platnm-full.png",
+      "sha256": "907edb3f1ccccf40797c2145c3703f3a2c2514d7a6e35ed087dea7a47d7af96c"
+    },
+    {
+      "id": "char_204_platnm",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_204_platnm_2.png",
+      "out": "assets/appearance80/char_204_platnm-e2-avatar.png",
+      "sha256": "4cafa8cc1c7d29e4335f71b5a6413f9ce243cdc96e4f3f39b56aee25b3b92fcc"
+    },
+    {
+      "id": "char_204_platnm",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_204_platnm_2.png",
+      "out": "assets/appearance80/char_204_platnm-e2-full.webp",
+      "sha256": "e5f95425936c1c890f86de028fd02c7e961a1cc66538931360746da7d0f8173c"
+    },
+    {
+      "id": "char_107_liskam",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_107_liskam.png",
+      "out": "assets/char_107_liskam.png",
+      "sha256": "4c08f0cec061ae8512606bee87088b62537db67147fcd2bf798784e2301fbfd6"
+    },
+    {
+      "id": "char_107_liskam",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_107_liskam_1.png",
+      "out": "assets/operators/char_107_liskam-full.png",
+      "sha256": "cabe5b52d154fdc9882c320e57ab85dbb221baebe341aedb9b717c491df9923a"
+    },
+    {
+      "id": "char_107_liskam",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_107_liskam_2.png",
+      "out": "assets/appearance80/char_107_liskam-e2-avatar.png",
+      "sha256": "4585d0c1c80d63df7799b6614a20f55aac79676e5c92fa31b4600c94f015df57"
+    },
+    {
+      "id": "char_107_liskam",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_107_liskam_2.png",
+      "out": "assets/appearance80/char_107_liskam-e2-full.webp",
+      "sha256": "42a9bb7312f21ab0cab3eb97c18358fd7adc317b2c5b280d7e96237e3f12ca25"
+    },
+    {
+      "id": "char_4016_kazema",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4016_kazema.png",
+      "out": "assets/char_4016_kazema.png",
+      "sha256": "49ed99c418106a4267386941c3d6588beddd6c0cb72c9f9733788cdcc233aeab"
+    },
+    {
+      "id": "char_4016_kazema",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_4016_kazema_1.png",
+      "out": "assets/operators/char_4016_kazema-full.png",
+      "sha256": "85fdaaefb9fe3bd7359d83d46ef1b4151f39b3835d3358836004fa1ff14ae93d"
+    },
+    {
+      "id": "char_4016_kazema",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4016_kazema_2.png",
+      "out": "assets/appearance80/char_4016_kazema-e2-avatar.png",
+      "sha256": "23c042fb827d32c38007eb1d3b2ab1a9d3e3a38ac520e2885c000e598c69c6cc"
+    },
+    {
+      "id": "char_4016_kazema",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_4016_kazema_2.png",
+      "out": "assets/appearance80/char_4016_kazema-e2-full.webp",
+      "sha256": "7d9308b821c5324b5c46a8f76f5de7bccabf4801302e60b3bff2277d71641cfe"
+    },
+    {
+      "id": "char_214_kafka",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_214_kafka.png",
+      "out": "assets/char_214_kafka.png",
+      "sha256": "24af0606fea94f928ce56adb9bef6cc13be02262f5bad3e5cdde269e1f230361"
+    },
+    {
+      "id": "char_214_kafka",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_214_kafka_1.png",
+      "out": "assets/operators/char_214_kafka-full.png",
+      "sha256": "2ff0db5ef29dd4501ee0aae589911276df6d56c19e1333f3aa47a3bfa0925b77"
+    },
+    {
+      "id": "char_214_kafka",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_214_kafka_2.png",
+      "out": "assets/appearance80/char_214_kafka-e2-avatar.png",
+      "sha256": "74a271b0a06d75f477a27950ed1993356bbcc8ff4ea295c5f3b743652e3eaf37"
+    },
+    {
+      "id": "char_214_kafka",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_214_kafka_2.png",
+      "out": "assets/appearance80/char_214_kafka-e2-full.webp",
+      "sha256": "3dca743a5f5535e81010516d17a25ccdbc07e92277bfe531350d00d53d837e6a"
+    },
+    {
+      "id": "char_476_blkngt",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_476_blkngt.png",
+      "out": "assets/char_476_blkngt.png",
+      "sha256": "1ee18d7d7a23b133e7f272485ca4ce6be387766d7fe0c7c7f3b2029753ff433f"
+    },
+    {
+      "id": "char_476_blkngt",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_476_blkngt_1.png",
+      "out": "assets/operators/char_476_blkngt-full.png",
+      "sha256": "50a25d01403258904c2e932531f3420573f3fd6fed4376770e904538138107f7"
+    },
+    {
+      "id": "char_476_blkngt",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_476_blkngt_2.png",
+      "out": "assets/appearance80/char_476_blkngt-e2-avatar.png",
+      "sha256": "748ef3d8feff3420f564f9ef05ef250e7bccae115b353a7782c7c4667dd52885"
+    },
+    {
+      "id": "char_476_blkngt",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_476_blkngt_2.png",
+      "out": "assets/appearance80/char_476_blkngt-e2-full.webp",
+      "sha256": "ec70ca426796239413b208ed86ac5fe225a60f7ab41b254d26d5946583c4626b"
+    },
+    {
+      "id": "char_252_bibeak",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_252_bibeak.png",
+      "out": "assets/char_252_bibeak.png",
+      "sha256": "f328ca228484ad6026837f275910eb406b55aa036033b8b1a08437e9cbba8416"
+    },
+    {
+      "id": "char_252_bibeak",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_252_bibeak_1.png",
+      "out": "assets/operators/char_252_bibeak-full.png",
+      "sha256": "597d5de309e3f992c266abceaded62b4c5dbbd35ec35467f74666eab09ed1ebf"
+    },
+    {
+      "id": "char_252_bibeak",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_252_bibeak_2.png",
+      "out": "assets/appearance80/char_252_bibeak-e2-avatar.png",
+      "sha256": "042dbc7db072b848ebdf8b7d3add6c8a2e90a335a66d7f94e0a0574986dc8e0a"
+    },
+    {
+      "id": "char_252_bibeak",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_252_bibeak_2.png",
+      "out": "assets/appearance80/char_252_bibeak-e2-full.webp",
+      "sha256": "4d76e2a00bf3c772b6e7b4c77259cfd6822cccff05085f3eb4bdfc1885b570c7"
+    },
+    {
+      "id": "char_110_deepcl",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_110_deepcl.png",
+      "out": "assets/char_110_deepcl.png",
+      "sha256": "1fb737f515338cc112ec04756db9f3c93ce95e280ef5e76eee9ad9e7951b10b7"
+    },
+    {
+      "id": "char_110_deepcl",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_110_deepcl_1.png",
+      "out": "assets/operators/char_110_deepcl-full.png",
+      "sha256": "430d9182139546f236c4cb1fafc71f61881433c8a38e823fa0ea2ca9bdae6185"
+    },
+    {
+      "id": "char_110_deepcl",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_110_deepcl_2.png",
+      "out": "assets/appearance80/char_110_deepcl-e2-avatar.png",
+      "sha256": "25389abfa585195abf280c7fab639d8ce087bb62e6f0f6fa7b54f5e037107cee"
+    },
+    {
+      "id": "char_110_deepcl",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_110_deepcl_2.png",
+      "out": "assets/appearance80/char_110_deepcl-e2-full.webp",
+      "sha256": "5715ae4c391a3c31484dbbb8e66770749a3f7c8be4562d7f571b4680893a4f19"
+    },
+    {
+      "id": "char_469_indigo",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_469_indigo.png",
+      "out": "assets/char_469_indigo.png",
+      "sha256": "d81549c9bcef674f0bacdc38a8084907d292ef055973b218442a3428a3efb630"
+    },
+    {
+      "id": "char_469_indigo",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_469_indigo_1.png",
+      "out": "assets/operators/char_469_indigo-full.png",
+      "sha256": "4194b2d48797ca19d59b0b78a6620a97edcd65b4ab2c105817795af79f67f554"
+    },
+    {
+      "id": "char_469_indigo",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_469_indigo_2.png",
+      "out": "assets/appearance80/char_469_indigo-e2-avatar.png",
+      "sha256": "f858cb363ed87736ba6774600cdddb0a09f3e2574859769a0e333f2fc4b6bcbb"
+    },
+    {
+      "id": "char_469_indigo",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_469_indigo_2.png",
+      "out": "assets/appearance80/char_469_indigo-e2-full.webp",
+      "sha256": "d24008bafb04acd6b398641b76e37e3c0e5856ec49fef086f7aa3a45cc52e247"
+    },
+    {
+      "id": "char_337_utage",
+      "kind": "avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_337_utage.png",
+      "out": "assets/char_337_utage.png",
+      "sha256": "d1cdb66e4225a0ac9125ed5ffa7c9d298fc05284be8d4e396d879ddd4ec4f7ef"
+    },
+    {
+      "id": "char_337_utage",
+      "kind": "base",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_337_utage_1.png",
+      "out": "assets/operators/char_337_utage-full.png",
+      "sha256": "e0f19884f6b4802a0f10f0bddc3043bc738e209fe04e1a6e73bb0cae366bb2ab"
+    },
+    {
+      "id": "char_337_utage",
+      "kind": "elite-avatar",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_337_utage_2.png",
+      "out": "assets/appearance80/char_337_utage-e2-avatar.png",
+      "sha256": "c760cad02089144e657c151bf60dd215b61f16b5ed86313c511e4676f9b50a74"
+    },
+    {
+      "id": "char_337_utage",
+      "kind": "elite-full",
+      "url": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/characters/char_337_utage_2.png",
+      "out": "assets/appearance80/char_337_utage-e2-full.webp",
+      "sha256": "dba475b8517486f7a99932b98a69c33d277ca5e61ffd912f4342f842a9a35a6b"
+    },
+    {
+      "id": "char_4193_lemuen",
+      "kind": "base",
+      "url": "https://media.prts.wiki/7/76/%E7%AB%8B%E7%BB%98_%E8%95%BE%E7%BC%AA%E5%AE%89_1.png",
+      "out": "assets/operators/char_4193_lemuen-full.png",
+      "sha256": "7f6208a2abd8d60904cdd87c906f1b765d49db1264604db22909cf7e16c38532"
+    },
+    {
+      "id": "char_4193_lemuen",
+      "kind": "elite-full",
+      "url": "https://media.prts.wiki/4/4f/%E7%AB%8B%E7%BB%98_%E8%95%BE%E7%BC%AA%E5%AE%89_2.png",
+      "out": "assets/appearance80/char_4193_lemuen-e2-full.webp",
+      "sha256": "f34309e13f2c2daaf6781f93a0899b9fca11e6d62b223bd5eda4d4c40a56451f"
+    }
+  ],
+  "companions": [
+    {
+      "file": "assets/operators163/mon3tr.png",
+      "id": "token_10002_kalts_mon3tr",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/token_10002_kalts_mon3tr.png"
+    },
+    {
+      "file": "assets/operators163/tentacle.png",
+      "id": "token_10001_deepcl_tentac",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/token_10001_deepcl_tentac.png"
+    },
+    {
+      "file": "assets/operators163/slumberfoot.png",
+      "id": "token_10021_blkngt_hypnos",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/token_10021_blkngt_hypnos.png"
+    },
+    {
+      "file": "assets/operators163/doll.png",
+      "id": "token_10006_vodfox_doll",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/token_10006_vodfox_doll.png"
+    },
+    {
+      "file": "assets/operators163/seaborn.png",
+      "id": "token_10017_skadi2_dedant",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/token_10017_skadi2_dedant.png"
+    },
+    {
+      "file": "assets/operators163/sandbeast.png",
+      "id": "token_10034_ray_sndbst",
+      "url": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/token_10034_ray_sndbst.png"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ globalThis.FrontierRegional75=(()=>{
  const cannonCharge=s=>Math.max(0,Math.min(2,s.turn-(s.region75.cannonTurn??1)));
  function manfredDodges(s,t,type,meta){
   const m=s.region75;
-  if(t.hp<=0||t.exited||m?.kind!=='manfred'||m.bossUid!==t.uid||m.openUntil>=s.turn||meta.dot||!['physical','arts'].includes(type))return false;
+  if(t.hp<=0||t.exited||m?.kind!=='manfred'||m.bossUid!==t.uid||m.openUntil>=s.turn||meta.dot||meta.ignoreEvasion||!['physical','arts'].includes(type))return false;
   m.evasionState??=Array.from(String(s.operatorBattleId||t.uid)).reduce((seed,ch)=>Math.imul(seed^ch.charCodeAt(0),16777619)>>>0,2166136261);
   m.evasionState=(Math.imul(m.evasionState,1664525)+1013904223)>>>0;
   return m.evasionState<3435973837;

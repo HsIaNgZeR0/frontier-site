@@ -2,7 +2,7 @@
 window.FrontierRecruitment=(()=>{
  const pool=FrontierOperatorData.pool,units=FrontierCapture.units;
  /* limited176：每名新六星開一個限定尋訪，規則同常駐，六星時 UP 幹員占 50%。 */
- const banners=[{id:'gdglow176',operator:'char_377_gdglow',title:'澄淨閃耀',tag:'限定尋訪',art:'assets/operators/char_377_gdglow-full.png'}].filter(b=>pool.includes(b.operator));
+ const banners=[...(window.FrontierOperatorBanners163||[]),{id:'gdglow176',operator:'char_377_gdglow',title:'澄淨閃耀',tag:'限定尋訪',art:'assets/operators/char_377_gdglow-full.png'}].filter(b=>pool.includes(b.operator));
  function banner(){const r=ensure();return banners.find(b=>b.id===r.banner)||null}
  function selectBanner(id){const r=ensure();if(id&&banners.some(b=>b.id===id))r.banner=id;else delete r.banner;save();render()}
  function ensure(){if(!db.recruitment)db.recruitment={version:1,next:1,pity:0,tickets:1,permits:1,results:[],jobs:[],targetPoints:0};const used=new Set(db.recruitment.jobs.map(j=>j.slot_id).filter(Boolean));for(const job of db.recruitment.jobs.filter(j=>!j.claimed&&!j.slot_id)){const n=[1,2,3,4].find(n=>!used.has('public-slot:'+n));if(n){job.slot_id='public-slot:'+n;used.add(job.slot_id)}}return db.recruitment}

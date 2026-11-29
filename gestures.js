@@ -30,7 +30,7 @@ window.FrontierGestures=(()=>{
   const uid=state.card.uid;
   if(uid&&pendingCards.has(uid))return;
   if(uid){pendingCards.add(uid);state.el.classList.add('card-play-pending')}
-  FrontierRuntime.perform('play-card-drag',()=>{const index=handIndex(state);if(index>=0){if((state.modeGuide||FrontierOperatorUIV113.targetPlan(state)?.secondary)&&enemy)FrontierOperatorUIV113.choose(index,enemy,state.modePick===true,state.gearChoices,state.secondaryTarget);else playCard(index,enemy)}}).finally(()=>{
+  FrontierRuntime.perform('play-card-drag',()=>{const index=handIndex(state);if(index>=0){if(globalThis.FrontierOperators163?.handlesGesture?.(state))return FrontierOperators163.resolveGesture(state,enemy);if((state.modeGuide||FrontierOperatorUIV113.targetPlan(state)?.secondary)&&enemy)FrontierOperatorUIV113.choose(index,enemy,state.modePick===true,state.gearChoices,state.secondaryTarget);else playCard(index,enemy)}}).finally(()=>{
    pendingCards.delete(uid);
    state.el.classList.remove('card-play-pending');
    const index=handIndex(state);
@@ -39,12 +39,12 @@ window.FrontierGestures=(()=>{
  }
  function remove(){if(!drag)return;clearDamagePreview(drag);cancelAnimationFrame(drag.paintFrame);drag.highlight?.classList.remove('drag-target');clearTimeout(drag.timer);clearTimeout(drag.lockTimer);drag.hand?.classList.remove('v113-hand-inspecting');drag.ghost?.remove();drag.preview?.remove();drag.zone?.remove();drag.modeRows?.forEach(row=>row.guide.remove());drag.allies?.remove();drag.el.classList.remove('card-held');document.querySelectorAll('.drag-target').forEach(el=>el.classList.remove('drag-target'));try{drag.el.releasePointerCapture(drag.pointer)}catch{}drag=null}
  function valid(){if(!drag||R()?.number!==drag.run)return false;const b=R()?.battle;if(R()?.operatorSystemVersion===113)return !!b&&b.turn===drag.turn&&b.operatorBattleId===drag.battle.operatorBattleId&&(drag.virtualOwner?b.skills?.some(c=>c.owner===drag.virtualOwner):b.hand.some(c=>c.uid===drag.card.uid));return b===drag.battle&&b.hand[drag.index]===drag.card}
- function kindOf(state){if(state.virtualOwner){const skill=R()?.battle?.skills?.find(c=>c.owner===state.virtualOwner);return ['physical','arts','true'].includes(skill?.type)?'attack':'draw'}if(R()?.operatorSystemVersion===113){const meta=FrontierOperatorGameV113.effects.describe(state.card.id);if(meta&&(meta.attack||['enemy','enemies','highestDefEnemy','lowestDefEnemy'].includes(meta.target)))return meta.aoe?'all':'attack'}return cardStats(state.card).kind}
+ function kindOf(state){const kind163=globalThis.FrontierOperators163?.signatureKind?.(state);if(kind163)return kind163;if(state.virtualOwner){const skill=R()?.battle?.skills?.find(c=>c.owner===state.virtualOwner);return ['physical','arts','true'].includes(skill?.type)?'attack':'draw'}if(R()?.operatorSystemVersion===113){const meta=FrontierOperatorGameV113.effects.describe(state.card.id);if(meta&&(meta.attack||['enemy','enemies','highestDefEnemy','lowestDefEnemy'].includes(meta.target)))return meta.aoe?'all':'attack'}return cardStats(state.card).kind}
  function clearDamagePreview(state){clearTimeout(state.damageTimer);state.damageAnchor=undefined;for(const el of state.damageLabels||[])el.remove();state.damageLabels=[]}
  function damagePreview(anchor){
   const state=drag;
   if(!state||R()?.operatorSystemVersion!==113||!['attack','all'].includes(kindOf(state)))return;
-  const key=(anchor||'*')+':'+(state.modePick===true?'enhanced':'basic')+':'+JSON.stringify(state.gearChoices||{});if(state.damageAnchor===key)return;
+  const key=(anchor||'*')+':'+(state.modePick===true?'enhanced':'basic')+':'+JSON.stringify([state.gearChoices||{},state.mode163,state.secondaryTarget]);if(state.damageAnchor===key)return;
   clearDamagePreview(state);state.damageAnchor=key;
   const battle=R().battle;
   const targets=()=>[...document.querySelectorAll('.enemy-card[data-enemy-id]:not(:disabled)')];
@@ -52,7 +52,7 @@ window.FrontierGestures=(()=>{
   const lookup=uid=>{
    if(state.previewBattle!==battle){state.previewBattle=battle;state.previewCache=new Map()}
    if(!state.previewCache.has(uid+':'+key)){
-    let result;try{result=FrontierOperatorGameV113.previewOutgoing(index,state.virtualOwner,uid,state.modePick===true,state.gearChoices)}catch(error){result={error:error.message}}
+    let result;try{result=FrontierOperatorGameV113.previewOutgoing(index,state.virtualOwner,uid,state.modePick===true,state.gearChoices,{mode:state.mode163||'normal',secondaryTarget:state.secondaryTarget})}catch(error){result={error:error.message}}
     state.previewCache.set(uid+':'+key,result);
    }
    return state.previewCache.get(uid+':'+key);
@@ -82,7 +82,7 @@ window.FrontierGestures=(()=>{
    if(!ally||!FrontierOperatorUIV113.targetPlan(drag)?.secondary)return;
    const primary=drag.primaryAlly||drag.highlight?.dataset.allyUid;
    if(!FrontierOperatorUIV113.secondaryCandidates(drag,primary).some(a=>a.uid===ally.dataset.allyUid))return;
-   e.preventDefault();drag.secondaryTarget=ally.dataset.allyUid;drag.secondaryPointer=e.pointerId;
+   e.preventDefault();drag.secondaryTarget=globalThis.FrontierOperators163?.handlesGesture?.(drag)&&drag.secondaryTarget===ally.dataset.allyUid?null:ally.dataset.allyUid;drag.secondaryPointer=e.pointerId;
    for(const el of drag.allies?.children||[])el.classList.toggle('v133-secondary',el===ally);
    return;
   }
@@ -97,7 +97,7 @@ window.FrontierGestures=(()=>{
   const b=R()?.battle,index=handIndex(state),resource=FrontierOperatorUIV113.attackOptions(state.card);
   const attack=['attack','all'].includes(kindOf(state));
   if(state.card.id==='curio_tactic')return [{key:'curioTactic',title:'失序命令',labels:['造成 30 傷害','獲得 30 護盾']}];
-  const rows=resource?[{key:'enhance',title:'卡牌強化',labels:['基本攻擊','消耗 '+resource.cost+' '+resource.label]}]:[];
+  const rows163=globalThis.FrontierOperators163?.gestureChoices?.(state)||[];const rows=rows163.concat(resource?[{key:'enhance',title:'卡牌強化',labels:['基本攻擊','消耗 '+resource.cost+' '+resource.label]}]:[]);
   if(!b?.equipment139Loadout?.length||index<0)return rows;
   const possible=new Set(FrontierEquipmentUI139.choiceSources(state.card).map(x=>x.src.uid+':'+x.index));
   if(!possible.size)return rows;
@@ -167,7 +167,7 @@ window.FrontierGestures=(()=>{
   next.picked=pick;
   if(next.key==='enhance')state.modePick=pick===1;
   else if(next.key==='curioTactic')state.curioTactic=pick?'shield':'attack';
-  else (state.gearChoices??={})[next.key]=pick;
+  else if(next.key==='mode163')state.mode163=pick?'quick':'normal';else (state.gearChoices??={})[next.key]=pick;
   next.guide.dataset.chosen=pick?'enhance':'basic';
   const higher=state.modeRows.find(row=>row.picked===undefined);
   if(higher)higher.guide.dataset.waiting='false';
@@ -222,7 +222,7 @@ window.FrontierGestures=(()=>{
   if(allowed&&state.card.id==='curio_tactic'&&state.curioTactic){const index=handIndex(state);if(index>=0)FrontierRuntime.perform('curio-tactic-drag',()=>FrontierCurios.playTemporary(handIndex(state),state.curioTactic));return;}
   if(R()?.operatorSystemVersion===113&&state.moving&&!downward&&!['attack','all'].includes(kind)){if(ally)FrontierRuntime.perform('support-card-drag',()=>FrontierOperatorUIV113.dropSupport(state,ally));else if(e.clientY<state.y-45&&!state.allies)FrontierRuntime.perform('support-card-drag',()=>FrontierOperatorUIV113.dropSupport(state,R().team.find(a=>a.operator===cards[state.card.id]?.owner)?.uid));return}
   if(downward&&R()?.operatorSystemVersion===113){if(state.virtualOwner){toast(state.virtualOwner.startsWith('aux49:')?'衍生牌不占手牌上限，本回合結束自動移除。':'招牌牌會保持就緒，不需要棄置。');return}FrontierRuntime.perform('discard-card-swipe',()=>FrontierOperatorGameV113.discard(state.card.uid));return}
-  if(state.virtualOwner){if(allowed&&hit)FrontierRuntime.perform('signature-card-drag',()=>FrontierOperatorUIV113.signature(state.virtualOwner,hit.dataset.enemyId));else if(allowed||!state.moving&&!state.previewed)FrontierRuntime.view(()=>FrontierOperatorUIV113.signature(state.virtualOwner));return}
+  if(state.virtualOwner){if(globalThis.FrontierOperators163?.handlesGesture?.(state)&&allowed){FrontierRuntime.perform('signature163-drag',()=>FrontierOperators163.resolveGesture(state,hit?.dataset.enemyId,ally));return}if(allowed&&hit)FrontierRuntime.perform('signature-card-drag',()=>FrontierOperatorUIV113.signature(state.virtualOwner,hit.dataset.enemyId));else if(allowed||!state.moving&&!state.previewed)FrontierRuntime.view(()=>FrontierOperatorUIV113.signature(state.virtualOwner));return}
   if(allowed)queuePlay(state,hit?.dataset.enemyId);
   else if(!state.moving&&!state.previewed){if(kind==='attack')FrontierRuntime.view(()=>selectCard(R()?.operatorSystemVersion===113?R().battle.hand.findIndex(c=>c.uid===state.card.uid):state.index));else FrontierRuntime.perform('play-card-tap',()=>{const index=handIndex(state);if(index>=0)selectCard(index)})}
  }

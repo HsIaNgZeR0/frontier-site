@@ -36,7 +36,7 @@ window.FrontierGlossary=(()=>{
   {id:'adnaLock',name:'弱點鎖定',aliases:['弱點鎖定'],side:'幹員 → 敵人',desc:'安德切爾的專屬計數。',effect:'部分卡牌命中已有弱點鎖定的目標時得到增傷，並消耗一層。'},
   {id:'control',name:'控制狀態',aliases:['控制狀態'],side:'幹員 → 敵人',desc:'限制敵人行動的狀態總稱。',effect:'涵蓋多種限制行動的效果。各卡牌、裝備或收藏品依自己的觸發判定；對幹員的凍結不等於對敵人成功施加控制。'},
  ];
- const byAlias=new Map();for(const t of T)for(const a of t.aliases)byAlias.set(a,t);
+ for(const term of window.FrontierOperatorTerms163||[])if(!T.some(t=>t.id===term.id))T.push(term);const byAlias=new Map();for(const t of T)for(const a of t.aliases)byAlias.set(a,t);
  const pattern=new RegExp([...byAlias.keys()].sort((a,b)=>b.length-a.length).join('|'),'g');
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let sourceCache=null;

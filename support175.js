@@ -116,11 +116,11 @@ window.FrontierSupport175=(()=>{
   const st=status(m,b);if(!st.ok){toast(st.used?'本回合已使用。':st.remaining?'冷卻中，還需 '+st.remaining+' 回合。':st.left<=0?'本場次數已用完。':!st.afford?'行動點不足。':'目前無法施放。');return false}
   const tgt=m.def.target;
   if((tgt==='enemy'||tgt==='ally')&&!targetUid)return pick(m);
-  if(tgt==='ally2'&&(!targetUid||!second))return pick(m,targetUid);
+  if(['ally2','enemy2','enemyAlly'].includes(tgt)&&(!targetUid||!second))return pick(m,targetUid);
   const s=G().snapshot(),sp=state(s);let note;
   try{
-   const t=tgt==='enemy'?foes(s).find(e=>e.uid===targetUid):tgt==='ally'||tgt==='ally2'?allies(s).find(a=>a.uid===targetUid):null,t2=tgt==='ally2'?allies(s).find(a=>a.uid===second):null;
-   if((tgt==='enemy'||tgt==='ally')&&!t||tgt==='ally2'&&(!t||!t2||t===t2))throw Error('目標無效。');
+   const enemy=['enemy','enemy2','enemyAlly'].includes(tgt),t=enemy?foes(s).find(e=>e.uid===targetUid):['ally','ally2'].includes(tgt)?allies(s).find(a=>a.uid===targetUid):null,t2=['ally2','enemyAlly'].includes(tgt)?allies(s).find(a=>a.uid===second):tgt==='enemy2'?foes(s).find(e=>e.uid===second):null;
+   if(['enemy','ally'].includes(tgt)&&!t||['ally2','enemyAlly'].includes(tgt)&&(!t||!t2||t===t2)||tgt==='enemy2'&&(!t||(!t2&&!(m.def.optionalSecond&&second==='none'))||t===t2))throw Error('目標無效。');
    note=actives[key](s,m,t,t2);
   }catch(e){toast(e.message);return false}
   s.energy-=st.cost;sp.used[m.key]=s.turn;if(m.def.cd)sp.cd[m.key]=s.turn+m.def.cd;sp.uses[m.key]=(sp.uses[m.key]||0)+1;
@@ -129,12 +129,12 @@ window.FrontierSupport175=(()=>{
   return true;
  }
  function pick(m,first){
-  const b=R().battle,tgt=m.def.target,enemy=tgt==='enemy';
-  const list=enemy?b.enemies.filter(e=>alive(e)&&e.targetable!==false):R().team.filter(a=>alive(a)&&a.uid!==first);
+  const b=R().battle,tgt=m.def.target,dual=['ally2','enemy2','enemyAlly'].includes(tgt),enemy=tgt==='enemy'||tgt==='enemy2'||tgt==='enemyAlly'&&!first;
+  const list=(enemy?b.enemies.filter(e=>alive(e)&&e.targetable!==false):R().team.filter(alive)).filter(x=>x.uid!==first);
   const label=x=>enemy?esc(x.name)+' · '+x.hp+'/'+x.max:esc(FrontierCapture.units[x.id]?.name)+' · '+x.hp+'/'+x.max;
-  const call=x=>tgt==='ally2'&&first?"FrontierSupport175.cast('"+m.key+"','"+first+"','"+x.uid+"')":tgt==='ally2'?"FrontierSupport175.cast('"+m.key+"','"+x.uid+"')":"FrontierSupport175.cast('"+m.key+"','"+x.uid+"')";
-  modal(m.def.name+' · '+(enemy?'選擇敵人':tgt==='ally2'?(first?'選擇第二名幹員':'選擇第一名幹員'):'選擇幹員'),'<p>'+esc(m.def.text(m.e))+'</p><div class="sp175-targets">'+list.map(x=>'<button type="button" onclick="'+call(x)+'">'+label(x)+'</button>').join('')+'</div>','<button onclick="closeModal()">取消</button>');
-  return false;
+  const call=x=>"FrontierSupport175.cast('"+m.key+"','"+(dual&&first?first:x.uid)+"'"+(dual&&first?",'"+x.uid+"'":"")+")";
+  const skip=first&&m.def.optionalSecond?'<button onclick="FrontierSupport175.cast(\''+m.key+'\',\''+first+'\',\'none\')">僅選此目標</button>':'';
+  modal(m.def.name+' · '+(enemy?'選擇敵人':'選擇幹員'),'<p>'+esc(m.def.text(m.e))+'</p><div class="sp175-targets">'+list.map(x=>'<button type="button" onclick="'+call(x)+'">'+label(x)+'</button>').join('')+skip+'</div>','<button onclick="closeModal()">取消</button>');return false;
  }
 
  /* ---------- 傷害／承傷掛鉤 ---------- */
@@ -176,7 +176,7 @@ window.FrontierSupport175=(()=>{
   if(sp.turnSeen===b.turn||(b.operatorPhase||'player')!=='player'||b.operatorPending?.length)return;
   const list=members();const prev=sp.turnSeen;const prevEnd=sp.lastEnergy,prevSpent=sp.spent;sp.turnSeen=b.turn;
   if(!list.length){sp.spent=0;sp.lastEnergy=b.energy;return}
-  const s=G().snapshot(),st=state(s);st.turnSeen=b.turn;st.gained=0;st.chain=null;delete st.chainBonus;st.flags={};
+  const s=G().snapshot(),st=state(s);for(const m of list)m.def.turnStart163?.(s,m);st.turnSeen=b.turn;st.gained=0;st.chain=null;delete st.chainBonus;st.flags={};
   for(const a of s.team){if(a.sp175Taunt&&a.sp175Taunt.turn<s.turn){a.def=Math.max(0,(a.def||0)-a.sp175Taunt.def);a.taunt=0;delete a.sp175Taunt}if(a.sp175Undying&&s.turn>a.sp175Undying.until+1){if(!(a.sp175Undying.elite===2&&a.sp175Undying.killed)){a.hp=0;a.downed=true;a.rescueTimer??=3;log('不死之軀結束 · '+name(a)+' 倒下')}delete a.sp175Undying}if(a.sp175Prevent&&a.sp175Prevent.turn<s.turn)delete a.sp175Prevent;if(a.sp175Transfusion&&a.sp175Transfusion.turn<s.turn)delete a.sp175Transfusion}
   for(const e of s.enemies){delete e.sp175Multi;delete e.sp175MissRolled;delete e.sp175MissHit;if(e.sp175NoShield>=s.turn)e.block=0;if(e.sp175Mark&&e.sp175Mark.until<s.turn)delete e.sp175Mark;if(e.sp175Burn>0&&alive(e)){G().adapters().damage(s,{uid:'support175:burn',operator:'support175',atk:0},e,e.sp175Burn*10,'true',{dot:true,sourceKind:'support175'});e.sp175Burn--}}
   for(const m of list){const e=m.e;switch(m.key){
@@ -222,6 +222,7 @@ window.FrontierSupport175=(()=>{
    case 'operator_v31_warfarin':if(actor?.sp175Transfusion?.turn===turn&&kills.length){heal(actor,actor.sp175Transfusion.loss);delete actor.sp175Transfusion;touched=true}break;
    case 'operator_v31_specter':if(actor?.sp175Undying&&kills.length){actor.sp175Undying.killed=true;touched=true}break;
   }}
+  for(const m of list)if(m.def.afterPlay163?.(s,m,ctx,hits,{pseudo}))touched=true;
   if(touched){G().apply(s);if(!checkBattle()){save();render()}}
  }
  function beforePlay(index,selection){
@@ -284,6 +285,7 @@ window.FrontierSupport175=(()=>{
   const ui=window.FrontierOperatorUIV113;if(ui?.statusDetails){const sd=ui.statusDetails;ui.statusDetails=function(e){const list=sd.apply(this,arguments)||[],extra=intentExtra(e);return extra?[...list,{text:'偵查射擊（支援）：之後行動'+extra.replace(' ｜','　')}]:list}}
   const rd=render;render=function(){try{turnStart()}catch(e){console.error(e)}track();rd.apply(this,arguments);if(R()?.battle){rail();meter()}};
  }
+ for(const extend of window.FrontierSupportExtensions163||[])extend({skills:S,actives,pseudo,foes,allies,heal});
  install();
  return{skills:S,members,status,cast,nextBonus};
 })();

@@ -10,13 +10,13 @@ globalThis.FrontierOperatorSignaturesV113=(()=>{
   function threshold(state,actor,def,command){const value=typeof def.threshold==='function'?def.threshold(state,actor,command):def.threshold;if(!Number.isSafeInteger(value)||value<1)throw Error('Invalid signature threshold');return value}
   function battleLimit(state,actor,def){const value=typeof def.maxBattle==='function'?def.maxBattle(state,actor):def.maxBattle??Infinity;if(value!==Infinity&&(!Number.isSafeInteger(value)||value<1))throw Error('Invalid signature battle limit');return value}
   function syncDraft(state){
-   const meta=setup(state),cards=[];if(new Set(state.team.map(a=>a.uid)).size!==state.team.length)throw Error('Duplicate signature owner');
+   globalThis.FrontierOperators163?.sync(state);const meta=setup(state),cards=[];if(new Set(state.team.map(a=>a.uid)).size!==state.team.length)throw Error('Duplicate signature owner');
    for(const actor of state.team){if(actor.operator==='operator_v31_aak'&&!actor.passiveInit49){actor.passiveInit49=true;actor.resources??={};actor.resources.medicine=Math.max(1,actor.resources.medicine||0)}if(actor.operator==='operator_v31_muelsyse'&&actor.flow?.hp<=0&&actor.flowRebuildAt==null)actor.flowRebuildAt=state.turn+1;if(actor.operator==='char_172_svrash'&&actor.elite===2&&actor.hp>0&&!actor.exited)for(const enemy of state.enemies)enemy.intentRevealed=true;const def=definition(actor);if(!def)continue;if(!Object.hasOwn(meta.actors,key(actor)))Object.defineProperty(meta.actors,key(actor),{value:{charge:typeof def.initialCharge==='function'?def.initialCharge(state,actor):def.initialCharge||0,casts:0,lastTurn:null},enumerable:true,writable:true});
     if(actor.hp<=0||actor.exited||meta.actors[key(actor)].casts>=battleLimit(state,actor,def)||progress(state,actor,def)<threshold(state,actor,def))continue;
     // Readiness is independent of AP, targeting, turn limits and ordinary zones.
     cards.push({uid:'signature:'+key(actor),id:def.id,owner:actor.uid,operator:actor.operator,form:actor.form||'standard',virtual:true,ready:true,name:def.name,type:def.type,art:def.art});
    }
-   for(const actor of state.team)if(state.phase==='player'&&actor.operator==='texas_the_omertosa'&&actor.hp>0&&!actor.exited&&actor.fastDeployReady49===state.turn)cards.push({uid:'aux49:'+actor.uid+':'+state.turn,id:'TEXO-AMBUSH49',owner:'aux49:'+actor.uid,actorUid:actor.uid,operator:actor.operator,virtual:true,auxiliary49:true,ready:true,name:'瞬身急襲',type:'arts'});state.skills=cards;return state;
+   for(const actor of state.team)if(state.phase==='player'&&actor.operator==='texas_the_omertosa'&&actor.hp>0&&!actor.exited&&actor.fastDeployReady49===state.turn)cards.push({uid:'aux49:'+actor.uid+':'+state.turn,id:'TEXO-AMBUSH49',owner:'aux49:'+actor.uid,actorUid:actor.uid,operator:actor.operator,virtual:true,auxiliary49:true,ready:true,name:'瞬身急襲',type:'arts'});globalThis.FrontierOperators163?.postSync(state);state.skills=cards;return state;
   }
   function sync(input){return syncDraft(clone(input))}
   function emit(input,event){
