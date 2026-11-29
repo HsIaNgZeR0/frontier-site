@@ -35,7 +35,9 @@ h2{font-size:13px;color:#9fb0ba;margin:6px 16px 0;letter-spacing:.1em}
 <div id="list"></div>
 <script src="data/operator-v31-reference.js"></script>
 <script src="data/operators163-specs.js"></script>
-<script src="battle-fx175.js?v=176"></script>
+<script src="battle-fx175.js?v=177"></script>
+<script src="char-spine-index.js?v=177"></script>
+<script src="char-spine175.js?v=177"></script>
 <script>
 const FX=FrontierBattleFX,P=FX.profiles;
 const names={amiya:'阿米婭','amiya:caster':'阿米婭（術師）','amiya:guard':'阿米婭（近衛）','amiya:medic':'阿米婭（醫療）',hibiscus:'芙蓉',texas_the_omertosa:'緘默德克薩斯',char_377_gdglow:'澄閃'};
@@ -51,10 +53,15 @@ for(const id of ids){const p=P[id],b=document.createElement('button');b.style.se
  b.innerHTML='<span></span><small></small>';b.firstChild.textContent=names[id]||id;b.lastChild.textContent=label[p.f]+(p.m?'・'+motif[p.m]:'');
  b.onclick=()=>play(id);grid.append(b)}
 const foes=[...document.querySelectorAll('.foe')],ally=document.querySelector('.ally');let flip=0;
-function play(id){const [op,form]=id.split(':'),who={operator:op,form},p=P[id];document.getElementById('now').textContent=(names[id]||id)+'｜'+label[p.f]+(p.m?'・'+motif[p.m]:'');
- if(mode==='heal'){const r=ally.getBoundingClientRect();FX.heal(r,{...who,node:ally});FX.number(r.left+r.width/2,r.top,'heal',128);return}
- if(mode==='shield'){const r=ally.getBoundingClientRect();FX.shield(r,{node:ally});FX.number(r.left+r.width/2,r.top,'shield',60);return}
+const finName={pillar:'火柱／光柱',rain:'天降彈雨',wave:'浪潮橫掃',sweep:'全畫面斬線',orbit:'浮游機齊射',barrage:'彈幕連射',quake:'地裂震波',storm:'落雷',bloom:'花瓣綻放'};
+async function play(id){const [op,form]=id.split(':'),who={operator:op,form},p=P[id],CS=window.FrontierCharSpine;
+ const fin=FX.finishers[id]||FX.finishers[op];
+ document.getElementById('now').textContent=(names[id]||id)+'｜'+label[p.f]+(p.m?'・'+motif[p.m]:'')+(mode==='sig'&&fin?'｜技能：'+finName[fin]:'')+(CS?.has(op,form)?'':'（無 Spine）');
+ if(mode==='heal'||mode==='shield'){const r=ally.getBoundingClientRect();const ms=CS?await Promise.race([CS.play(op,form,r,{self:true}),new Promise(x=>setTimeout(()=>x(0),900))]):0;
+  setTimeout(()=>{if(mode==='heal'){FX.heal(r,{...who,node:ally});FX.number(r.left+r.width/2,r.top,'heal',128)}else{FX.shield(r,{node:ally});FX.number(r.left+r.width/2,r.top,'shield',60)}},ms);return}
  const t=foes[flip++%2],r=t.getBoundingClientRect(),sig=mode==='sig';
+ const ms=CS?await Promise.race([CS.play(op,form,r,{kind:sig?'skill':'attack'}),new Promise(x=>setTimeout(()=>x(0),900))]):0;
+ await new Promise(x=>setTimeout(x,Math.min(900,ms||0)));
  const lead=FX.impact(r,'hit',null,{...who,heavy:sig,signature:sig,node:t})||0;
  FX.number(r.left+r.width/2,r.top+r.height*.3,FX.isArts(who)?'arts':'damage',sig?Math.round(380+Math.random()*200):Math.round(90+Math.random()*80),{heavy:sig,delay:lead})}
 document.getElementById('enemy').onclick=()=>{FX.enemyPhase([{type:'enemyDamage',actionId:1,source:'x',target:'me',hpLoss:46,absorbed:0},{type:'enemyDamage',actionId:2,source:'y',target:'me',hpLoss:130,absorbed:20}],[],[{uid:'me',max:400}]);document.getElementById('now').textContent='敵人攻擊（一般＋重擊）'};

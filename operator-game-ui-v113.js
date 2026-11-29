@@ -515,6 +515,7 @@ window.FrontierOperatorUIV113=(()=>{
  let ordinaryOverlay=null,ordinarySequence=0;
  function ordinaryAnimation(actor){
   if(!actor||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(window.FrontierCharSpine?.has(actor.operator,actor.form))return;/* v175：已改由即時 Spine 演出 */
   const clip=ordinaryClip(actor);
   if(!clip)return;
   const seq=++ordinarySequence,started=performance.now(),battle=R()?.battle?.operatorBattleId;
@@ -715,8 +716,17 @@ window.FrontierOperatorUIV113=(()=>{
    return measured;
   },measured=>{
    if(R()?.battle?.operatorBattleId!==battleId)return;
-   for(const job of measured)if(job)show(job);
-   document.body.append(fragment);
+   const fire=()=>{if(R()?.battle?.operatorBattleId!==battleId)return;for(const job of measured)if(job)show(job);document.body.append(fragment)};
+   /* v175：幹員 Spine 先出手，命中格再觸發打擊特效與數字 */
+   const CS=window.FrontierCharSpine,list=measured.filter(Boolean);
+   const main=list.find(j=>j.values.some(([t])=>t==='damage'))||list.find(j=>j.values.some(([t])=>t==='heal'||t==='shield'));
+   if(CS&&main&&attack.operator&&CS.has(attack.operator,attack.form)){
+    const ally=!main.values.some(([t])=>t==='damage');
+    const go=()=>Promise.race([CS.play(attack.operator,attack.form,main.rect,{kind:attack.signature?'skill':'attack',self:ally}),new Promise(r=>setTimeout(()=>r(0),700))]).then(ms=>setTimeout(fire,Math.max(0,Math.min(900,ms||0))));
+    if(attack.signature)setTimeout(go,950);else go();
+    return;
+   }
+   fire();
   });
  }
  let forecastTimer,forecastFrame,forecastIdle,lastBattleInput=performance.now();
