@@ -331,6 +331,9 @@ window.FrontierBattleFX=(()=>{
   /* 凋零騎士（YouTube QqaVStK4XvI 0:14 資訊欄確認身分、0:20–0:24）：狂怒後身周深紅火焰光環；揮出一道寬大的紅色弧形斬擊 */
   enemy_1513_dekght_2(card,rects){if(card){const r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.6;for(let i=0;i<14;i++)spark(x+R(-r.width*.3,r.width*.3),y,i%2?'#ff2a2a':'#a00818',{angle:-Math.PI/2+R(-.3,.3),speed:R(60,180),gravity:-120,life:R(.5,.9),width:R(2.5,4),len:.02,delay:R(0,.3)});flash(x,y,Math.max(60,r.width*.45),'#c8102a',{life:.6})}
    rects.forEach((r,i)=>slash(r.left+r.width/2,r.top+r.height/2,Math.min(220,r.width*.85),Math.PI*.85,'#e0102a',{delay:.12+i*.05,width:20,curve:.32,life:.32}));return true},
+  /* 傑斯頓（YouTube tzqE9NDsvFg 1:38–1:43，旁白確認為第 4 擊特殊攻擊、對阻擋者造成兩次物理傷害）：目標身周一道紅色月牙揮弧，接著兩次白色星芒衝擊並冒白煙 */
+  enemy_1516_jakill(card,rects){rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2,L=Math.min(170,r.width*.7);slash(x,y+6,L,Math.PI*.95,'#ff2a2a',{delay:i*.05,width:14,curve:.35,life:.3});
+    for(const h of [0,1]){const d=.22+h*.18+i*.05;flash(x+R(-10,10),y,70,'#ffffff',{delay:d,life:.22});for(let n=0;n<10;n++)spark(x,y,'#ffffff',{delay:d,speed:R(220,520),gravity:0,width:2.4});for(let n=0;n<4;n++)smoke(x,y,'#e8e8e8',{delay:d+.03})}});return true},
   enemy_1509_mousek(card,rects){rects.forEach((r,i)=>sandDome(r.left+r.width/2,r.top+r.height/2,Math.min(r.width*.4,95),Math.max(r.height*.95,46),i*.06));return true}
  };
  /* 複查後撤回（無法確定是首領本身特效，可能是幹員攻擊、選取幹員的範圍顯示或場地效果），回到機制通用演出：
