@@ -279,9 +279,35 @@ window.FrontierBattleFX=(()=>{
    for(const r of rects){const x=r.left+r.width/2,y=r.top+r.height/2,rw=Math.min(r.width*.38,90),rh=Math.max(r.height*.9,40);
     add({life:1.6,blend:'source-over',draw(p,k){const a=k<.08?k/.08:k>.8?(1-k)/.2:1;const g=cx.createRadialGradient(x-rw*.25,y-rh*.3,2,x,y,rw);g.addColorStop(0,rgba('#e8f8ff',.55*a));g.addColorStop(.6,rgba('#7fc8ee',.35*a));g.addColorStop(1,rgba('#4aa6dc',.5*a));cx.fillStyle=g;cx.beginPath();cx.ellipse(x,y,rw,rh,0,0,Math.PI*2);cx.fill();
      cx.strokeStyle=rgba('#d6f2ff',.9*a);cx.lineWidth=2;cx.stroke();cx.strokeStyle=rgba('#ffffff',.8*a);cx.lineWidth=2.5;cx.beginPath();cx.ellipse(x-rw*.2,y-rh*.25,rw*.45,rh*.3,-.5,Math.PI*1.1,Math.PI*1.6);cx.stroke()}})}
+   return true},
+  /* 霜星冬痕 6-16（YouTube AUm5q26WOZk 1:51–1:54）：霜星被多面淡藍冰晶整塊封住；全場每名幹員頭上出現藍色雪花標記（寒冷），整個畫面飄雪並有淡白霧 */
+  enemy_1510_frstar2(card,rects){const W=innerWidth,H=innerHeight;
+   if(card){const r=card.getBoundingClientRect();crystal(r.left+r.width/2,r.top+r.height*.55,Math.min(r.width*.42,90),Math.min(r.height*.6,110),1.8)}
+   const all=[...document.querySelectorAll('.v113-battle-board .v113-actor-row')].map(n=>n.getBoundingClientRect());
+   for(const r of (all.length?all:rects))snowMark(r.left+Math.min(40,r.width*.15),r.top-6,1.8);
+   snowfall(2.2);add({life:2,blend:'source-over',draw(p,k){const a=k<.15?k/.15:1-(k-.15)/.85;cx.fillStyle=rgba('#e6f2ff',.12*a);cx.fillRect(0,0,W,H)}});
+   return true},
+  /* 浮士德 5-10（YouTube PpFxkest2Ro 3:30）：從浮士德位置射出一道細長洋紅紫色弩箭，白色箭頭、紫色拖尾，水平貫穿飛向幹員 */
+  enemy_1508_faust(card,rects){const r0=card?.getBoundingClientRect(),fx=r0?r0.left+r0.width/2:innerWidth*.8,fy=r0?r0.top+r0.height*.45:innerHeight*.25;
+   rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2;bolt(fx,fy,x,y,'#c45cff',i*.05);flash(x,y,50,'#c45cff',{delay:.14+i*.05,life:.2});for(let n=0;n<8;n++)spark(x,y,'#e0a0ff',{delay:.14+i*.05,speed:R(150,380)})});
+   return true},
+  /* 弒君者（YouTube T2bCjmD0khk 0:38–0:41）：頭上小紅色標記；貼近幹員時目標上方出現數道短促紅色直向斬痕，無大型閃光 */
+  enemy_1502_crowns(card,rects){if(card){const r=card.getBoundingClientRect();add({life:1.2,blend:'source-over',draw(p,k){const a=k>.8?(1-k)/.2:1,x=r.left+r.width/2,y=r.top+8;cx.fillStyle=rgba('#e0202a',a);cx.beginPath();cx.moveTo(x,y+8);cx.lineTo(x-6,y);cx.lineTo(x-3,y-4);cx.lineTo(x,y);cx.lineTo(x+3,y-4);cx.lineTo(x+6,y);cx.closePath();cx.fill()}})}
+   rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2;for(let s=0;s<4;s++){const sx=x+(s-1.5)*9+R(-3,3);add({life:.28,delay:i*.05+s*.045,draw(p,k){const L=26*(k<.3?k/.3:1);cx.strokeStyle=rgba('#ff3a3a',1-k);cx.lineWidth=2.4;cx.lineCap='round';cx.beginPath();cx.moveTo(sx+3,y-L*.6);cx.lineTo(sx-3,y+L*.4);cx.stroke()}})}});
    return true}
  };
- function bossImpact(th,card,rows,enemy){const p=th.p||{},c=th.c,c2=th.c2,W=innerWidth,H=innerHeight;
+ /* 細長箭矢：白色箭頭＋長拖尾 */
+ function bolt(x0,y0,x1,y1,c,dl){add({life:.22,delay:dl,draw(p,k){const t=Math.min(1,k/.65),hx=x0+(x1-x0)*t,hy=y0+(y1-y0)*t,L=.35,tx=x0+(x1-x0)*Math.max(0,t-L),ty=y0+(y1-y0)*Math.max(0,t-L);const g=cx.createLinearGradient(tx,ty,hx,hy);g.addColorStop(0,rgba(c,0));g.addColorStop(.75,rgba(c,.95*(1-Math.max(0,k-.65)/.35)));g.addColorStop(1,'#fff');cx.strokeStyle=g;cx.lineCap='round';cx.lineWidth=7;cx.globalAlpha=.35;cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(hx,hy);cx.stroke();cx.globalAlpha=1;cx.lineWidth=2.6;cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(hx,hy);cx.stroke()}})}
+ /* 多面冰晶（以頂點多邊形繪出切面，亮面／暗面交錯） */
+ function crystal(x,y,rw,rh,life){const pts=[[0,-1],[.55,-.62],[.82,.05],[.5,.78],[0,1],[-.52,.74],[-.85,.02],[-.5,-.66]];
+  add({life,blend:'source-over',draw(p,k){const a=k<.1?k/.1:k>.85?(1-k)/.15:1;const P=pts.map(([u,v])=>[x+u*rw,y+v*rh]);
+   for(let i=0;i<P.length;i++){const q=P[(i+1)%P.length];cx.fillStyle=rgba(i%2?'#bfe8ff':'#6fb8e6',(i%2?.42:.32)*a);cx.beginPath();cx.moveTo(x,y);cx.lineTo(P[i][0],P[i][1]);cx.lineTo(q[0],q[1]);cx.closePath();cx.fill()}
+   cx.strokeStyle=rgba('#eaf8ff',.9*a);cx.lineWidth=1.6;cx.beginPath();P.forEach(([px,py],i)=>cx[i?'lineTo':'moveTo'](px,py));cx.closePath();cx.stroke();
+   cx.strokeStyle=rgba('#ffffff',.5*a);cx.lineWidth=1;for(const [px,py] of P){cx.beginPath();cx.moveTo(x,y);cx.lineTo(px,py);cx.stroke()}}})}
+ /* 藍色雪花標記（六芒） */
+ function snowMark(x,y,life){add({life,blend:'source-over',draw(p,k){const a=k<.1?k/.1:k>.8?(1-k)/.2:1,s=7;cx.save();cx.translate(x,y-Math.min(1,k*6)*4);cx.strokeStyle=rgba('#ffffff',a);cx.lineWidth=3.2;cx.lineCap='round';for(let i=0;i<3;i++){cx.rotate(Math.PI/3);cx.beginPath();cx.moveTo(-s,0);cx.lineTo(s,0);cx.stroke()}cx.strokeStyle=rgba('#4fb6ff',a);cx.lineWidth=1.6;for(let i=0;i<3;i++){cx.rotate(Math.PI/3);cx.beginPath();cx.moveTo(-s,0);cx.lineTo(s,0);cx.stroke()}cx.restore()}})}
+ function snowfall(life){const W=innerWidth,H=innerHeight;for(let i=0;i<(mobile()?40:70);i++){const x0=R(0,W),sp=R(40,110),dr=R(-20,20),sz=R(1.2,2.8);add({life,delay:R(0,.4),blend:'source-over',draw(p,k){const y=-10+k*life*sp*1.6+R(0,0),x=x0+Math.sin(k*8+x0)*10+dr*k;cx.fillStyle=rgba('#ffffff',.85*(k>.85?(1-k)/.15:1));cx.beginPath();cx.arc(x,(y+x0)%H,sz,0,Math.PI*2);cx.fill()}})}}
+ function bossImpact(th,card,rows,enemy){if(reduced()||!ensure())return;const p=th.p||{},c=th.c,c2=th.c2,W=innerWidth,H=innerHeight;
   const ob=observed[enemy?.species];if(ob){hitstop(70);shake(1);ob(card,rows.map(n=>n.getBoundingClientRect()));return}
   add({life:.3,blend:'source-over',draw(p2,k){cx.fillStyle=rgba(c,(1-k)*.16);cx.fillRect(0,0,W,H)}});vignette(c,{alpha:.4,life:.6});hitstop(90);shake(1.6);
   const rects=rows.map(n=>n.getBoundingClientRect());for(const r of rects)flash(r.left+r.width/2,r.top+r.height/2,Math.min(120,r.width*.45),c,{life:.25});
