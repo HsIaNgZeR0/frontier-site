@@ -191,7 +191,7 @@ window.FrontierBattleFX=(()=>{
     if(card?.animate&&!special)card.animate([{transform:'none'},{transform:'translateY(-6px) scale(1.04)',offset:.35},{transform:'translateY(14px) scale(1.06)',offset:.6},{transform:'none'}],{duration:lead+220,easing:'ease-out'});
     setTimeout(()=>{if(!ensure())return;let total=0;const st=bossy?{...enemyStyle(enemy),...theme.style}:enemyStyle(enemy),cr=card?.getBoundingClientRect(),from=cr?{x:cr.left+cr.width/2,y:cr.top+cr.height*.55}:{x:innerWidth/2,y:innerHeight*.2};
      if(special)bossImpact(theme,card,g.list.map(e=>rowOf(e.target)).filter(Boolean),enemy);
-     const obs=special&&!!observed[enemy?.species],travel=obs?0:(st.travel||0);
+     const obs=special&&!!observed[enemy?.species]&&!keepHit.has(enemy?.species),travel=obs?0:(st.travel||0);
      g.list.forEach((e,i)=>{const node=rowOf(e.target);if(!node)return;const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.5;
       if(travel)launch(st,from,x+R(-10,10),y,i*.05);
       setTimeout(()=>{const dmg=(e.hpLoss||0),abs=(e.absorbed||0);const heavy=dmg>=(maxHp.get(e.target)||1)*.25||!!enemy?.boss;
@@ -285,7 +285,7 @@ window.FrontierBattleFX=(()=>{
    if(card){const r=card.getBoundingClientRect();crystal(r.left+r.width/2,r.top+r.height*.55,Math.min(r.width*.42,90),Math.min(r.height*.6,110),1.8)}
    const all=[...document.querySelectorAll('.v113-battle-board .v113-actor-row')].map(n=>n.getBoundingClientRect());
    for(const r of (all.length?all:rects))snowMark(r.left+Math.min(40,r.width*.15),r.top-6,1.8);
-   snowfall(2.2);add({life:2,blend:'source-over',draw(p,k){const a=k<.15?k/.15:1-(k-.15)/.85;cx.fillStyle=rgba('#e6f2ff',.12*a);cx.fillRect(0,0,W,H)}});
+   /* 飄雪與白霧可能是 6-16 場地天氣，複查後不套用 */
    return true},
   /* 浮士德 5-10（YouTube PpFxkest2Ro 3:30）：從浮士德位置射出一道細長洋紅紫色弩箭，白色箭頭、紫色拖尾，水平貫穿飛向幹員 */
   enemy_1508_faust(card,rects){const r0=card?.getBoundingClientRect(),fx=r0?r0.left+r0.width/2:innerWidth*.8,fy=r0?r0.top+r0.height*.45:innerHeight*.25;
@@ -294,8 +294,57 @@ window.FrontierBattleFX=(()=>{
   /* 弒君者（YouTube T2bCjmD0khk 0:38–0:41）：頭上小紅色標記；貼近幹員時目標上方出現數道短促紅色直向斬痕，無大型閃光 */
   enemy_1502_crowns(card,rects){if(card){const r=card.getBoundingClientRect();add({life:1.2,blend:'source-over',draw(p,k){const a=k>.8?(1-k)/.2:1,x=r.left+r.width/2,y=r.top+8;cx.fillStyle=rgba('#e0202a',a);cx.beginPath();cx.moveTo(x,y+8);cx.lineTo(x-6,y);cx.lineTo(x-3,y-4);cx.lineTo(x,y);cx.lineTo(x+3,y-4);cx.lineTo(x+6,y);cx.closePath();cx.fill()}})}
    rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2;for(let s=0;s<4;s++){const sx=x+(s-1.5)*9+R(-3,3);add({life:.28,delay:i*.05+s*.045,draw(p,k){const L=26*(k<.3?k/.3:1);cx.strokeStyle=rgba('#ff3a3a',1-k);cx.lineWidth=2.4;cx.lineCap='round';cx.beginPath();cx.moveTo(sx+3,y-L*.6);cx.lineTo(sx-3,y+L*.4);cx.stroke()}})}});
-   return true}
+   return true},
+  /* 鼠王 CB-10（YouTube _HbPsOo858E 1:52–1:57）：被選中的幹員各被半透明琥珀色沙暴圓罩包住，罩內有旋轉的弧形沙紋，同時落在多名幹員身上，約 1–2 秒 */
+  /* 克麗斯騰 CW-10（YouTube NjZ1UECFpHA 3:18–3:23）：身旁漂浮 2–4 顆深灰金屬球（星環）；攻擊時由她向目標展開半透明橙金色光錐，內有斜向白金光紋，身周有橙色弧形波紋 */
+  enemy_1543_cstlrs(card,rects){const r0=card?.getBoundingClientRect(),bx=r0?r0.left+r0.width/2:innerWidth/2,by=r0?r0.top+r0.height*.5:innerHeight*.25;
+   /* 深灰金屬球從關卡一開始就在場上，應為場地物件，複查後不套用 */
+   rects.forEach((r,i)=>lightCone(bx,by,r.left+r.width/2,r.top+r.height/2,Math.max(40,r.width*.35),i*.06));return true},
+  /* 血騎士（YouTube NGikWMMjfiw 1:06–1:12）：全身被濃厚深紅血霧包覆，霧中向外飛出紅色菱形刃片；目標腳下竄出紅色結晶刃刺 */
+  enemy_1524_bldkgt(card,rects){if(card){const r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.5;
+    for(let i=0;i<10;i++)smoke(x+R(-r.width*.25,r.width*.25),y+R(-20,20),'#8a0a18',{delay:R(0,.2)});
+    for(let i=0;i<10;i++){const a=R(0,Math.PI*2),s=R(160,320),rot=R(-8,8);add({life:R(.45,.7),delay:R(0,.15),blend:'source-over',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:a,draw(p,k,dt,fz){if(!fz){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;p.r+=rot*dt}cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=rgba('#e0102a',1-k);cx.beginPath();cx.moveTo(0,-9);cx.lineTo(4,0);cx.lineTo(0,9);cx.lineTo(-4,0);cx.closePath();cx.fill()}})}}
+   rects.forEach((r,i)=>bloodSpike(r.left+r.width/2,r.top+r.height*.95,Math.max(40,r.height*1.3),.15+i*.06));return true},
+  /* 特蕾西婭 14-21（YouTube fKH7iQIP9zY 2:01、6:25–6:35）：幹員身上泛起柔和粉白光暈；二階段全場地格邊框亮起金色；攻擊為一道細長深紅直線射向目標，末端粉白火花 */
+  enemy_1554_lrtsia(card,rects){const W=innerWidth,H=innerHeight,r0=card?.getBoundingClientRect(),bx=r0?r0.left+r0.width/2:W/2,by=r0?r0.top+r0.height*.5:H*.25;
+   add({life:1.4,blend:'source-over',draw(p,k){const a=(k<.15?k/.15:k>.7?(1-k)/.3:1)*.5,s=Math.max(56,Math.min(W,H)/7);cx.strokeStyle=rgba('#ffd27a',a);cx.lineWidth=1.4;for(let x=(W%s)/2;x<=W;x+=s){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=(H%s)/2;y<=H;y+=s){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}}});
+   rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2;add({life:.35,delay:.1+i*.05,draw(p,k){cx.strokeStyle=rgba('#c8102a',1-k);cx.lineWidth=2.2;cx.beginPath();cx.moveTo(bx,by);cx.lineTo(bx+(x-bx)*Math.min(1,k*4),by+(y-by)*Math.min(1,k*4));cx.stroke()}});
+    flash(x,y,46,'#ffc8e0',{delay:.18+i*.05,life:.25});add({life:1.2,delay:.2,blend:'source-over',draw(p,k){const a=(k<.2?k/.2:1-(k-.2)/.8)*.45,g=cx.createRadialGradient(x,y,4,x,y,Math.max(40,r.width*.3));g.addColorStop(0,rgba('#fff0f6',a));g.addColorStop(1,rgba('#e8a8d8',0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,Math.max(40,r.width*.3),0,Math.PI*2);cx.fill()}})});return true},
+  /* 蔓德拉 9-19（YouTube HjGqK1szPHE 0:57–1:02）：發出紫羅蘭色半透明法術球；命中處洋紅粉色火花爆散，地面浮現粉紅色圓環 */
+  enemy_1523_mandra(card,rects){const r0=card?.getBoundingClientRect(),bx=r0?r0.left+r0.width/2:innerWidth/2,by=r0?r0.top+r0.height*.45:innerHeight*.25;
+   rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2,d=i*.06;orb(bx,by,x,y,'#9a5cff',{delay:d,size:11,life:.26});flash(x,y,60,'#ff4fb0',{delay:d+.26,life:.25});for(let n=0;n<14;n++)spark(x,y,n%2?'#ff6ac8':'#ffd0f0',{delay:d+.26,speed:R(160,420)});ring(x,y+r.height*.3,Math.max(36,r.width*.25),'#ff5a8a',{delay:d+.26,flat:true,width:3,life:.6})});return true},
+  /* 曼弗雷德 10-17（YouTube lO1mzND5nag 3:42–3:48）：打擊範圍先以發光橙色矩形框標出；落下後整片範圍被灰色煙塵覆蓋，沒有大火球 */
+  enemy_1528_manfri(card,rects){if(!rects.length)return true;const L=Math.min(...rects.map(r=>r.left))-8,T=Math.min(...rects.map(r=>r.top))-8,Rr=Math.max(...rects.map(r=>r.right))+8,B=Math.max(...rects.map(r=>r.bottom))+8;
+   add({life:.7,blend:'source-over',draw(p,k){const a=k>.6?(1-k)/.4:1;cx.strokeStyle=rgba('#ffa040',a);cx.lineWidth=3;cx.shadowColor='#ff8a20';cx.shadowBlur=10;cx.strokeRect(L,T,Rr-L,B-T)}});
+   for(let i=0;i<26;i++){const x=R(L,Rr),y=R(T,B);add({life:R(1,1.5),delay:.2+R(0,.15),blend:'source-over',draw(p,k){const rr=R(0,0)+14+k*34,a=(k<.15?k/.15:1-(k-.15)/.85)*.45;cx.fillStyle=rgba('#9a9a98',a);cx.beginPath();cx.arc(x,y-k*12,rr,0,Math.PI*2);cx.fill()}})}
+   shake(1.4);return true},
+  /* 最後的蒸汽騎士 11-20（YouTube 4YVN95Q4otU 1:58–2:01、3:01）：蓄力時身周細金色弧線；出招為大範圍半圓橫掃——半透明深青色圓罩，外緣奶白色月牙掃過，伴隨暗紅煙霧 */
+  enemy_1533_stmkgt(card,rects){if(card){const r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.55;add({life:.6,draw(p,k){cx.strokeStyle=rgba('#ffd27a',(1-k)*.9);cx.lineWidth=1.8;cx.beginPath();cx.arc(x,y,Math.max(40,r.width*.45),-Math.PI*.9+k*2,-Math.PI*.1+k*2);cx.stroke()}})}
+   rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2,R0=Math.max(60,Math.min(150,r.width*.6)),d=.08+i*.05;
+    add({life:.55,delay:d,blend:'source-over',draw(p,k){const a=k<.15?k/.15:1-(k-.15)/.85;cx.fillStyle=rgba('#0c3a40',.45*a);cx.beginPath();cx.arc(x,y,R0,Math.PI,0);cx.closePath();cx.fill();const s=Math.PI+Math.min(1,k*1.8)*Math.PI;cx.strokeStyle=rgba('#fff3dc',.95*a);cx.lineWidth=8;cx.lineCap='round';cx.beginPath();cx.arc(x,y,R0*.92,Math.PI,s);cx.stroke()}});
+    for(let n=0;n<6;n++)smoke(x+R(-30,30),y,'#5a0c12',{delay:d+.1})});shake(1.3);return true},
+  /* 昆圖斯 SV-9（YouTube GK83z_j1N1o 0:36–0:44）：施放時本體由深紫觸手轉為整體泛深紅，身上浮現兩朵大型紅黑螺旋花紋。（目標命中畫面影片未看清，命中維持通用演出） */
+  enemy_1521_dslily(card){if(!card)return true;const r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.45,s=Math.min(r.width*.32,70);
+   card.animate?.([{filter:'none'},{filter:'sepia(1) saturate(6) hue-rotate(-50deg) brightness(.8)',offset:.15},{filter:'sepia(1) saturate(6) hue-rotate(-50deg) brightness(.8)',offset:.8},{filter:'none'}],{duration:1600});
+   for(const dx of [-.5,.5])add({life:1.6,blend:'source-over',draw(p,k){const a=k<.12?k/.12:k>.8?(1-k)/.2:1,cx0=x+dx*s*1.4;cx.save();cx.translate(cx0,y);cx.rotate(k*1.5*(dx<0?-1:1));for(let i=0;i<5;i++){cx.rotate(Math.PI*2/5);cx.fillStyle=rgba(i%2?'#c8102a':'#5a0410',.75*a);cx.beginPath();cx.moveTo(0,0);cx.bezierCurveTo(s*.6,-s*.2,s*.9,s*.3,s*.2,s*.9);cx.bezierCurveTo(s*.3,s*.4,s*.1,s*.2,0,0);cx.fill()}cx.restore()}});
+   return true},
+  /* 凋零騎士（YouTube QqaVStK4XvI 0:14 資訊欄確認身分、0:20–0:24）：狂怒後身周深紅火焰光環；揮出一道寬大的紅色弧形斬擊 */
+  enemy_1513_dekght_2(card,rects){if(card){const r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.6;for(let i=0;i<14;i++)spark(x+R(-r.width*.3,r.width*.3),y,i%2?'#ff2a2a':'#a00818',{angle:-Math.PI/2+R(-.3,.3),speed:R(60,180),gravity:-120,life:R(.5,.9),width:R(2.5,4),len:.02,delay:R(0,.3)});flash(x,y,Math.max(60,r.width*.45),'#c8102a',{life:.6})}
+   rects.forEach((r,i)=>slash(r.left+r.width/2,r.top+r.height/2,Math.min(220,r.width*.85),Math.PI*.85,'#e0102a',{delay:.12+i*.05,width:20,curve:.32,life:.32}));return true},
+  enemy_1509_mousek(card,rects){rects.forEach((r,i)=>sandDome(r.left+r.width/2,r.top+r.height/2,Math.min(r.width*.4,95),Math.max(r.height*.95,46),i*.06));return true}
  };
+ /* 複查後撤回（無法確定是首領本身特效，可能是幹員攻擊、選取幹員的範圍顯示或場地效果），回到機制通用演出：
+    鼠王沙罩（左側敵人也被覆蓋）、特蕾西婭金格線與粉光（場景／場地增益）、蔓德拉火花（打在她身上，應為我方攻擊）、
+    曼弗雷德橙色矩形（選取幹員時的攻擊範圍顯示）、蒸汽騎士深青圓罩（出現在我方召喚物群中，來源不明） */
+ /* 只對照到首領本體、沒看清命中畫面的首領：目標仍播通用命中 */
+ const keepHit=new Set(['enemy_1521_dslily']);
+ for(const k of ['enemy_1509_mousek','enemy_1554_lrtsia','enemy_1523_mandra','enemy_1528_manfri','enemy_1533_stmkgt'])delete observed[k];
+ function metalOrb(cx0,cy0,rad,ph,life){add({life,blend:'source-over',draw(p,k){const a=k<.1?k/.1:k>.85?(1-k)/.15:1,t=ph+k*3,x=cx0+Math.cos(t)*rad,y=cy0+Math.sin(t)*rad*.35-8,s=9;const g=cx.createRadialGradient(x-s*.35,y-s*.35,1,x,y,s);g.addColorStop(0,rgba('#d9dde2',a));g.addColorStop(.5,rgba('#5a5f66',a));g.addColorStop(1,rgba('#1c1e22',a));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,s,0,Math.PI*2);cx.fill()}})}
+ function lightCone(x0,y0,x1,y1,w,dl){add({life:.55,delay:dl,draw(p,k){const a=k<.2?k/.2:1-(k-.2)/.8,ang=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0)+w;cx.translate(x0,y0);cx.rotate(ang);const g=cx.createLinearGradient(0,0,L,0);g.addColorStop(0,rgba('#fff2c8',.55*a));g.addColorStop(1,rgba('#ff9a3a',.1*a));cx.fillStyle=g;cx.beginPath();cx.moveTo(0,-6);cx.lineTo(L,-w);cx.lineTo(L,w);cx.lineTo(0,6);cx.closePath();cx.fill();
+  cx.strokeStyle=rgba('#fff6dc',.7*a);cx.lineWidth=1.5;for(let s=0;s<4;s++){const o=((k*2+s/4)%1)*L;cx.beginPath();cx.moveTo(o,-w*o/L*.8);cx.lineTo(o+18,w*o/L*.5);cx.stroke()}}})}
+ function bloodSpike(x,y,h,dl){for(let s=0;s<3;s++){const ox=(s-1)*10,hh=h*(s===1?1:.65),lean=(s-1)*.18;add({life:.9,delay:dl+s*.03,blend:'source-over',draw(p,k){const g=k<.15?k/.15:1,a=k>.7?(1-k)/.3:1;cx.translate(x+ox,y);cx.rotate(lean);cx.fillStyle=rgba('#b80c22',a);cx.beginPath();cx.moveTo(-6,0);cx.lineTo(0,-hh*g);cx.lineTo(6,0);cx.closePath();cx.fill();cx.fillStyle=rgba('#ff5a6a',a*.8);cx.beginPath();cx.moveTo(-1,0);cx.lineTo(0,-hh*g);cx.lineTo(3,0);cx.closePath();cx.fill()}})}}
+ function sandDome(x,y,rw,rh,dl){add({life:1.6,delay:dl,blend:'source-over',draw(p,k){const a=k<.12?k/.12:k>.75?(1-k)/.25:1;const g=cx.createRadialGradient(x,y,rw*.2,x,y,rw*1.05);g.addColorStop(0,rgba('#e8c27a',.18*a));g.addColorStop(.75,rgba('#c8913e',.32*a));g.addColorStop(1,rgba('#a8702a',.05*a));cx.fillStyle=g;cx.beginPath();cx.ellipse(x,y,rw,rh,0,0,Math.PI*2);cx.fill();
+  for(let s=0;s<6;s++){const a0=k*9+s*1.05,sy=y+(s-2.5)*rh*.28;cx.strokeStyle=rgba(s%2?'#f3d79a':'#b98543',.55*a);cx.lineWidth=2;cx.beginPath();cx.ellipse(x,sy,rw*.9*(1-Math.abs(s-2.5)*.12),rh*.16,0,a0,a0+2.2);cx.stroke()}}})}
  /* 細長箭矢：白色箭頭＋長拖尾 */
  function bolt(x0,y0,x1,y1,c,dl){add({life:.22,delay:dl,draw(p,k){const t=Math.min(1,k/.65),hx=x0+(x1-x0)*t,hy=y0+(y1-y0)*t,L=.35,tx=x0+(x1-x0)*Math.max(0,t-L),ty=y0+(y1-y0)*Math.max(0,t-L);const g=cx.createLinearGradient(tx,ty,hx,hy);g.addColorStop(0,rgba(c,0));g.addColorStop(.75,rgba(c,.95*(1-Math.max(0,k-.65)/.35)));g.addColorStop(1,'#fff');cx.strokeStyle=g;cx.lineCap='round';cx.lineWidth=7;cx.globalAlpha=.35;cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(hx,hy);cx.stroke();cx.globalAlpha=1;cx.lineWidth=2.6;cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(hx,hy);cx.stroke()}})}
  /* 多面冰晶（以頂點多邊形繪出切面，亮面／暗面交錯） */
