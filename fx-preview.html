@@ -35,9 +35,9 @@ h2{font-size:13px;color:#9fb0ba;margin:6px 16px 0;letter-spacing:.1em}
 <div id="list"></div>
 <script src="data/operator-v31-reference.js"></script>
 <script src="data/operators163-specs.js"></script>
-<script src="battle-fx175.js?v=180"></script>
-<script src="char-spine-index.js?v=180"></script>
-<script src="char-spine175.js?v=180"></script>
+<script src="battle-fx175.js?v=182"></script>
+<script src="char-spine-index.js?v=182"></script>
+<script src="char-spine175.js?v=182"></script>
 <script>
 const FX=FrontierBattleFX,P=FX.profiles;
 const names={amiya:'阿米婭','amiya:caster':'阿米婭（術師）','amiya:guard':'阿米婭（近衛）','amiya:medic':'阿米婭（醫療）',hibiscus:'芙蓉',texas_the_omertosa:'緘默德克薩斯',char_377_gdglow:'澄閃'};
@@ -64,6 +64,17 @@ async function play(id){const [op,form]=id.split(':'),who={operator:op,form},p=P
  await new Promise(x=>setTimeout(x,Math.min(900,ms||0)));
  const lead=FX.impact(r,'hit',null,{...who,heavy:sig,signature:sig,node:t})||0;
  FX.number(r.left+r.width/2,r.top+r.height*.3,FX.isArts(who)?'arts':'damage',sig?Math.round(380+Math.random()*200):Math.round(90+Math.random()*80),{heavy:sig,delay:lead})}
-document.getElementById('enemy').onclick=()=>{FX.enemyPhase([{type:'enemyDamage',actionId:1,source:'x',target:'me',hpLoss:46,absorbed:0},{type:'enemyDamage',actionId:2,source:'y',target:'me',hpLoss:130,absorbed:20}],[],[{uid:'me',max:400}]);document.getElementById('now').textContent='敵人攻擊（一般＋重擊）'};
+/* 敵人攻擊：每種型態一個代表敵人，從敵人 A 打向我方。選「技能」模式時改成重擊（首領級）。 */
+const enemyTypes=[['slash','士兵','近戰揮砍'],['heavy','薩卡茲大劍手','重劍劈斬'],['bite','獵狗','撕咬爪痕'],['bash','重裝防禦者','盾擊'],['smash','大鮑勃','重拳震地'],
+ ['bolt','弩手','弩箭'],['bullet','薩卡茲狙擊手','槍擊'],['arts','薩卡茲術師','法術彈'],['acid','酸液源石蟲','酸液'],['artillery','集團軍重型火炮','拋物線炮擊'],
+ ['laser','贊助無人機','雷射'],['ice','雪怪術師','冰晶'],['flame','街頭火舞藝人','火焰'],['crystal','活性源石巨像','源石結晶'],['tentacle','深海傳唱者','海嗣觸手']];
+const eh=document.createElement('h2');eh.id='enemy-list';eh.textContent='敵人攻擊（點選播放；選「技能」模式＝重擊）';list.append(eh);
+const egrid=document.createElement('div');egrid.className='grid';list.append(egrid);
+for(const [k,name,lab] of enemyTypes){const st=FX.enemyStyle({name}),b=document.createElement('button');b.style.setProperty('--c',st.c);b.innerHTML='<span></span><small></small>';b.firstChild.textContent=name;b.lastChild.textContent=lab;
+ b.onclick=()=>{const f=foes[0].getBoundingClientRect(),r=ally.getBoundingClientRect(),heavy=mode==='sig';
+  foes[0].animate([{transform:'none'},{transform:'translateY(-6px) scale(1.04)',offset:.35},{transform:'translateY(14px) scale(1.06)',offset:.6},{transform:'none'}],{duration:360,easing:'ease-out'});
+  setTimeout(()=>FX.enemyPreview({name},r.left+r.width/2,r.top+r.height/2,r,{x:f.left+f.width/2,y:f.top+f.height*.55},heavy),140);
+  document.getElementById('now').textContent=name+'｜'+lab+(heavy?'（重擊）':'')};egrid.append(b)}
+document.getElementById('enemy').onclick=()=>document.getElementById('enemy-list').scrollIntoView({behavior:'smooth'});
 </script>
 </body></html>

@@ -186,19 +186,73 @@ window.FrontierBattleFX=(()=>{
    setTimeout(()=>{const card=enemy&&cardOf(enemy.id);let lead=140;
     const fig=card?.querySelector('[data-spine]'),spine=fig&&window.FrontierEnemySpine?.attack?.(fig.dataset.spine,enemy.id);if(spine)lead=Math.max(120,Math.min(380,spine));
     if(card?.animate)card.animate([{transform:'none'},{transform:'translateY(-6px) scale(1.04)',offset:.35},{transform:'translateY(14px) scale(1.06)',offset:.6},{transform:'none'}],{duration:lead+220,easing:'ease-out'});
-    setTimeout(()=>{if(!ensure())return;let total=0;
-     g.list.forEach((e,i)=>{const node=rowOf(e.target);if(!node)return;const r=node.getBoundingClientRect(),dmg=(e.hpLoss||0),abs=(e.absorbed||0);total+=dmg;
-      const heavy=dmg>=(maxHp.get(e.target)||1)*.25;const x=r.left+r.width/2,y=r.top+r.height*.5;
-      for(let s=0;s<(heavy?2:1);s++)slash(x,y,Math.min(160,r.width*.55),R(-.5,.5)+(s?1.4:0)+Math.PI*.85,'#ff5a3c',{delay:i*.04+s*.06,width:heavy?17:12});
-      flash(x,y,90,'#ff4a2a',{delay:.04});for(let n=0;n<(heavy?18:10);n++)spark(x,y,'#ff8a5a',{delay:.04,speed:R(200,560)});
-      if(abs>0)absorb(r);
-      jolt(node,heavy?1.6:1,-1);
-      if(dmg>0)number(x+R(-20,20),r.top+r.height*.3,'hurt',dmg,{heavy,delay:40});
-      else if(abs>0)number(x,r.top+r.height*.3,'absorbed',abs,{delay:40});
+    setTimeout(()=>{if(!ensure())return;let total=0;const st=enemyStyle(enemy),cr=card?.getBoundingClientRect(),from=cr?{x:cr.left+cr.width/2,y:cr.top+cr.height*.55}:{x:innerWidth/2,y:innerHeight*.2};
+     const travel=st.travel||0;
+     g.list.forEach((e,i)=>{const node=rowOf(e.target);if(!node)return;const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.5;
+      if(travel)launch(st,from,x+R(-10,10),y,i*.05);
+      setTimeout(()=>{const dmg=(e.hpLoss||0),abs=(e.absorbed||0);const heavy=dmg>=(maxHp.get(e.target)||1)*.25||!!enemy?.boss;
+       enemyHit(st,x,y,r,heavy,i*.04);
+       if(abs>0)absorb(r);
+       jolt(node,heavy?1.6:1,-1);
+       if(dmg>0)number(x+R(-20,20),r.top+r.height*.3,st.arts?'arts':'hurt',dmg,{heavy,delay:40});
+       else if(abs>0)number(x,r.top+r.height*.3,'absorbed',abs,{delay:40});
+      },travel*1000+i*50);
+      total+=(e.hpLoss||0);
      });
-     if(total>0){shake(Math.min(1.6,.6+g.list.length*.25));if(g.list.some(e=>(e.hpLoss||0)>=(maxHp.get(e.target)||1)*.25)){hitstop(60);vignette('#d0201a')}}
+     setTimeout(()=>{if(total>0){shake(Math.min(1.6,(st.shake||.6)+g.list.length*.25));if(enemy?.boss||g.list.some(e=>(e.hpLoss||0)>=(maxHp.get(e.target)||1)*.25)){hitstop(60);vignette(st.arts?'#7a20c0':'#d0201a')}}},travel*1000);
     },lead)},start)}
  }
+ /* ── 敵人攻擊型態（參照本家：依敵人名稱／武器判斷，其次看資料的 archetype、遠程與法術傷害）── */
+ const enemyKinds=[
+  [/海嗣|海怪|深海|蠕|觸手|浮游|寄生/,'tentacle'],[/源石蟲|酸液|蟲/,'acid'],[/獵狗|犬|狼|豺|獸|鼠|鳥|蛇|貓|熊|蜥/,'bite'],
+  [/無人機|飛行|浮游炮|機器|機械|裝置|炮台|砲台|塔/,'laser'],[/炮|砲|榴彈|迫擊|投擲|擲|爆破|爆彈|火箭|導彈/,'artillery'],
+  [/槍|銃|狙擊手|射擊/,'bullet'],[/弩|弓|射手|獵人|狙擊|投矛|標槍|投槍/,'bolt'],
+  [/冰|寒|霜|雪|凍/,'ice'],[/火|焰|燃|熔|炎|燒|灼/,'flame'],[/結晶|晶|坍縮|源石巨像|源石/,'crystal'],
+  [/術師|術士|法師|巫|祭司|咒|詠唱|薩滿|魔/,'arts'],
+  [/重裝|盾|防禦者|衛士|堡壘/,'bash'],[/錘|鎚|破城|拳|巨像|大鮑勃|毆/,'smash'],[/大劍|劍|刀|武士|騎士|斬|斧|鐮/,'heavy']
+ ];
+ const enemyLook={
+  slash:{c:'#ff5a3c'},heavy:{c:'#ff3a2a',c2:'#ffd0b0'},bite:{c:'#ff4a4a'},bash:{c:'#d8c8a8',shake:.9},smash:{c:'#ffb070',shake:1.2},
+  bolt:{c:'#ffc46a',travel:.16},bullet:{c:'#ffe08a',travel:.07},arts:{c:'#b44cff',c2:'#ff5ad0',travel:.22,arts:true},acid:{c:'#9cff4a',travel:.2},
+  artillery:{c:'#ff8a3a',travel:.32,shake:1.3},laser:{c:'#ff3050',travel:.05},tentacle:{c:'#38d8c8',c2:'#0b4a5a'},crystal:{c:'#ffb02e',c2:'#fff0c0'},
+  ice:{c:'#a8e8ff',travel:.2,arts:true},flame:{c:'#ff6a1c',travel:.18,arts:true}
+ };
+ function enemyStyle(enemy){
+  const u=window.FrontierEnemyData?.units?.[enemy?.species]||{},name=(enemy?.name||'')+(u.name||'');
+  let kind=enemyKinds.find(([re])=>re.test(name))?.[1];
+  if(!kind)kind=u.ranged||u.archetype==='ranged'?(enemy?.damageType==='arts'?'arts':'bolt'):u.archetype==='guard'?'bash':u.archetype==='bio'?'bite':u.archetype==='flying'?'laser':u.archetype==='caster'?'arts':'slash';
+  if(kind==='bolt'&&enemy?.damageType==='arts')kind='arts';
+  return {kind,...enemyLook[kind]}}
+ /* 遠程：從敵人卡射向幹員 */
+ function launch(st,from,x,y,dl){const c=st.c;
+  if(st.kind==='bolt')streak(from.x,from.y,x,y,c,{delay:dl,width:3,life:st.travel});
+  else if(st.kind==='bullet'){for(let i=0;i<3;i++)streak(from.x,from.y,x+R(-8,8),y+R(-6,6),c,{delay:dl+i*.03,width:2,life:st.travel})}
+  else if(st.kind==='arts')orb(from.x,from.y,x,y,c,{delay:dl,size:9,life:st.travel});
+  else if(st.kind==='acid')orb(from.x,from.y,x,y,c,{delay:dl,size:7,life:st.travel});
+  else if(st.kind==='ice'||st.kind==='flame')orb(from.x,from.y,x,y,c,{delay:dl,size:8,life:st.travel});
+  else if(st.kind==='artillery'){add({life:st.travel,delay:dl,draw(p,k){const px=from.x+(x-from.x)*k,py=from.y+(y-from.y)*k-Math.sin(k*Math.PI)*120;cx.fillStyle=rgba('#fff',1);cx.beginPath();cx.arc(px,py,5,0,Math.PI*2);cx.fill();cx.fillStyle=rgba(c,.5);cx.beginPath();cx.arc(px,py,10,0,Math.PI*2);cx.fill()}})}
+  else if(st.kind==='laser')beam2(from,x,y,c,dl)}
+ function beam2(from,x,y,c,dl){add({life:.28,delay:dl,draw(p,k){const w=8*(k<.2?k/.2:1-(k-.2)/.8);for(const [col,ww,a] of [[c,w*2.4,.35],[c,w,.9],['#fff',w*.35,1]]){cx.strokeStyle=rgba(col,a);cx.lineWidth=Math.max(.5,ww);cx.lineCap='round';cx.beginPath();cx.moveTo(from.x,from.y);cx.lineTo(x,y);cx.stroke()}}})}
+ /* 命中：各型態的打擊畫面 */
+ function enemyHit(st,x,y,r,heavy,dl){const c=st.c,c2=st.c2||'#fff',L=Math.min(160,r.width*.55),n=heavy?16:9;
+  switch(st.kind){
+   case 'heavy':slash(x,y,L*1.2,Math.PI*.82,c,{delay:dl,width:heavy?22:17});slash(x,y,L*.8,Math.PI*.82,c2,{delay:dl+.02,width:5});break;
+   case 'bite':claw(x-12,y,L*.7,c,{delay:dl,width:7});claw(x+12,y+6,L*.7,c,{delay:dl+.06,width:7});break;
+   case 'bash':ring(x,y,L*.55,c,{delay:dl,width:10,life:.3});break;
+   case 'smash':ring(x,y,L*.8,c,{delay:dl,width:12,life:.4,flat:true});motif('rock',x,y+10,'#b08a5a',n,dl);break;
+   case 'tentacle':for(let i=0;i<3;i++)slash(x+(i-1)*18,y,L*.9,Math.PI*(.6+i*.12),c,{delay:dl+i*.05,width:9,curve:.4});motif('bubble',x,y,c,n,dl);break;
+   case 'crystal':for(let i=0;i<n;i++)shard(x,y,i%2?c:c2,{delay:dl});break;
+   case 'acid':motif('poison',x,y,c,n,dl);break;
+   case 'ice':for(let i=0;i<n;i++)shard(x,y,i%2?c:'#fff',{delay:dl});ring(x,y,L*.5,c,{delay:dl,width:4});break;
+   case 'flame':motif('ember',x,y,c,n+4,dl);break;
+   case 'arts':ring(x,y,L*.6,c,{delay:dl,width:5});for(let i=0;i<n;i++)shard(x,y,i%2?c:c2,{delay:dl});break;
+   case 'artillery':ring(x,y,L*.9,c,{delay:dl,width:9,life:.45});for(let i=0;i<8;i++)smoke(x,y,'#3a2a24',{delay:dl+.03});break;
+   case 'laser':ring(x,y,L*.35,c,{delay:dl,width:3,life:.2});break;
+   case 'bolt':case 'bullet':break;
+   default:slash(x,y,L,R(-.5,.5)+Math.PI*.85,c,{delay:dl,width:heavy?17:12});if(heavy)slash(x,y,L,Math.PI*.85+1.4,c,{delay:dl+.06,width:12})}
+  flash(x,y,heavy?110:85,c,{delay:dl});
+  for(let i=0;i<n;i++)spark(x,y,c,{delay:dl,speed:R(200,560),angle:st.travel?R(-1.2,1.2)+(Math.PI/2):undefined})}
+ const enemyPreview=(enemy,x,y,r,from,heavy)=>{const st=enemyStyle(enemy);if(reduced()||!ensure())return st;if(st.travel)launch(st,from,x,y,0);setTimeout(()=>{enemyHit(st,x,y,r,heavy,0);number(x,r.top+r.height*.3,st.arts?'arts':'hurt',heavy?180:60,{heavy})},(st.travel||0)*1000);return st};
  const isArts=o=>{const pf=profile(o);return pf?famOf[pf.f]==='arts':null};
- return{finishers:S,finisher,profile,profiles:P,isArts,impact,heal,shield,absorb,buff,number,shake,hitstop,jolt,enemyPhase,families}
+ return{enemyStyle,enemyPreview,enemyKinds,finishers:S,finisher,profile,profiles:P,isArts,impact,heal,shield,absorb,buff,number,shake,hitstop,jolt,enemyPhase,families}
 })();
