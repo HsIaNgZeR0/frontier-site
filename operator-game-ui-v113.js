@@ -605,12 +605,27 @@ window.FrontierOperatorUIV113=(()=>{
    }
   }
   const colors={damage:'#ffab91',heal:'#a0ffb8',shield:'#a8dcff',absorbed:'#d0d9e4',buff:'#ffe69d'};
-  function collect(selector,dataset,id,changes,uid){
+  function collect(selector,dataset,id,changes,uid,max){
    const values=changes.filter(([,n])=>n>0);
    if(!values.length)return;
-   jobs.push({selector,dataset,id,values,uid});
+   jobs.push({selector,dataset,id,values,uid,max});
   }
-  function show({values,rect,uid}){
+  function show({values,rect,uid,node,max}){
+   const FX=window.FrontierBattleFX;
+   if(FX){
+    /* v175：粒子打擊特效＋本家風格數字 */
+    const has=t=>values.find(([type])=>type===t);const dmg=has('damage');
+    const heavy=!!(dmg&&(attack.signature||dmg[1]>=(max||1)*.25));
+    let lead=0;
+    if(dmg)lead=FX.impact(rect,attackImpact,tint,{angle,heavy,node,count:Math.min(attackImpact==='gun-burst'?6:4,hits.get(uid)||1)})||0;
+    else if(has('heal'))FX.heal(rect,{node});
+    else if(has('shield'))FX.shield(rect,{node});
+    else if(has('buff'))FX.buff(rect,{node});
+    if(dmg&&has('absorbed'))FX.absorb(rect);
+    const x=Math.max(32,Math.min(innerWidth-32,rect.left+rect.width*.5)),y=Math.max(52,rect.top+rect.height*.28);
+    values.forEach(([type,amount],i)=>FX.number(x+(i-(values.length-1)/2)*46,y-i*4,type==='damage'&&attackImpact.startsWith('arts')?'arts':type,amount,{heavy:type==='damage'&&heavy,delay:type==='damage'?lead:0,dx:(i%2?1:-1)*6}));
+    return;
+   }
    const group=document.createElement('span');
    group.setAttribute('aria-hidden','true');group.className='v113-battle-float';
    Object.assign(group.style,{position:'fixed',left:Math.max(32,Math.min(innerWidth-32,rect.left+rect.width*.5))+'px',top:Math.max(52,rect.top+rect.height*.32)+'px',zIndex:'100',pointerEvents:'none',display:'flex',gap:'7px',transform:'translateX(-50%)',font:'700 21px system-ui',whiteSpace:'nowrap',textShadow:'0 1px 4px #000,0 0 5px #000'});
@@ -680,7 +695,7 @@ window.FrontierOperatorUIV113=(()=>{
    for(const after of currentUnits){
     const id=String(after[key]),before=previousUnits.find(a=>String(a[key])===id);
     if(!before)continue;
-    collect(selector,dataset,id,[['damage',before.hp-after.hp],['heal',after.hp-before.hp],['shield',(after.block||0)-(before.block||0)],['absorbed',(before.block||0)-(after.block||0)],['buff',dataset==='operatorUid'&&previous.cardBuffs&&(granted.has(after.uid)||strengthened(before,after))?1:0]],after.uid);
+    collect(selector,dataset,id,[['damage',before.hp-after.hp],['heal',after.hp-before.hp],['shield',(after.block||0)-(before.block||0)],['absorbed',(before.block||0)-(after.block||0)],['buff',dataset==='operatorUid'&&previous.cardBuffs&&(granted.has(after.uid)||strengthened(before,after))?1:0]],after.uid,after.max);
    }
   }
   match('.enemy-card[data-enemy-id]',previous.enemies,run.battle.enemies,'id','enemyId');
@@ -694,7 +709,7 @@ window.FrontierOperatorUIV113=(()=>{
    const measured=jobs.map(job=>{
     if(!groups.has(job.selector))groups.set(job.selector,new Map([...board.querySelectorAll(job.selector)].map(node=>[node.dataset[job.dataset],node])));
     const node=groups.get(job.selector).get(job.id);
-    return node&&{values:job.values,uid:job.uid,rect:rect134(node)};
+    return node&&{values:job.values,uid:job.uid,rect:rect134(node),node,max:job.max};
    });
    return measured;
   },measured=>{

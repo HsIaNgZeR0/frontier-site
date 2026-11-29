@@ -175,10 +175,15 @@ window.FrontierOperatorGameV113=(()=>{
  function enemyPhase(){
   let s=snapshot();if(s.phase!=='enemy')throw Error('PRTS｜請先完成保留牌選擇。');const ad=adapters();
   s=prepareEnemyPhase(s);
-  s=resolveEnemyActions(s,ad);bound(s,()=>FrontierCurios.emit('beforeRefill137'));apply(S.sync(s));if(checkBattle()){save();render();return}
+  const fxSeen=new Set((s.events||[]).map(e=>e.id+'|'+e.target));
+  s=resolveEnemyActions(s,ad);
+  /* v175：敵人攻擊演出（結算已完成，只做視覺） */
+  const fxEvents=(s.events||[]).filter(e=>e.type==='enemyDamage'&&!fxSeen.has(e.id+'|'+e.target)),fxEnemies=s.enemies.map(e=>({uid:e.uid,id:e.id})),fxTeam=s.team.map(a=>({uid:a.uid,max:a.max}));
+  const fxPlay=()=>{try{window.FrontierBattleFX?.enemyPhase(fxEvents,fxEnemies,fxTeam)}catch(e){console.warn('battle-fx',e)}};
+  bound(s,()=>FrontierCurios.emit('beforeRefill137'));apply(S.sync(s));if(checkBattle()){save();render();fxPlay();return}
   s=turnCommand('refill');s.energy=FrontierEnvironment.energy(s.energy,s.turn);FrontierRegionalEnemies.refill(s);s=B.afterRefill(s,ad);s=globalThis.FrontierOperators163?.startPlayerTurn(s,ad)||s;if(R()?.curios?.rules137===137)bound(s,()=>FrontierCurios.emit('turnStart'));apply(S.sync(s));
   for(const enemy of R().battle.enemies.filter(e=>e.hp>0)){enemy.intent=enemy.boss?(R().battle.turn%3===0?'buff':'attack'):(R().battle.turn+R().battle.enemies.indexOf(enemy))%3===0?'defend':'attack';enemy.action={...enemy.action,kind:enemy.intent,target:null}}
-  FrontierBreaks?.turn();FrontierCombat.plan();plan();save();render();
+  FrontierBreaks?.turn();FrontierCombat.plan();plan();save();render();fxPlay();
  }
  function prepareEnemyPhase(s){
   bound(s,()=>{FrontierMedicine.tick();FrontierEnvironment.turn();},previewSandbox);

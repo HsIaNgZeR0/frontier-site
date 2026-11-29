@@ -65,5 +65,10 @@ window.FrontierEnemySpine=(()=>{
  function lock(ms,label){let el=document.querySelector('.fd-phase-lock');if(!el){el=document.createElement('div');el.className='fd-phase-lock';el.setAttribute('role','status');document.body.append(el);for(const ev of ['pointerdown','pointerup','click','touchstart','touchend','keydown','contextmenu'])el.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation()},{capture:true,passive:false})}
   el.innerHTML='<b>'+label+'</b>';el.classList.add('is-on');document.documentElement.classList.add('fd-phase-locked');clearTimeout(lockTimer);lockTimer=setTimeout(()=>{el.classList.remove('is-on');document.documentElement.classList.remove('fd-phase-locked')},Math.max(800,ms))}
  document.addEventListener('keydown',e=>{if(document.documentElement.classList.contains('fd-phase-locked')){e.preventDefault();e.stopPropagation()}},true);
- return{mount,motion,transition,lifeOf,lastLife,lock,has,live:()=>live.size,cost:()=>({created:cost.created,reused:cost.reused,frames:cost.n,avgMs:cost.n?+(cost.ms/cost.n).toFixed(2):0})};
+ /* 敵人回合攻擊：播一次 Attack 再回待機；回傳到命中點的毫秒（有 OnAttack 事件就用它）。 */
+ function attackName(data,stage){const n=names(data);return staged(n,'Attack',stage)||n.find(x=>/^attack$/i.test(x))||n.find(x=>/^(a_)?attack(_a)?$/i.test(x))||n.find(x=>/attack/i.test(x)&&!/^on|begin|end|loop|start/i.test(x))||n.find(x=>/attack/i.test(x)&&!/^on/i.test(x))||null}
+ function attack(id,key){id=resolve(id);const st=id&&byKey.get(id+'|'+key);if(!st?.ready)return 0;const name=attackName(st.data,st.stage||'A');if(!name)return 0;const a=st.data.findAnimation(name);if(!a)return 0;
+  let hit=a.duration*.45;for(const tl of a.timelines){if(tl.events)for(const ev of tl.events)if(/attack/i.test(ev.data?.name||'')){hit=ev.time;break}}
+  const speed=a.duration>1.4?a.duration/1.4:1;const entry=st.state.setAnimation(0,name,false);entry.timeScale=speed;st.state.addAnimation(0,pickIdle(st.data,st.stage||'A'),true,0);st.current=null;loop();return Math.round(hit/speed*1000)}
+ return{mount,motion,transition,attack,lifeOf,lastLife,lock,has,live:()=>live.size,cost:()=>({created:cost.created,reused:cost.reused,frames:cost.n,avgMs:cost.n?+(cost.ms/cost.n).toFixed(2):0})};
 })();
