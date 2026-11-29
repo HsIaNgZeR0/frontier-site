@@ -226,7 +226,9 @@ window.FrontierFieldDock=(()=>{
   for(const id of removedSpecies){if(c?.research?.[id]){delete c.research[id];changed=true}if(db.world?.roster?.[id]){delete db.world.roster[id];changed=true}if(db.world?.seen?.[id]){delete db.world.seen[id];changed=true}}
   if(gone.size&&db.base151?.rooms)for(const r of db.base151.rooms)if(Array.isArray(r.staff))r.staff=r.staff.filter(u=>!gone.has(u));
   db.removedSpecies36=true;try{save()}catch(e){console.warn(e)}}
- (function waitBoot(n){if(window.FrontierBootReady&&typeof db!=='undefined'&&db){try{FrontierRuntime.perform('purge-removed-species',()=>{purgeRemovedSpecies();return true})}catch(e){console.warn(e)}}else if(n<200)setTimeout(()=>waitBoot(n+1),250)})(0); /* 戰術獎勵「精簡牌組／戰術研習」：用實際卡面列出全部卡牌（每列 3 張，可上下捲動），點卡即選擇。 */
+ function needsLegacyPurge184(state){const c=state?.capture;if(c?.instances!=null&&!Array.isArray(c.instances))return true;return (c?.instances||[]).some(x=>removedSpecies.includes(x.species))||removedSpecies.some(id=>Object.hasOwn(c?.research||{},id)||Object.hasOwn(state?.world?.roster||{},id)||Object.hasOwn(state?.world?.seen||{},id));}
+ if(typeof db!=='undefined'&&db&&!db.removedSpecies36&&!needsLegacyPurge184(db))db.removedSpecies36=true;
+ (function waitBoot(n){if(typeof db!=='undefined'&&db?.removedSpecies36)return;if(window.FrontierBootReady&&typeof db!=='undefined'&&db){try{FrontierRuntime.perform('purge-removed-species',()=>{purgeRemovedSpecies();return true})}catch(e){console.warn(e)}}else if(n<200)setTimeout(()=>waitBoot(n+1),250)})(0); /* 戰術獎勵「精簡牌組／戰術研習」：用實際卡面列出全部卡牌（每列 3 張，可上下捲動），點卡即選擇。 */
  function deckPicker(){const r=R(),s=r?.reward?.strategy;if(!s||!['remove','upgrade'].includes(s.stage)||typeof cardHtml!=='function')return;
   const body=document.querySelector('#app .screen-workspace-body')||document.querySelector('#app');if(!body||body.querySelector('.fd-card-grid'))return;
   for(const b of body.querySelectorAll('button'))if(/開啟卡牌列表/.test(b.textContent))b.remove();

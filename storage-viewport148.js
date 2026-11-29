@@ -5,6 +5,20 @@ window.FrontierStorageViewport148=(()=>{
  const metrics={mounts:0,updates:0};
  let viewportWidth=innerWidth,viewportHeight=innerHeight;
  const dimensions=()=>({columns:viewportWidth<359?1:2,height:viewportWidth<359?104:132,gap:8});
+ const gridClass='visual-item-grid ui-stock-grid equipment60-grid equipment142-grid';
+ function equipmentGrid(items,build){
+  const d=dimensions(),count=items.length<32?items.length:(Math.ceil(viewportHeight/(d.height+d.gap))+6)*d.columns;
+  const ids=items.map(i=>i.uid),encoded=JSON.stringify(ids).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return '<div class="'+gridClass+'" data-equipment184-uids="'+encoded+'">'+items.slice(0,count).map(build).join('')+'</div>';
+ }
+ function materialize(state,first,end){
+  if(!state.ids)return;const missing=[];
+  for(let i=first;i<end;i++)if(!state.items[i])missing.push(i);
+  if(!missing.length)return;
+  const box=document.createElement('template');box.innerHTML=FrontierEquipmentUI139.tiles184(missing.map(i=>state.ids[i]));
+  const byUid=new Map([...box.content.children].map(n=>[n.dataset.equipmentUid,n]));
+  for(const i of missing){const node=byUid.get(state.ids[i]);if(node)state.items[i]=node;}
+ }
  function paint(grid,state,first=0){
   const d=dimensions(),rows=Math.ceil(state.items.length/d.columns),count=Math.ceil(viewportHeight/(d.height+d.gap))+6;
   first=Math.max(0,Math.min(Math.max(0,rows-count),first));
@@ -16,7 +30,8 @@ window.FrontierStorageViewport148=(()=>{
   grid.style.setProperty('--equipment142-columns',String(d.columns));
   const nodes=[];
   if(first){state.before.style.height=(first*(d.height+d.gap)-d.gap)+'px';nodes.push(state.before)}
-  nodes.push(...state.items.slice(first*d.columns,end*d.columns));
+  materialize(state,first*d.columns,end*d.columns);
+  nodes.push(...state.items.slice(first*d.columns,end*d.columns).filter(Boolean));
   if(end<rows){state.after.style.height=((rows-end)*(d.height+d.gap)-d.gap)+'px';nodes.push(state.after)}
   const desired=new Set(nodes);
   for(const child of [...grid.children])if(!desired.has(child))child.remove();
@@ -28,9 +43,11 @@ window.FrontierStorageViewport148=(()=>{
   metrics.updates++;
  }
  function prepare(root){for(const grid of root.querySelectorAll('.equipment142-grid')){
-  if(views.has(grid))continue;const items=[...grid.children];if(items.length<32)continue;
+  if(views.has(grid))continue;let ids=null;try{ids=JSON.parse(grid.dataset.equipment184Uids||'null')}catch{}
+  const children=[...grid.children],items=ids?Array(ids.length).fill(null):children;if(items.length<32)continue;
+  if(ids){const byUid=new Map(children.map(n=>[n.dataset.equipmentUid,n]));ids.forEach((uid,i)=>items[i]=byUid.get(uid)||null);}
   const spacer=()=>{const n=document.createElement('div');n.className='equipment148-spacer';n.setAttribute('aria-hidden','true');return n};
-  const state={items,before:spacer(),after:spacer(),key:null};views.set(grid,state);grid.classList.add('equipment148-window');paint(grid,state);metrics.mounts++;
+  const state={items,ids,before:spacer(),after:spacer(),key:null};views.set(grid,state);grid.classList.add('equipment148-window');paint(grid,state);metrics.mounts++;
  }schedule()}
  function update(){frame=0;for(const grid of document.querySelectorAll('#app .equipment148-window')){
   const state=views.get(grid);if(!state)continue;
@@ -40,5 +57,5 @@ window.FrontierStorageViewport148=(()=>{
  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
  document.addEventListener('scroll',e=>{if(e.target?.classList?.contains('visual-storage')||e.target?.classList?.contains('storage162-pane'))schedule()},{capture:true,passive:true});
  window.addEventListener('resize',()=>{viewportWidth=innerWidth;viewportHeight=innerHeight;schedule()},{passive:true});
- return{prepare,refresh:schedule,info:()=>({...metrics}),all:grid=>views.get(grid)?.items||[...grid.children]};
+ return{prepare,equipmentGrid,refresh:schedule,info:()=>({...metrics}),all:grid=>{const s=views.get(grid);if(!s)return [...grid.children];materialize(s,0,s.items.length);return s.items.filter(Boolean)}};
 })();

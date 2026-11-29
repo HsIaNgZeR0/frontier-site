@@ -61,8 +61,10 @@ window.FrontierRuntime = (()=>{
     perform('system-save',()=>{db=target}).then(()=>render());
     return true;
   }
+  let scrollIntent184=0;
+  for(const type of ['pointerdown','touchmove','wheel'])document.addEventListener(type,()=>{scrollIntent184++},{capture:true,passive:true});
   function purchaseScroll(element){
-    const token=context(),positions=[];
+    const token=context(),intent=scrollIntent184,positions=[];
     for(let node=element.parentElement;node&&node!==document.documentElement;node=node.parentElement){
       if(node.scrollHeight<=node.clientHeight)continue;
       const route=[];let current=node;
@@ -70,16 +72,11 @@ window.FrontierRuntime = (()=>{
       positions.push({node,route,top:node.scrollTop});
     }
     const top=window.scrollY;
-    const selector=element.hasAttribute('data-survey-buy')?'[data-survey-buy]':'[onclick]';
-    const code=element.getAttribute(selector.slice(1,-1)),offset=element.getBoundingClientRect().top;
     function restore(){
-      if(token!==context())return;
+      if(token!==context()||intent!==scrollIntent184)return;
       window.scrollTo({top,behavior:'instant'});
       for(const saved of positions){const node=saved.node.isConnected?saved.node:saved.route.reduce((parent,index)=>parent?.children[index],document.body);if(node)node.scrollTop=saved.top}
-      const anchor=[...document.querySelectorAll(selector)].find(node=>node.getAttribute(selector.slice(1,-1))===code&&node.getClientRects().length);
-      for(let scroller=anchor?.parentElement;scroller;scroller=scroller.parentElement)if(scroller.scrollHeight>scroller.clientHeight&&['auto','scroll'].includes(getComputedStyle(scroller).overflowY)){
-        scroller.scrollTop+=anchor.getBoundingClientRect().top-offset;break;
-      }
+
     }
     return ()=>requestAnimationFrame(restore);
   }
@@ -95,9 +92,9 @@ window.FrontierRuntime = (()=>{
     const el=event.target.closest?.('[onclick]');if(!el||el.disabled)return;
     const handler=el.onclick;if(typeof handler!=='function')return;
     event.preventDefault();event.stopImmediatePropagation();
-    const code=el.getAttribute('onclick')||'';const pureCall=/^(?:go|closeModal|FrontierScreen\.(?:openTool|closeTool|openEntry|openCatalog|openForecast|openPrep|openSquad|operator|choose|routeLegend)|FrontierPrep149\.(?:openMed|pickMed|device|ticket|clearTicket|confirmTicket|doctor|doctorFilter|toggleDoctor)|FrontierRecruitUI144\.(?:open|ticket|targets|selectCandidate|presets|gear)|FrontierRecruitmentUI\.(?:select|openPublic|setHours|stepHours|setTag)|FrontierOperations\.show|FrontierContainers\.(?:focusSearch|showSearchDoor)|FrontierGrid\.(?:choose|inspect)|FrontierCurios\.(?:view|viewOffer|archive)|FrontierGrowth\.(?:filter|detail|requirements)|FrontierViewZoom\.change|FrontierSupport\.choose|FrontierVisualUI\.(?:details|shelf|filterStorage|sort))\((?:[^'"(){};]|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")*\)\s*;?\s*$/.test(code);if(pureCall||/^selectCard\(\d+\)\s*;?\s*$/.test(code)&&el.classList.contains('attack')){view(()=>handler.call(el,event));return}
+    const code=el.getAttribute('onclick')||'';const pureCall=/^(?:go|closeModal|FrontierInventory\.describe|FrontierCommandHUD148\.details|FrontierScreen\.(?:openTool|closeTool|openEntry|openCatalog|openForecast|openPrep|openSquad|operator|choose|routeLegend)|FrontierPrep149\.(?:openMed|pickMed|device|ticket|clearTicket|confirmTicket|doctor|doctorFilter|toggleDoctor)|FrontierRecruitUI144\.(?:open|ticket|targets|selectCandidate|presets|gear)|FrontierRecruitmentUI\.(?:select|openPublic|setHours|stepHours|setTag)|FrontierOperations\.show|FrontierContainers\.(?:focusSearch|showSearchDoor)|FrontierGrid\.(?:choose|inspect)|FrontierCurios\.(?:view|viewOffer|archive)|FrontierGrowth\.(?:filter|detail|requirements)|FrontierViewZoom\.change|FrontierSupport\.choose|FrontierVisualUI\.(?:details|shelf|filterStorage|sort))\((?:[^'"(){};]|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")*\)\s*;?\s*$/.test(code);if(pureCall||/^selectCard\(\d+\)\s*;?\s*$/.test(code)&&el.classList.contains('attack')){view(()=>handler.call(el,event));return}
     document.body.classList.add('save-busy');
-    const restore=/^(?:buyOffer|[\w.]+\.(?:buy|fieldBuy|buyMarket))\(/.test(code)?purchaseScroll(el):null;const aimed=/^targetEnemy\(/.test(code),battle=aimed?R()?.battle:null,card=aimed?battle?.hand[selected]:null;perform(code.split('(')[0],()=>{if(aimed){const current=R()?.battle,index=R()?.operatorSystemVersion===113&&current?.operatorBattleId===battle?.operatorBattleId?current.hand.findIndex(c=>c.uid===card?.uid):current===battle?battle.hand.indexOf(card):-1;if(index<0)return false;selected=index}try{return /^(?:FrontierScreen\.routeClick|FrontierExpedition\.enterNode|FrontierLootGrid\.(?:click|collect)|FrontierContainers\.(?:openBase|openCarried|reveal|take|takeAll))\(/.test(code)?batchRender(()=>handler.call(el,event)):handler.call(el,event)}finally{restore?.()}}).then(ok=>{if(ok===false)restore?.()});
+    const restore=/^(?:buyOffer|[\w.]+\.(?:buy|fieldBuy|buyMarket))\(/.test(code)?purchaseScroll(el):null;const aimed=/^targetEnemy\(/.test(code),battle=aimed?R()?.battle:null,card=aimed?battle?.hand[selected]:null;perform(code.split('(')[0],()=>{if(aimed){const current=R()?.battle,index=R()?.operatorSystemVersion===113&&current?.operatorBattleId===battle?.operatorBattleId?current.hand.findIndex(c=>c.uid===card?.uid):current===battle?battle.hand.indexOf(card):-1;if(index<0)return false;selected=index}try{return /^(?:FrontierScreen\.routeClick|FrontierExpedition\.enterNode|FrontierLootGrid\.(?:click|collect)|FrontierContainers\.(?:openBase|openCarried|reveal|take|takeAll))\(/.test(code)?batchRender(()=>handler.call(el,event)):handler.call(el,event)}finally{restore?.()}}).then(()=>{restore?.()});
   },true);
   if(typeof window.addEventListener==='function')window.addEventListener('pagehide',()=>{if(busy)document.body.classList.add('save-busy')});
   return {perform,persist,view,paintSelection,purchaseScroll,get active(){return active},get busy(){return busy}};
