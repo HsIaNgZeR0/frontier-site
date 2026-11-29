@@ -59,30 +59,38 @@ window.FrontierCharSpine=(()=>{
  const noSpine={char_1012_skadi2:'char_1012_skadi2',char_107_liskam:'char_107_liskam'};
  const artOf=(op,form)=>{const ch=noSpine[op]||key(op,form);return ch?['assets/operators/'+ch+'-full.png','assets/'+ch+'.png']:null};
  let cutinStyle=false;
+ /* 斜切框＋不規則爆裂鋸齒（靠畫面中央的內緣）。inset 往內縮，用來疊白邊／內框。 */
+ function burst(fromLeft,inset){const d=[0,13,5,17,3,11,0,15,6,12,0],n=d.length-1,sl=10,top=inset*1.6,bot=100-inset*1.6,pts=[[0,top]];
+  for(let i=0;i<=n;i++){const t=i/n;pts.push([100-sl*t-inset*1.4-d[i]*(1-inset/12),top+(bot-top)*t])}
+  pts.push([0,bot]);return 'polygon('+pts.map(([x,y])=>(fromLeft?x:100-x).toFixed(1)+'% '+y.toFixed(1)+'%').join(',')+')'}
  function cutin(op,form,rect,o={}){
   const art=artOf(op,form);if(!art||reduced())return Promise.resolve(0);
   if(!cutinStyle){cutinStyle=true;const s=document.createElement('style');s.textContent=`
-.csp-cutin{position:fixed;z-index:97;width:min(64vw,320px);height:170px;pointer-events:none;filter:drop-shadow(0 0 0 #000) drop-shadow(4px 4px 0 #000);will-change:transform,opacity}
-.csp-cutin>div{position:absolute;inset:0;overflow:hidden;background:var(--cc);clip-path:var(--clip)}
-.csp-cutin>div::before{content:'';position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at var(--fx) 50%,rgba(255,255,255,.55) 0 2deg,transparent 2deg 9deg);animation:cspSpin .6s linear}
-.csp-cutin>div::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(0,0,0,.35) 1.2px,transparent 1.6px) 0 0/7px 7px;mix-blend-mode:multiply}
-.csp-cutin img{position:absolute;z-index:1;height:260%;top:-18%;left:50%;transform:translateX(-50%);object-fit:contain;filter:drop-shadow(0 0 6px rgba(0,0,0,.6))}
-.csp-cutin .edge{position:absolute;inset:0;z-index:2;clip-path:var(--clip);box-shadow:inset 0 0 0 4px #fff}
-.csp-cutin b{position:absolute;z-index:3;bottom:8px;font:900 italic 26px system-ui;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke fill;letter-spacing:2px}
-@keyframes cspSpin{to{transform:rotate(12deg)}}`;document.head.append(s)}
+.csp-cutin{position:fixed;z-index:97;width:min(66vw,330px);height:176px;pointer-events:none;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(5px 6px 0 rgba(0,0,0,.5));will-change:transform,opacity}
+.csp-cutin>*{position:absolute;inset:0}
+.csp-cutin .acc{background:var(--cc);clip-path:var(--c0)}
+.csp-cutin .rim{background:#fff;clip-path:var(--c0)}
+.csp-cutin .box{overflow:hidden;clip-path:var(--c1);background:linear-gradient(var(--ang),var(--cd) 0%,var(--cc) 70%,#fff 120%)}
+.csp-cutin .box::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(255,255,255,.2) 9px 10px,transparent 10px 23px,rgba(255,255,255,.1) 23px 25px);animation:cspLines .5s linear infinite}
+.csp-cutin .box::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.28) 1.1px,transparent 1.5px) 0 0/6px 6px;-webkit-mask:linear-gradient(var(--ang),transparent 35%,#000);mask:linear-gradient(var(--ang),transparent 35%,#000)}
+.csp-cutin .band{position:absolute;z-index:1;top:-20%;bottom:-20%;width:26%;background:var(--cc);opacity:.5;left:var(--bx)}
+.csp-cutin img{position:absolute;z-index:2;height:250%;top:-14%;left:var(--ix);transform:translateX(-50%);filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px var(--cc))}
+@keyframes cspLines{to{background-position:0 25px}}`;document.head.append(s)}
   const W=innerWidth,fromLeft=(rect.left+rect.width/2)>W*.5,el=document.createElement('div');el.className='csp-cutin';el.setAttribute('aria-hidden','true');
   const pf=window.FrontierBattleFX?.profile?.({operator:op,form})||{},c=pf.c||'#ff4a5a';
-  /* 內緣鋸齒：靠畫面中央那一側做成尖刺 */
-  const teeth=[];for(let i=0;i<=8;i++){const yy=i*12.5,xx=i%2?86:100;teeth.push(fromLeft?`${xx}% ${yy}%`:`${100-xx}% ${yy}%`)}
-  const clip=fromLeft?`polygon(0 0,${teeth.join(',')},0 100%)`:`polygon(100% 0,${teeth.join(',')},100% 100%)`;
-  el.style.cssText+=`;--cc:${c};--clip:${clip};--fx:${fromLeft?'90%':'10%'};top:${Math.max(8,Math.min(innerHeight-180,rect.top+rect.height/2-85))}px;${fromLeft?'left:0':'right:0'}`;
-  const box=document.createElement('div'),img=document.createElement('img'),edge=document.createElement('i'),tag=document.createElement('b');edge.className='edge';
-  img.src=art[0];img.onerror=()=>{img.onerror=null;img.src=art[1]};img.alt='';tag.textContent=o.kind==='skill'?'SKILL!':'追擊！';tag.style[fromLeft?'right':'left']='16%';
-  box.append(img);el.append(box,edge,tag);document.body.append(el);
-  const dir=fromLeft?-1:1;
-  el.animate([{transform:`translateX(${dir*110}%) skewX(${dir*-8}deg)`,opacity:.6},{transform:`translateX(${dir*-4}%) skewX(0)`,opacity:1,offset:.22},{transform:'translateX(0)',offset:.3},{transform:'translate(-3px,2px)',offset:.36},{transform:'translate(3px,-2px)',offset:.42},{transform:'translateX(0)',offset:.48},{transform:'translateX(0)',opacity:1,offset:.8},{transform:`translateX(${dir*40}%)`,opacity:0}],{duration:780,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'}).onfinish=()=>el.remove();
-  img.animate([{transform:'translateX(-50%) scale(1.25)'},{transform:'translateX(-50%) scale(1.08)',offset:.3},{transform:'translateX(-50%) scale(1.02)'}],{duration:780,easing:'ease-out'});
-  lastPos={x:fromLeft?Math.min(W*.6,320):W-Math.min(W*.6,320),y:rect.top+rect.height/2,t:performance.now()};
+  const dark='#'+(c.replace('#','').match(/../g)||['44','11','11']).map(h=>Math.round(parseInt(h,16)*.35).toString(16).padStart(2,'0')).join('');
+  el.style.cssText=`--cc:${c};--cd:${dark};--c0:${burst(fromLeft,0)};--c1:${burst(fromLeft,3)};--ang:${fromLeft?'90deg':'270deg'};--bx:${fromLeft?'52%':'22%'};--ix:${fromLeft?'40%':'60%'};top:${Math.max(8,Math.min(innerHeight-186,rect.top+rect.height/2-88))}px;${fromLeft?'left:0':'right:0'}`;
+  const mk=(t,cl)=>{const n=document.createElement(t);if(cl)n.className=cl;return n};
+  const acc=mk('i','acc'),rim=mk('i','rim'),box=mk('div','box'),band=mk('i','band'),img=mk('img');
+  img.src=art[0];img.onerror=()=>{img.onerror=null;img.src=art[1]};img.alt='';
+  box.append(band,img);el.append(acc,rim,box);document.body.append(el);
+  const dir=fromLeft?-1:1,sh=fromLeft?8:-8;
+  el.animate([{transform:`translateX(${dir*115}%) skewX(${dir*-10}deg)`,opacity:.7,easing:'cubic-bezier(.2,.9,.3,1)'},{transform:`translateX(${dir*-5}%) skewX(${dir*2}deg)`,opacity:1,offset:.2},{transform:'translateX(0)',offset:.28},{transform:'translate(-3px,2px)',offset:.34},{transform:'translate(3px,-2px)',offset:.4},{transform:'translateX(0)',offset:.46},{transform:'translateX(0)',opacity:1,offset:.8,easing:'ease-in'},{transform:`translateX(${dir*45}%) skewX(${dir*-6}deg)`,opacity:0}],{duration:800,fill:'forwards'}).onfinish=()=>el.remove();
+  /* 色邊在撞擊後錯位露出，做出疊色的漫畫感 */
+  acc.animate([{transform:'translate(0,0)'},{transform:`translate(${sh}px,8px)`,offset:.3},{transform:`translate(${sh}px,8px)`}],{duration:800,easing:'ease-out',fill:'forwards'});
+  img.animate([{transform:'translateX(-50%) scale(1.22)'},{transform:'translateX(-50%) scale(1.06)',offset:.3},{transform:'translateX(-50%) scale(1.02)'}],{duration:800,easing:'ease-out'});
+  band.animate([{transform:`skewX(-14deg) translateX(${dir*-160}%)`},{transform:'skewX(-14deg) translateX(0)',offset:.35},{transform:'skewX(-14deg) translateX(0)'}],{duration:800,easing:'ease-out',fill:'forwards'});
+  lastPos={x:fromLeft?Math.min(W*.62,330):W-Math.min(W*.62,330),y:rect.top+rect.height/2,t:performance.now()};
   return Promise.resolve(200)}
  /* 最近一次出手位置（1.5 秒內有效），讓彈道從幹員身上射出 */
  const origin=()=>lastPos&&performance.now()-lastPos.t<1500?lastPos:null;
