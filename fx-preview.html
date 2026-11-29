@@ -35,9 +35,9 @@ h2{font-size:13px;color:#9fb0ba;margin:6px 16px 0;letter-spacing:.1em}
 <div id="list"></div>
 <script src="data/operator-v31-reference.js"></script>
 <script src="data/operators163-specs.js"></script>
-<script src="battle-fx175.js?v=188"></script>
-<script src="char-spine-index.js?v=188"></script>
-<script src="char-spine175.js?v=188"></script>
+<script src="battle-fx175.js?v=191"></script>
+<script src="char-spine-index.js?v=191"></script>
+<script src="char-spine175.js?v=191"></script>
 <script>
 const FX=FrontierBattleFX,P=FX.profiles;
 const names={amiya:'阿米婭','amiya:caster':'阿米婭（術師）','amiya:guard':'阿米婭（近衛）','amiya:medic':'阿米婭（醫療）',hibiscus:'芙蓉',texas_the_omertosa:'緘默德克薩斯',char_377_gdglow:'澄閃'};
@@ -85,12 +85,6 @@ fetch('enemy-tactics.js').then(r=>r.text()).then(t=>{const m=t.slice(t.indexOf('
   b.onclick=()=>{const foe=foes[0],r=ally.getBoundingClientRect(),en={species:sp,name:nm[sp]};document.getElementById('now').textContent=(nm[sp]||sp)+'｜'+skill;
    if(mode==='sig'){FX.bossPhase(foe,en);return}
    FX.bossTelegraph(foe,[ally],th,900);setTimeout(()=>{FX.bossImpact(th,foe,[ally],en);const f=foe.getBoundingClientRect();FX.enemyPreview({...en},r.left+r.width/2,r.top+r.height/2,r,{x:f.left+f.width/2,y:f.top+f.height*.55},true)},900)};bgrid.append(b)}});
-/* 地區首領（本作自創，依各地區機制設計；選「技能」模式＝機制爆發） */
-const rh=document.createElement('h2');rh.textContent='地區首領（自創，依地區機制設計；選「技能」模式＝機制爆發）';list.append(rh);
-const rgrid=document.createElement('div');rgrid.className='grid';list.append(rgrid);
-const regNames=[['frontier75_chernobog_fourth','零號熔爐守門人','壓力爆燃','#ff6a1c'],['frontier75_lungmen_fourth','外環封鎖總指揮','警報齊射','#ff2030'],['frontier75_siesta_fourth','火山共鳴體','熱量共鳴','#ff4a1c'],['frontier75_sargon_fourth','流沙鑄像','三層沙盾','#d8b06a'],['frontier75_kazimierz_fourth','黃金裁判席','裁決輪替','#ffd25a'],['frontier75_kjerag_fourth','雪線霰砲總隊長','霰砲','#e8eef5'],['frontier75_siracusa_fourth','終宴的清算人','血債追索','#a00818'],['frontier75_columbia_fourth','試作型統合中樞','三回路','#3fe8ff'],['frontier75_victoria_fourth','移動要塞・最後防線','裝填開砲','#ff8a3a'],['frontier75_iberia_fourth','潮汐合唱體','漲退潮','#2ac8c0'],['frontier75_sami_fourth','無垠迴盪克雷松','迴盪窗口','#a87aff'],['frontier75_kazdel_fourth','杜卡雷「君主之紅」','誓約輪替','#e0102a'],['frontier75_yan_fourth','歲','金焰墨痕','#ffb03a'],['frontier_planetary_fragment','行星碎屑・星環','星環落雷','#9ab8ff']];
-for(const [k,n,lab,c] of regNames){const b=document.createElement('button');b.style.setProperty('--c',c);b.innerHTML='<span></span><small></small>';b.firstChild.textContent=n;b.lastChild.textContent=lab;
- b.onclick=()=>{document.getElementById('now').textContent=n+'｜'+lab+(mode==='sig'?'（機制爆發）':'');FX.regional(k,foes[0],[ally.getBoundingClientRect()],mode==='sig')};rgrid.append(b)}
 document.getElementById('enemy').onclick=()=>document.getElementById('enemy-list').scrollIntoView({behavior:'smooth'});
 </script>
 </body></html>
