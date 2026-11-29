@@ -6,7 +6,7 @@ globalThis.FrontierEquipmentExplore139=(()=>{
  function entries(s,on){return sources(s).flatMap(src=>(rules[src.id]||[]).flatMap((rule,index)=>rule.on===on?[{src,r:rule,index}]:[]))}
  const flags=s=>s.run.equipment139.flags;
  function key(s,x){return x.src.uid+':'+x.index+':'+(x.r.period==='battle'?(s.run.battle?.operatorBattleId||'field:'+s.run.depth):'run')}
- function available(s,x,ctx={}){return(!(x.r.period==='battle'&&!s.run.battle))&&(!x.r.max||(flags(s)[key(s,x)]?.count||0)<x.r.max)&&(!x.r.device||x.r.device.includes(ctx.device))&&(!x.r.tiers||x.r.tiers.includes(ctx.tier))}
+ function available(s,x,ctx={}){return(!(x.r.period==='battle'&&!s.run.battle))&&(!x.r.max||(flags(s)[key(s,x)]?.count||0)<x.r.max)&&(!x.r.device||x.r.device.includes(ctx.device))&&(!x.r.tiers||x.r.on==='containerLoot'||x.r.tiers.includes(ctx.tier))}
  function use(s,x){const k=key(s,x);flags(s)[k]={count:(flags(s)[k]?.count||0)+1}}
  function chance(s,base,device){if(!s.run?.equipment139)return base;let bonus=0;for(const x of entries(s,'captureChance'))if(available(s,x,{device}))bonus+=x.r.value;const next=flags(s).nextCapture139;if(next)bonus+=next.amount;return Math.max(.02,Math.min(.95,base+bonus))}
  function freeDevice(s,device){for(const x of entries(s,'captureSpend'))if(available(s,x,{device})){use(s,x);return true}return false}

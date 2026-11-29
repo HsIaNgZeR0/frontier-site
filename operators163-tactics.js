@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const X=FrontierOperators163,Q=X.state,L=X.lv,A=X.alive,ELY='char_401_elysm',SHA='char_254_vodfox';
- function reveal(s,a,t,until){t.revealed163={owner:a.uid,until};if(t.stealth===true&&!t.invulnerable&&!t.phaseLocked){t.targetable=true;t.revealedStealth163=true}}
+ function reveal(s,a,t,until){t.revealed163={owner:a.uid,until:Math.max(until,t.revealed163?.until??until)};if(t.stealth===true&&!t.invulnerable&&!t.phaseLocked){t.revealedStealth163=t.targetable===false||!!t.revealedStealth163;t.targetable=true}}
  function points(t,n){for(let i=0;i<n;i++)X.breakOne(t)}
  X.register(ELY,{
   otherCost(s,a,other,d){const q=Q(a);if(other.profession!=='狙擊'||d.cost<2||FrontierTacticsData.cards[d.id]?.kind!=='attack')return 0;if(L(a)>=1&&(q.discountUses||0)<[0,1,2][L(a)]&&q.discountTurn!==s.turn||q.extraDiscount===s.turn&&q.extraDiscountUsed!==s.turn)return-1;return 0},
@@ -11,6 +11,7 @@
   startPlayerTurn(s,a){const q=Q(a);if(q.ap?.turn===s.turn){s.energy=Math.min(10,s.energy+q.ap.amount);delete q.ap}},
   validate(s,a,d,p){if(p.attack&&Q(a).listenUntil>=s.turn)throw Error('聆聽期間不能攻擊')}
  });
+ const endReveal163=X.endEnemyPhase;X.endEnemyPhase=(s,ad)=>{s=endReveal163(s,ad);for(const e of s.enemies){if(e.monSuppress163?.until<=s.turn){if(e.monSuppress163.amount==null&&e.nextSingleDamageReduction<=(e.boss?.15:.25))delete e.nextSingleDamageReduction;delete e.monSuppress163}}for(const e of s.enemies)if(e.revealed163?.until<=s.turn){if(e.revealedStealth163&&e.stealth===true)e.targetable=false;delete e.revealed163;delete e.revealedStealth163}return s};
  X.afterAnyIncoming=(s,t,e,c,r,ad)=>{const m=e.shaNeedle163;if(m?.turn===s.turn&&c.special!==true){delete e.shaNeedle163;const a=s.team.find(a=>a.uid===m.owner);if(A(a)&&A(e))X.hit(s,a,e,m.atk*.65,'arts',ad,{operator163:'sha-needle'})}};
  X.enemyRaw=(s,e,raw)=>{const m=e.supportAtk163;if(m?.until>=s.turn&&!m.used&&!e.fixedDamage&&!e.action?.fixedDamage){m.used=true;return raw*(1-m.percent)}return raw};
  X.vulnerability=(s,a,t,type)=>{if(type==='true'||t.hp/t.max>=.4)return 0;return Math.max(0,...X.allies(s).filter(a=>a.operator===SHA).map(a=>[.08,.12,.16][L(a)]+(Q(a).extraFragile||0)))};

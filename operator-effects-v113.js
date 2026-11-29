@@ -37,7 +37,7 @@ globalThis.FrontierOperatorEffectsV113=(()=>{
    if(!a||!Number.isSafeInteger(cost)||!Number.isSafeInteger(s.energy)||s.energy<cost)throw Error('Card owner or action points unavailable');
    if(program.attack&&a.attackLockedUntilEnemyPhase>=s.turn)throw Error('Actor is sustaining a non-attacking support skill');
    if(a.exhaustedTurn===s.turn||a.stunnedTurn===s.turn||a.cardsLockedTurn===s.turn||a.attackLockedTurn===s.turn&&program.attack)throw Error('Actor is unable to play this card this turn');
-   const enemies=s.enemies.filter(x=>alive(x)&&x.targetable!==false&&(!x.sleep163||program.allowSleep)),allies=s.team.filter(alive);
+   const enemies=s.enemies.filter(x=>alive(x)&&(x.targetable!==false||program.allowStealth&&x.stealth===true&&!x.invulnerable&&!x.phaseLocked)&&(!x.sleep163||program.allowSleep)),allies=s.team.filter(alive);
    const target=program.target==='self'?a:program.target==='enemies'?(enemies.find(e=>e.uid===command.target)||enemies[0]):program.target==='highestDefEnemy'?enemies.find(e=>e.uid===command.target)||enemies.reduce((best,e)=>!best||(e.def||0)>(best.def||0)?e:best,null):program.target==='lowestDefEnemy'?enemies.find(e=>e.uid===command.target)||enemies.reduce((best,e)=>!best||(e.def||0)<(best.def||0)?e:best,null):(program.target==='enemy'?enemies:allies).find(x=>x.uid===command.target);
    if(!target||program.target==='otherAlly'&&target===a)throw Error('Illegal card target');
    if(a.cardLocks?.[def.id]===s.turn)throw Error('Card name is locked this turn');globalThis.FrontierOperators163?.validate(s,a,def,program,command,target);

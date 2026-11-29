@@ -14,7 +14,7 @@ window.FrontierOperators163=(()=>{
  function emit(s,type,fields={}){s.events??=[];s.events.push({type,sourceKind:'operator163',turn:s.turn,...fields})}
  function highest(xs){return xs.slice().sort((a,b)=>b.hp-a.hp||String(a.uid).localeCompare(String(b.uid)))[0]}
  function lowest(xs){return xs.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max||String(a.uid).localeCompare(String(b.uid)))[0]}
- function hit(s,a,t,raw,type='physical',ad,meta={}){if(!alive(a)||!alive(t)||t.targetable===false||t.sleep163&&!meta.allowSleep)return null;return ad.damage(s,a,t,raw,type,{sourceKind:'delayed',chargeEligible:false,...meta})}
+ function hit(s,a,t,raw,type='physical',ad,meta={}){if(!alive(a)||!alive(t)||t.targetable===false||t.sleep163&&!meta.allowSleep)return null;const adapter=s.operatorVersion===113&&globalThis.FrontierOperatorGameV113?.adapters?FrontierOperatorGameV113.adapters(!!s.operatorMetricsPreview):ad;return adapter.damage(s,a,t,raw,type,{sourceKind:'delayed',chargeEligible:false,...meta})}
  function heal(s,a,t,amount,ad,meta={}){if(!alive(t))return 0;return ad.heal(s,a,t,Math.floor(amount),{sourceKind:'talent',direct:false,...meta})}
  function breakOne(t){if(t.action?.breakable&&t.action?.breakWindow){t.action.breakProgress=Math.min(t.action.breakRequired,(t.action.breakProgress||0)+1);if(t.action.breakProgress>=t.action.breakRequired)t.breakWeakness=.15;return true}return false}
  function control(s,a,t){if(!alive(t))return;if(breakOne(t))return;if(!t.boss&&!t.elite&&!t.immuneStun){t.skipNextOrdinaryAction=true;t.statuses??=[];t.statuses.push({id:'stun',stacks:1,source:a.uid,expiresEnemyPhase:s.turn})}}
