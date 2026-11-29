@@ -190,8 +190,10 @@ window.FrontierBattleFX=(()=>{
     else if(bossy&&card)glowPulse(card,theme.c);
     if(card?.animate&&!special)card.animate([{transform:'none'},{transform:'translateY(-6px) scale(1.04)',offset:.35},{transform:'translateY(14px) scale(1.06)',offset:.6},{transform:'none'}],{duration:lead+220,easing:'ease-out'});
     setTimeout(()=>{if(!ensure())return;let total=0;const st=bossy?{...enemyStyle(enemy),...theme.style}:enemyStyle(enemy),cr=card?.getBoundingClientRect(),from=cr?{x:cr.left+cr.width/2,y:cr.top+cr.height*.55}:{x:innerWidth/2,y:innerHeight*.2};
-     if(special)bossImpact(theme,card,g.list.map(e=>rowOf(e.target)).filter(Boolean),enemy);
-     const obs=special&&!!observed[enemy?.species]&&!keepHit.has(enemy?.species),travel=obs?0:(st.travel||0);
+     const regFx=bossy&&regionalFx[enemy?.species];
+     if(regFx){try{regFx(card,g.list.map(e=>rowOf(e.target)).filter(Boolean).map(n=>n.getBoundingClientRect()),special)}catch(e){console.warn('regional fx',e)}if(special){hitstop(80);vignette(theme.c,{alpha:.3})}}
+     else if(special)bossImpact(theme,card,g.list.map(e=>rowOf(e.target)).filter(Boolean),enemy);
+     const obs=!!regFx||(special&&!!observed[enemy?.species]&&!keepHit.has(enemy?.species)),travel=obs?0:(st.travel||0);
      g.list.forEach((e,i)=>{const node=rowOf(e.target);if(!node)return;const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.5;
       if(travel)launch(st,from,x+R(-10,10),y,i*.05);
       setTimeout(()=>{const dmg=(e.hpLoss||0),abs=(e.absorbed||0);const heavy=dmg>=(maxHp.get(e.target)||1)*.25||!!enemy?.boss;
@@ -349,6 +351,47 @@ window.FrontierBattleFX=(()=>{
  function lightCone(x0,y0,x1,y1,w,dl){add({life:.55,delay:dl,draw(p,k){const a=k<.2?k/.2:1-(k-.2)/.8,ang=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0)+w;cx.translate(x0,y0);cx.rotate(ang);const g=cx.createLinearGradient(0,0,L,0);g.addColorStop(0,rgba('#fff2c8',.55*a));g.addColorStop(1,rgba('#ff9a3a',.1*a));cx.fillStyle=g;cx.beginPath();cx.moveTo(0,-6);cx.lineTo(L,-w);cx.lineTo(L,w);cx.lineTo(0,6);cx.closePath();cx.fill();
   cx.strokeStyle=rgba('#fff6dc',.7*a);cx.lineWidth=1.5;for(let s=0;s<4;s++){const o=((k*2+s/4)%1)*L;cx.beginPath();cx.moveTo(o,-w*o/L*.8);cx.lineTo(o+18,w*o/L*.5);cx.stroke()}}})}
  function bloodSpike(x,y,h,dl){for(let s=0;s<3;s++){const ox=(s-1)*10,hh=h*(s===1?1:.65),lean=(s-1)*.18;add({life:.9,delay:dl+s*.03,blend:'source-over',draw(p,k){const g=k<.15?k/.15:1,a=k>.7?(1-k)/.3:1;cx.translate(x+ox,y);cx.rotate(lean);cx.fillStyle=rgba('#b80c22',a);cx.beginPath();cx.moveTo(-6,0);cx.lineTo(0,-hh*g);cx.lineTo(6,0);cx.closePath();cx.fill();cx.fillStyle=rgba('#ff5a6a',a*.8);cx.beginPath();cx.moveTo(-1,0);cx.lineTo(0,-hh*g);cx.lineTo(3,0);cx.closePath();cx.fill()}})}}
+ /* ── 地區首領（本作自創，原作無對應，無影片可對照）：依各地區機制設計，標註為自創 ──
+    參數：card 首領卡、rects 目標列、big＝特殊行動（機制爆發） */
+ const centerOf=n=>{const r=n.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r}};
+ const regionalFx={
+  /* 切爾諾伯格・零號熔爐守門人：壓力累積→爆燃。錘擊震地＋熔融火星；爆燃時蒸汽噴口與大爆炸 */
+  frontier75_chernobog_fourth(card,rects,big){rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2;ring(x,y+r.height*.3,r.width*.35,'#ff7a2a',{flat:true,width:8,delay:i*.05,life:.4});motif('ember',x,y,'#ff6a1c',big?18:10,i*.05);motif('rock',x,y+8,'#6a4a3a',8,i*.05)});
+   if(big&&card){const c=centerOf(card);for(let i=0;i<5;i++){const sx=c.x+R(-c.r.width*.4,c.r.width*.4);add({life:.8,delay:i*.05,blend:'source-over',draw(p,k){cx.fillStyle=rgba('#e8e8e8',(1-k)*.55);cx.beginPath();cx.ellipse(sx,c.y-k*90,6+k*14,14+k*30,0,0,Math.PI*2);cx.fill()}})}finisher('rain',innerWidth/2,innerHeight*.5,'#ff5a1c','#ffd27a',140);shake(1.6)}return true},
+  /* 龍門・外環封鎖總指揮：警報→加倍齊射。紅色雷射瞄準線鎖定每名目標，再連發彈道 */
+  frontier75_lungmen_fourth(card,rects,big){const c=card?centerOf(card):{x:innerWidth/2,y:innerHeight*.2};rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2;add({life:.35,delay:i*.04,draw(p,k){cx.strokeStyle=rgba('#ff2030',.8*(1-k*.5));cx.lineWidth=1.2;cx.setLineDash([6,4]);cx.beginPath();cx.moveTo(c.x,c.y);cx.lineTo(x,y);cx.stroke();cx.setLineDash([]);cx.strokeStyle=rgba('#ff2030',1-k);cx.beginPath();cx.arc(x,y,14-k*6,0,Math.PI*2);cx.stroke()}});
+    for(let s=0;s<(big?6:3);s++)streak(c.x,c.y,x+R(-8,8),y+R(-6,6),'#ffd86a',{delay:.3+i*.04+s*.05,width:2,life:.08});spark(x,y,'#ffd86a',{delay:.4+i*.04})});if(big)vignette('#ff2030',{alpha:.25});return true},
+  /* 汐斯塔・火山共鳴體：熱量→過載。由本體擴散的橙紅共鳴波，岩漿滴落在目標上 */
+  frontier75_siesta_fourth(card,rects,big){const c=card?centerOf(card):{x:innerWidth/2,y:innerHeight*.2};for(let i=0;i<(big?4:2);i++)ring(c.x,c.y,Math.max(innerWidth,innerHeight)*.5,i%2?'#ffb03a':'#ff4a1c',{delay:i*.12,width:5,life:.7});
+   rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2;for(let d=0;d<3;d++)orb(x+R(-20,20),y-160,x+R(-12,12),y,'#ff5a1c',{delay:.15+i*.05+d*.06,size:6,life:.22});motif('ember',x,y,'#ff7a2a',10,.38+i*.05)});return true},
+  /* 薩爾貢・流沙鑄像：三層沙盾。本體外圍旋轉沙環，目標腳下沙柱竄起 */
+  frontier75_sargon_fourth(card,rects,big){if(card){const c=centerOf(card);for(let l=0;l<3;l++)add({life:1,delay:l*.05,blend:'source-over',draw(p,k){const a=(k<.15?k/.15:1-(k-.15)/.85)*.6;cx.strokeStyle=rgba('#d8b06a',a);cx.lineWidth=3;cx.beginPath();cx.ellipse(c.x,c.y,c.r.width*(.45+l*.12),c.r.height*(.2+l*.05),0,k*6+l,k*6+l+4.2);cx.stroke()}})}
+   rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height*.9;add({life:.7,delay:.12+i*.05,blend:'source-over',draw(p,k){const h=r.height*1.3*(k<.25?k/.25:1),a=k>.6?(1-k)/.4:1;const g=cx.createLinearGradient(0,y,0,y-h);g.addColorStop(0,rgba('#b8894a',.85*a));g.addColorStop(1,rgba('#f0d8a0',0));cx.fillStyle=g;cx.fillRect(x-14,y-h,28,h)}});motif('rock',x,y,'#c8a060',8,.15+i*.05)});return true},
+  /* 卡西米爾・黃金裁判席：裁決物理／法術輪替。金色光柱降下，腳下裁決紋章（物理金、法術藍金） */
+  frontier75_kazimierz_fourth(card,rects,big){rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2;finisher('pillar',x,y,'#ffd25a','#ffffff',Math.min(110,r.width*.5));
+    add({life:.8,delay:i*.05,draw(p,k){const a=1-k;cx.translate(x,y+r.height*.3);cx.scale(1,.35);cx.rotate(k*2);cx.strokeStyle=rgba(big?'#8ac8ff':'#ffd25a',a);cx.lineWidth=3;cx.beginPath();cx.arc(0,0,38,0,Math.PI*2);cx.stroke();for(let s=0;s<8;s++){cx.rotate(Math.PI/4);cx.beginPath();cx.moveTo(26,0);cx.lineTo(38,0);cx.stroke()}}})});return true},
+  /* 謝拉格・雪線霰砲總隊長：暖爐熄滅強化。由本體噴出扇形霰彈群，命中處碎雪 */
+  frontier75_kjerag_fourth(card,rects,big){const c=card?centerOf(card):{x:innerWidth/2,y:innerHeight*.2};rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2;for(let s=0;s<(big?12:7);s++)streak(c.x,c.y,x+R(-30,30),y+R(-16,16),'#e8eef5',{delay:i*.03+s*.012,width:1.6,life:.1});for(let n=0;n<10;n++)shard(x,y,n%2?'#ffffff':'#bfe6ff',{delay:.12+i*.03})});return true},
+  /* 叙拉古・終宴的清算人：血債追索。從本體牽出暗紅帳目鎖鏈到目標，再落下暗紅斬擊 */
+  frontier75_siracusa_fourth(card,rects,big){const c=card?centerOf(card):{x:innerWidth/2,y:innerHeight*.2};rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2;add({life:.6,delay:i*.04,draw(p,k){const t=Math.min(1,k*3),a=k>.6?(1-k)/.4:1;cx.strokeStyle=rgba('#8a0a1e',a);cx.lineWidth=2;const n=10;for(let s=0;s<n*t;s++){const u=s/n,px=c.x+(x-c.x)*u,py=c.y+(y-c.y)*u+Math.sin(u*8)*4;cx.beginPath();cx.ellipse(px,py,5,3,Math.atan2(y-c.y,x-c.x),0,Math.PI*2);cx.stroke()}}});slash(x,y,Math.min(160,r.width*.6),Math.PI*.8,'#a00818',{delay:.3+i*.04,width:big?18:13})});return true},
+  /* 哥倫比亞・試作型統合中樞：三回路輪替。青色電路線由本體導向目標，末端雷射爆點 */
+  frontier75_columbia_fourth(card,rects,big){const c=card?centerOf(card):{x:innerWidth/2,y:innerHeight*.2};rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2,mx=c.x,my=y;add({life:.5,delay:i*.04,draw(p,k){const t=Math.min(1,k*2.5),a=k>.6?(1-k)/.4:1;cx.strokeStyle=rgba('#3fe8ff',a);cx.lineWidth=2;cx.beginPath();cx.moveTo(c.x,c.y);const L1=Math.abs(my-c.y),L2=Math.abs(x-mx),tot=L1+L2,d=tot*t;if(d<=L1)cx.lineTo(c.x,c.y+(my-c.y)*d/L1);else{cx.lineTo(mx,my);cx.lineTo(mx+(x-mx)*(d-L1)/L2,my)}cx.stroke()}});beam2({x:c.x,y:c.y},x,y,'#3fe8ff',.2+i*.04);flash(x,y,50,'#3fe8ff',{delay:.25+i*.04})});return true},
+  /* 維多利亞・移動要塞：裝填→瞄準→開砲波及全隊。拋物線砲彈落在每名目標，大爆炸與煙 */
+  frontier75_victoria_fourth(card,rects,big){const c=card?centerOf(card):{x:innerWidth/2,y:innerHeight*.2};rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2;launch({kind:'artillery',c:'#ff8a3a',travel:.32},{x:c.x,y:c.y},x,y,i*.06);
+    setTimeout(()=>{flash(x,y,90,'#ff8a3a',{life:.3});ring(x,y,r.width*.5,'#ffb060',{width:9,life:.45});for(let n=0;n<8;n++)smoke(x,y,'#3a2a24',{delay:.03})},(.32+i*.06)*1000)});if(big)setTimeout(()=>shake(1.8),350);return true},
+  /* 伊比利亞・潮汐合唱體：漲退潮。青色潮浪橫掃全隊，海嗣氣泡 */
+  frontier75_iberia_fourth(card,rects,big){const W=innerWidth,y0=rects.length?rects.reduce((s,r)=>s+r.top+r.height/2,0)/rects.length:innerHeight*.6;finisher('wave',W/2,y0,'#2ac8c0','#0b4a5a',120);rects.forEach((r,i)=>motif('bubble',r.left+r.width/2,r.top+r.height/2,'#5ae0d8',10,.1+i*.05));return true},
+  /* 薩米・無垠迴盪克雷松：迴盪窗口。紫色回音環由本體擴散，紫晶碎片 */
+  frontier75_sami_fourth(card,rects,big){const c=card?centerOf(card):{x:innerWidth/2,y:innerHeight*.2};for(let i=0;i<3;i++)ring(c.x,c.y,Math.max(innerWidth,innerHeight)*.45,'#a87aff',{delay:i*.15,width:3,life:.8});rects.forEach((r,i)=>{for(let n=0;n<10;n++)shard(r.left+r.width/2,r.top+r.height/2,n%2?'#c8a8ff':'#7a4adf',{delay:.2+i*.05})});return true},
+  /* 卡茲戴爾・杜卡雷「君主之紅」：誓約輪替。腳下深紅法陣，紅黑火焰從法陣竄起 */
+  frontier75_kazdel_fourth(card,rects,big){rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height*.8;add({life:.9,delay:i*.05,draw(p,k){const a=k<.2?k/.2:1-(k-.2)/.8;cx.translate(x,y);cx.scale(1,.35);cx.rotate(-k*2);cx.strokeStyle=rgba('#e0102a',a);cx.lineWidth=2.5;cx.beginPath();cx.arc(0,0,44,0,Math.PI*2);cx.stroke();cx.beginPath();for(let s=0;s<=5;s++){const t=s*Math.PI*4/5;cx[s?'lineTo':'moveTo'](Math.cos(t)*44,Math.sin(t)*44)}cx.stroke()}});
+    for(let n=0;n<14;n++)spark(x+R(-30,30),y,n%2?'#e0102a':'#2a0a10',{angle:-Math.PI/2+R(-.3,.3),speed:R(120,300),gravity:-140,life:R(.5,.8),width:3,delay:.15+i*.05})});if(big)vignette('#5a0010',{alpha:.35});return true},
+  /* 炎・歲：沿用影片中歲・爪的橙金火焰羽流，並在目標上落下金色墨痕 */
+  frontier75_yan_fourth(card,rects,big){suiPlume(card);rects.forEach((r,i)=>slash(r.left+r.width/2,r.top+r.height/2,Math.min(180,r.width*.7),Math.PI*.9,'#ffb03a',{delay:.25+i*.05,width:16,curve:.18}));return true},
+  /* 行星碎屑・星環 */
+  frontier_planetary_fragment(card,rects,big){if(card){const c=centerOf(card);for(let i=0;i<3;i++)metalOrb(c.x,c.y,c.r.width*.5,i*2.1,1.2)}rects.forEach((r,i)=>finisher('storm',r.left+r.width/2,r.top+r.height/2,'#9ab8ff','#fff',90));return true}
+ };
+ regionalFx.frontier75_sami_third=regionalFx.frontier75_sami_fourth;
  function suiPlume(card){if(!card)return true;const r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.6;
   for(let i=0;i<9;i++){const ox=R(-r.width*.35,r.width*.35),h=R(.8,1.4)*r.height,sw=R(-1,1);add({life:R(1,1.5),delay:i*.06,blend:'source-over',draw(p,k){const a=(k<.2?k/.2:1-(k-.2)/.8)*.8,top=y-h*Math.min(1,k*1.6);const g=cx.createLinearGradient(0,y,0,top);g.addColorStop(0,rgba('#ff8a2a',a));g.addColorStop(.6,rgba('#ffc860',a*.8));g.addColorStop(1,rgba('#fff0c0',0));cx.fillStyle=g;cx.beginPath();cx.moveTo(x+ox-7,y);cx.quadraticCurveTo(x+ox+sw*30,y-(y-top)*.5,x+ox+sw*18,top);cx.quadraticCurveTo(x+ox+sw*30+6,y-(y-top)*.5,x+ox+7,y);cx.closePath();cx.fill()}})}
   return true}
@@ -391,5 +434,6 @@ window.FrontierBattleFX=(()=>{
   for(let i=0;i<30;i++)spark(x,y,i%2?th.c:th.c2,{delay:.25,speed:R(300,900),gravity:0,life:R(.4,.8)})}
  const enemyPreview=(enemy,x,y,r,from,heavy)=>{const st=enemyStyle(enemy);if(reduced()||!ensure())return st;if(st.travel)launch(st,from,x,y,0);setTimeout(()=>{enemyHit(st,x,y,r,heavy,0);number(x,r.top+r.height*.3,st.arts?'arts':'hurt',heavy?180:60,{heavy})},(st.travel||0)*1000);return st};
  const isArts=o=>{const pf=profile(o);return pf?famOf[pf.f]==='arts':null};
- return{bossTheme,bossTelegraph,bossImpact,bossPhase,enemyStyle,enemyPreview,enemyKinds,finishers:S,finisher,profile,profiles:P,isArts,impact,heal,shield,absorb,buff,number,shake,hitstop,jolt,enemyPhase,families}
+ const regional=(k,card,rects,big)=>{if(reduced()||!ensure()||!regionalFx[k])return false;return regionalFx[k](card,rects,big)};
+ return{regional,regionalFx,bossTheme,bossTelegraph,bossImpact,bossPhase,enemyStyle,enemyPreview,enemyKinds,finishers:S,finisher,profile,profiles:P,isArts,impact,heal,shield,absorb,buff,number,shake,hitstop,jolt,enemyPhase,families}
 })();
