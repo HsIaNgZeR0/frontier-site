@@ -191,11 +191,11 @@ window.FrontierBattleFX=(()=>{
     if(card?.animate&&!special)card.animate([{transform:'none'},{transform:'translateY(-6px) scale(1.04)',offset:.35},{transform:'translateY(14px) scale(1.06)',offset:.6},{transform:'none'}],{duration:lead+220,easing:'ease-out'});
     setTimeout(()=>{if(!ensure())return;let total=0;const st=bossy?{...enemyStyle(enemy),...theme.style}:enemyStyle(enemy),cr=card?.getBoundingClientRect(),from=cr?{x:cr.left+cr.width/2,y:cr.top+cr.height*.55}:{x:innerWidth/2,y:innerHeight*.2};
      if(special)bossImpact(theme,card,g.list.map(e=>rowOf(e.target)).filter(Boolean),enemy);
-     const travel=st.travel||0;
+     const obs=special&&!!observed[enemy?.species],travel=obs?0:(st.travel||0);
      g.list.forEach((e,i)=>{const node=rowOf(e.target);if(!node)return;const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.5;
       if(travel)launch(st,from,x+R(-10,10),y,i*.05);
       setTimeout(()=>{const dmg=(e.hpLoss||0),abs=(e.absorbed||0);const heavy=dmg>=(maxHp.get(e.target)||1)*.25||!!enemy?.boss;
-       enemyHit(st,x,y,r,heavy,i*.04);
+       if(!obs)enemyHit(st,x,y,r,heavy,i*.04);
        if(abs>0)absorb(r);
        jolt(node,heavy?1.6:1,-1);
        if(dmg>0)number(x+R(-20,20),r.top+r.height*.3,st.arts?'arts':'hurt',dmg,{heavy,delay:40});
@@ -271,7 +271,18 @@ window.FrontierBattleFX=(()=>{
    for(let i=0;i<22;i++){const a=R(0,Math.PI*2),d=R(90,160);add({life:R(.35,.6),delay:R(0,Math.max(0,dur-.5)),draw(p,k){const e=k*k,px=x+Math.cos(a)*d*(1-e),py=y+Math.sin(a)*d*(1-e);cx.fillStyle=rgba(i%2?th.c:th.c2,1-e*.3);cx.beginPath();cx.arc(px,py,2.2,0,Math.PI*2);cx.fill()}})}
    card.animate?.([{filter:'none'},{filter:`drop-shadow(0 0 10px ${th.c}) brightness(1.3)`,offset:.7},{filter:`drop-shadow(0 0 18px ${th.c}) brightness(1.6)`,offset:.95},{filter:'none'}],{duration:lead+200})}}
  /* 技能命中：依機制資料疊加 */
+ /* ── 依實機影片逐格對照過的首領（來源與時間點記在 BOSS-VFX-REFERENCES.md）── */
+ const observed={
+  /* 霜星 4-10（YouTube Aj5GPHU1e6s 3:50–3:54）：以霜星為中心的細白圓形範圍線；身前幹員被半透明淡藍橢圓冰殼包覆（凍結），殼緣較亮、內有白色反光，持續約 1–2 秒 */
+  enemy_1505_frstar(card,rects){const W=innerWidth,H=innerHeight;
+   if(card){const r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.6;add({life:.9,draw(p,k){const rr=Math.max(W,H)*.45*Math.min(1,k*3);cx.strokeStyle=rgba('#ffffff',(1-k)*.85);cx.lineWidth=1.6;cx.beginPath();cx.ellipse(x,y,rr,rr*.62,0,0,Math.PI*2);cx.stroke()}})}
+   for(const r of rects){const x=r.left+r.width/2,y=r.top+r.height/2,rw=Math.min(r.width*.38,90),rh=Math.max(r.height*.9,40);
+    add({life:1.6,blend:'source-over',draw(p,k){const a=k<.08?k/.08:k>.8?(1-k)/.2:1;const g=cx.createRadialGradient(x-rw*.25,y-rh*.3,2,x,y,rw);g.addColorStop(0,rgba('#e8f8ff',.55*a));g.addColorStop(.6,rgba('#7fc8ee',.35*a));g.addColorStop(1,rgba('#4aa6dc',.5*a));cx.fillStyle=g;cx.beginPath();cx.ellipse(x,y,rw,rh,0,0,Math.PI*2);cx.fill();
+     cx.strokeStyle=rgba('#d6f2ff',.9*a);cx.lineWidth=2;cx.stroke();cx.strokeStyle=rgba('#ffffff',.8*a);cx.lineWidth=2.5;cx.beginPath();cx.ellipse(x-rw*.2,y-rh*.25,rw*.45,rh*.3,-.5,Math.PI*1.1,Math.PI*1.6);cx.stroke()}})}
+   return true}
+ };
  function bossImpact(th,card,rows,enemy){const p=th.p||{},c=th.c,c2=th.c2,W=innerWidth,H=innerHeight;
+  const ob=observed[enemy?.species];if(ob){hitstop(70);shake(1);ob(card,rows.map(n=>n.getBoundingClientRect()));return}
   add({life:.3,blend:'source-over',draw(p2,k){cx.fillStyle=rgba(c,(1-k)*.16);cx.fillRect(0,0,W,H)}});vignette(c,{alpha:.4,life:.6});hitstop(90);shake(1.6);
   const rects=rows.map(n=>n.getBoundingClientRect());for(const r of rects)flash(r.left+r.width/2,r.top+r.height/2,Math.min(120,r.width*.45),c,{life:.25});
   if(p.status==='cold'){for(const r of rects){for(let i=0;i<14;i++)shard(r.left+R(0,r.width),r.top+r.height/2,i%2?c:'#fff');ring(r.left+r.width/2,r.top+r.height/2,r.width*.4,c,{width:5,life:.5})}
