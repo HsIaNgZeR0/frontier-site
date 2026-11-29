@@ -4,12 +4,16 @@ window.FrontierStorageViewport148=(()=>{
  const views=new WeakMap();let frame=0;
  const metrics={mounts:0,updates:0};
  let viewportWidth=innerWidth,viewportHeight=innerHeight;
- const dimensions=()=>({columns:viewportWidth<359?1:2,height:viewportWidth<359?104:132,gap:8});
+ const dimensions=()=>({columns:viewportWidth<380?3:viewportWidth<700?4:Math.min(8,Math.max(4,Math.floor((viewportWidth-48)/112))),height:156,gap:6});
  const gridClass='visual-item-grid ui-stock-grid equipment60-grid equipment142-grid';
  function equipmentGrid(items,build){
   const d=dimensions(),count=items.length<32?items.length:(Math.ceil(viewportHeight/(d.height+d.gap))+6)*d.columns;
   const ids=items.map(i=>i.uid),encoded=JSON.stringify(ids).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return '<div class="'+gridClass+'" data-equipment184-uids="'+encoded+'">'+items.slice(0,count).map(build).join('')+'</div>';
+  return '<div class="'+gridClass+'" data-equipment184-uids="'+encoded+'" style="--equipment142-columns:'+d.columns+';--equipment148-height:'+d.height+'px">'+items.slice(0,count).map(build).join('')+'</div>';
+ }
+ function layout188(grid,d=dimensions()){
+  grid.style.setProperty('--equipment148-height',d.height+'px');grid.style.setProperty('--equipment142-columns',String(d.columns));
+  grid.style.setProperty('gap',d.gap+'px','important');grid.style.setProperty('grid-template-columns','repeat('+d.columns+',minmax(0,1fr))','important');
  }
  function materialize(state,first,end){
   if(!state.ids)return;const missing=[];
@@ -24,10 +28,7 @@ window.FrontierStorageViewport148=(()=>{
   first=Math.max(0,Math.min(Math.max(0,rows-count),first));
   const end=Math.min(rows,first+count),key=[d.columns,d.height,first,end].join(':');if(key===state.key)return;
   state.key=key;state.first=first;state.columns=d.columns;state.height=d.height;
-  grid.style.setProperty('--equipment148-height',d.height+'px');
-  grid.style.setProperty('gap',d.gap+'px','important');
-  grid.style.setProperty('grid-template-columns','repeat('+d.columns+',minmax(0,1fr))','important');
-  grid.style.setProperty('--equipment142-columns',String(d.columns));
+  layout188(grid,d);
   const nodes=[];
   if(first){state.before.style.height=(first*(d.height+d.gap)-d.gap)+'px';nodes.push(state.before)}
   materialize(state,first*d.columns,end*d.columns);
@@ -43,14 +44,14 @@ window.FrontierStorageViewport148=(()=>{
   metrics.updates++;
  }
  function prepare(root){for(const grid of root.querySelectorAll('.equipment142-grid')){
-  if(views.has(grid))continue;let ids=null;try{ids=JSON.parse(grid.dataset.equipment184Uids||'null')}catch{}
+  layout188(grid);if(views.has(grid))continue;let ids=null;try{ids=JSON.parse(grid.dataset.equipment184Uids||'null')}catch{}
   const children=[...grid.children],items=ids?Array(ids.length).fill(null):children;if(items.length<32)continue;
   if(ids){const byUid=new Map(children.map(n=>[n.dataset.equipmentUid,n]));ids.forEach((uid,i)=>items[i]=byUid.get(uid)||null);}
   const spacer=()=>{const n=document.createElement('div');n.className='equipment148-spacer';n.setAttribute('aria-hidden','true');return n};
   const state={items,ids,before:spacer(),after:spacer(),key:null};views.set(grid,state);grid.classList.add('equipment148-window');paint(grid,state);metrics.mounts++;
  }schedule()}
- function update(){frame=0;for(const grid of document.querySelectorAll('#app .equipment148-window')){
-  const state=views.get(grid);if(!state)continue;
+ function update(){frame=0;for(const grid of document.querySelectorAll('#app .equipment148-window,#app .equipment142-grid[data-equipment184-uids]')){
+  const state=views.get(grid);if(!state){layout188(grid);continue;}
   const scroller=grid.closest('.storage162-pane,.screen-workspace-body'),top=scroller?.getBoundingClientRect().top||0,rect=grid.getBoundingClientRect(),d=dimensions();
   paint(grid,state,Math.floor(Math.max(0,top-rect.top)/(d.height+d.gap))-2);
  }}
