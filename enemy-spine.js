@@ -67,8 +67,22 @@ window.FrontierEnemySpine=(()=>{
  document.addEventListener('keydown',e=>{if(document.documentElement.classList.contains('fd-phase-locked')){e.preventDefault();e.stopPropagation()}},true);
  /* 敵人回合攻擊：播一次 Attack 再回待機；回傳到命中點的毫秒（有 OnAttack 事件就用它）。 */
  function attackName(data,stage){const n=names(data);return staged(n,'Attack',stage)||n.find(x=>/^attack$/i.test(x))||n.find(x=>/^(a_)?attack(_a)?$/i.test(x))||n.find(x=>/attack/i.test(x)&&!/^on|begin|end|loop|start/i.test(x))||n.find(x=>/attack/i.test(x)&&!/^on/i.test(x))||null}
- function attack(id,key){id=resolve(id);const st=id&&byKey.get(id+'|'+key);if(!st?.ready)return 0;const name=attackName(st.data,st.stage||'A');if(!name)return 0;const a=st.data.findAnimation(name);if(!a)return 0;
-  let hit=a.duration*.45;for(const tl of a.timelines){if(tl.events)for(const ev of tl.events)if(/attack/i.test(ev.data?.name||'')){hit=ev.time;break}}
-  const speed=a.duration>1.4?a.duration/1.4:1;const entry=st.state.setAnimation(0,name,false);entry.timeScale=speed;st.state.addAnimation(0,pickIdle(st.data,st.stage||'A'),true,0);st.current=null;loop();return Math.round(hit/speed*1000)}
+ /* 首領技能：只用官方骨架內實際存在的技能動作。依形態（A/B）與技能序號挑選，Begin/Start→Loop→End 依序播放。 */
+ function skillSeq(data,stage,index){const n=names(data),has=x=>n.includes(x);
+  const pre=[stage+'_',''],idx=index===2?['_2','_02','2','_1','_01','1','']:['_1','_01','1','','_2','_02','2'];
+  for(const p of pre)for(const i of idx){const b='Skill'+i;
+   const seq=[['_Begin','_Loop','_End'],['_Start','_Loop','_End'],['_Begin','_End']].map(parts=>parts.map(s=>p+b+s).filter(has)).find(q=>q.length>=2);if(seq)return seq;
+   for(const cand of [p+b,p+b+'_Attack',b+'_'+stage])if(has(cand))return[cand]}
+  const any=n.find(x=>/^((A|B|C)_)?Skill/i.test(x)&&!/end$/i.test(x));return any?[any]:[]}
+ function attack(id,key,mode='attack'){id=resolve(id);const st=id&&byKey.get(id+'|'+key);if(!st?.ready)return 0;const stage=st.stage||'A';
+  let seq=mode==='special'||mode==='special2'?skillSeq(st.data,stage,mode==='special2'?2:1):[];
+  if(!seq.length){const name=attackName(st.data,stage);seq=name?[name]:skillSeq(st.data,stage,1);if(!seq.length)return 0}
+  const anims=seq.map(n=>st.data.findAnimation(n)).filter(Boolean);if(!anims.length)return 0;
+  /* 命中點：序列中第一個帶 OnAttack 事件的位置；沒有事件就取主要動作 45% */
+  let before=0,hit=null;for(const a of anims){for(const tl of a.timelines)if(tl.events)for(const ev of tl.events)if(hit==null&&/attack/i.test(ev.data?.name||''))hit=before+ev.time;before+=a.duration}
+  const total=before;if(hit==null)hit=(anims.length>1?anims[0].duration:0)+anims[anims.length>1?1:0].duration*.45;
+  const cap=mode==='attack'?1.4:2.6,speed=total>cap?total/cap:1;
+  const entry=st.state.setAnimation(0,anims[0].name,false);entry.timeScale=speed;for(const a of anims.slice(1)){const e=st.state.addAnimation(0,a.name,false,0);e.timeScale=speed}
+  st.state.addAnimation(0,pickIdle(st.data,stage),true,0);st.current=null;loop();return Math.round(hit/speed*1000)}
  return{mount,motion,transition,attack,lifeOf,lastLife,lock,has,live:()=>live.size,cost:()=>({created:cost.created,reused:cost.reused,frames:cost.n,avgMs:cost.n?+(cost.ms/cost.n).toFixed(2):0})};
 })();

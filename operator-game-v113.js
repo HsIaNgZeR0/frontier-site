@@ -178,7 +178,7 @@ window.FrontierOperatorGameV113=(()=>{
   const fxSeen=new Set((s.events||[]).map(e=>e.id+'|'+e.target));
   s=resolveEnemyActions(s,ad);
   /* v175：敵人攻擊演出（結算已完成，只做視覺） */
-  const fxEvents=(s.events||[]).filter(e=>e.type==='enemyDamage'&&!fxSeen.has(e.id+'|'+e.target)),fxEnemies=s.enemies.map(e=>({uid:e.uid,id:e.id,species:e.species,name:e.name,damageType:e.damageType,boss:!!(e.boss||e.regionBoss)})),fxTeam=s.team.map(a=>({uid:a.uid,max:a.max}));
+  const fxEvents=(s.events||[]).filter(e=>e.type==='enemyDamage'&&!fxSeen.has(e.id+'|'+e.target)),fxEnemies=s.enemies.map(e=>({uid:e.uid,id:e.id,species:e.species,name:e.name,damageType:e.damageType,boss:!!(e.boss||e.regionBoss),special:!!e.executingSpecial,phase2:e.tacticsBoss===2||!!e.phaseTwo})),fxTeam=s.team.map(a=>({uid:a.uid,max:a.max}));
   const fxPlay=()=>{try{window.FrontierBattleFX?.enemyPhase(fxEvents,fxEnemies,fxTeam)}catch(e){console.warn('battle-fx',e)}};
   bound(s,()=>FrontierCurios.emit('beforeRefill137'));apply(S.sync(s));if(checkBattle()){save();render();fxPlay();return}
   s=turnCommand('refill');s.energy=FrontierEnvironment.energy(s.energy,s.turn);FrontierRegionalEnemies.refill(s);s=B.afterRefill(s,ad);s=globalThis.FrontierOperators163?.startPlayerTurn(s,ad)||s;if(R()?.curios?.rules137===137)bound(s,()=>FrontierCurios.emit('turnStart'));apply(S.sync(s));

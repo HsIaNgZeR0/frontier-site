@@ -182,11 +182,15 @@ window.FrontierBattleFX=(()=>{
   if(!events?.length||reduced())return;const groups=new Map();
   for(const e of events){if(e.type!=='enemyDamage')continue;const k=e.actionId||e.source;if(!groups.has(k))groups.set(k,{source:e.source,list:[]});groups.get(k).list.push(e)}
   const maxHp=new Map((team||[]).map(a=>[a.uid,a.max||1]));let at=120;const step=groups.size>5?260:420;
-  for(const g of groups.values()){const enemy=enemies.find(x=>x.uid===g.source),start=at;at+=step;
-   setTimeout(()=>{const card=enemy&&cardOf(enemy.id);let lead=140;
-    const fig=card?.querySelector('[data-spine]'),spine=fig&&window.FrontierEnemySpine?.attack?.(fig.dataset.spine,enemy.id);if(spine)lead=Math.max(120,Math.min(380,spine));
-    if(card?.animate)card.animate([{transform:'none'},{transform:'translateY(-6px) scale(1.04)',offset:.35},{transform:'translateY(14px) scale(1.06)',offset:.6},{transform:'none'}],{duration:lead+220,easing:'ease-out'});
-    setTimeout(()=>{if(!ensure())return;let total=0;const st=enemyStyle(enemy),cr=card?.getBoundingClientRect(),from=cr?{x:cr.left+cr.width/2,y:cr.top+cr.height*.55}:{x:innerWidth/2,y:innerHeight*.2};
+  for(const g of groups.values()){const enemy=enemies.find(x=>x.uid===g.source),start=at,bossy=!!enemy?.boss,special=bossy&&!!enemy.special;at+=special?1700:bossy?760:step;
+   setTimeout(()=>{const card=enemy&&cardOf(enemy.id);let lead=140;const theme=bossy?bossTheme(enemy):null;
+    const fig=card?.querySelector('[data-spine]'),spine=fig&&window.FrontierEnemySpine?.attack?.(fig.dataset.spine,enemy.id,special?(enemy.phase2?'special2':'special'):'attack');
+    if(spine)lead=Math.max(120,Math.min(special?1300:bossy?520:380,spine));else if(special)lead=650;
+    if(special){const rows=g.list.map(e=>rowOf(e.target)).filter(Boolean);bossTelegraph(card,rows,theme,lead)}
+    else if(bossy&&card)glowPulse(card,theme.c);
+    if(card?.animate&&!special)card.animate([{transform:'none'},{transform:'translateY(-6px) scale(1.04)',offset:.35},{transform:'translateY(14px) scale(1.06)',offset:.6},{transform:'none'}],{duration:lead+220,easing:'ease-out'});
+    setTimeout(()=>{if(!ensure())return;let total=0;const st=bossy?{...enemyStyle(enemy),...theme.style}:enemyStyle(enemy),cr=card?.getBoundingClientRect(),from=cr?{x:cr.left+cr.width/2,y:cr.top+cr.height*.55}:{x:innerWidth/2,y:innerHeight*.2};
+     if(special)bossImpact(theme,card,g.list.map(e=>rowOf(e.target)).filter(Boolean),enemy);
      const travel=st.travel||0;
      g.list.forEach((e,i)=>{const node=rowOf(e.target);if(!node)return;const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.5;
       if(travel)launch(st,from,x+R(-10,10),y,i*.05);
@@ -252,7 +256,45 @@ window.FrontierBattleFX=(()=>{
    default:slash(x,y,L,R(-.5,.5)+Math.PI*.85,c,{delay:dl,width:heavy?17:12});if(heavy)slash(x,y,L,Math.PI*.85+1.4,c,{delay:dl+.06,width:12})}
   flash(x,y,heavy?110:85,c,{delay:dl});
   for(let i=0;i<n;i++)spark(x,y,c,{delay:dl,speed:R(200,560),angle:st.travel?R(-1.2,1.2)+(Math.PI/2):undefined})}
+ /* ── 首領：主題取自遊戲內該首領的機制資料（FrontierEnemyTactics.bosses：異常狀態、傷害類型、波及、護盾、回復、星環…）── */
+ const statusLook={cold:{c:'#8fdcff',c2:'#ffffff',kind:'ice'},burn:{c:'#ff6a1c',c2:'#ffd27a',kind:'flame'},bleed:{c:'#e0103a',c2:'#ff8a9a',kind:'heavy'},
+  neural:{c:'#6a5cff',c2:'#3fe0d0',kind:'tentacle'},corrosion:{c:'#9cff4a',c2:'#e8ffb0',kind:'acid'}};
+ function bossTheme(enemy){const T=window.FrontierEnemyTactics?.bosses?.[enemy.species],p=T?.[1]||{},name=T?.[0]||'';
+  const s=statusLook[p.status]||(p.damage==='true'?{c:'#ffffff',c2:'#202020',kind:'arts'}:p.damage==='arts'?{c:'#b44cff',c2:'#ff5ad0',kind:'arts'}:{c:'#ff4a2a',c2:'#ffd0b0',kind:'heavy'});
+  const base=enemyStyle(enemy);
+  return {c:s.c,c2:s.c2,p,name,style:{kind:base.travel&&!statusLook[p.status]?base.kind:s.kind,c:s.c,c2:s.c2,arts:p.damage!=='physical'&&!!p.damage,travel:base.travel&&!statusLook[p.status]?base.travel:(s.kind==='heavy'||s.kind==='tentacle'?0:.24),shake:1.2}}}
+ /* 技能預警：目標列出現紅色危險框（本家技能範圍警示），首領身上聚能 */
+ function bossTelegraph(card,rows,th,lead){if(!ensure())return;const dur=lead/1000;
+  for(const n of rows){const r=n.getBoundingClientRect();add({life:dur,draw(p,k){const a=.35+.35*Math.sin(k*Math.PI*6);cx.strokeStyle=rgba('#ff2a2a',a+.2);cx.lineWidth=2.5;cx.setLineDash([10,6]);cx.lineDashOffset=-k*60;cx.strokeRect(r.left+2,r.top+2,r.width-4,r.height-4);cx.setLineDash([]);cx.fillStyle=rgba('#ff2a2a',a*.18);cx.fillRect(r.left,r.top,r.width,r.height)}})}
+  if(card){const r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+   add({life:dur,draw(p,k){const rr=Math.max(r.width,r.height)*.75*(1-k*.6),g=cx.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,rgba(th.c,.05+k*.5));g.addColorStop(1,rgba(th.c,0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,rr,0,Math.PI*2);cx.fill()}});
+   for(let i=0;i<22;i++){const a=R(0,Math.PI*2),d=R(90,160);add({life:R(.35,.6),delay:R(0,Math.max(0,dur-.5)),draw(p,k){const e=k*k,px=x+Math.cos(a)*d*(1-e),py=y+Math.sin(a)*d*(1-e);cx.fillStyle=rgba(i%2?th.c:th.c2,1-e*.3);cx.beginPath();cx.arc(px,py,2.2,0,Math.PI*2);cx.fill()}})}
+   card.animate?.([{filter:'none'},{filter:`drop-shadow(0 0 10px ${th.c}) brightness(1.3)`,offset:.7},{filter:`drop-shadow(0 0 18px ${th.c}) brightness(1.6)`,offset:.95},{filter:'none'}],{duration:lead+200})}}
+ /* 技能命中：依機制資料疊加 */
+ function bossImpact(th,card,rows,enemy){const p=th.p||{},c=th.c,c2=th.c2,W=innerWidth,H=innerHeight;
+  add({life:.3,blend:'source-over',draw(p2,k){cx.fillStyle=rgba(c,(1-k)*.16);cx.fillRect(0,0,W,H)}});vignette(c,{alpha:.4,life:.6});hitstop(90);shake(1.6);
+  const rects=rows.map(n=>n.getBoundingClientRect());for(const r of rects)flash(r.left+r.width/2,r.top+r.height/2,Math.min(120,r.width*.45),c,{life:.25});
+  if(p.status==='cold'){for(const r of rects){for(let i=0;i<14;i++)shard(r.left+R(0,r.width),r.top+r.height/2,i%2?c:'#fff');ring(r.left+r.width/2,r.top+r.height/2,r.width*.4,c,{width:5,life:.5})}
+   add({life:.9,blend:'source-over',draw(p2,k){const g=cx.createLinearGradient(0,0,0,H*.2);g.addColorStop(0,rgba('#dff6ff',(1-k)*.45));g.addColorStop(1,rgba('#dff6ff',0));cx.fillStyle=g;cx.fillRect(0,0,W,H*.2);cx.save();cx.translate(0,H);cx.scale(1,-1);cx.fillRect(0,0,W,H*.2);cx.restore()}})}
+  if(p.status==='burn'){for(const r of rects){const x=r.left+r.width/2;finisher('pillar',x,r.top+r.height/2,c,c2,Math.min(140,r.width*.6));motif('ember',x,r.top+r.height/2,c,16,.05)}}
+  if(p.status==='bleed'){for(const r of rects){const x=r.left+r.width/2,y=r.top+r.height/2;slash(x,y,r.width*.7,Math.PI*.8,c,{width:20});slash(x,y,r.width*.6,Math.PI*.8+1.5,c,{delay:.06,width:16});motif('blood',x,y,c,10,.05)}}
+  if(p.status==='neural'){add({life:.7,draw(p2,k){for(let b=0;b<3;b++){const rr=(k+b*.22)%1*Math.max(W,H)*.7;cx.strokeStyle=rgba(b%2?c:c2,(1-k)*.5);cx.lineWidth=6;cx.beginPath();cx.arc(W/2,H*.35,rr,0,Math.PI*2);cx.stroke()}}});for(const r of rects)motif('bubble',r.left+r.width/2,r.top+r.height/2,c2,12,.05)}
+  if(p.status==='corrosion'){for(const r of rects)motif('poison',r.left+r.width/2,r.top+r.height/2,c,14,.03)}
+  if(p.damage==='true'){add({life:.18,blend:'difference',draw(){cx.fillStyle='#ffffff';cx.fillRect(0,0,W,H)}})}
+  if(p.rings&&card){const r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;for(let i=0;i<3;i++)add({life:1,delay:i*.08,draw(p2,k){cx.strokeStyle=rgba(i%2?c2:c,(1-k)*.9);cx.lineWidth=2;cx.beginPath();cx.ellipse(x,y,r.width*(.5+i*.18),r.height*(.18+i*.05),k*2+i,0,Math.PI*2);cx.stroke();const a=k*9+i*2;cx.fillStyle=rgba('#fff',1-k);cx.beginPath();cx.arc(x+Math.cos(a)*r.width*(.5+i*.18),y+Math.sin(a)*r.height*(.18+i*.05),3,0,Math.PI*2);cx.fill()}})}
+  if(card&&(p.shield||p.ward)){const r=card.getBoundingClientRect();hexShell(r,p.ward?'#d8c8ff':'#8fd4ff',{life:.9,delay:.2})}
+  if(card&&p.recover){const r=card.getBoundingClientRect();heal(r,{tint:'#5ef09a',node:card})}
+  if(card&&(p.rally||p.attack)){const r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.85;ring(x,y,r.width*.5,'#ff3a2a',{flat:true,width:4,life:.7,delay:.15});for(let i=0;i<12;i++)spark(x+R(-r.width*.4,r.width*.4),y,'#ff5a3a',{angle:-Math.PI/2,speed:R(120,300),gravity:-100,delay:.15})}
+  if(p.fear)vignette('#30005a',{alpha:.6,life:1});
+  if(p.weaken)for(const r of rects)for(let i=0;i<8;i++)shard(r.left+r.width/2,r.top+r.height/2,'#c8c8c8',{delay:.08});
+  if(p.tax&&card){const r=card.getBoundingClientRect();for(let i=0;i<10;i++)orb(R(W*.3,W*.7),H*.95,r.left+r.width/2,r.top+r.height/2,'#ffd84a',{delay:.1+i*.04,size:5,life:.35})}}
+ /* 轉入第二形態：全畫面衝擊（配合官方 Revive／Die 轉場動作） */
+ function bossPhase(card,enemy){if(reduced()||!ensure()||!card)return;const th=bossTheme(enemy||{}),r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,W=innerWidth,H=innerHeight;
+  vignette(th.c,{alpha:.55,life:1.4});
+  for(let i=0;i<3;i++)ring(x,y,Math.max(W,H)*(.5+i*.25),i?th.c:'#fff',{delay:.25+i*.12,width:10-i*3,life:.7});
+  flash(x,y,Math.max(W,H)*.5,th.c,{delay:.25,life:.35});setTimeout(()=>{shake(1.8);hitstop(120)},250);
+  for(let i=0;i<30;i++)spark(x,y,i%2?th.c:th.c2,{delay:.25,speed:R(300,900),gravity:0,life:R(.4,.8)})}
  const enemyPreview=(enemy,x,y,r,from,heavy)=>{const st=enemyStyle(enemy);if(reduced()||!ensure())return st;if(st.travel)launch(st,from,x,y,0);setTimeout(()=>{enemyHit(st,x,y,r,heavy,0);number(x,r.top+r.height*.3,st.arts?'arts':'hurt',heavy?180:60,{heavy})},(st.travel||0)*1000);return st};
  const isArts=o=>{const pf=profile(o);return pf?famOf[pf.f]==='arts':null};
- return{enemyStyle,enemyPreview,enemyKinds,finishers:S,finisher,profile,profiles:P,isArts,impact,heal,shield,absorb,buff,number,shake,hitstop,jolt,enemyPhase,families}
+ return{bossTheme,bossTelegraph,bossImpact,bossPhase,enemyStyle,enemyPreview,enemyKinds,finishers:S,finisher,profile,profiles:P,isArts,impact,heal,shield,absorb,buff,number,shake,hitstop,jolt,enemyPhase,families}
 })();

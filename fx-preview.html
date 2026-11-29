@@ -35,9 +35,9 @@ h2{font-size:13px;color:#9fb0ba;margin:6px 16px 0;letter-spacing:.1em}
 <div id="list"></div>
 <script src="data/operator-v31-reference.js"></script>
 <script src="data/operators163-specs.js"></script>
-<script src="battle-fx175.js?v=182"></script>
-<script src="char-spine-index.js?v=182"></script>
-<script src="char-spine175.js?v=182"></script>
+<script src="battle-fx175.js?v=183"></script>
+<script src="char-spine-index.js?v=183"></script>
+<script src="char-spine175.js?v=183"></script>
 <script>
 const FX=FrontierBattleFX,P=FX.profiles;
 const names={amiya:'阿米婭','amiya:caster':'阿米婭（術師）','amiya:guard':'阿米婭（近衛）','amiya:medic':'阿米婭（醫療）',hibiscus:'芙蓉',texas_the_omertosa:'緘默德克薩斯',char_377_gdglow:'澄閃'};
@@ -75,6 +75,16 @@ for(const [k,name,lab] of enemyTypes){const st=FX.enemyStyle({name}),b=document.
   foes[0].animate([{transform:'none'},{transform:'translateY(-6px) scale(1.04)',offset:.35},{transform:'translateY(14px) scale(1.06)',offset:.6},{transform:'none'}],{duration:360,easing:'ease-out'});
   setTimeout(()=>FX.enemyPreview({name},r.left+r.width/2,r.top+r.height/2,r,{x:f.left+f.width/2,y:f.top+f.height*.55},heavy),140);
   document.getElementById('now').textContent=name+'｜'+lab+(heavy?'（重擊）':'')};egrid.append(b)}
+/* 首領：技能演出依遊戲內機制資料（預覽頁無首領 Spine，實戰會同步播放官方技能動作） */
+const bh=document.createElement('h2');bh.textContent='首領技能（預警→命中；選「技能」模式＝轉第二形態）';list.append(bh);
+const bgrid=document.createElement('div');bgrid.className='grid';list.append(bgrid);
+const B=window.FrontierEnemyTactics?.bosses||{};
+fetch('enemy-tactics.js').then(r=>r.text()).then(t=>{const m=t.slice(t.indexOf('const bosses={'),t.indexOf('};',t.indexOf('const bosses={'))+1).replace('const bosses=','');let bosses={};try{bosses=Function('return '+m)()}catch(e){}window.FrontierEnemyTactics={bosses};
+ const nm={enemy_1500_skulsr:'碎骨',enemy_1502_crowns:'弒君者',enemy_1505_frstar:'霜星',enemy_1508_faust:'浮士德',enemy_1509_mousek:'鼠王',enemy_1510_frstar2:'霜星，冬痕',enemy_1050_lslime:'龐貝',enemy_1545_shpkg:'多利',enemy_1512_mcmstr:'巨大的醜東西',enemy_1532_minima:'物欲拮抗者',enemy_1558_sgactr:'祖巴伊達姆',enemy_1513_dekght:'腐敗騎士',enemy_1104_lfkght_3:'左手貫槍',enemy_1524_bldkgt:'血騎士',enemy_1525_blkswb:'鐧',enemy_1549_windoc:'哈洛德',enemy_1560_cnvlap:'狂歡之主',enemy_1535_wlfmster:'扎羅，狼之主',enemy_1531_bbrain:'喚醒',enemy_1543_cstlrs:'克麗斯騰',enemy_1516_jakill:'傑斯頓',enemy_1523_mandra:'蔓德拉',enemy_1528_manfri:'曼弗雷德',enemy_1533_stmkgt:'最後的蒸汽騎士',enemy_1521_dslily:'昆圖斯',enemy_1529_dsdevr:'屠諭者',enemy_2027_syudg2:'聖徒伊比利亞',enemy_2054_smdeer:'薩米的意志',enemy_2055_smlead:'木裂',enemy_2056_smedzi:'克雷松',enemy_1552_mmamiy:'「阿米婭」',enemy_1554_lrtsia:'特蕾西婭',enemy_2089_skzjkl:'奎隆'};
+ for(const [sp,[skill]] of Object.entries(bosses)){const th=FX.bossTheme({species:sp,name:nm[sp]}),b=document.createElement('button');b.style.setProperty('--c',th.c);b.innerHTML='<span></span><small></small>';b.firstChild.textContent=nm[sp]||sp;b.lastChild.textContent=skill;
+  b.onclick=()=>{const foe=foes[0],r=ally.getBoundingClientRect(),en={species:sp,name:nm[sp]};document.getElementById('now').textContent=(nm[sp]||sp)+'｜'+skill;
+   if(mode==='sig'){FX.bossPhase(foe,en);return}
+   FX.bossTelegraph(foe,[ally],th,900);setTimeout(()=>{FX.bossImpact(th,foe,[ally],en);const f=foe.getBoundingClientRect();FX.enemyPreview({...en},r.left+r.width/2,r.top+r.height/2,r,{x:f.left+f.width/2,y:f.top+f.height*.55},true)},900)};bgrid.append(b)}});
 document.getElementById('enemy').onclick=()=>document.getElementById('enemy-list').scrollIntoView({behavior:'smooth'});
 </script>
 </body></html>
