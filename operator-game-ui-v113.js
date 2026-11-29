@@ -617,13 +617,14 @@ window.FrontierOperatorUIV113=(()=>{
     const has=t=>values.find(([type])=>type===t);const dmg=has('damage');
     const heavy=!!(dmg&&(attack.signature||dmg[1]>=(max||1)*.25));
     let lead=0;
-    if(dmg)lead=FX.impact(rect,attackImpact,tint,{angle,heavy,node,count:Math.min(attackImpact==='gun-burst'?6:4,hits.get(uid)||1)})||0;
-    else if(has('heal'))FX.heal(rect,{node});
+    const who={operator:attack.operator,form:attack.form};
+    if(dmg)lead=FX.impact(rect,attackImpact,tint,{...who,signature:!!attack.signature,angle,heavy,node,count:Math.min(attackImpact==='gun-burst'?6:4,hits.get(uid)||1)})||0;
+    else if(has('heal'))FX.heal(rect,{...who,node});
     else if(has('shield'))FX.shield(rect,{node});
     else if(has('buff'))FX.buff(rect,{node});
     if(dmg&&has('absorbed'))FX.absorb(rect);
     const x=Math.max(32,Math.min(innerWidth-32,rect.left+rect.width*.5)),y=Math.max(52,rect.top+rect.height*.28);
-    values.forEach(([type,amount],i)=>FX.number(x+(i-(values.length-1)/2)*46,y-i*4,type==='damage'&&attackImpact.startsWith('arts')?'arts':type,amount,{heavy:type==='damage'&&heavy,delay:type==='damage'?lead:0,dx:(i%2?1:-1)*6}));
+    values.forEach(([type,amount],i)=>FX.number(x+(i-(values.length-1)/2)*46,y-i*4,type==='damage'&&(FX.isArts?.(who)??attackImpact.startsWith('arts'))?'arts':type,amount,{heavy:type==='damage'&&heavy,delay:type==='damage'?lead:0,dx:(i%2?1:-1)*6}));
     return;
    }
    const group=document.createElement('span');
