@@ -176,3 +176,19 @@ body.gray156-active .gray156-dock>button[aria-expanded="true"],body.gray156-acti
 .gray194-ready .gray196-head{margin-bottom:6px}
 .gray194-ready>p.gray196-reward{margin:2px 0}
 .gray156-active .gray156-kills{top:auto;bottom:calc(60px + env(safe-area-inset-bottom));left:auto;right:8px;max-width:60vw;animation:gray201-kill 5s ease forwards}@keyframes gray201-kill{0%{opacity:0;transform:translateY(6px)}8%,80%{opacity:1;transform:none}100%{opacity:0}}
+
+/* codex203: denser merchant grid (3 per row on phones, 4+ wider). */
+body.gray156-active .gray156-shop.merchant154 .store-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+@media (min-width:560px){body.gray156-active .gray156-shop.merchant154 .store-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media (min-width:900px){body.gray156-active .gray156-shop.merchant154 .store-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+body.gray156-active .gray156-shop.merchant154 .store-card{min-width:0;min-height:0!important;height:auto!important}
+body.gray156-active .gray156-shop.merchant154 .store-card>b{font-size:12px!important;line-height:1.3;padding:6px 6px 4px!important;min-height:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.gray156-active .gray156-shop.merchant154 .store-picture{height:72px!important;min-height:0!important;padding:4px!important;display:grid;place-items:center}
+body.gray156-active .gray156-shop.merchant154 .store-picture img,body.gray156-active .gray156-shop.merchant154 .store-picture .curio-icon,body.gray156-active .gray156-shop.merchant154 .store-picture svg{max-width:100%!important;max-height:64px!important;width:auto!important;height:auto!important;object-fit:contain}
+body.gray156-active .gray156-shop.merchant154 .store-card>button{min-height:36px!important;padding:2px 6px!important}
+body.gray156-active .gray156-shop.merchant154 .price-label154,body.gray156-active .gray156-shop.merchant154 .quantity154{display:none!important}
+body.gray156-active .gray156-shop.merchant154 .price-value154 strong{font-size:18px!important}
+body.gray156-active .gray156-shop.merchant154 .price-value154 img,body.gray156-active .gray156-shop.merchant154 .price-value154 .currency-icon{width:18px!important;height:18px!important}
+body.gray156-active .gray156-shop .gray200-kind{top:26px;left:4px;font-size:9px;padding:0 4px}
+body.gray156-active .gray156-shop.merchant154 .sold-tag154{font-size:12px!important;padding:2px 8px!important}
+body.gray156-active .gray156-shop.merchant154{background:linear-gradient(#0c1519f7,#0c1519fc),url('assets/shop154/shop-bg.png') center/cover!important}body.gray156-active .gray156-shop.merchant154 .store-card{background-color:#14222a}
