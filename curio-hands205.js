@@ -173,7 +173,9 @@ globalThis.FrontierCurioHands205=(()=>{
   // —— 既有收藏品還原 ——
   const controlled=t=>!!(t&&t.hp>0&&(t.skipNextOrdinaryAction||t.skipNextControllableAction||t.action?.broken||t.special?.solved||t.statuses?.some(x=>['stun','bind','freeze'].includes(x.id)&&x.stacks>0)));
   // 卡牌戰鬥的 battle.phase 常為 null，原有 turnEnding137 不一定送出；補送 turnEnd205（兩者擇一，不會重複）。
-  const prevEnd=endTurn;endTurn=function(...args){const b=R()?.battle;if(R()?.curios?.rules137===137&&b&&!(b.phase==='player'&&b.operatorPending?.length===0)&&b.phase!=='enemy')FrontierCurios.emit('turnEnd205');return prevEnd.apply(this,args)};
+  const prevEnd=endTurn;endTurn=function(...args){const b=R()?.battle;if(R()?.curios?.rules137===137&&b&&!(b.phase==='player'&&b.operatorPending?.length===0)&&b.phase!=='enemy')FrontierCurios.emit('turnEnd205');const out=prevEnd.apply(this,args);const nb=R()?.battle;
+   // 回合結束的收藏品傷害可能擊倒最後一名敵人；原流程不會再判定勝負，補判一次以免戰鬥卡住。
+   if(nb&&nb.enemies?.length&&nb.enemies.every(e=>e.hp<=0||e.exited)&&typeof checkBattle==='function'&&checkBattle()){save();render()}return out};
   for(const id of ['R163','R164','R165'])for(const ev of ['turnEnding137','turnEnd205'])reg(id,ev,(e,c)=>!c.turn[id+':end'],(e,c)=>{c.turn[id+':end']=1;const n=FrontierCurioData.entries[id].control205||0;for(const t of enemies(c))if(controlled(t))c.hit(t,n,'arts')},':'+ev);
   reg('R152','beforeDamage',(e,c)=>!!ownerIs(c,e,C)&&e.damageType==='arts',e=>add(e,.2));
   const breakOf=d=>Object.values(FrontierCurioData.entries).filter(x=>x.break205&&E.active(R().curios,x.id)).map(x=>x.break205);
