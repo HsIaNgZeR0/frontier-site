@@ -13,3 +13,55 @@
 
 /* 助理立繪：以臉部及以下為主，填滿舞台不刻意縮小 */.home20-assistant-art{object-fit:cover!important;object-position:50% 6%!important;inset:0}
 .home20-assistant-art{top:0!important;left:0;height:125%!important}@media(max-width:720px){.home20-assistant-art{height:155%!important}}
+
+/* codex202: home screen closer to Arknights' actual home layout
+   (full-bleed assistant art, LV ring, voice line box, dark translucent tiles,
+   orange-accent terminal tile, blue store tile). */
+.home20{isolation:isolate;overflow:hidden}
+.home20 .home20-scene{position:relative}
+.home20 .home20-art-stage{position:static}
+.home20 .home20-orbit,.home20 .home20-art-code{display:none}
+.home20 .home20-assistant-art{position:fixed!important;z-index:-1;left:50%;top:0;height:100dvh!important;width:auto!important;max-width:none!important;transform:translateX(-62%);object-fit:contain;filter:drop-shadow(0 0 40px #0008);pointer-events:none}
+.home20::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 38% 40%,#2a3440 0%,#12171d 60%,#0a0d11 100%)}
+.home20::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#0a0d11b0 0%,transparent 30%,transparent 50%,#0a0d11d0 78%)}
+/* LV ring */
+.home20 .home20-doctor-profile{display:grid;grid-template-columns:64px auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;width:auto;background:none;border:0;padding:0}
+.home20 .home20-doctor-profile>span{grid-row:1/3;grid-column:1;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff;border:3px solid #ffffff30;border-top-color:#ffc94a;border-right-color:#ffc94a;background:#0008}
+.home20 .home20-doctor-profile>small{grid-column:2;font-size:10px;letter-spacing:.16em;color:#ffffff99}
+.home20 .home20-doctor-profile>b{grid-column:2;font-size:22px;color:#fff;text-shadow:0 2px 6px #000}
+.home20 .home20-doctor-profile>i{display:none}
+/* voice line */
+.home20 .home20-greeting{position:relative;margin:8px 0 0;padding:22px 12px 10px;max-width:340px;background:#141414d9;border-left:3px solid #ffffff;font-size:13px;line-height:1.6;color:#e8e8e8}
+.home20 .home20-greeting::before{content:"VOICE";position:absolute;top:4px;left:12px;font-size:10px;letter-spacing:.16em;color:#ffffff80}
+.home20 .home20-assistant-name strong{text-shadow:0 2px 8px #000}
+/* tiles */
+.home20 .home20-tile,.home20 .home20-operation{border-radius:0!important;background:#1b1d20d9!important;border:0!important;border-bottom:3px solid transparent!important;box-shadow:0 6px 16px #0006;color:#fff;backdrop-filter:blur(2px);transition:transform .12s,filter .12s}
+.home20 .home20-tile b{font-size:18px;font-weight:700;letter-spacing:.02em}
+.home20 .home20-tile small{color:#ffffff73;letter-spacing:.12em}
+.home20 .home20-operation{background:linear-gradient(135deg,#2a2d31f0,#1b1d20e6)!important;border-bottom-color:#ff6a1a!important}
+.home20 .home20-operation .home20-operation-main b{font-size:34px;letter-spacing:.04em}
+.home20 .home20-operation .home20-operation-tag{color:#ff8a3d}
+.home20 .home20-shop{background:#0098dcd9!important}
+.home20 .home20-shop small{color:#ffffffb0}
+.home20 .home20-recruitment{border-bottom-color:#ffffff40!important}
+.home20 .home20-tile:hover,.home20 .home20-operation:hover{filter:brightness(1.18)}
+.home20 .home20-tile:active,.home20 .home20-operation:active{transform:scale(.98)}
+.home20 .home20-control-heading{opacity:.7}
+/* wallet: compact top-right strip like the in-game resource bar */
+.home20 .home20-wallet>div{background:#0000004d;border:0;border-radius:0}
+.home20 .home20-wallet small{opacity:.55}
+@media (min-width:900px){
+  .home20 .home20-controls{transform:perspective(1400px) rotateY(-9deg);transform-origin:right center}
+  .home20 .home20-assistant-art{transform:translateX(-70%)}
+}
+@media (max-width:899px){
+  .home20 .home20-assistant-art{height:78dvh!important;top:12dvh;transform:translateX(-78%);opacity:.9}
+  .home20::after{background:linear-gradient(90deg,#0a0d1166 0%,transparent 25%,#0a0d11c8 55%)}
+}
+@media (prefers-reduced-motion:reduce){.home20 .home20-tile,.home20 .home20-operation{transition:none}}
+@media (min-width:900px){.home20 .home20-assistant-art{height:128dvh!important;top:-6dvh;transform:translateX(-66%)}}
+.home20 .gray156-entry{border-radius:0;background:#1b1d20d9;border:0;border-left:4px solid #9aa7ad;color:#fff;font-size:18px;font-weight:700;letter-spacing:.06em;text-align:left;padding:0 16px;box-shadow:0 6px 16px #0006}
+.home20 .gray156-entry::after{content:"GRAY DEPTH · 灰域縱深";display:block;font-size:10px;font-weight:400;letter-spacing:.14em;color:#ffffff66}
+.home20 .home20-top,.home20 .home20-wallet,.home20 .home20-controls,.home20 .home20-doctor-profile,.home20 .home20-assistant-name,.home20 .home20-greeting{position:relative;z-index:1}.home20 .home20-wallet{background:#0a0d11cc}@media (max-width:899px){.home20 .home20-assistant-art{top:118px;height:calc(100dvh - 190px)!important}}
+@media (max-width:899px){.home20 .home20-assistant-art{top:118px!important}}@media (min-width:900px){.home20 .home20-assistant-art{top:-6dvh!important}}
+.home20 [data-home20-choose]{background:#1b1d20e6!important;border-radius:0}
