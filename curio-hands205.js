@@ -45,6 +45,41 @@ globalThis.FrontierCurioHands205=(()=>{
    original137:Object.freeze({topic:oid.slice(0,7),id:oid,name,icon:oid,effect:oeffect,rarity:5}),
    ...(id==='R197'?{mechanics137:Object.freeze([Object.freeze({kind:'stats',values:{atk:.2,max:.2},roles:[T]})])}:{})});
  }
+ // 自創收藏品全部改為原作收藏品：保留原 ID（舊存檔不失效），名稱／效果／圖示換成原作；
+ // mechanics137 一律給值（空陣列也算），讓舊的自創掛鉤在原作規則下停用。舊規則局（legacyEntries）不受影響。
+ const S2=(kind,extra)=>Object.freeze({kind,...extra});
+ const replaced=[
+  ['R002','突擊協議－利刃','開戰時每有一名存活先鋒或近衛，該戰先鋒與近衛造成的傷害 +3%（最多 +15%）。','rogue_1_relic_n18','战斗编队中每有一名先锋和近卫干员，所有先锋和近卫干员的攻击力+8%',[]],
+  ['R009','遠程協議－遙擊','開戰時每有一名存活醫療或狙擊，該戰醫療與狙擊造成的傷害 +3%（最多 +15%）。','rogue_1_relic_n22','战斗编队中每有一名医疗和狙击干员，所有医疗和狙击干员的攻击力+8%',[]],
+  ['R010','「游禽的右眼」','戰鬥中近衛與狙擊 ATK +8%，輔助與術師 ATK −3%。','rogue_1_relic_m01','所有近卫和狙击干员的攻击力+15%，所有辅助和术师干员的攻击力-5%',[S2('stats',{values:{atk:.08},roles:['WARRIOR','SNIPER']}),S2('stats',{values:{atk:-.03},roles:['SUPPORT','CASTER']})]],
+  ['R011','黃金平原','每名幹員每場首次使用招牌技能後，卡牌計數型招牌蓄能 +1。','rogue_6_relic_fight_27','我方干员技能结束时获得2点技力',[]],
+  ['R012','鐵衛－無鋒','重裝受到敵人直接攻擊時，卡牌計數型招牌蓄能 +1（每名重裝每回合一次）。','rogue_1_relic_p15','所有【重装】干员在受到攻击后获得2点技力',[]],
+  ['R013','折戟－浴血','近衛造成傷害時，卡牌計數型招牌蓄能 +1（每名近衛每回合一次）。','rogue_1_relic_p08','所有【近卫】干员在攻击后获得2点技力',[]],
+  ['R016','支柱－聯手','開戰時每有一名存活輔助，全隊卡牌計數型招牌蓄能 +1（最多 +2）。','rogue_3_relic_book_8','场上每有一名辅助干员，所有自然回复技能的技力恢复+0.2/秒（最多叠加8次）',[]],
+  ['R017','斷杖－同調','術師使用招牌技能後，每有一名存活術師使其蓄能 +1（最多 +2）。','rogue_6_relic_book_5','场上每有一名术师干员，术师干员技能结束时获得3点技力',[]],
+  ['R019','第一法則','幹員每次使用招牌技能後，卡牌計數型招牌蓄能 +1。','rogue_6_relic_fight_28','我方干员技能结束时获得4点技力',[]],
+  ['R020','「綻放」','幹員受到敵人直接攻擊時，卡牌計數型招牌蓄能 +1（每名幹員每回合一次）。','rogue_1_relic_q22','所有干员每次受到伤害时回复1点技力，每次受到元素损伤时回复1点技力',[]],
+  ['R033','「見衡」','我方對已破招（失衡）的敵人造成的傷害 +15%。','rogue_5_relic_custog_7','敌人进入失衡状态后，防御力，法术抗性-30%，持续10秒',[]],
+  ['R036','冰中火','我方法術傷害 +6%；敵人同時帶有兩種不同異常時改為 +12%。','rogue_6_relic_fight_21','敌人受到的元素损伤和元素伤害+75%',[S2('damage',{filter:'artsAnomaly',value:.06})]],
+  ['R037','文學的開端','對卡茲戴爾地區敵人造成的傷害 +12%；其他地區為 +4%。','rogue_4_relic_fight_3','对【萨卡兹】敌人造成的物理与法术伤害提升50%',[]],
+  ['R040','仇名錄','我方造成的傷害 +2%；本局每擊倒一名敵人再 +0.2%（最多 +20%）。','rogue_6_relic_artifact_7','我方干员的攻击力+2%，每击倒一名敌人永久额外+0.2%（最高+200%）',[]],
+  ['R043','精選獸肉罐頭','每回合開始時，存活幹員各恢復 5 HP。','rogue_2_relic_grace_1','可携带干员+1，所有我方单位每秒回复3点生命',[S2('regen143',{value:5})]],
+  ['R045','湧動之餐','幹員直接提供的治療與護盾量 +10%；全隊承受的持續傷害 −12%。','rogue_1_relic_sp05','所有我方单位受到的治疗和生命回复效果+30%，且受到的元素损伤-30%',[S2('healAmp143',{value:.1}),S2('reduce',{filter:'rangedDot',value:.12}),S2('reduce',{filter:'meleeDot',value:.12})]],
+  ['R048','「枯木的回聲」','每回合開始時，存活幹員各恢復 20 HP；戰鬥中全隊最大 HP −10%。','rogue_3_relic_fight_7','所有干员每秒恢复50生命值，但最大生命-25%',[S2('regen143',{value:20}),S2('stats',{values:{max:-.1}})]],
+  ['R050','湖中神盾','每場開戰時全隊獲得 30 護盾，且最大 HP +10%；開戰維持生命比例。','rogue_3_relic_fight_21','护盾值+1；战斗开始时如果拥有护盾值，所有我方单位的最大生命+60%',[S2('openingShield',{value:30}),S2('stats',{values:{max:.1}})]],
+  ['R054','友誼之證','每場戰鬥勝利時，額外獲得 2 源石碇。','rogue_1_relic_m07','战斗掉落的源石锭+30%',[]],
+  ['R056','財眼','取得時獲得 3 源石碇；每局只生效一次。','rogue_4_relic_explore_10','源石锭+5，被派遣的队员可以额外带回5源石锭',[S2('coins',{value:3})]],
+  ['R060','至寶指環','每場戰鬥勝利時，額外獲得 3 源石碇。','rogue_1_relic_r32','战斗掉落的源石锭+50%',[]]
+ ];
+ const rules=globalThis.FrontierCurioStacking145?.rules;
+ for(const [id,name,effect,oid,oeffect,ms] of replaced){
+  const prev=old.entries[id];if(!prev)continue;
+  const d={...prev,name,effect,mechanics137:Object.freeze(ms),original205:true,
+   icon:Object.freeze({path:'assets/curios/O205_'+id+'.png',source:'official_game_asset',sourceTitle:name}),
+   original137:Object.freeze({topic:oid.slice(0,7),id:oid,name,icon:oid,effect:oeffect})};
+  const rule=rules?.(d);if(rule)d.effect+=' '+rule;
+  added[id]=Object.freeze(d);
+ }
  const entries=Object.freeze({...old.entries,...added});
  globalThis.FrontierCurioData=Object.freeze({...old,entries,forRun:r=>r?.curios&&!r.curios.rules137?old.legacyEntries:entries});
 
@@ -103,6 +138,24 @@ globalThis.FrontierCurioHands205=(()=>{
   reg('R198','beforeDamage',(e,c)=>{const a=ownerIs(c,e,S);return !!a&&!!c.turn['R198:'+key(a)]},e=>add(e,.3),':amp');
   reg('R199','beforeIncoming',(e,c)=>e.dot&&of(c,M).length>0,e=>{e.reduction=(e.reduction||0)+Math.floor(e.amount*.3)});
   reg('R200','originalStart137',(e,c)=>of(c,S).length>0,(e,c)=>{const atk=Math.max(...of(c,S).map(a=>a.atk));for(const t of enemies(c))c.hit(t,Math.round(atk*.3),'physical')});
+  // —— 自創收藏品改為原作後的效果 ——
+  const ownerIn=(c,e,list)=>{const a=actor(c,e.owner);return a&&a.hp>0&&list.includes(role(a))?a:null};
+  const count=(c,list)=>alive(c).filter(a=>list.includes(role(a))).length;
+  reg('R002','beforeDamage',(e,c)=>!!ownerIn(c,e,[P,W]),(e,c)=>add(e,Math.min(.15,.03*count(c,[P,W]))));
+  reg('R009','beforeDamage',(e,c)=>!!ownerIn(c,e,[M,S]),(e,c)=>add(e,Math.min(.15,.03*count(c,[M,S]))));
+  reg('R011','signature137',(e,c)=>!!e.actor&&!c.flags['R011:'+key(e.actor)],(e,c)=>{c.flags['R011:'+key(e.actor)]=1;charge(c,e.actor,1)});
+  reg('R012','beforeIncoming',(e,c)=>e.direct&&e.actor&&role(e.actor)===T&&!c.turn['R012:'+key(e.actor)],(e,c)=>{c.turn['R012:'+key(e.actor)]=1;charge(c,e.actor,1)});
+  reg('R013','damage',(e,c)=>{const a=ownerIs(c,e,W);return !!a&&!c.turn['R013:'+key(a)]},(e,c)=>{const a=actor(c,e.owner);c.turn['R013:'+key(a)]=1;charge(c,a,1)});
+  reg('R016','originalStart137',(e,c)=>of(c,U).length>0,(e,c)=>{const n=Math.min(2,of(c,U).length);for(const a of alive(c))charge(c,a,n)});
+  reg('R017','signature137',(e,c)=>!!e.actor&&role(e.actor)===C,(e,c)=>charge(c,e.actor,Math.min(2,of(c,C).length)));
+  reg('R019','signature137',(e,c)=>!!e.actor,(e,c)=>charge(c,e.actor,1));
+  reg('R020','beforeIncoming',(e,c)=>e.direct&&!!e.actor&&e.actor.hp>0&&!c.turn['R020:'+key(e.actor)],(e,c)=>{c.turn['R020:'+key(e.actor)]=1;charge(c,e.actor,1)});
+  reg('R033','beforeDamage',e=>!!(e.target?.action?.broken||e.target?.special?.solved),e=>add(e,.15));
+  reg('R037','beforeDamage',(e,c)=>!!actor(c,e.owner),(e,c)=>add(e,['kazdel','kazdel_wasteland'].includes(c.run?.expedition?.regionId)?.12:.04));
+  reg('R040','kill',()=>true,(e,c)=>{c.s.routes??={};c.s.routes.r040=Math.min(90,(c.s.routes.r040||0)+1)});
+  reg('R040','beforeDamage',(e,c)=>!!actor(c,e.owner),(e,c)=>add(e,.02+.002*(c.s.routes?.r040||0)),':amp');
+  const income=(id,n)=>reg(id,'battleEnd',e=>!!e.won,(e,c)=>{if(c.run)c.run.fieldPoints=(c.run.fieldPoints||0)+n});
+  income('R054',2);income('R060',3);
   for(const id of Object.keys(added))E.implemented.add(id);
   // 只在隊伍有對應職業時才會出現在候選中，避免拿到無效收藏品。
   const eligible=O.eligible;O.eligible=(r,id)=>{const d=FrontierCurioData.entries[id];if(d?.hand205&&r?.team&&!r.team.some(a=>a.hp>0&&role(a)===d.hand205))return false;return eligible(r,id)};
