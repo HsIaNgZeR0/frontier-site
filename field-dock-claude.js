@@ -192,9 +192,9 @@ window.FrontierFieldDock=(()=>{
  function merchantLimit(){if(R()?.event?.type!=='fieldMerchant')return;const grid=document.querySelector('.field-store .store-grid');if(!grid)return;
   const refresh=document.querySelector('.talent-refresh43'),heading=document.querySelector('.field-store .store-heading');if(refresh&&heading&&heading.nextElementSibling!==refresh)heading.after(refresh);
   for(const extra of document.querySelectorAll('.field-store .store-alternative')){extra.classList.add('store-card');grid.append(extra)}
-  const cards=[...grid.children].filter(c=>c.matches('[data-field-product],.store-card'));if(cards.length<=10)return;
+  const cards=[...grid.children].filter(c=>c.matches('[data-field-product],.store-card'));const limit=window.FrontierNodeOriginal215?.shopLimit(R())||10;if(cards.length<=limit)return;
   const keep=cards.filter(c=>c.classList.contains('region75-key')||c.matches('.store-alternative,[data-survey16-product]'));const regular=cards.filter(c=>!keep.includes(c));
-  regular.slice(Math.max(0,10-keep.length)).forEach(c=>c.remove())}
+  regular.slice(Math.max(0,limit-keep.length)).forEach(c=>c.remove())}
  /* 長按說明放不下時自動縮小字級，直到完整顯示（最小 9px）。 */
  /* 注意：樣式表用了 !important，所以這裡也要用 important 才蓋得過。 */
  function fitInspection(el){const over=()=>el.scrollHeight>el.clientHeight+1,set=(n,k,v)=>n.style.setProperty(k,v,'important');
@@ -262,11 +262,11 @@ window.FrontierFieldDock=(()=>{
  if(typeof modal==='function'){const baseModal=modal;window.modal=modal=function(title,...rest){if(String(title).startsWith('戰術戰術奇物 · 選擇')&&R()?.reward){const box=document.querySelector('.fd-curio-drop');if(box){box.scrollIntoView({block:'center',behavior:'smooth'});box.animate?.([{outline:'2px solid #d4eb96'},{outline:'2px solid transparent'}],{duration:900})}toast('PRTS｜請先在戰利品中選擇戰術奇物。');return}return baseModal(title,...rest)}} /* 詭異行商商品格式（刷新後亦同）：0～1 結局藏品（地區模組另行附加）、1 個依層數的箱子、1 張單一職業招募券、
     3 個戰術奇物、2 個裝備詞條、2～3 個依層數的素材（最低綠色）。 */
  if(window.FrontierTrading?.fieldMerchant){const buildMerchant=FrontierTrading.fieldMerchant;FrontierTrading.fieldMerchant=function(node){buildMerchant(node);const r=R(),e=r?.event;if(e?.type!=='fieldMerchant'||!r.recruitment144&&!r.expedition)return;
-  const layer=r.expedition.layer||0,seed=h32([r.number,node.id,e.talentRefresh43||0,'merchant149'].join(':')),rnd=k=>h32(seed+':'+k);
+  const layer=r.expedition.layer||0,seed=h32([r.number,node.id,e.talentRefresh43||globalThis.FrontierNodeShopRefresh215||0,'merchant149'].join(':')),rnd=k=>h32(seed+':'+k);
   const defs=FrontierInventory.definitions,rows=e.rows,box=rows.find(x=>x.type==='container'),curios=rows.filter(x=>x.type==='curio').slice(0,3);
   const modulePool=Object.values(defs).filter(d=>d.category==='runModule'),owned=new Set((r.equipment139?.modules||[]).map(m=>m.id)),fresh=modulePool.filter(d=>!owned.has(d.id)),pool=fresh.length>=2?fresh:modulePool;
   const modules=[];for(let i=0;modules.length<2&&i<pool.length*2&&pool.length;i++){const d=pool[rnd('module'+i)%pool.length];if(!modules.some(m=>m.item===d.id))modules.push({id:'module:'+modules.length,type:'module',item:d.id,qty:1,price:18+12*(d.occupancy||1)})}
-  const roleList=window.FrontierExpeditionRecruit144?.roles||['PIONEER','WARRIOR','TANK','SNIPER','CASTER','MEDIC','SUPPORT','SPECIAL'];
+  const roleList=r.recruitment144?.snapshot.nodeRules215&&layer===0&&!r.survey16?.sideBranchReturnNode?['PIONEER','CASTER','MEDIC']:window.FrontierExpeditionRecruit144?.roles||['PIONEER','WARRIOR','TANK','SNIPER','CASTER','MEDIC','SUPPORT','SPECIAL'];
   const ticket=r.recruitment144?{id:'ticket144',type:'ticket144',role:roleList[rnd('role')%roleList.length],qty:1,price:20+Math.min(10,Math.round(layer*2.5))}:null;
   const tiers=[3,3,4,4,5,5,5],count=2+rnd('matcount')%2,families=Object.keys(FrontierProgress.families),mats=[];
   for(let i=0;i<count;i++){const tier=Math.max(3,Math.min(5,tiers[layer]+(rnd('tier'+i)%3===0?1:0)));mats.push({id:'material:'+i,type:'material',item:FrontierProgress.materialId(families[rnd('fam'+i)%families.length],Math.min(5,tier)),qty:tier===3?3:tier===4?2:1,price:{3:14,4:22,5:38}[Math.min(5,tier)]})}

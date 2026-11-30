@@ -15,27 +15,29 @@ window.FrontierEncounters=(()=>{
   save();render();
  };
  const oldEnter=FrontierExpedition.enterNode;FrontierExpedition.enterNode=function(id){oldEnter(id);const e=R()?.event;if(e?.type!=='frontierEvent')return;if(e.id==='gift_choice'&&!e.gifts)e.gifts=giftOffers();if(e.id==='gift_exchange')prepareExchange(e);save();render()};
- const giftOffers=()=>Array.from({length:3},()=>reward(2+rnd(3)));
+ const giftOffers=()=>window.FrontierNodeOriginal215?.active()?FrontierNodeOriginal215.gifts():Array.from({length:3},()=>reward(2+rnd(3)));
  function openGift(){R().event={type:'frontierEvent',id:'gift_choice',claimed:false,gifts:giftOffers()};save();render();}
  function prepareExchange(e){e.exchangeSeed??=FrontierEquipmentV139.hash([db.rng.seed,R().number,R().expedition.current?.id||R().expedition.current,R().expedition.row,e.id].join(':'))}
 
  function add(item){const d=catalog[item.itemId],kind=['material','medicine','record','captureDevice'].includes(d.category)?'material':'equipment';if(!FrontierGrid.canTake(d.id,kind)){toast('請先整理出完整物資空間。');return false}if(kind==='material')R().field.materials[d.id]=(R().field.materials[d.id]||0)+item.qty;else R().itemCargo.push(FrontierInventory.create(d.id,item.qty,{source:'event.'+R().event.id,region:R().expedition.regionId,run:R().number}));FrontierGrid.sync();return true}
- function choose(index){const e=R()?.event;if(e?.id!=='gift_choice'||e.claimed||!e.gifts?.[index])return;if(!add(e.gifts[index]))return;e.claimed=true;FrontierAdventure.note('gift_choice','得償所願：選擇 '+catalog[e.gifts[index].itemId].name);completeNode()}
+ function choose(index){const e=R()?.event;if(e?.gifts?.[index]?.curio||e?.gifts?.[index]?.hope215)return FrontierNodeOriginal215.chooseGift(index);if(e?.id!=='gift_choice'||e.claimed||!e.gifts?.[index])return;if(!add(e.gifts[index]))return;e.claimed=true;FrontierAdventure.note('gift_choice','得償所願：選擇 '+catalog[e.gifts[index].itemId].name);completeNode()}
  const exchangeEvents=['gift_exchange','ending_exchange_entry'];
  const definition=(kind,id)=>kind==='curio'?FrontierCurioData.forRun(R())[id]:catalog[id]?.category==='runModule'?catalog[id]:null;
  const icon=(kind,id)=>kind==='curio'?FrontierCurios.icon(id):FrontierIcons.html(id);
- function poolFor(r,kind){
+ const restored=r=>r?.recruitment144?.snapshot.nodeRules215===1&&!r.grayDepth156;
+ const grade=(kind,id)=>kind==='curio'?FrontierCurioData.forRun(R())[id]?.rank:catalog[id]?.rarity||catalog[id]?.occupancy;
+ function poolFor(r,kind,rank){
   if(kind==='curio'){
    const excluded=new Set((r.curios?.owned||[]).map(x=>x.id).concat(r.exchangeCuriosSeen||[]));
-   return Object.keys(FrontierCurioData.forRun(R())).filter(id=>(!window.FrontierCurioOriginal137||FrontierCurioOriginal137.eligible(R(),id))&&FrontierCurioEngine.implemented.has(id)&&!excluded.has(id)).sort();
+   return Object.keys(FrontierCurioData.forRun(R())).filter(id=>(!window.FrontierCurioOriginal137||FrontierCurioOriginal137.eligible(R(),id))&&FrontierCurioEngine.implemented.has(id)&&!excluded.has(id)&&(!restored(r)||rank===undefined||grade(kind,id)===rank)).sort();
   }
   const excluded=new Set((r.equipment139?.modules||[]).map(x=>x.id));
-  return Object.values(catalog).filter(d=>d.category==='runModule'&&!excluded.has(d.id)).map(d=>d.id).sort();
+  return Object.values(catalog).filter(d=>d.category==='runModule'&&!excluded.has(d.id)&&(!restored(r)||rank===undefined||grade(kind,d.id)===rank)).map(d=>d.id).sort();
  }
  function eligible(kind){
   const r=R();if(!r||!poolFor(r,kind).length)return [];
   const items=kind==='curio'?r.curios?.owned:r.equipment139?.modules;
-  return (items||[]).map(x=>({key:kind==='curio'?x.id:x.uid,id:x.id,installed:!!x.installedOn}));
+  return (items||[]).filter(x=>!restored(r)||!definition(kind,x.id)?.ending&&!definition(kind,x.id)?.noExchange&&!definition(kind,x.id)?.storyOnly&&poolFor(r,kind,grade(kind,x.id)).length>0).map(x=>({key:kind==='curio'?x.id:x.uid,id:x.id,installed:!!x.installedOn}));
  }
  function itemView(kind,id){
   const item=definition(kind,id);
@@ -48,7 +50,7 @@ window.FrontierEncounters=(()=>{
   const original=eligible(kind).find(item=>item.key===key);
   if(!original)return false;
   prepareExchange(e);
-  const pool=poolFor(r,kind),id=pool[FrontierEquipmentV139.hash(e.exchangeSeed+':'+kind)%pool.length];
+  const pool=poolFor(r,kind,restored(r)?grade(kind,original.id):undefined);if(!pool.length)return false;const id=pool[FrontierEquipmentV139.hash(e.exchangeSeed+':'+kind)%pool.length];
   if(kind==='curio'){
    const previous=r.curios.owned;
    r.curios.owned=previous.filter(x=>x.id!==original.id);
@@ -109,7 +111,7 @@ window.FrontierEncounters=(()=>{
    else submit.disabled=false;
   });
  }
- const oldEvent=eventView;eventView=function(){const e=R()?.event;if(e?.type!=='frontierEvent'||!['gift_choice','gift_exchange'].includes(e.id))return oldEvent();if(e.id==='gift_choice'&&!e.gifts)return;$('#app').innerHTML=runHeader()+'<section class="panel"><h1>'+FrontierAdventure.events[e.id].title+'</h1>'+(e.id==='gift_choice'?'<p>只能領取一份；結果已固定，重整不重抽。</p><div class="cards">'+e.gifts.map((i,index)=>'<article class="panel">'+(window.FrontierIcons?.html(i.itemId)||'')+'<h3>'+catalog[i.itemId].name+'</h3><p>'+catalog[i.itemId].description+'</p><button onclick="FrontierEncounters.choose('+index+')">帶走這一份</button></article>').join('')+'</div>':(e.exchangeResult?'<p>交換已完成。</p><button class="primary" onclick="FrontierEncounters.finish()">繼續前進</button>':'<p>交換一件收藏品或詞條，獲得同類未持有的品項。</p><button class="primary" onclick="FrontierEncounters.openPicker()">選擇交換品</button>'))+(e.claimed?'':'<button onclick="FrontierAdventure.select(false)">不交換，繼續前進</button>')+'</section>'+bagHtml()};
- const oldValid=validSave;validSave=function(v){if(!oldValid(v))return false;const e=v.run?.event;if(e?.type!=='frontierEvent')return true;const item=i=>i&&catalog[i.itemId]&&i.qty===1;return(e.id!=='gift_choice'||Array.isArray(e.gifts)&&e.gifts.length===3&&e.gifts.every(item))&&(!exchangeEvents.includes(e.id)||(!e.exchangeResult||e.claimed&&['curio','module'].includes(e.exchangeResult.kind)&&!!definition(e.exchangeResult.kind,e.exchangeResult.id)))};
+ const oldEvent=eventView;eventView=function(){const e=R()?.event;if(e?.type!=='frontierEvent'||!['gift_choice','gift_exchange'].includes(e.id))return oldEvent();if(e.id==='gift_choice'&&!e.gifts)return;if(e.id==='gift_choice'&&e.gifts?.some(x=>x.curio||x.hope215))return FrontierNodeOriginal215.giftView(e);$('#app').innerHTML=runHeader()+'<section class="panel"><h1>'+FrontierAdventure.events[e.id].title+'</h1>'+(e.id==='gift_choice'?'<p>只能領取一份；結果已固定，重整不重抽。</p><div class="cards">'+e.gifts.map((i,index)=>'<article class="panel">'+(window.FrontierIcons?.html(i.itemId)||'')+'<h3>'+catalog[i.itemId].name+'</h3><p>'+catalog[i.itemId].description+'</p><button onclick="FrontierEncounters.choose('+index+')">帶走這一份</button></article>').join('')+'</div>':(e.exchangeResult?'<p>交換已完成。</p><button class="primary" onclick="FrontierEncounters.finish()">繼續前進</button>':'<p>交換一件收藏品或詞條，獲得同類未持有的品項。</p><button class="primary" onclick="FrontierEncounters.openPicker()">選擇交換品</button>'))+(e.claimed?'':'<button onclick="FrontierAdventure.select(false)">不交換，繼續前進</button>')+'</section>'+bagHtml()};
+ const oldValid=validSave;validSave=function(v){if(!oldValid(v))return false;const e=v.run?.event;if(e?.type!=='frontierEvent')return true;const item=i=>i&&catalog[i.itemId]&&i.qty===1;return(e.id!=='gift_choice'||Array.isArray(e.gifts)&&(e.gifts.every(item)&&e.gifts.length===3||v.run?.recruitment144?.snapshot.nodeRules215&&e.gifts.length===1&&e.gifts[0].hope215===1||e.gifts.length>=1&&e.gifts.length<=3&&new Set(e.gifts.map(x=>x.curio)).size===e.gifts.length&&e.gifts.every(x=>!!FrontierCurioData.forRun(v.run)[x.curio])))&&(!exchangeEvents.includes(e.id)||(!e.exchangeResult||e.claimed&&['curio','module'].includes(e.exchangeResult.kind)&&!!definition(e.exchangeResult.kind,e.exchangeResult.id)))};
  return{openGift,pool,reward,add,choose,eligible,exchange,openPicker,showResult,finish,prepareExchange};
 })();
