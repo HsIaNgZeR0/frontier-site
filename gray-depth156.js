@@ -27,7 +27,7 @@ window.FrontierGrayDepth156 = (() => {
     const previous=host.querySelector('.gray194-backdrop');if(previous&&previous!==backdrop)previous.remove();
     if(backdrop&&backdropRun===R().number){if(!backdrop.isConnected)host.prepend(backdrop);backdrop.style.setProperty('--gray194-scale',Math.min(1,(innerWidth-12)/Number(backdrop.dataset.width||innerWidth)));}
   }
-  function waveNote(){const s=state();if(!s.cleared)return '';const d=rules.drops(s.cleared);return '<p class="gray194-wave-note">第 '+s.cleared+' 波完成 · 招募券 +'+d.tickets+' · 希望 +'+d.hope+' · 指揮經驗 +'+d.exp+' · 磁條 +'+d.modules+'</p>';}
+  function waveNote(){const s=state();if(!s.cleared)return '';const d=rules.drops(s.cleared);return '<div class="gray194-wave-note" role="status"><b>第 '+s.cleared+' 波完成</b><ul>'+[['招募券',d.tickets],['希望',d.hope],['指揮經驗',d.exp],['磁條',d.modules]].map(([k,v])=>'<li><small>'+k+'</small>+'+v+'</li>').join('')+'</ul></div>';}
   function curioDetails(id){const d=data()[id];if(!d)return;const stage=document.querySelector('.gray156-choice');if(!stage)return;let detail=stage.querySelector('.gray194-curio-detail');if(!detail){detail=document.createElement('aside');detail.className='gray194-curio-detail';detail.setAttribute('role','status');stage.append(detail);}detail.innerHTML='<b>'+esc(d.name)+'</b><p>'+esc(d.effect||'')+'</p>';}
 
   function weeklyView(){
@@ -39,7 +39,7 @@ window.FrontierGrayDepth156 = (() => {
     if(db.grayDepth156?.slot&&!db.grayDepth156.slot.result){
       modal('灰域縱深',weeklyView()+'<p>已暫停於第 '+db.grayDepth156.slot.grayDepth156.wave+' 波</p>','<button onclick="FrontierGrayDepth156.resume()">繼續灰域縱深</button><button onclick="closeModal()">返回</button>');return;
     }
-    modal('灰域縱深',weeklyView()+'<p>三張招募券 · 12 希望 · 持續作戰直到全隊倒下</p><div class="gray156-difficulties">'+[['normal','普通','第 3 波開始獲得合成玉'],['torment','磨難','首波 4 合成玉，逐波翻倍']].map(([id,name,text])=>'<button onclick="FrontierGrayDepth156.launch(\''+id+'\')"><b>'+name+'</b><span>'+text+'</span><small>最高通關 '+(records[id]||0)+' 波</small></button>').join('')+'</div>','<button onclick="closeModal()">返回首頁</button>');
+    modal('灰域縱深',weeklyView()+'<p>三張招募券 · 12 希望 · 持續作戰直到全隊倒下</p><div class="gray156-difficulties">'+[['normal','普通','第 3 波開始獲得合成玉'],['torment','磨難','首波 4 合成玉，逐波翻倍']].map(([id,name,text])=>'<button class="gray196-diff gray196-'+id+'" onclick="FrontierGrayDepth156.launch(\''+id+'\')"><b>'+name+'</b><span>'+text+'</span><small>最高通關<strong>'+(records[id]||0)+'</strong>波</small></button>').join('')+'</div>','<button onclick="closeModal()">返回首頁</button>');
   }
   const selectEnemy=FrontierRegionalEnemies.select;
   FrontierRegionalEnemies.select=function(region,type,index,path,picker,mid){
@@ -312,7 +312,7 @@ window.FrontierGrayDepth156 = (() => {
     if(R()?.grayDepth156&&R().result){
       let result=document.getElementById('gray156-overlay');
       if(!result){result=document.createElement('div');result.id='gray156-overlay';document.body.append(result);}
-      if(!result.querySelector('[data-gray-result]'))result.innerHTML='<section class="gray156-stage" data-gray-result><h2>作戰結束</h2><p>'+(state().difficulty==='torment'?'磨難':'普通')+' · 通關 '+state().cleared+' 波</p><p>合成玉 +'+(state().paid||0)+'</p><button onclick="FrontierGrayDepth156.park()">返回首頁</button></section>';
+      if(!result.querySelector('[data-gray-result]'))result.innerHTML='<section class="gray156-stage gray196-result" data-gray-result><div class="gray196-head"><small>MISSION END · 作戰結束</small><h2>'+(state().difficulty==='torment'?'磨難':'普通')+'</h2></div><dl><div><dt>通關波次</dt><dd>'+state().cleared+'</dd></div><div><dt>合成玉</dt><dd>+'+(state().paid||0)+'</dd></div></dl><button class="primary gray196-go" onclick="FrontierGrayDepth156.park()">返回首頁</button></section>';
       return;
     }
     if(!R()||R().result){
@@ -342,7 +342,7 @@ window.FrontierGrayDepth156 = (() => {
     if(s.phase==='choice')host.insertAdjacentHTML('beforeend',cardsView());
     else if(s.phase==='merchant'){
       host.insertAdjacentHTML('beforeend',shopView());
-    }else if(!r.battle)host.insertAdjacentHTML('beforeend','<section class="gray156-stage gray194-ready">'+waveNote()+'<h2>'+(s.cleared?'波間整備':'作戰準備')+' · 第 '+s.wave+' 波</h2><p>可使用底部招募券、編隊與詞條整備 · 本趟合成玉 '+s.reward+'</p>'+(!r.team.some(a=>a.hp>0)?'<p>先招募至少一名出戰幹員。</p><button onclick="FrontierGrayDepth156.open(\'ticket\')">使用招募券</button>':'<button class="primary" onclick="FrontierGrayDepth156.next()">'+(s.wave%5===0?'迎戰首領':'繼續作戰 · 第 '+s.wave+' 波')+'</button>')+'<button onclick="FrontierGrayDepth156.finish()">結束本趟</button></section>');
+    }else if(!r.battle)host.insertAdjacentHTML('beforeend','<section class="gray156-stage gray194-ready'+(s.wave%5===0?' gray196-boss':'')+'">'+waveNote()+'<div class="gray196-head"><small>'+(s.cleared?'INTERMISSION · 波間整備':'PREPARATION · 作戰準備')+'</small><h2><span>第</span> '+s.wave+' <span>波</span>'+(s.wave%5===0?'<em>首領</em>':'')+'</h2></div><p>可使用底部招募券、編隊與詞條整備</p><p class="gray196-reward">本趟合成玉 <b>'+s.reward+'</b></p>'+(!r.team.some(a=>a.hp>0)?'<p class="gray196-hint">先招募至少一名出戰幹員。</p><button class="primary gray196-go" onclick="FrontierGrayDepth156.open(\'ticket\')">使用招募券</button>':'<button class="primary gray196-go" onclick="FrontierGrayDepth156.next()">'+(s.wave%5===0?'迎戰首領':'開始行動 · 第 '+s.wave+' 波')+'</button>')+'<button class="gray196-quit" onclick="FrontierGrayDepth156.confirmFinish()">結束本趟</button></section>');
     const stage=host.querySelector('.gray156-stage,.gray156-choice');
     if(stage&&sameStage){stage.style.animation='none';stage.scrollTop=stageScroll;}
   }
@@ -387,5 +387,6 @@ window.FrontierGrayDepth156 = (() => {
   });
   for(const event of ['pointerup','pointercancel','pointermove'])document.addEventListener(event,()=>clearTimeout(timer));
   document.addEventListener('click',event=>{if(held&&event.target.closest('[data-gray-curio]')){held=false;event.preventDefault();event.stopImmediatePropagation();}},true);
-  return {active,entry,launch,next,choose,buy,refresh,leave,finish,open,eligible,paint,killRewards,resume,park,scaleEnemies,commandDetails,curioDetails};
+  function confirmFinish(){modal('結束本趟','<p class="gray196-warn">結束後本趟作戰判定為撤離，已獲得的合成玉 <b>'+(state()?.reward||0)+'</b> 會依本週上限結算，但無法再繼續推進波次。</p>','<button class="gray196-danger" onclick="closeModal();FrontierGrayDepth156.finish()">確認結束</button><button onclick="closeModal()">繼續整備</button>');}
+  return {active,entry,launch,next,choose,buy,refresh,leave,finish,confirmFinish,open,eligible,paint,killRewards,resume,park,scaleEnemies,commandDetails,curioDetails};
 })();

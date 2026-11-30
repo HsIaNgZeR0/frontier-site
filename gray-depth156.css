@@ -68,3 +68,38 @@ body.gray156-active .fd-sheet{box-sizing:border-box;max-height:calc(100dvh - var
 .gray194-roster{display:flex;gap:8px;padding:12px;justify-content:center}.gray194-roster>span{display:grid;gap:4px;text-align:center;font-size:12px}.gray194-roster img{width:44px;height:44px;object-fit:cover}.gray194-deck-preview{display:flex;justify-content:center;gap:8px;position:absolute;bottom:12px;width:100%}.gray194-deck-preview article{width:88px;min-height:120px;background:#1d323e;border:2px solid #6e9ca8;padding:8px;font-size:12px;display:flex;flex-direction:column;justify-content:space-between}
 
 .gray194-backdrop:not(.gray194-reloaded)>:first-child{height:calc(100% / var(--gray194-scale,1))!important;min-height:0!important;max-height:none!important}
+
+/* codex196: Arknights-style polish for 灰域縱深 panels. */
+.gray196-head{border-left:4px solid #d4eb96;padding:2px 0 2px 10px;margin:0 0 12px}
+.gray196-head small{display:block;font-size:10px;letter-spacing:.12em;color:#9fb0a8}
+.gray196-head h2{margin:2px 0 0;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:6px}
+.gray196-head h2 span{font-size:14px;color:#c5d3c9}
+.gray196-head h2 em{font-style:normal;font-size:12px;padding:2px 8px;margin-left:6px;background:#b7322e;color:#fff;align-self:center}
+.gray196-boss .gray196-head{border-left-color:#e0524b}
+.gray194-ready>p{margin:4px 0;color:#d0dbd6}
+.gray196-reward b{color:#ffd76a;font-size:16px}
+.gray196-hint{color:#ffcf86!important}
+.gray194-ready>button.gray196-go{display:block;width:100%;margin:12px 0 0;min-height:48px;font-weight:700;font-size:15px;background:#d4eb96;color:#13201a;border:0;border-radius:0}
+.gray196-boss>button.gray196-go{background:#e0524b;color:#fff}
+.gray194-ready>button.gray196-quit{display:block;margin:10px 0 0 auto;min-height:40px;padding:0 14px;background:transparent;border:1px solid #5d6e6a;color:#aebbb6;font-size:12px}
+.gray194-wave-note{display:block}
+.gray194-wave-note>b{display:block;font-size:12px;color:#d4eb96;margin-bottom:6px}
+.gray194-wave-note ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none}
+.gray194-wave-note li{display:flex;flex-direction:column;align-items:center;padding:4px 2px;background:#ffffff0d;font-size:14px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.gray194-wave-note li small{font-size:10px;font-weight:400;color:#9fb0a8}
+.gray156-difficulties button.gray196-diff{position:relative;align-items:flex-start;text-align:left;gap:10px;border-radius:0;border:1px solid #4d5f66;border-top:4px solid #8fb3c4;background:linear-gradient(160deg,#1c2a32,#111a20)}
+.gray156-difficulties button.gray196-torment{border-top-color:#d6453e;background:linear-gradient(160deg,#2e1b1d,#160f11)}
+.gray196-diff>b{font-size:20px}
+.gray196-diff>span{font-size:12px;line-height:1.5;color:#c7d0cc}
+.gray196-diff>small{margin-top:auto;display:flex;align-items:baseline;gap:4px;font-size:11px;color:#9fb0a8}
+.gray196-diff>small strong{font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+.gray196-diff:active{transform:translateY(1px);filter:brightness(1.15)}
+.gray196-result{display:flex;flex-direction:column;justify-content:center}
+.gray196-result dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 16px}
+.gray196-result dl>div{background:#ffffff0d;padding:12px;border-bottom:2px solid #d4eb96}
+.gray196-result dt{font-size:11px;color:#9fb0a8}.gray196-result dd{margin:4px 0 0;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.gray196-result>button.gray196-go{min-height:48px;width:100%;margin:0;background:#d4eb96;color:#13201a;border:0;border-radius:0;font-weight:700}
+.gray196-warn{line-height:1.7}.gray196-warn b{color:#ffd76a}
+button.gray196-danger{background:#b7322e!important;color:#fff!important;border-color:#b7322e!important}
+.gray194-ready .gray196-head h2,.gray196-result .gray196-head h2{justify-content:flex-start;text-align:left;width:auto;border:0;padding:0;font-size:30px}
+.gray156-stage header.gray196-head{display:block!important;position:static;background:none}
