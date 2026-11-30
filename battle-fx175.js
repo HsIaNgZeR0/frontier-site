@@ -383,6 +383,14 @@ window.FrontierBattleFX=(()=>{
    const c=centerOf(card);for(let n=0;n<16;n++)spark(c.x+R(-c.r.width*.3,c.r.width*.3),c.y+R(-20,20),'#ff3a2a',{delay:R(0,.6),speed:R(80,220),life:R(.3,.5)});return true},
   enemy_1583_suizzh(card){return suiPlume(card)},
   enemy_1584_suiyzh(card){return suiPlume(card)},
+  /* 歲・尾 辭歲行最終關（YouTube -6q0t6XQ97k 1:13:05→1:13:15，1080p）：尾巴由平躺抬成直立，金白色長槍狀尾尖向下刺入目標格；
+     打擊範圍地塊整片泛暗紅、外圈亮起橘色發光框；PRTS：以 0.62 秒間隔連續戳擊 3 次 */
+  enemy_1585_suiwei(card,rects){if(!rects.length)return true;const L=Math.min(...rects.map(r=>r.left))-10,T=Math.min(...rects.map(r=>r.top))-10,Rr=Math.max(...rects.map(r=>r.right))+10,B=Math.max(...rects.map(r=>r.bottom))+10;
+   add({life:2.2,blend:'source-over',draw(p,k){const a=k<.1?k/.1:k>.85?(1-k)/.15:1;cx.fillStyle=rgba('#a0101a',.32*a);cx.fillRect(L,T,Rr-L,B-T);cx.strokeStyle=rgba('#ff8a2a',.9*a);cx.lineWidth=3;cx.shadowColor='#ff7a1a';cx.shadowBlur=12;cx.strokeRect(L,T,Rr-L,B-T)}});
+   for(let h=0;h<3;h++)rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height*.55,d=.35+h*.62+i*.03,len=Math.max(70,r.height*1.6);
+    add({life:.42,delay:d,blend:'source-over',draw(p,k){const t=k<.3?k/.3:1,a=k>.6?(1-k)/.4:1,tipY=y-len*(1-t)*.6;const g=cx.createLinearGradient(x,tipY-len,x,tipY);g.addColorStop(0,rgba('#c8902a',0));g.addColorStop(.5,rgba('#e8c060',a));g.addColorStop(1,rgba('#fffbe8',a));cx.fillStyle=g;cx.beginPath();cx.moveTo(x-9,tipY-len);cx.lineTo(x+9,tipY-len);cx.lineTo(x+5,tipY-16);cx.lineTo(x,tipY);cx.lineTo(x-5,tipY-16);cx.closePath();cx.fill()}});
+    flash(x,y,58,'#fff0c8',{delay:d+.12,life:.2});for(let n=0;n<8;n++)spark(x,y,n%2?'#ff9a3a':'#fff0c0',{delay:d+.12,speed:R(140,340)})});
+   shake(1.2);return true},
   enemy_1509_mousek(card,rects){rects.forEach((r,i)=>sandDome(r.left+r.width/2,r.top+r.height/2,Math.min(r.width*.4,95),Math.max(r.height*.95,46),i*.06));return true}
  };
  /* 複查後撤回（無法確定是首領本身特效，可能是幹員攻擊、選取幹員的範圍顯示或場地效果），回到機制通用演出：
