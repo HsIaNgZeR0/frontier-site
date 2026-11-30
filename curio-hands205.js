@@ -80,6 +80,20 @@ globalThis.FrontierCurioHands205=(()=>{
   const rule=rules?.(d);if(rule)d.effect+=' '+rule;
   added[id]=Object.freeze(d);
  }
+ // —— 既有收藏品往原作機制還原 ——
+ const BREAK={R141:'PIONEER',R066:'WARRIOR',R145:'TANK',R148:'SNIPER',R070:'CASTER',R155:'MEDIC',R153:'SUPPORT',R157:'SPECIAL'};
+ const patch=(id,fn)=>{const prev=added[id]||old.entries[id];if(!prev)return;const d=fn({...prev});const rule=rules?.(d);d.effect=(d.baseEffect205||d.effect)+(rule?' '+rule:'');delete d.baseEffect205;added[id]=Object.freeze(d)};
+ // 原作：被暈眩、冰凍、束縛的敵人每秒受法術傷害 → 回合結束時，受控敵人受到固定法術傷害。
+ for(const [id,n] of [['R163',20],['R164',25],['R165',35]])patch(id,d=>({...d,mechanics137:Object.freeze([]),control205:n,baseEffect205:'我方回合結束時，處於暈眩、束縛、冰凍或已破招的敵人各受到 '+n+' 點法術傷害。'}));
+ // 原作：術師生命 −40%、法術傷害 +70% → 改為法術傷害加成而非 ATK。
+ patch('R152',d=>({...d,mechanics137:Object.freeze([Object.freeze({kind:'stats',values:{max:-.15},roles:['CASTER']})]),baseEffect205:'戰鬥中術師最大 HP −15%，術師造成的法術傷害 +20%；維持生命比例。'}));
+ // 原作「突破」：部署費用 −X、生命 +Y → 部署費用換算為該職業每回合首張卡牌費用 −1。
+ for(const [id,r] of Object.entries(BREAK))patch(id,d=>({...d,break205:r,baseEffect205:d.effect.split(' 同類百分比')[0].replace(/。$/,'')+'；每回合該職業打出的第一張卡牌費用 −1（最低 0）。'}));
+ // 數值比例統一（原作 15%／25%／35% 三階、源石錠約五成換算）。
+ const statPatch=(id,atk,rank,text)=>patch(id,d=>({...d,rank,mechanics137:Object.freeze([Object.freeze({...d.mechanics137[0],values:{atk}})]),baseEffect205:text}));
+ statPatch('R030',.06,'normal','戰鬥中先鋒、近衛、重裝與特種 ATK +6%。');
+ statPatch('R062',.14,'rare','戰鬥中先鋒、近衛、重裝與特種 ATK +14%。');
+ for(const [id,v] of [['R058',5],['R104',3],['R105',3],['R167',9]])patch(id,d=>({...d,mechanics137:Object.freeze(d.mechanics137.map(m=>m.kind==='coins'?Object.freeze({...m,value:v}):m)),baseEffect205:d.effect.replace(/獲得 \d+ 源石碇/,'獲得 '+v+' 源石碇').split(' 同類百分比')[0]}));
  const entries=Object.freeze({...old.entries,...added});
  globalThis.FrontierCurioData=Object.freeze({...old,entries,forRun:r=>r?.curios&&!r.curios.rules137?old.legacyEntries:entries});
 
@@ -156,6 +170,17 @@ globalThis.FrontierCurioHands205=(()=>{
   reg('R040','beforeDamage',(e,c)=>!!actor(c,e.owner),(e,c)=>add(e,.02+.002*(c.s.routes?.r040||0)),':amp');
   const income=(id,n)=>reg(id,'battleEnd',e=>!!e.won,(e,c)=>{if(c.run)c.run.fieldPoints=(c.run.fieldPoints||0)+n});
   income('R054',2);income('R060',3);
+  // —— 既有收藏品還原 ——
+  const controlled=t=>!!(t&&t.hp>0&&(t.skipNextOrdinaryAction||t.skipNextControllableAction||t.action?.broken||t.special?.solved||t.statuses?.some(x=>['stun','bind','freeze'].includes(x.id)&&x.stacks>0)));
+  // 卡牌戰鬥的 battle.phase 常為 null，原有 turnEnding137 不一定送出；補送 turnEnd205（兩者擇一，不會重複）。
+  const prevEnd=endTurn;endTurn=function(...args){const b=R()?.battle;if(R()?.curios?.rules137===137&&b&&!(b.phase==='player'&&b.operatorPending?.length===0)&&b.phase!=='enemy')FrontierCurios.emit('turnEnd205');return prevEnd.apply(this,args)};
+  for(const id of ['R163','R164','R165'])for(const ev of ['turnEnding137','turnEnd205'])reg(id,ev,(e,c)=>!c.turn[id+':end'],(e,c)=>{c.turn[id+':end']=1;const n=FrontierCurioData.entries[id].control205||0;for(const t of enemies(c))if(controlled(t))c.hit(t,n,'arts')},':'+ev);
+  reg('R152','beforeDamage',(e,c)=>!!ownerIs(c,e,C)&&e.damageType==='arts',e=>add(e,.2));
+  const breakOf=d=>Object.values(FrontierCurioData.entries).filter(x=>x.break205&&E.active(R().curios,x.id)).map(x=>x.break205);
+  const ownerActor=(r,d,card)=>{const owner=d.owner||globalThis.FrontierOperatorGameV113?.effects?.definitions?.get(card.id)?.owner;return owner&&owner!=='common'?r.team.find(a=>a.id===owner||a.uid===owner||a.operator===owner):null};
+  // 查詢卡牌是純函式；折扣在卡牌實際打出（cardUsed）時才消耗。
+  const prevStats=cardStats;cardStats=function(card){const d=prevStats(card);const r=R();if(!r?.battle||r.curios?.rules137!==137||card?.generated||!(d.cost>0))return d;const a=ownerActor(r,d,card),p=a&&role(a);if(p&&breakOf(d).includes(p)&&!r.curios.battle?.turn?.flags?.['break205:'+p]){d.cost=Math.max(0,d.cost-1);d.break205=true}return d};
+  for(const [id,p] of Object.entries(BREAK))reg(id,'cardUsed',(e,c)=>{if(e.generated)return false;const a=actor(c,e.owner);return !!a&&role(a)===p&&!c.turn['break205:'+p]},(e,c)=>{c.turn['break205:'+p]=1},':break');
   for(const id of Object.keys(added))E.implemented.add(id);
   // 只在隊伍有對應職業時才會出現在候選中，避免拿到無效收藏品。
   const eligible=O.eligible;O.eligible=(r,id)=>{const d=FrontierCurioData.entries[id];if(d?.hand205&&r?.team&&!r.team.some(a=>a.hp>0&&role(a)===d.hand205))return false;return eligible(r,id)};
