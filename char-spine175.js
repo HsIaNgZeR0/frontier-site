@@ -35,7 +35,7 @@ window.FrontierCharSpine=(()=>{
    const data=info.data,name=pick(data,o.kind==='skill'?'skill':'attack');if(!name)return 0;const anim=data.findAnimation(name);
    const sk=new spine.Skeleton(data),st=new spine.AnimationState(new spine.AnimationStateData(data));st.data.defaultMix=.08;
    const speed=anim.duration>1.3?anim.duration/1.3:1;const entry=st.setAnimation(0,name,false);entry.timeScale=speed;const id=idle(data);if(id)st.addAnimation(0,id,true,0);
-   const W=innerWidth,H=innerHeight,targetH=Math.max(96,Math.min(170,(o.height||rect.height)*1.15)),scale=targetH/info.h;
+   const W=innerWidth,H=innerHeight,targetH=Math.max(72,Math.min(124,(o.height||rect.height)*.85)),scale=targetH/info.h;
    const self=!!o.self;let side=self?1:(rect.left>W*.4?-1:1);const gap=self?0:rect.width*.42+info.w*scale*.18;
    let x=self?rect.left+Math.min(70,rect.width*.25):rect.left+rect.width/2-side*gap,y=Math.min(H-8,self?rect.bottom+targetH*.15:rect.bottom-4);
    x=Math.max(30,Math.min(W-30,x));sk.scaleX=scale*(self?1:side);sk.scaleY=scale;
@@ -66,7 +66,7 @@ window.FrontierCharSpine=(()=>{
  function cutin(op,form,rect,o={}){
   const art=artOf(op,form);if(!art||reduced())return Promise.resolve(0);
   if(!cutinStyle){cutinStyle=true;const s=document.createElement('style');s.textContent=`
-.csp-cutin{position:fixed;z-index:97;width:min(66vw,330px);height:176px;pointer-events:none;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(5px 6px 0 rgba(0,0,0,.5));will-change:transform,opacity}
+.csp-cutin{position:fixed;z-index:97;width:min(56vw,280px);height:148px;pointer-events:none;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(5px 6px 0 rgba(0,0,0,.5));will-change:transform,opacity}
 .csp-cutin>*{position:absolute;inset:0}
 .csp-cutin .acc{background:var(--cc);clip-path:var(--c0)}
 .csp-cutin .rim{background:#fff;clip-path:var(--c0)}

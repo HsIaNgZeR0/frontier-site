@@ -624,6 +624,8 @@ window.FrontierOperatorUIV113=(()=>{
     else if(has('shield'))FX.shield(rect,{node});
     else if(has('buff'))FX.buff(rect,{node});
     if(dmg&&has('absorbed'))FX.absorb(rect);
+    /* 幹員血條回饋（只對我方幹員列有效，敵人卡沒有 hp-fill 會自動略過） */
+    if(FX.hpPulse&&node){if(dmg)FX.hpPulse(node,'damage',dmg[1],max);if(has('heal'))FX.hpPulse(node,'heal',has('heal')[1],max);if(has('shield'))FX.hpPulse(node,'shield',has('shield')[1],max)}
     const x=Math.max(32,Math.min(innerWidth-32,rect.left+rect.width*.5)),y=Math.max(52,rect.top+rect.height*.28);
     values.forEach(([type,amount],i)=>FX.number(x+(i-(values.length-1)/2)*46,y-i*4,type==='damage'&&(FX.isArts?.(who)??attackImpact.startsWith('arts'))?'arts':type,amount,{heavy:type==='damage'&&heavy,delay:type==='damage'?lead:0,dx:(i%2?1:-1)*6}));
     return;
