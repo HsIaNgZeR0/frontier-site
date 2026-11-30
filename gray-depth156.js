@@ -1,6 +1,6 @@
 'use strict';
 window.FrontierGrayDepth156 = (() => {
-  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=codex200grayflow';document.head.append(style);}
+  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=codex201graysmooth';document.head.append(style);}
   const rules = FrontierGrayDepthRules156;
   const eliteSpecies=new Set(Object.values(FrontierRegionalEnemies.roster).flatMap(roster=>roster.elite));
   const active = () => !!R()?.grayDepth156 && !R().result;
@@ -167,7 +167,7 @@ window.FrontierGrayDepth156 = (() => {
       const name=!known?'本項供應已售罄':item.kind==='ticket'?'一般招募券':item.kind==='curio'?data()[item.id]?.name:FrontierEquipmentRegistry139.E.defs[item.id]?.name;
       const art=!known?'':item.kind==='curio'?FrontierCurios.icon(item.id):item.kind==='module'?FrontierIcons.html(item.id):FrontierRecruit152.art(item.ticket);
       const disabled=item.sold||r.fieldPoints<item.price||!item.id||!known;
-      return '<article class="store-card '+(item.sold?'sold154':disabled?'unaffordable154':'')+'" data-style154><b>'+esc(name)+'</b>'+(known?'<em class="gray200-kind gray200-'+item.kind+'">'+({ticket:'招募券',curio:'收藏品',module:'詞條'}[item.kind])+'</em>':'')+'<div class="store-picture">'+art+'</div><small class="quantity154">×1</small><button '+(disabled?'disabled':'')+' onclick="FrontierGrayDepth156.askBuy('+i+',&quot;'+shopKey()+'&quot;)"><span class="price-label154">'+(item.sold?'已售罄':'價格')+'</span><span class="price-value154">'+FrontierCurrencyIcons.html('ingot')+'<strong>'+item.price+'</strong></span></button>'+(item.sold?'<span class="sold-tag154">已售罄</span>':'')+'</article>';
+      return '<article class="store-card '+(item.sold?'sold154':disabled?'unaffordable154':'')+'" data-style154><b>'+esc(name)+'</b>'+(known?'<em class="gray200-kind gray200-'+item.kind+'">'+({ticket:'招募券',curio:'收藏品',module:'詞條'}[item.kind])+'</em>':'')+'<div class="store-picture">'+art+'</div><small class="quantity154">×1</small><button '+(disabled?'disabled':'')+' onclick="FrontierGrayDepth156.buy('+i+',&quot;'+shopKey()+'&quot;)"><span class="price-label154">'+(item.sold?'已售罄':'價格')+'</span><span class="price-value154">'+FrontierCurrencyIcons.html('ingot')+'<strong>'+item.price+'</strong></span></button>'+(item.sold?'<span class="sold-tag154">已售罄</span>':'')+'</article>';
     }).join('');
     return '<section class="gray156-stage gray156-shop field-store merchant154"><div class="store-heading"><h2>詭異行商<small>MERCHANT · 每 5 波出現</small></h2><span>'+FrontierCurrencyIcons.html('ingot')+r.fieldPoints+'</span></div><button class="talent-refresh43" '+(s.refreshed?'disabled':'')+' onclick="FrontierGrayDepth156.refresh(&quot;'+shopKey()+'&quot;)">'+(s.refreshed?'已刷新':'免費刷新一次')+'</button><div class="store-grid">'+cards+'</div><button class="store-leave" onclick="FrontierGrayDepth156.leave()">離開行商</button></section>';
   }
@@ -289,7 +289,11 @@ window.FrontierGrayDepth156 = (() => {
   function cardsView(){
     const o=R().curios.offers.find(o=>o.key==='gray156:'+state().cleared+':choice:'+state().choiceIndex);
     const s=state(),total=s.choiceIndex+s.choices,pips=Array.from({length:total},(_,i)=>'<i class="'+(i<s.choiceIndex?'done':i===s.choiceIndex?'now':'')+'"></i>').join('');
-    return '<section class="gray156-choice gray197-choice" role="region" aria-label="選擇收藏品">'+waveNote()+'<div class="gray196-head"><small>CHOOSE · 選擇收藏品</small><h2>'+(s.choiceIndex+1)+' <span>／ '+total+'</span><span class="gray197-pips" aria-hidden="true">'+pips+'</span></h2></div><div class="gray197-cards">'+ (o?.ids||[]).map(id=>'<button data-gray-curio="'+id+'" aria-pressed="false" onclick="FrontierGrayDepth156.pick(\''+id+'\',&quot;'+o.key+'&quot;)">'+FrontierCurios.icon(id)+'<b>'+esc(data()[id].name)+'</b><small>'+esc(data()[id].effect||'')+'</small></button>').join('')+'</div><aside class="gray194-curio-detail gray197-empty" role="status">點選收藏品查看完整效果</aside><button class="primary gray196-go gray197-confirm" disabled>請選擇一件收藏品</button></section>';
+    return '<section class="gray156-choice gray197-choice" role="region" aria-label="選擇收藏品">'+waveNote()+'<div class="gray196-head"><small>CHOOSE · 選擇收藏品</small><h2>'+(s.choiceIndex+1)+' <span>／ '+total+'</span><span class="gray197-pips" aria-hidden="true">'+pips+'</span></h2></div><div class="gray197-cards">'+ (o?.ids||[]).map(id=>'<button data-gray-curio="'+id+'" aria-pressed="false" onclick="FrontierGrayDepth156.choose(\''+id+'\',&quot;'+o.key+'&quot;)">'+FrontierCurios.icon(id)+'<b>'+esc(data()[id].name)+'</b><small>'+esc(data()[id].effect||'')+'</small></button>').join('')+'</div><p class="gray200-tip">點選即獲得 · 長按查看完整效果</p></section>';
+  }
+  function prepTools(){
+    const g=R().recruitment144,tickets=g.tickets.filter(t=>!t.used).length,mods=(R().equipment139?.modules||[]).filter(m=>!m.installedOn).length,alive=R().team.filter(a=>a.hp>0).length;
+    return '<div class="gray200-tools" role="group" aria-label="波間整備">'+[['team','編隊',alive+' 名出戰',0],['ticket','招募',tickets+' 張券',tickets],['module','磁條',mods+' 未裝備',mods]].map(([k,l,sub,n])=>'<button type="button" class="'+(n?'gray200-has':'')+'" onclick="FrontierGrayDepth156.open(\''+k+'\')"><b>'+l+'</b><small>'+sub+'</small></button>').join('')+'</div>';
   }
   function pick(id,key){
     const stage=document.querySelector('.gray197-choice');if(!stage||!data()[id])return;
@@ -341,7 +345,7 @@ window.FrontierGrayDepth156 = (() => {
     if(!overlay){overlay=document.createElement('div');overlay.id='gray156-overlay';document.body.append(overlay);}
     host=overlay;drawBackdrop(host);
     const support=document.querySelector('[data-battle-tool="support"] span');if(support&&support.textContent!=='戰術補給')support.textContent='戰術補給';
-    const stamp=[R().number,state().wave,state().phase,R().fieldPoints,R().recruitment144.hope,R().recruitment144.commander148.level,state().choiceIndex,state().refreshed,state().shop?.filter(x=>x.sold).length,R().curios?.owned.length,R().recruitment144.tickets.filter(t=>!t.used).length,R().equipment139?.modules.length,R().recruitment144.commander148.exp].join('-');
+    const stamp=[R().number,state().wave,state().phase,R().fieldPoints,R().recruitment144.hope,R().recruitment144.commander148.level,state().choiceIndex,state().refreshed,state().shop?.filter(x=>x.sold).length,R().curios?.owned.length,R().recruitment144.tickets.filter(t=>!t.used).length,R().equipment139?.modules.length,R().equipment139?.modules.filter(m=>!m.installedOn).length,R().team.filter(a=>a.hp>0).length,R().recruitment144.commander148.exp].join('-');
     if(host.querySelector('.gray156-hud')?.dataset.grayPaint===stamp)return;
     const stageKey=state().phase+':'+state().wave+':'+state().choiceIndex,sameStage=host.dataset.grayStage===stageKey,stageScroll=host.querySelector('.gray156-stage,.gray156-choice')?.scrollTop||0;
     host.dataset.grayStage=stageKey;
@@ -360,7 +364,7 @@ window.FrontierGrayDepth156 = (() => {
     if(s.phase==='choice')host.insertAdjacentHTML('beforeend',cardsView());
     else if(s.phase==='merchant'){
       host.insertAdjacentHTML('beforeend',shopView());
-    }else if(!r.battle)host.insertAdjacentHTML('beforeend','<section class="gray156-stage gray194-ready'+(s.wave%5===0?' gray196-boss':'')+'">'+waveNote()+'<div class="gray196-head"><small>'+(s.cleared?'INTERMISSION · 波間整備':'PREPARATION · 作戰準備')+'</small><h2><span>第</span> '+s.wave+' <span>波</span>'+(s.wave%5===0?'<em>首領</em>':'')+'</h2></div><p>可使用底部招募券、編隊與詞條整備</p><p class="gray196-reward">本趟合成玉 <b>'+s.reward+'</b>'+(s.difficulty!=='torment'&&s.wave<3?'<small>普通難度第 3 波起開始獲得</small>':'')+'</p>'+(!r.team.some(a=>a.hp>0)?'<p class="gray196-hint">先招募至少一名出戰幹員。</p><button class="primary gray196-go" onclick="FrontierGrayDepth156.open(\'ticket\')">使用招募券</button>':'<button class="primary gray196-go" onclick="FrontierGrayDepth156.next()">'+(s.wave%5===0?'迎戰首領':'開始行動 · 第 '+s.wave+' 波')+'</button>')+'<button class="gray196-quit" onclick="FrontierGrayDepth156.confirmFinish()">結束本趟</button></section>');
+    }else if(!r.battle)host.insertAdjacentHTML('beforeend','<section class="gray156-stage gray194-ready'+(s.wave%5===0?' gray196-boss':'')+'">'+waveNote()+'<div class="gray196-head"><small>'+(s.cleared?'INTERMISSION · 波間整備':'PREPARATION · 作戰準備')+'</small><h2><span>第</span> '+s.wave+' <span>波</span>'+(s.wave%5===0?'<em>首領</em>':'')+'</h2></div>'+prepTools()+'<p class="gray196-reward">本趟合成玉 <b>'+s.reward+'</b>'+(s.difficulty!=='torment'&&s.wave<3?'<small>普通難度第 3 波起開始獲得</small>':'')+'</p>'+(!r.team.some(a=>a.hp>0)?'<p class="gray196-hint">先招募至少一名出戰幹員。</p><button class="primary gray196-go" onclick="FrontierGrayDepth156.open(\'ticket\')">使用招募券</button>':'<button class="primary gray196-go" onclick="FrontierGrayDepth156.next()">'+(s.wave%5===0?'迎戰首領':'開始行動 · 第 '+s.wave+' 波')+'</button>')+'<button class="gray196-quit" onclick="FrontierGrayDepth156.confirmFinish()">結束本趟</button></section>');
     const stage=host.querySelector('.gray156-stage,.gray156-choice');
     if(stage&&sameStage){stage.style.animation='none';stage.scrollTop=stageScroll;}
   }

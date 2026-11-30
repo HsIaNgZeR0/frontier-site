@@ -162,3 +162,17 @@ body.gray156-active .gray156-dock>button[aria-expanded="true"],body.gray156-acti
 .gray200-kind{position:absolute;top:44px;left:8px;z-index:2;font-style:normal;font-size:10px;padding:1px 6px;background:#0009;color:#c9d6d0;border-left:2px solid #8fb3c4}
 .gray200-curio{border-left-color:#d4eb96}.gray200-module{border-left-color:#c9a63f}
 .gray156-shop>button.store-leave{position:sticky;bottom:0;z-index:5;box-shadow:0 -8px 16px #0c151b}
+
+/* codex201: fewer confirmations, in-panel prep tools between waves. */
+.gray200-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+.gray200-tools button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:6px 10px;border-radius:0;border:1px solid #3d4f58;background:#ffffff0a;color:#fff;text-align:left;position:relative}
+.gray200-tools b{font-size:14px}.gray200-tools small{font-size:11px;color:#9fb0a8;font-variant-numeric:tabular-nums}
+.gray200-tools button.gray200-has{border-color:#c9a63f}
+.gray200-tools button.gray200-has::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#ffd76a}
+.gray200-tools button:active{filter:brightness(1.2);transform:translateY(1px)}
+.gray200-tip{margin:0;font-size:11px;color:#9fb0a8;text-align:center}
+.gray197-cards button:active{transform:translateY(-2px);border-color:#d4eb96}
+.gray194-ready .gray196-head h2{font-size:26px}
+.gray194-ready .gray196-head{margin-bottom:6px}
+.gray194-ready>p.gray196-reward{margin:2px 0}
+.gray156-active .gray156-kills{top:auto;bottom:calc(60px + env(safe-area-inset-bottom));left:auto;right:8px;max-width:60vw;animation:gray201-kill 5s ease forwards}@keyframes gray201-kill{0%{opacity:0;transform:translateY(6px)}8%,80%{opacity:1;transform:none}100%{opacity:0}}
