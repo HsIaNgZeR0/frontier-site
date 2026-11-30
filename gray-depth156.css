@@ -103,3 +103,32 @@ body.gray156-active .fd-sheet{box-sizing:border-box;max-height:calc(100dvh - var
 button.gray196-danger{background:#b7322e!important;color:#fff!important;border-color:#b7322e!important}
 .gray194-ready .gray196-head h2,.gray196-result .gray196-head h2{justify-content:flex-start;text-align:left;width:auto;border:0;padding:0;font-size:30px}
 .gray156-stage header.gray196-head{display:block!important;position:static;background:none}
+
+/* codex198: curio pick (tap to inspect, confirm to take) + merchant polish. */
+.gray197-choice{justify-content:flex-start;gap:10px}
+.gray197-choice .gray196-head{display:block;margin:0}
+.gray197-choice .gray196-head h2{display:flex;align-items:baseline;gap:6px;font-size:26px;margin:2px 0 0}
+.gray197-pips{display:inline-flex;gap:4px;margin-left:auto;align-self:center}
+.gray197-pips i{width:18px;height:4px;background:#ffffff2e}.gray197-pips i.done{background:#7f9a6a}.gray197-pips i.now{background:#d4eb96}
+.gray156-choice>.gray197-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gray197-cards button{position:relative;border:1px solid #3d4f58;border-bottom:3px solid #56707c;background:linear-gradient(180deg,#1b2b36f2,#101b23f2);transition:transform .15s,border-color .15s,box-shadow .15s}
+.gray197-cards button[aria-pressed="true"]{border-color:#d4eb96;border-bottom-color:#d4eb96;box-shadow:0 0 0 1px #d4eb96,0 6px 18px #d4eb9633;transform:translateY(-4px)}
+.gray197-cards button[aria-pressed="true"]::before{content:"已選擇";position:absolute;top:0;left:0;padding:2px 6px;font-size:10px;background:#d4eb96;color:#13201a}
+.gray197-choice .gray197-cards button small::after{content:none}
+.gray197-choice .gray197-cards button small{-webkit-line-clamp:3;color:#b9c6cc}
+.gray197-choice .gray194-curio-detail{margin:0;min-height:64px;max-height:150px}
+.gray197-choice .gray194-curio-detail b{color:#d4eb96;font-size:14px}
+.gray197-empty{color:#8fa0a8;display:flex;align-items:center;justify-content:center}
+.gray197-choice>button.gray197-confirm{width:100%;min-height:48px;margin:0;border:0;border-radius:0;font-weight:700;font-size:15px;background:#d4eb96;color:#13201a;flex:none}
+.gray197-choice>button.gray197-confirm:disabled{background:#2a363c;color:#7f8d93}
+.gray156-shop .store-heading h2 small{display:block;font-size:10px;letter-spacing:.12em;color:#9fb0a8;font-weight:400;margin-top:2px}
+.gray156-shop .store-card:not(.sold154):not(.unaffordable154):active{transform:translateY(1px);filter:brightness(1.12)}
+.gray156-shop .unaffordable154 .price-value154 strong{color:#ff7a70}
+.gray156-shop>button.store-leave{display:block;width:100%;min-height:48px;margin:12px 0 0}
+.gray197-buy{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start}
+.gray197-buy .store-picture{width:72px;height:72px;display:grid;place-items:center;background:#ffffff0d}
+.gray197-buy .store-picture img,.gray197-buy .store-picture .curio-icon{max-width:64px;max-height:64px}
+.gray197-buy b{font-size:16px}.gray197-buy p{margin:6px 0 0;font-size:12px;line-height:1.6;color:#c7d0cc}
+.gray197-cost{display:flex;align-items:center;gap:6px;margin:12px 0 0;padding-top:10px;border-top:1px solid #ffffff1f}
+.gray197-cost strong{font-size:20px;color:#ffd76a}.gray197-cost span{margin-left:auto;font-size:12px;color:#9fb0a8}
+.gray156-choice>.gray194-wave-note,.gray156-choice>.gray196-head{display:block}.gray156-choice .gray194-wave-note{margin:0}.gray156-choice .gray194-wave-note li{font-size:14px;align-items:center;justify-content:center;min-height:0;padding:4px 2px}.gray197-choice{background:linear-gradient(#0c151bd9,#0c151bf0),url('assets/ruins.jpg') center/cover}
