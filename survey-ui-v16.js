@@ -48,6 +48,8 @@ window.FrontierSurvey16=(()=>{
  function beginRoom(){const r=R(),x=E.room(r);if(!x)throw Error('支道節點資料不完整');r.event=null;if(x.kind==='supply'||x.kind==='capture'&&x.seed%3===0)r.event={type:'camp',surveySupply16:true,passageKind:x.kind,room16:x.id};else{startBattle(x.kind==='combat'?'elite':'battle');r.battle.surveyPassage16=x.id;}save();render();}
  function enter(id){
   const r=R(),x=E.enter(r,id);if(!x)return;closeModal();
+  // Resolve the arriving scout before any side-area battle builds its team and deck.
+  window.FrontierRoute153?.returnAhead(false);
   if(!x.mainNode){beginRoom();return}
   r.event={type:'camp',surveyAdvance16:true,room16:E.room(r).id};save();render();
  }
