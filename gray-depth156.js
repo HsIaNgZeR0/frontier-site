@@ -1,6 +1,6 @@
 'use strict';
 window.FrontierGrayDepth156 = (() => {
-  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=codex198grayshop';document.head.append(style);}
+  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=codex199grayall';document.head.append(style);}
   const rules = FrontierGrayDepthRules156;
   const eliteSpecies=new Set(Object.values(FrontierRegionalEnemies.roster).flatMap(roster=>roster.elite));
   const active = () => !!R()?.grayDepth156 && !R().result;
@@ -282,7 +282,7 @@ window.FrontierGrayDepth156 = (() => {
   };
   function open(kind){
     if(!active())return;
-    if(['team','ticket','curio'].includes(kind))FrontierFieldDock.toggle(kind);
+    if(['team','ticket','curio'].includes(kind)){FrontierFieldDock.toggle(kind);const empty=document.querySelector('.fd-sheet-curio .fd-empty');if(empty)empty.textContent='本趟尚未取得收藏品，每波結束後可三選一。';}
     if(kind==='module')FrontierEquipmentUI139.manage();
     if(kind==='supply')modal('戰術補給',FrontierMedicine.view(),'<button onclick="closeModal()">關閉</button>');
   }
