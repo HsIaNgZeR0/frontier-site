@@ -26,7 +26,8 @@ window.FrontierRecreation139=(()=>{
   const ids=Object.keys(data).filter(id=>!data[id].regions||data[id].regions.includes(e.regionId)),seen=[];
   for(const layer of e.layers.slice(0,5)){
    const candidates=layer.rows.flat().filter(n=>eligible(r,n)).map(n=>({n,sort:random()})).sort((a,b)=>a.sort-b.sort);
-   let added=0;for(const {n}of candidates){if(added>=3)break;const unused=ids.filter(id=>!seen.includes(id)),pool=unused.length?unused:ids;n.recreation139=pool[Math.floor(random()*pool.length)];if(!allowed(bounds(layer,e.lateralRoutes||[]))){delete n.recreation139;continue}seen.push(n.recreation139);added++;}
+   const rest=globalThis.FrontierGrayLaunch156||layer.rows.flat().some(n=>n.type==='camp'&&!FrontierEndings.slot(n))?null:[...candidates].sort((a,b)=>Math.abs(a.n.row-(layer.rows.length-1)/2)-Math.abs(b.n.row-(layer.rows.length-1)/2))[0]?.n;
+   let added=0;for(const {n}of candidates){if(added>=3)break;if(n===rest)continue;const unused=ids.filter(id=>!seen.includes(id)),pool=unused.length?unused:ids;n.recreation139=pool[Math.floor(random()*pool.length)];if(!allowed(bounds(layer,e.lateralRoutes||[]))){delete n.recreation139;continue}seen.push(n.recreation139);added++;}
   }e.recreationVersion139=1;return true;
  }
  for(const [id,d]of Object.entries(data))FrontierAdventure.events[id]={id,title:d.title,choice:'娛樂事件；可以隨時離開。'};

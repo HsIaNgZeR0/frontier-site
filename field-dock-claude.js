@@ -325,7 +325,7 @@ window.FrontierFieldDock=(()=>{
  }
  const prior=render;render=function(...args){const out=prior(...args);try{decorate();encounter142();keyHints();merchantLimit();battleMarks();mechTags();packRoster();deckPicker();curioDrops();merchantTicketCard();alertHud();eventAlertNote();campAlertOption();recruitFx();if(R()?.event?.type==='fieldMerchant'){setTimeout(merchantLimit,60);setTimeout(merchantLimit,300)}}catch(error){console.error(error)}return out};
  window.addEventListener('resize',()=>{if(sheet)redraw()});
- return{toggle,close,decorate,keyHints,keycardsFor,capBattles,get sheet(){return sheet}};
+ return{toggle,close,decorate,keyHints,keycardsFor,assignRooms,capBattles,get sheet(){return sheet}};
 })();
 
 /* 已保存的取得結果提示。只讀交易前後差異；不抽獎、不改物品、不阻擋輸入。 */

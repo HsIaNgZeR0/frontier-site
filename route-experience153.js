@@ -10,10 +10,35 @@ window.FrontierRoute153=(()=>{
    // Forced combat gates retain combat on every route, with ordinary/elite alternatives.
    if(row.length>1&&row.every(n=>n.requiredCombat&&['battle','elite'].includes(n.type)))row.forEach((n,i)=>{n.type=i%2?'elite':'battle';n.risk=n.type==='elite'?2:1});
   }
+  balance196(r,false);
   for(let li=0;li<e.layers.length-1;li++){const candidates=e.layers[li].rows.flat().filter(n=>!protectedNode(n)&&n.row>0&&n.row<e.layers[li].rows.length-1&&n.type==='event');if(candidates.length&&random()<.65){const n=pick(candidates);n.storyEvent='ahead153';n.routeStory118=1;}}
   repairLateral(e);
  }
- const oldStart=startRun;startRun=function(...a){const before=R(),out=oldStart(...a);if(R()&&R()!==before){tune(R());save();render()}return out};
+ // Add a rest option only when a new standard floor lacks one; preserve route anchors.
+ function balance196(r,final=true){
+  const e=r?.expedition;if(!e||e.mode!=='standard'||e.graphVersion!==2||e.balance196===1||r.grayDepth156||globalThis.FrontierGrayLaunch156)return;
+  const anchor=n=>{const s=r.endingRoute;if(!s)return false;const rows=e.layers[n.layer].rows;const reserved=(path,row)=>{if(row!==n.row)return false;const pool=rows[row]?.filter(x=>x.storyEvent!=='ahead153'&&!x.requiredCombat&&!x.recruitOperator&&!x.escortGoal&&!['boss','signal'].includes(x.type))||[];return pool[FrontierEquipmentV139.hash(e.regionId+':'+r.number+':'+n.layer+':'+row+':'+path)%Math.max(1,pool.length)]?.id===n.id;};return (n.layer===0||n.layer>=2)&&reserved('fate',s.slots[n.layer])||(n.layer===1||n.layer>=2)&&reserved('exchange',s.exchangeSlots[n.layer])||s.fourthReservations?.some(x=>x.layer===n.layer&&reserved('fourth',x.row));};
+  for(const {rows}of e.layers){
+   if(rows.flat().some(n=>n.type==='camp'&&!anchor(n)))continue;
+   const safe=n=>!protectedNode(n)&&!anchor(n)&&n.row<rows.length-1;
+   let candidates=rows.flat().filter(n=>safe(n)&&['search','event'].includes(n.type));
+   if(!candidates.length)candidates=rows.flat().filter(n=>safe(n)&&['battle','elite'].includes(n.type));
+   candidates.sort((a,b)=>Number(rows[a.row].some(n=>n.type==='camp'))-Number(rows[b.row].some(n=>n.type==='camp'))||Math.abs(a.row-(rows.length-1)/2)-Math.abs(b.row-(rows.length-1)/2)||b.links.length-a.links.length||a.lane-b.lane);
+   const n=candidates[0];if(n){n.type='camp';n.risk=0;n.hidden=false;n.reward='休整／補給';}
+  }
+  if(final)for(const [li,{rows}]of e.layers.entries()){
+   const maxRest=()=>{let prior=new Map();for(let row=0;row<rows.length;row++){const next=new Map();for(const n of rows[row]){const sources=row===0?[{count:0,path:[]}]:rows[row-1].filter(p=>p.links.includes(n.id)||(e.lateralRoutes||[]).some(pair=>pair.includes(p.id)&&rows[row-1].some(q=>q.id!==p.id&&pair.includes(q.id)&&q.links.includes(n.id)))).map(p=>prior.get(p.id)).filter(Boolean);if(!sources.length)continue;const best=sources.reduce((a,b)=>a.count>=b.count?a:b);next.set(n.id,{count:best.count+Number(n.type==='camp'),path:[...best.path,n]});}prior=next;}return [...prior.values()].sort((a,b)=>b.count-a.count)[0]||{count:0,path:[]};};
+   for(let attempt=0;attempt<rows.flat().length;attempt++){
+    const worst=maxRest();if(worst.count<=2)break;
+    const usable=rows.flat().filter(n=>n.type==='camp'&&!protectedNode(n)&&!anchor(n));
+    const n=worst.path.find(n=>n.type==='camp'&&!protectedNode(n)&&!anchor(n)&&usable.length>1&&!(li===3&&n.row===Math.floor(rows.length/2)));
+    if(!n)break;n.type=rows[n.row].some(x=>x!==n&&x.type==='search')?'event':'search';n.risk=0;n.reward='沿途物資';
+   }
+  }
+  if(final)FrontierFieldDock.assignRooms(r);
+  e.balance196=final?1:0;
+ }
+ const oldStart=startRun;startRun=function(...a){const before=R(),out=oldStart(...a);if(R()&&R()!==before){tune(R());balance196(R());save();render()}return out};
  const kind=FrontierTrail.nodeKind,name=FrontierTrail.nodeName;FrontierTrail.nodeKind=n=>n.storyEvent==='ahead153'?'ahead153':kind(n);FrontierTrail.nodeName=n=>n.storyEvent==='ahead153'?'先行一步':name(n);
  FrontierNodeAssets.ahead153={...FrontierNodeAssets.search,path:'assets/ui-sami148/node_exp.png'};
  FrontierNodeAssets.search={...FrontierNodeAssets.search,path:'assets/ui-sami148/node-search-dice153.png',sha256:'7e29b214415603d0975ac7cc04faa7789e60b4e4385ce4cf8fe5e4b1c361871b',sourceBlob:'0335094eb259e0218bc0136dcba9c7167a6c25b1',url:'https://raw.githubusercontent.com/ArknightsAssets/ArknightsAssets/cn/assets/torappu/arts/ui/roguelike/topics/rogue_3/node/node_enter.png'};FrontierNodeAssets.container={...FrontierNodeAssets.search};
@@ -34,5 +59,5 @@ window.FrontierRoute153=(()=>{
  const create=FrontierBagUX.create;FrontierBagUX.create=function(...a){const host=create(...a);if(R()&&!R().result){const ground=host.querySelector('.bag-ux-ground'),heading=ground?.querySelector('.bag-ground-heading');if(heading){if(!ground.querySelector('.bag-ground-item'))ground.hidden=true;else{heading.tabIndex=0;heading.setAttribute('role','button');heading.setAttribute('aria-expanded','false');heading.insertAdjacentHTML('beforeend','<span aria-hidden="true">⌄</span>');const toggle=()=>{const open=ground.classList.toggle('expanded153');heading.setAttribute('aria-expanded',String(open))};heading.addEventListener('click',toggle);heading.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();toggle()}})}}let wallet=host.querySelector('.key-wallet147');if(!wallet&&window.FrontierKeyWallet147){wallet=FrontierKeyWallet147.create();host.append(wallet)}if(wallet){const hint=host.querySelector('.bag-ux-hint');if(hint)hint.after(wallet);wallet.style.flexShrink='0';}}return host};
  const style=document.createElement('style');style.textContent='#modal .screen-simple-dialog:has(.bag-ux){flex:1 1 0!important;height:0!important;min-height:0!important;max-height:none!important;overflow:hidden!important}.bag-ux .key-wallet147{order:4;margin-top:0!important;flex:0 0 auto!important}.bag-ux .bag-ux-ground{max-height:20dvh;min-height:44px;overflow-y:auto;flex:0 1 auto!important}.bag-ux .bag-ux-ground[hidden]{display:none!important}.bag-ux-ground:not(.expanded153) .bag-ground-list{display:none!important}.bag-ux-ground .bag-ground-heading{min-height:44px;box-sizing:border-box;cursor:pointer}.bag-ux-ground .bag-ground-heading>span{margin-left:auto}.bag-ux .bag-ux-fixed{flex-shrink:0;gap:6px;min-height:0;max-height:min(30dvh,240px);overflow:auto!important}.bag-ux .bag-ux-safe{max-width:none!important;flex:0 0 auto;padding:2px!important}.bag-ux .bag-ux-safe .row{font-size:11px}.bag-ux .bag-ux-safe .panel{padding:2px!important;margin:0!important}.bag-ux .bag-ux-safe h3{font-size:12px;margin:0}.bag-ux .bag-ux-safe .bag-canvas31{position:absolute!important;transform:scale(.88)!important}.bag-ux .bag-ux-safe .bag-canvas-stage31{position:relative!important;width:var(--safe153-width)!important;height:var(--safe153-height)!important}.bag-ux .bag-ux-layout{min-height:90px!important;height:0!important;flex:1 1 auto!important;overflow:hidden!important}.bag-ux .bag-ux-trash{min-height:0!important}.bag-ux .bag-ux-storage{min-height:0!important}.bag-ux .bag-ux-pan{min-height:0!important;height:100%!important;max-height:100%!important}.route-lateral-edge{stroke:#8cc9d5!important;stroke-width:3!important;stroke-dasharray:4 3;opacity:.9!important}.ahead153-person{min-height:56px;display:flex;align-items:center;gap:12px}.ahead153-person img{width:44px;height:44px;object-fit:cover}';document.head.append(style);const shortStyle=document.createElement('style');shortStyle.textContent='#modal .bag-ux .bag-known-rv{display:flex!important;align-items:center;gap:8px;padding:3px 6px!important;margin:0!important;min-height:24px;box-sizing:border-box}#modal .bag-ux .bag-known-rv b{font-size:10px!important}#modal .bag-ux .bag-known-rv strong{font-size:14px!important}#modal .bag-ux .bag-known-rv small{font-size:10px!important}@media(max-height:650px){.bag-ux .bag-ux-hint,#modal .bag-ux .bag-known-rv small{display:none!important}}';document.head.append(shortStyle);
  addEventListener('frontier:boot',()=>{const r=R();if(r&&!r.result&&r.recruitment144?.roster.some(u=>u.away153&&r.expedition.layer>u.away153.layer))FrontierRuntime.perform('ahead153-recover',()=>{returnAhead();return true})},{once:true});
- return{tune,repairLateral,send,fallback,returnAhead,offerFallback};
+ return{tune,balance196,repairLateral,send,fallback,returnAhead,offerFallback};
 })();
