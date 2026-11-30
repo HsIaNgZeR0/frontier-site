@@ -544,3 +544,31 @@ body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand 
 }
 body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card>p{text-align:left;padding:0 6px 0 7px;color:#c3d0d6!important;line-height:1.45}
 @media(prefers-reduced-motion:reduce){body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card::before{animation:none}}
+/* codex212: 卡面文字可讀性——說明不再裁到半行，字級放大。 */
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card>p{
+ font-size:9.5px!important;line-height:13px!important;max-height:52px!important;height:auto!important;
+ display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden!important;margin-top:2px!important;
+}
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card>b{font-size:11px!important;line-height:14px!important}
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card>small{font-size:8px!important;letter-spacing:.06em;color:#9fb0b6!important}
+/* codex212: 依費用區分（不動邊框；邊框代表卡牌類型）。費用徽章配色＋下方菱形格數＝費用。 */
+body.in-battle .card-battle.v113-battle-board .v113-hand .play-card{--cost-c:#e8eef0}
+body.in-battle .card-battle.v113-battle-board .v113-hand .play-card[data-cost="0"]{--cost-c:#8ff0c4}
+body.in-battle .card-battle.v113-battle-board .v113-hand .play-card[data-cost="2"]{--cost-c:#6fc6ff}
+body.in-battle .card-battle.v113-battle-board .v113-hand .play-card[data-cost="3"]{--cost-c:#ffc94a}
+body.in-battle .card-battle.v113-battle-board .v113-hand .play-card[data-cost="4"],body.in-battle .card-battle.v113-battle-board .v113-hand .play-card[data-cost="5"]{--cost-c:#ff6b5e}
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card .card-cost{color:var(--cost-c)!important;overflow:visible!important}
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card .card-cost::after{
+ content:"";position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);height:5px;width:calc(var(--pips,0) * 7px - 2px);
+ background:repeating-linear-gradient(90deg,var(--cost-c) 0 5px,transparent 5px 7px);
+ -webkit-mask:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 7px);clip-path:none;
+}
+body.in-battle .card-battle.v113-battle-board .v113-hand .play-card[data-cost="1"]{--pips:1}
+body.in-battle .card-battle.v113-battle-board .v113-hand .play-card[data-cost="2"]{--pips:2}
+body.in-battle .card-battle.v113-battle-board .v113-hand .play-card[data-cost="3"]{--pips:3}
+body.in-battle .card-battle.v113-battle-board .v113-hand .play-card[data-cost="4"]{--pips:4}
+body.in-battle .card-battle.v113-battle-board .v113-hand .play-card[data-cost="5"]{--pips:5}
+/* 0 費：徽章旁加「FREE」小標 */
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card[data-cost="0"] .card-cost::after{
+ content:"FREE";width:auto;height:auto;background:none;-webkit-mask:none;font-size:7px;font-weight:900;letter-spacing:.08em;color:#8ff0c4;top:calc(100% + 2px);
+}

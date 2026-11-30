@@ -1011,3 +1011,9 @@ window.FrontierBattleTools132=(()=>{
  const draw=render;render=function(...args){const result=draw.apply(this,args);mount();return result};
  return{mount,close,cancel,inventory,supplyReason,captureReason,get active(){return!!selection||!!gesture}};
 })();
+
+// codex212: 依費用標記卡牌（data-cost），供樣式區分；費用折扣後的顯示值也會同步。
+(()=>{let queued=false;const mark=()=>{queued=false;for(const card of document.querySelectorAll('.play-card')){const t=card.querySelector('.card-cost')?.textContent.trim()||'';const n=/^\d+$/.test(t)?Math.min(5,+t):'';if(card.dataset.cost!==String(n))card.dataset.cost=n}};
+ const queue=()=>{if(!queued){queued=true;requestAnimationFrame(mark)}};
+ const start=()=>{new MutationObserver(queue).observe(document.body,{subtree:true,childList:true,characterData:true});queue()};
+ if(document.body)start();else document.addEventListener('DOMContentLoaded',start);})();
