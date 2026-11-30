@@ -649,3 +649,9 @@ body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand 
   linear-gradient(#e8f6ff80,#e8f6ff80) bottom 4px left 6px/1px 8px no-repeat!important;
 }
 body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card .card-cost{box-shadow:0 0 8px color-mix(in srgb,var(--cost-c) 45%,transparent)!important;border:0!important}
+/* codex217: 桌機寬度的戰鬥版面沒有 .screen-workspace-body 容器，幹員列缺少定位，血條框會撐滿整個畫面。 */
+body.in-battle .card-battle.v113-battle-board .team-panel .v129-actor-row{position:relative!important}
+/* codex217: 頭像縮小，讓說明多一行、不被裁切。 */
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card .card-art img{width:72%!important;margin:2px auto 0!important}
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card .card-art::after{background:linear-gradient(180deg,#0000 0%,#0000 32%,#0a121ab3 42%,var(--ink) 50%),linear-gradient(90deg,var(--cc) 0 2px,transparent 2px)!important}
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card>p{-webkit-line-clamp:5!important;max-height:65px!important}
