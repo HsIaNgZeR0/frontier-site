@@ -1,0 +1,113 @@
+'use strict';
+// 「之手」系列（原作超稀有收藏品）：原作綁定特定職業分支，這裡改成綁定職業，效果依卡牌戰鬥換算。
+// 資料須在 curio-original137.js 之前注入；效果在原作規則（rules137）下以版本 137 掛鉤註冊。
+globalThis.FrontierCurioHands205=(()=>{
+ const P='PIONEER',W='WARRIOR',T='TANK',S='SNIPER',C='CASTER',M='MEDIC',U='SUPPORT',X='SPECIAL';
+ const NAME={PIONEER:'先鋒',WARRIOR:'近衛',TANK:'重裝',SNIPER:'狙擊',CASTER:'術師',MEDIC:'醫療',SUPPORT:'輔助',SPECIAL:'特種'};
+ // [id, 名稱, 職業, 分類, 效果, 原作 id, 原作效果]
+ const rows=[
+  ['R171','尖刺之手',T,2,'每回合開始時，每名重裝對隨機敵人造成自身 DEF 40% 的法術傷害。','rogue_2_relic_fight_81','【铁卫】、【驭法铁卫】和【决战者】对自身阻挡的敌人每秒造成自身防御力100%的法术伤害'],
+  ['R172','扼喉之手',S,0,'狙擊造成傷害後，若非首領敵人生命低於 10%，直接將其擊倒。','rogue_2_relic_fight_82','【重射手】、【神射手】和【攻城手】的攻击会将生命值20%以下的敌人强制击败'],
+  ['R173','扣撓之手',U,0,'輔助造成傷害後，追加目標當前生命 3% 的法術傷害（每名輔助每回合最多 2 次）。','rogue_2_relic_fight_83','【凝滞师】、【削弱者】和【护佑者】攻击时额外造成目标当前生命值3%的法术伤害'],
+  ['R174','擴散之手',C,1,'每回合每名術師首次造成傷害時，其卡牌計數型招牌蓄能 +1。','rogue_1_relic_p44','【扩散术师】、【链术师】和【轰击术师】每对一个单位造成伤害就回复2点技力值'],
+  ['R175','撕扯之手',W,0,'近衛的物理傷害依目標 DEF 提升（目標 DEF 相對近衛 ATK 越高越多），最多 +25%。','rogue_1_relic_p45','【无畏者】、【剑豪】和【教官】攻击时无视目标70%的防御力'],
+  ['R176','極速之手',X,0,'出戰幹員中只有一名特種時，該特種造成的傷害 +18%。','rogue_2_relic_fight_85','【处决者】、【伏击客】和【傀儡师】相邻四格内没有我方单位时，攻击速度+120'],
+  ['R177','積攢之手',P,1,'開戰時先鋒卡牌計數型招牌蓄能 +1；先鋒擊倒敵人時再 +1（每名先鋒每回合一次）。','rogue_2_relic_fight_86','【冲锋手】、【尖兵】和【战术家】的部署费用-12，且击败敌人后额外获得6点部署费用'],
+  ['R178','炸裂之手',T,1,'每回合每名重裝首次造成傷害時，其卡牌計數型招牌蓄能 +1。','rogue_2_relic_fight_84','【要塞】、【链术师】和【轰击术师】每对一个单位造成伤害就回复2点技力值'],
+  ['R179','淨塵之手',M,0,'每回合開始時，每名醫療對隨機敵人造成自身 ATK 20% 的法術傷害。','rogue_2_relic_fight_130','【吟游者】【阵法术师】【疗养师】对攻击范围内敌人每秒造成50%攻击力的法术伤害'],
+  ['R180','刻勳之手',W,0,'近衛每擊倒一名敵人，本場所有近衛傷害 +2%（最多 +20%）。','rogue_2_relic_fight_131','【无畏者】【决战者】【武者】每次击败敌人时，上述职业全体干员永久获得1%攻击力、1攻击速度和1%最大生命值（最多可获得99次）'],
+  ['R181','碎靶之手',S,0,'狙擊每造成一次傷害，本回合其傷害 +4%（最多 +20%），回合結束清空。','rogue_2_relic_fight_134','【炮手】【扩散术师】【投掷手】每对一个单位造成伤害就使自身攻击力+15%，最高+150%，5秒未造成伤害则使加成清空'],
+  ['R182','永流之手',C,1,'術師使用過招牌技能後，之後每回合開始時其卡牌計數型招牌蓄能 +1。','rogue_2_relic_fight_135','【中坚术师】【秘术师】【召唤师】每使用过一次技能，自身的技力自然回复速度+0.5/秒，最多叠加4层'],
+  ['R183','纏鬥之手',T,2,'重裝受到敵人直接攻擊時，對攻擊者造成自身 ATK 30% 的真實傷害（每名重裝每回合一次）。','rogue_3_relic_hand_1','【铁卫】、【驭法铁卫】和【决战者】每2秒束缚自身附近所有敌人1秒，并造成相当于攻击力100%的真实伤害'],
+  ['R184','應機之手',P,1,'先鋒擊倒敵人時抽 1 張牌（每回合一次）。','rogue_3_relic_hand_2','【冲锋手】、【尖兵】和【战术家】的部署费用-10，且击败敌人后使所有未部署干员下次部署费用-1'],
+  ['R185','潰決之手',S,0,'狙擊對目標的傷害隨目標已損失生命提升，最多 +20%。','rogue_3_relic_hand_3','【重射手】、【神射手】和【攻城手】的攻击伤害随目标生命下降而提升最高50%，并对生命20%以下的敌人强制击败'],
+  ['R186','堅實之手',U,2,'第 3 回合開始時，每名存活輔助獲得最大 HP 20% 的護盾（每場一次）。','rogue_3_relic_hand_4','【工匠】、【行商】和【怪杰】在场上停留30秒后，获得3点临时目标生命值（每名干员同一作战最多触发1次）'],
+  ['R187','復還之手',M,4,'有醫療存活時，每場第一名生命降到 20% 以下的幹員立即恢復最大 HP 30%。','rogue_3_relic_hand_5','【群愈师】、【链愈师】和【行医】攻击范围内干员受到致命伤时，回复所有生命（每名干员同一作战最多触发1次）'],
+  ['R188','掠食之手',P,0,'先鋒每使用一次招牌技能，本場其傷害 +5%（最多 +25%）。','rogue_4_relic_hand_1','【尖兵】【冲锋手】【战术家】每次开启技能时自身攻击力、防御力+10%（最多叠加10层）'],
+  ['R189','裂岩之手',W,4,'近衛的物理傷害 +8%；每回合開始時近衛恢復最大 HP 3%。','rogue_4_relic_hand_2','【收割者】【武者】【斗士】攻击无视目标70%防御，拥有折戟-裂岩时，每秒恢复自身2.5%的生命值'],
+  ['R190','波紋之手',C,0,'術師每次以法術傷害命中敵人，該敵人之後受到的術師法術傷害 +3%（每名敵人最多 +15%）。','rogue_4_relic_hand_3','【扩散术师】【链术师】【驭械术师】每对一个单位造成伤害就回复2点技力值，拥有断杖-波纹时，攻击速度+20'],
+  ['R191','久居之手',X,0,'每經過一個回合，本場特種傷害 +4%（最多 +20%）。','rogue_4_relic_hand_4','【伏击客】【行商】【怪杰】每在场上存在30秒，攻击力+25%(最多叠加5层)，拥有锈刃-久居时，最多可以叠加8层'],
+  ['R192','奧秘之手',U,1,'輔助使用過招牌技能後，之後每回合開始時其卡牌計數型招牌蓄能 +1。','rogue_4_relic_hand_5','【中坚术师】【本源术师】【巫役】每使用过一次技能，自身的技力自然回复速度+0.5/秒，最多叠加4层'],
+  ['R193','轟鳴之手',C,0,'術師每造成一次傷害，本回合其傷害 +4%（最多 +20%），回合結束清空。','rogue_4_relic_hand_6','【炮手】【阵法术师】【投掷手】每对一个单位造成伤害就使自身攻击力+15%，最高+150%，5秒未造成伤害则使加成清空'],
+  ['R194','煙花之手',S,0,'狙擊造成傷害時有 25% 機率對所有敵人追加自身 ATK 20% 的物理傷害（每名狙擊每回合最多 2 次）。','rogue_4_relic_hand_7','【速射手】【回环射手】【哨戒铁卫】每次攻击命中时，有25%概率发射一枚额外子弹，造成相当于攻击力200%的群体物理伤害'],
+  ['R195','開拓之手',P,1,'開戰時先鋒卡牌計數型招牌蓄能 +2。','rogue_6_relic_hand_1','尖兵、冲锋手、策士的部署费用-6，技力需求-50%'],
+  ['R196','誅戮之手',W,0,'近衛造成的傷害 +12%。','rogue_6_relic_hand_2','武者、无畏者、术战者对周围四格敌人造成的伤害提升至200%'],
+  ['R197','堅禦之手',T,2,'戰鬥中重裝 ATK 與最大 HP +20%；開戰維持生命比例。','rogue_6_relic_hand_3','铁卫、哨戒铁卫、不屈者部署时和技能结束后攻击力和最大生命+100%，加成在60秒内递减'],
+  ['R198','懾空之手',S,0,'狙擊使用招牌技能後，本回合其傷害 +30%。','rogue_6_relic_hand_4','炮手、散射手、裂空炮手开启技能时攻击力+150%，持续5秒'],
+  ['R199','護愈之手',M,4,'有醫療存活時，全隊承受的持續傷害 −30%。','rogue_6_relic_hand_6','疗养师、行医、护佑者攻击范围内的我方干员免疫异常状态'],
+  ['R200','剿襲之手',S,0,'開戰時若有狙擊存活，對所有敵人造成狙擊中最高 ATK 30% 的物理傷害。','rogue_6_relic_hand_7','敌人进入秘术师、神射手、猎手的攻击范围内时，受到一次攻击力300%的法术或物理伤害和50%的法术或物理脆弱（持续3秒）']
+ ];
+ const old=FrontierCurioData,added={};
+ for(const [id,name,role,category,effect,oid,oeffect] of rows){
+  if(old.entries[id])continue;
+  added[id]=Object.freeze({id,name,effect:'限定'+NAME[role]+'：'+effect,category,catalogType:'run_curio',rank:'rare',hand205:role,
+   icon:Object.freeze({path:'assets/curios/'+id+'.png',source:'official_game_asset',sourceTitle:name}),
+   original137:Object.freeze({topic:oid.slice(0,7),id:oid,name,icon:oid,effect:oeffect,rarity:5}),
+   ...(id==='R197'?{mechanics137:Object.freeze([Object.freeze({kind:'stats',values:{atk:.2,max:.2},roles:[T]})])}:{})});
+ }
+ const entries=Object.freeze({...old.entries,...added});
+ globalThis.FrontierCurioData=Object.freeze({...old,entries,forRun:r=>r?.curios&&!r.curios.rules137?old.legacyEntries:entries});
+
+ let registered=false;
+ function register(){
+  if(registered||!globalThis.FrontierCurioOriginal137||!globalThis.FrontierCurioEngine?.registerOriginal)return false;registered=true;
+  const E=FrontierCurioEngine,O=FrontierCurioOriginal137,role=O.role,charge=O.charge;
+  const alive=c=>c.team.filter(a=>a.hp>0&&!a.exited&&!a.friendly75&&a.operator!=='flow');
+  const of=(c,r)=>alive(c).filter(a=>role(a)===r);
+  const actor=(c,id)=>id?c.team.find(a=>a.uid===id||a.operator===id||a.id===id):null;
+  const ownerIs=(c,e,r)=>{const a=actor(c,e.owner);return a&&a.hp>0&&role(a)===r?a:null};
+  const add=(e,n)=>{if(n>0)e.mult=(e.mult||0)+n};
+  const key=a=>a.uid||a.id;
+  const enemies=c=>c.battle?.enemies.filter(x=>x.hp>0&&!x.exited)||[];
+  const reg=(id,ev,cond,fn,k='')=>E.registerOriginal(id,ev,null,cond,fn,k);
+  const bump=(bag,k,max)=>{bag[k]=Math.min(max,(bag[k]||0)+1);return bag[k]};
+  // 追加傷害（c.hit）由原有的遞迴防護處理，不會再觸發收藏品效果。
+  reg('R171','turnStart',()=>true,(e,c)=>{for(const a of of(c,T)){const t=c.randomEnemy();if(t)c.hit(t,Math.round(a.def*.4),'arts')}});
+  reg('R172','damage',(e,c)=>!!ownerIs(c,e,S)&&e.target?.hp>0&&!e.target.boss&&e.target.hp<=e.target.max*.1,(e,c)=>c.hit(e.target,e.target.hp+(e.target.block||0),'true'));
+  reg('R173','damage',(e,c)=>{const a=ownerIs(c,e,U);return !!a&&e.target?.hp>0&&(c.turn['R173:'+key(a)]||0)<2},(e,c)=>{const a=actor(c,e.owner);bump(c.turn,'R173:'+key(a),2);c.hit(e.target,Math.max(1,Math.round(e.target.hp*.03)),'arts')});
+  reg('R174','damage',(e,c)=>{const a=ownerIs(c,e,C);return !!a&&!c.turn['R174:'+key(a)]},(e,c)=>{const a=actor(c,e.owner);c.turn['R174:'+key(a)]=1;charge(c,a,1)});
+  reg('R175','beforeDamage',(e,c)=>!!ownerIs(c,e,W)&&e.damageType==='physical',(e,c)=>{const a=actor(c,e.owner);add(e,Math.min(.25,.7*(e.target?.def||0)/Math.max(1,a.atk)))});
+  reg('R176','beforeDamage',(e,c)=>!!ownerIs(c,e,X)&&of(c,X).length===1,e=>add(e,.18));
+  reg('R177','originalStart137',()=>true,(e,c)=>{for(const a of of(c,P))charge(c,a,1)});
+  reg('R177','kill',(e,c)=>{const a=ownerIs(c,e,P);return !!a&&!c.turn['R177:'+key(a)]},(e,c)=>{const a=actor(c,e.owner);c.turn['R177:'+key(a)]=1;charge(c,a,1)},':kill');
+  reg('R178','damage',(e,c)=>{const a=ownerIs(c,e,T);return !!a&&!c.turn['R178:'+key(a)]},(e,c)=>{const a=actor(c,e.owner);c.turn['R178:'+key(a)]=1;charge(c,a,1)});
+  reg('R179','turnStart',()=>true,(e,c)=>{for(const a of of(c,M)){const t=c.randomEnemy();if(t)c.hit(t,Math.round(a.atk*.2),'arts')}});
+  reg('R180','kill',(e,c)=>!!ownerIs(c,e,W),(e,c)=>bump(c.flags,'R180',10));
+  reg('R180','beforeDamage',(e,c)=>!!ownerIs(c,e,W),(e,c)=>add(e,.02*(c.flags.R180||0)),':amp');
+  reg('R181','damage',(e,c)=>!!ownerIs(c,e,S),(e,c)=>bump(c.turn,'R181:'+key(actor(c,e.owner)),5));
+  reg('R181','beforeDamage',(e,c)=>!!ownerIs(c,e,S),(e,c)=>add(e,.04*(c.turn['R181:'+key(actor(c,e.owner))]||0)),':amp');
+  reg('R182','signature137',(e,c)=>e.actor&&role(e.actor)===C,(e,c)=>{c.flags['R182:'+key(e.actor)]=1});
+  reg('R182','turnStart',()=>true,(e,c)=>{for(const a of of(c,C))if(c.flags['R182:'+key(a)])charge(c,a,1)},':turn');
+  reg('R183','beforeIncoming',(e,c)=>e.direct&&!!e.target&&e.target.hp>0&&e.actor&&role(e.actor)===T&&!c.turn['R183:'+key(e.actor)],(e,c)=>{c.turn['R183:'+key(e.actor)]=1;c.hit(e.target,Math.round(e.actor.atk*.3),'true')});
+  reg('R184','kill',(e,c)=>!!ownerIs(c,e,P)&&!c.turn.R184,(e,c)=>{c.turn.R184=1;c.draw(1)});
+  reg('R185','beforeDamage',(e,c)=>!!ownerIs(c,e,S)&&e.target?.max>0,e=>add(e,.2*Math.max(0,1-e.target.hp/e.target.max)));
+  reg('R186','turnStart',(e,c)=>(c.battle?.turn||0)>=3&&!c.flags.R186,(e,c)=>{c.flags.R186=1;for(const a of of(c,U))c.shield(a,Math.round(a.max*.2))});
+  reg('R187','lowHp',(e,c)=>!c.flags.R187&&of(c,M).length>0&&e.actor?.hp>0&&e.actor.hp/e.actor.max<.2,(e,c)=>{c.flags.R187=1;c.heal(e.actor,Math.round(e.actor.max*.3))});
+  reg('R188','signature137',(e,c)=>e.actor&&role(e.actor)===P,(e,c)=>bump(c.flags,'R188:'+key(e.actor),5));
+  reg('R188','beforeDamage',(e,c)=>!!ownerIs(c,e,P),(e,c)=>add(e,.05*(c.flags['R188:'+key(actor(c,e.owner))]||0)),':amp');
+  reg('R189','beforeDamage',(e,c)=>!!ownerIs(c,e,W)&&e.damageType==='physical',e=>add(e,.08));
+  reg('R189','turnStart',()=>true,(e,c)=>{for(const a of of(c,W))c.heal(a,Math.ceil(a.max*.03),{silent:true})},':regen');
+  // 敵方 RES 會被戰鬥引擎重算，改以「每名敵人疊層、術師法傷提升」等效呈現削抗。
+  reg('R190','damage',(e,c)=>!!ownerIs(c,e,C)&&e.damageType==='arts'&&e.target&&(e.target.r190||0)<5,(e,c)=>{e.target.r190=(e.target.r190||0)+1});
+  reg('R190','beforeDamage',(e,c)=>!!ownerIs(c,e,C)&&e.damageType==='arts'&&(e.target?.r190||0)>0,e=>add(e,.03*e.target.r190),':amp');
+  reg('R191','turnStart',()=>true,(e,c)=>bump(c.flags,'R191',5));
+  reg('R191','beforeDamage',(e,c)=>!!ownerIs(c,e,X),(e,c)=>add(e,.04*Math.max(0,(c.flags.R191||0)-1)),':amp');
+  reg('R192','signature137',(e,c)=>e.actor&&role(e.actor)===U,(e,c)=>{c.flags['R192:'+key(e.actor)]=1});
+  reg('R192','turnStart',()=>true,(e,c)=>{for(const a of of(c,U))if(c.flags['R192:'+key(a)])charge(c,a,1)},':turn');
+  reg('R193','damage',(e,c)=>!!ownerIs(c,e,C),(e,c)=>bump(c.turn,'R193:'+key(actor(c,e.owner)),5));
+  reg('R193','beforeDamage',(e,c)=>!!ownerIs(c,e,C),(e,c)=>add(e,.04*(c.turn['R193:'+key(actor(c,e.owner))]||0)),':amp');
+  reg('R194','damage',(e,c)=>{const a=ownerIs(c,e,S);return !!a&&(c.turn['R194:'+key(a)]||0)<2&&c.random()<.25},(e,c)=>{const a=actor(c,e.owner);bump(c.turn,'R194:'+key(a),2);for(const t of enemies(c))c.hit(t,Math.round(a.atk*.2),'physical')});
+  reg('R195','originalStart137',()=>true,(e,c)=>{for(const a of of(c,P))charge(c,a,2)});
+  reg('R196','beforeDamage',(e,c)=>!!ownerIs(c,e,W),e=>add(e,.12));
+  reg('R198','signature137',(e,c)=>e.actor&&role(e.actor)===S,(e,c)=>{c.turn['R198:'+key(e.actor)]=1});
+  reg('R198','beforeDamage',(e,c)=>{const a=ownerIs(c,e,S);return !!a&&!!c.turn['R198:'+key(a)]},e=>add(e,.3),':amp');
+  reg('R199','beforeIncoming',(e,c)=>e.dot&&of(c,M).length>0,e=>{e.reduction=(e.reduction||0)+Math.floor(e.amount*.3)});
+  reg('R200','originalStart137',(e,c)=>of(c,S).length>0,(e,c)=>{const atk=Math.max(...of(c,S).map(a=>a.atk));for(const t of enemies(c))c.hit(t,Math.round(atk*.3),'physical')});
+  for(const id of Object.keys(added))E.implemented.add(id);
+  // 只在隊伍有對應職業時才會出現在候選中，避免拿到無效收藏品。
+  const eligible=O.eligible;O.eligible=(r,id)=>{const d=FrontierCurioData.entries[id];if(d?.hand205&&r?.team&&!r.team.some(a=>a.hp>0&&role(a)===d.hand205))return false;return eligible(r,id)};
+  return true;
+ }
+ if(!register()){const wait=()=>{if(!register())setTimeout(wait,0)};setTimeout(wait,0)}
+ return{ids:Object.keys(added),register};
+})();
