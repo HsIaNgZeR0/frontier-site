@@ -72,6 +72,7 @@ window.FrontierRecreation139=(()=>{
   if(outcome.coins){r.fieldPoints+=outcome.coins;parts.push('獲得 '+outcome.coins+' 源石碇')}
   if(outcome.heal){for(const a of r.team.filter(a=>a.hp>0))a.hp=Math.min(a.max,a.hp+FrontierEnvironment.healing(Math.ceil(a.max*outcome.heal)));parts.push('存活隊員恢復 '+Math.round(outcome.heal*100)+'% 最大 HP（受地區治療效果影響）')}
   if(outcome.survey){const before=r.survey16.surveyIndex;FrontierSurvey16.gain(outcome.survey,d.title,f.key+':survey:'+f.attempts);parts.push('勘探點數 +'+(r.survey16.surveyIndex-before))}
+  FrontierCombat.sync();
   if(outcome.gift){const key=f.key+':gift';FrontierCurios.offer(key,2);if(r.curios.offers?.some(x=>x.key===key)){f.phase='offer';e.claimed=true;f.result=parts.join('；')+'；選擇一件戰術奇物。';save();render();return true}r.fieldPoints+=3;parts.push('奇物已無可用候選，改得 3 源石碇')}
   if(!outcome.coins&&!outcome.heal&&!outcome.survey&&!outcome.gift)parts.push('這次沒有得到回報');
   f.last=parts.join('；')+'。';if(f.attempts>=d.limit){resolve(f.last);return true}save();render();return true;
