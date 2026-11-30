@@ -11,13 +11,13 @@ window.FrontierRoute153=(()=>{
    if(row.length>1&&row.every(n=>n.requiredCombat&&['battle','elite'].includes(n.type)))row.forEach((n,i)=>{n.type=i%2?'elite':'battle';n.risk=n.type==='elite'?2:1});
   }
   balance196(r,false);
-  for(let li=0;li<e.layers.length-1;li++){const candidates=e.layers[li].rows.flat().filter(n=>!protectedNode(n)&&n.row>0&&n.row<e.layers[li].rows.length-1&&n.type==='event');if(candidates.length&&random()<.65){const n=pick(candidates);n.storyEvent='ahead153';n.routeStory118=1;}}
+  for(let li=0;li<e.layers.length-1;li++){const candidates=e.layers[li].rows.flat().filter(n=>!protectedNode(n)&&n.row>0&&n.row<e.layers[li].rows.length-1&&n.type==='event'&&!r.endingRoute?.fourthReservations?.some(x=>x.nodeId===n.id));if(candidates.length&&random()<.65){const n=pick(candidates);n.storyEvent='ahead153';n.routeStory118=1;}}
   repairLateral(e);
  }
  // Add a rest option only when a new standard floor lacks one; preserve route anchors.
  function balance196(r,final=true){
   const e=r?.expedition;if(!e||e.mode!=='standard'||e.graphVersion!==2||e.balance196===1||r.grayDepth156||globalThis.FrontierGrayLaunch156)return;
-  const anchor=n=>{const s=r.endingRoute;if(!s)return false;const rows=e.layers[n.layer].rows;const reserved=(path,row)=>{if(row!==n.row)return false;const pool=rows[row]?.filter(x=>x.storyEvent!=='ahead153'&&!x.requiredCombat&&!x.recruitOperator&&!x.escortGoal&&!['boss','signal'].includes(x.type))||[];return pool[FrontierEquipmentV139.hash(e.regionId+':'+r.number+':'+n.layer+':'+row+':'+path)%Math.max(1,pool.length)]?.id===n.id;};return (n.layer===0||n.layer>=2)&&reserved('fate',s.slots[n.layer])||(n.layer===1||n.layer>=2)&&reserved('exchange',s.exchangeSlots[n.layer])||s.fourthReservations?.some(x=>x.layer===n.layer&&reserved('fourth',x.row));};
+  const anchor=n=>{const s=r.endingRoute;if(!s)return false;const rows=e.layers[n.layer].rows;const reserved=(path,row)=>{if(row!==n.row)return false;const pool=rows[row]?.filter(x=>x.storyEvent!=='ahead153'&&!x.requiredCombat&&!x.recruitOperator&&!x.escortGoal&&!['boss','signal'].includes(x.type))||[];return pool[FrontierEquipmentV139.hash(e.regionId+':'+r.number+':'+n.layer+':'+row+':'+path)%Math.max(1,pool.length)]?.id===n.id;};return (n.layer===0||n.layer>=2)&&reserved('fate',s.slots[n.layer])||(n.layer===1||n.layer>=2)&&reserved('exchange',s.exchangeSlots[n.layer])||s.fourthReservations?.some(x=>x.layer===n.layer&&(x.nodeId?x.nodeId===n.id:reserved('fourth',x.row)));};
   for(const {rows}of e.layers){
    if(rows.flat().some(n=>n.type==='camp'&&!anchor(n)))continue;
    const safe=n=>!protectedNode(n)&&!anchor(n)&&n.row<rows.length-1;

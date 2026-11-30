@@ -104,7 +104,7 @@ window.FrontierEndings=(()=>{
    if(!s.path&&s.phase==='open')return node.layer===0?{kind:'fate',path:'fate'}:node.layer===1?{kind:'exchange',path:'exchange'}:null;
    return s.phase==='seeking'&&node.layer===2+s.stage?{kind:'follow',path:s.path}:null;
   }
-  const four=s.branches.fourth;if(four?.phase==='seeking'&&four.slots?.[four.stage]?.layer===node.layer&&four.slots[four.stage].row===node.row&&single153('fourth',node.row))return {kind:'follow',path:'fourth'};
+  const four=s.branches.fourth;if(four?.phase==='seeking'&&four.slots?.[four.stage]?.layer===node.layer&&four.slots[four.stage].row===node.row&&(four.slots[four.stage].nodeId?four.slots[four.stage].nodeId===node.id:true))return {kind:'follow',path:'fourth'};
   for(const [path,branch] of Object.entries(s.branches)){if(path==='fourth')continue;
    const rows=path==='exchange'?s.exchangeSlots:s.slots;
    if(node.row!==rows[node.layer]||!single153(path,node.row))continue;
@@ -240,7 +240,7 @@ window.FrontierEndings=(()=>{
   const d=route(s.path,r);
   if(s.version===2){
    const e=r.expedition,validSlots=rows=>Array.isArray(rows)&&rows.length===5&&rows.every((row,i)=>Number.isInteger(row)&&!!e.layers[i]?.rows[row]);
-   const four=s.branches?.fourth;if(four&&(!['open','seeking','fighting','abandoned','ready'].includes(four.phase)||!Number.isInteger(four.stage)||four.stage<0||four.stage>2||!Array.isArray(four.slots)||four.slots.some(x=>!Number.isInteger(x.layer)||x.layer<0||x.layer>4||!e.layers[x.layer]?.rows[x.row])||(four.phase==='ready'&&four.stage!==2)))return false;
+   const four=s.branches?.fourth;if(four&&(!['open','seeking','fighting','abandoned','ready'].includes(four.phase)||!Number.isInteger(four.stage)||four.stage<0||four.stage>2||!Array.isArray(four.slots)||four.slots.some(x=>!Number.isInteger(x.layer)||x.layer<0||x.layer>4||!e.layers[x.layer]?.rows[x.row]||x.nodeId!=null&&(typeof x.nodeId!=='string'||!e.layers[x.layer].rows[x.row].some(n=>n.id===x.nodeId))||x.lateralCost!=null&&(!Number.isInteger(x.lateralCost)||x.lateralCost<0||x.lateralCost>6))||(four.phase==='ready'&&four.stage!==2)))return false;
    return e?.mode==='standard'&&validSlots(s.slots)&&validSlots(s.exchangeSlots)&&['fate','exchange'].every(path=>{const b=s.branches?.[path],limit=route(path,r)?.steps.length;if(!b||!Number.isInteger(b.stage)||b.stage<0||b.stage>limit)return false;return b.phase==='ready'?b.stage===limit:b.phase==='open'?b.stage===0:['seeking','fighting','abandoned'].includes(b.phase)&&b.stage<limit;})&&(!e.extension||['normal','fate','hidden'].includes(e.fifthEnding)&&(e.extension.version===1?e.extension.path===extensionPath(r):Array.isArray(e.extension.paths)&&e.extension.paths.length===e.layers.length-5&&new Set(e.extension.paths).size===e.extension.paths.length&&e.extension.paths.every((p,i)=>p===extensionPaths(r)[i])));
   }
   return s.version===1&&r.expedition?.mode==='standard'&&Array.isArray(s.slots)&&s.slots.length===5&&
