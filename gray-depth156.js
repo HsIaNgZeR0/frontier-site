@@ -1,13 +1,27 @@
 'use strict';
 window.FrontierGrayDepth156 = (() => {
-  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=codex203grayshopgrid';document.head.append(style);}
+  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=codex204grayshopsale';document.head.append(style);}
   const rules = FrontierGrayDepthRules156;
   const eliteSpecies=new Set(Object.values(FrontierRegionalEnemies.roster).flatMap(roster=>roster.elite));
   const active = () => !!R()?.grayDepth156 && !R().result;
   const state = () => R().grayDepth156;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const action = (name, fn) => FrontierRuntime.perform('gray156-' + name, () => {fn();save();render();});
+  // 鏽蝕的鐵錘（原作 rogue_2_relic_grace_49，buff shop_discount up:-0.5）：灰域縱深限定收藏品。
+  const HAMMER='G156H';
+  (()=>{
+    const old=FrontierCurioData;if(old.entries[HAMMER])return;
+    const entry=Object.freeze({id:HAMMER,name:'鏽蝕的鐵錘',effect:'詭異行商所有商品所需源石錠 -50%；與刷新特價相乘，最低 1。',category:4,catalogType:'run_curio',rank:'rare',rarity:4,gray156Only:true,
+      icon:Object.freeze({path:'assets/curios/G156H.webp',source:'official_game_asset',sourceTitle:'鏽蝕的鐵錘'}),
+      original:Object.freeze({topic:'rogue_2',id:'rogue_2_relic_grace_49',name:'锈蚀的铁锤',icon:'rogue_2_relic_grace_49',effect:'商店中购买道具所需源石锭-50%',rarity:'RARE'})});
+    const entries=Object.freeze({...old.entries,[HAMMER]:entry});
+    globalThis.FrontierCurioData=Object.freeze({...old,entries,forRun:r=>{const e=old.forRun(r);return r?.grayDepth156&&!e[HAMMER]?{...e,[HAMMER]:entry}:e;}});
+    FrontierCurioEngine.implemented?.add(HAMMER);
+  })();
   const data = () => FrontierCurioData.forRun(R());
+  const SALE_CHANCE=0.25;
+  const hasHammer=()=>!!R()?.curios?.owned?.some(x=>x.id===HAMMER);
+  function priceOf(item){const base=item.base??item.price;return Math.max(1,Math.ceil(base*(item.sale?0.5:1)*(hasHammer()?0.5:1)));}
   let backdrop=null,backdropRun=null;
   function rememberBattle(){
     const source=document.querySelector('#app .v113-battle-board');if(!source)return;
@@ -156,7 +170,10 @@ window.FrontierGrayDepth156 = (() => {
       const pool=kind==='curio'?curios:modules;
       const index=Math.floor(rng()*pool.length),item=pool[index];
       if(kind==='curio')pool.splice(index,1);
-      return {kind,id:kind==='ticket'?'ticket':typeof item==='string'?item:item?.id,price:kind==='ticket'?8:kind==='curio'?12:6,sold:false,
+      const base=kind==='ticket'?8:kind==='curio'?12:6;
+      // 原作：初始陳列不打折；刷新後新上架的商品各自判定一次 5 折。
+      const sale=refresh>0&&rng()<SALE_CHANCE;
+      return {kind,id:kind==='ticket'?'ticket':typeof item==='string'?item:item?.id,price:base,base,sale,sold:false,
         ...(kind==='ticket'?{ticket:FrontierExpeditionRecruit144.ticket(R().recruitment144,'gray156:shop:'+s.cleared+':'+refresh+':'+i)}:{})};
     });
   }
@@ -166,14 +183,14 @@ window.FrontierGrayDepth156 = (() => {
       const known=item.kind==='ticket'||item.kind==='curio'&&!!data()[item.id]||item.kind==='module'&&!!FrontierEquipmentRegistry139.E.defs[item.id];
       const name=!known?'本項供應已售罄':item.kind==='ticket'?'一般招募券':item.kind==='curio'?data()[item.id]?.name:FrontierEquipmentRegistry139.E.defs[item.id]?.name;
       const art=!known?'':item.kind==='curio'?FrontierCurios.icon(item.id):item.kind==='module'?FrontierIcons.html(item.id):FrontierRecruit152.art(item.ticket);
-      const disabled=item.sold||r.fieldPoints<item.price||!item.id||!known;
-      return '<article class="store-card '+(item.sold?'sold154':disabled?'unaffordable154':'')+'" data-style154><b>'+esc(name)+'</b>'+(known?'<em class="gray200-kind gray200-'+item.kind+'">'+({ticket:'招募券',curio:'收藏品',module:'詞條'}[item.kind])+'</em>':'')+'<div class="store-picture">'+art+'</div><small class="quantity154">×1</small><button '+(disabled?'disabled':'')+' onclick="FrontierGrayDepth156.buy('+i+',&quot;'+shopKey()+'&quot;)"><span class="price-label154">'+(item.sold?'已售罄':'價格')+'</span><span class="price-value154">'+FrontierCurrencyIcons.html('ingot')+'<strong>'+item.price+'</strong></span></button>'+(item.sold?'<span class="sold-tag154">已售罄</span>':'')+'</article>';
+      const price=priceOf(item),base=item.base??item.price,off=Math.round((1-price/base)*100),disabled=item.sold||r.fieldPoints<price||!item.id||!known;
+      return '<article class="store-card '+(item.sold?'sold154':disabled?'unaffordable154':'')+(off>0?' gray204-sale':'')+'" data-style154>'+(off>0&&!item.sold?'<i class="gray204-off">-'+off+'%</i>':'')+'<b>'+esc(name)+'</b>'+(known?'<em class="gray200-kind gray200-'+item.kind+'">'+({ticket:'招募券',curio:'收藏品',module:'詞條'}[item.kind])+'</em>':'')+'<div class="store-picture">'+art+'</div><small class="quantity154">×1</small><button '+(disabled?'disabled':'')+' onclick="FrontierGrayDepth156.buy('+i+',&quot;'+shopKey()+'&quot;)"><span class="price-label154">'+(item.sold?'已售罄':'價格')+'</span><span class="price-value154">'+FrontierCurrencyIcons.html('ingot')+''+(off>0?'<s class="gray204-old">'+base+'</s>':'')+'<strong>'+price+'</strong></span></button>'+(item.sold?'<span class="sold-tag154">已售罄</span>':'')+'</article>';
     }).join('');
-    return '<section class="gray156-stage gray156-shop field-store merchant154"><div class="store-heading"><h2>詭異行商<small>MERCHANT · 每 5 波出現</small></h2><span>'+FrontierCurrencyIcons.html('ingot')+r.fieldPoints+'</span></div><button class="talent-refresh43" '+(s.refreshed?'disabled':'')+' onclick="FrontierGrayDepth156.refresh(&quot;'+shopKey()+'&quot;)">'+(s.refreshed?'已刷新':'免費刷新一次')+'</button><div class="store-grid">'+cards+'</div><button class="store-leave" onclick="FrontierGrayDepth156.leave()">離開行商</button></section>';
+    return '<section class="gray156-stage gray156-shop field-store merchant154"><div class="store-heading"><h2>詭異行商<small>MERCHANT · 每 5 波出現</small></h2><span>'+FrontierCurrencyIcons.html('ingot')+r.fieldPoints+'</span></div><button class="talent-refresh43" '+(s.refreshed?'disabled':'')+' onclick="FrontierGrayDepth156.refresh(&quot;'+shopKey()+'&quot;)">'+(s.refreshed?'已刷新':'免費刷新一次 · 新商品有機率特價')+'</button>'+(hasHammer()?'<p class="gray204-hammer">'+FrontierCurios.icon(HAMMER)+'鏽蝕的鐵錘：全店 -50%</p>':'')+'<div class="store-grid">'+cards+'</div><button class="store-leave" onclick="FrontierGrayDepth156.leave()">離開行商</button></section>';
   }
   function buy(index,expected=shopKey()){return action('buy',()=>{
     if(!active()||state().phase!=='merchant'||expected!==shopKey())return;
-    const r=R(),s=state(),item=s.shop[index];if(!item||item.sold||!item.id||r.fieldPoints<item.price||item.kind==='curio'&&!data()[item.id]||item.kind==='module'&&!FrontierEquipmentRegistry139.E.defs[item.id])return;
+    const r=R(),s=state(),item=s.shop[index];if(!item||item.sold||!item.id||r.fieldPoints<priceOf(item)||item.kind==='curio'&&!data()[item.id]||item.kind==='module'&&!FrontierEquipmentRegistry139.E.defs[item.id])return;
     if(item.kind==='ticket'){
       const g=r.recruitment144;FrontierExpeditionRecruit144.grayTicket156(g,'shop:'+s.cleared+':'+Number(s.refreshed)+':'+index);
     }else if(item.kind==='curio'){
@@ -184,7 +201,7 @@ window.FrontierGrayDepth156 = (() => {
       FrontierEquipmentUI139.offer(key);const offer=r.equipment139.offers.find(o=>o.key===key);
       if(!offer)return;offer.ids=[item.id];FrontierEquipmentUI139.claim(key,item.id);
     }
-    r.fieldPoints-=item.price;item.sold=true;
+    r.fieldPoints-=priceOf(item);item.sold=true;
   });}
   function refresh(expected=shopKey()){return action('refresh',()=>{const s=state();if(!active()||s.phase!=='merchant'||s.refreshed||expected!==shopKey())return;s.shop=shop(1);s.refreshed=true;});}
   function leave(){return action('leave-shop',()=>{if(state().phase==='merchant')state().phase='prepare';});}

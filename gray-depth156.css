@@ -192,3 +192,12 @@ body.gray156-active .gray156-shop.merchant154 .price-value154 img,body.gray156-a
 body.gray156-active .gray156-shop .gray200-kind{top:26px;left:4px;font-size:9px;padding:0 4px}
 body.gray156-active .gray156-shop.merchant154 .sold-tag154{font-size:12px!important;padding:2px 8px!important}
 body.gray156-active .gray156-shop.merchant154{background:linear-gradient(#0c1519f7,#0c1519fc),url('assets/shop154/shop-bg.png') center/cover!important}body.gray156-active .gray156-shop.merchant154 .store-card{background-color:#14222a}
+
+/* codex204: merchant sale tags (原作：刷新新品機率 5 折、鏽蝕的鐵錘全店 5 折). */
+body.gray156-active .gray156-shop .gray204-off{position:absolute;top:0;right:0;z-index:3;padding:2px 6px;font-style:normal;font-size:11px;font-weight:700;background:#e0524b;color:#fff}
+body.gray156-active .gray156-shop .gray204-old{margin-right:4px;font-size:11px;color:#9fb0a8;text-decoration:line-through}
+body.gray156-active .gray156-shop.merchant154 .gray204-sale .price-value154 strong{color:#ffd76a!important}
+body.gray156-active .gray156-shop.merchant154 .gray204-sale{box-shadow:inset 0 0 0 1px #e0524b88}
+.gray204-hammer{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:12px;color:#ffd76a}
+.gray204-hammer .curio-icon,.gray204-hammer img{width:24px!important;height:24px!important}
+body.gray156-active .gray156-shop.merchant154 .store-card>i.gray204-off{all:unset;position:absolute;top:26px;right:4px;z-index:4;padding:1px 6px;font-size:11px;font-weight:700;line-height:16px;white-space:nowrap;background:#e0524b;color:#fff;font-family:inherit}
