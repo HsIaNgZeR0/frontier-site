@@ -7,7 +7,7 @@ window.FrontierStorageViewport148=(()=>{
  const dimensions=()=>({columns:viewportWidth<380?3:viewportWidth<700?4:Math.min(8,Math.max(4,Math.floor((viewportWidth-48)/112))),height:156,gap:6});
  const gridClass='visual-item-grid ui-stock-grid equipment60-grid equipment142-grid';
  function equipmentGrid(items,build){
-  const d=dimensions(),count=items.length<32?items.length:(Math.ceil(viewportHeight/(d.height+d.gap))+6)*d.columns;
+  const d=dimensions(),count=items.length<32?items.length:(Math.ceil(viewportHeight/(d.height+d.gap))+3)*d.columns;
   const ids=items.map(i=>i.uid),encoded=JSON.stringify(ids).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   return '<div class="'+gridClass+'" data-equipment184-uids="'+encoded+'" style="--equipment142-columns:'+d.columns+';--equipment148-height:'+d.height+'px">'+items.slice(0,count).map(build).join('')+'</div>';
  }
@@ -24,7 +24,7 @@ window.FrontierStorageViewport148=(()=>{
   for(const i of missing){const node=byUid.get(state.ids[i]);if(node)state.items[i]=node;}
  }
  function paint(grid,state,first=0){
-  const d=dimensions(),rows=Math.ceil(state.items.length/d.columns),count=Math.ceil(viewportHeight/(d.height+d.gap))+6;
+  const d=dimensions(),rows=Math.ceil(state.items.length/d.columns),count=Math.ceil(viewportHeight/(d.height+d.gap))+3;
   first=Math.max(0,Math.min(Math.max(0,rows-count),first));
   const end=Math.min(rows,first+count),key=[d.columns,d.height,first,end].join(':');if(key===state.key)return;
   state.key=key;state.first=first;state.columns=d.columns;state.height=d.height;
@@ -51,7 +51,7 @@ window.FrontierStorageViewport148=(()=>{
   const state={items,ids,before:spacer(),after:spacer(),key:null};views.set(grid,state);grid.classList.add('equipment148-window');paint(grid,state);metrics.mounts++;
  }schedule()}
  function update(){frame=0;for(const grid of document.querySelectorAll('#app .equipment148-window,#app .equipment142-grid[data-equipment184-uids]')){
-  const state=views.get(grid);if(!state){layout188(grid);continue;}
+  const pane=grid.closest('.storage162-pane');if(pane?.style.contentVisibility==='hidden')continue;const state=views.get(grid);if(!state){layout188(grid);continue;}
   const scroller=grid.closest('.storage162-pane,.screen-workspace-body'),top=scroller?.getBoundingClientRect().top||0,rect=grid.getBoundingClientRect(),d=dimensions();
   paint(grid,state,Math.floor(Math.max(0,top-rect.top)/(d.height+d.gap))-2);
  }}
