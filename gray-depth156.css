@@ -47,3 +47,8 @@ body.gray156-active #app,body.gray156-active.in-battle #app:has(.v113-battle-boa
 body.gray156-active .fd-sheet{box-sizing:border-box;max-height:calc(100dvh - var(--gray156-head) - 52px - env(safe-area-inset-bottom));overscroll-behavior:contain}
 .gray156-active .fd-curio-grid button{min-width:0;overflow-wrap:anywhere}
 .gray156-active .gray156-dock [data-fd-key="curio"]{display:block!important;visibility:visible!important}
+
+@keyframes gray193-stage-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.gray156-stage,.gray156-choice{animation:gray193-stage-in 360ms cubic-bezier(.2,.7,.3,1) both}
+@media(prefers-reduced-motion:reduce){.gray156-stage,.gray156-choice{animation:none}}
+[data-frontier-reduce-motion] .gray156-stage,[data-frontier-reduce-motion] .gray156-choice{animation:none}

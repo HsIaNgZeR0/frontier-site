@@ -29,15 +29,15 @@ window.FrontierFieldDock=(()=>{
   if(!dock||!exploring()||!R()?.grayDepth156&&![...dock.children].some(b=>/^紀錄/.test(b.textContent.trim()))){if(!exploring())close(true);return}
   const st=g(),buttons=[...dock.children].filter(b=>b.matches('button'));
   for(const b of buttons){
-   const k=key(b);if(!k)continue;b.dataset.fdKey=k;
-   if(k==='team'){if(!st){continue}b.textContent='編隊';b.removeAttribute('onclick');b.onclick=()=>toggle('team')}
-   if(k==='module')b.textContent='詞條 '+(R().equipment139?.modules?.length||0);
-   if(k==='curio'){b.textContent=(R()?.grayDepth156?'收藏品 ':'奇物 ')+(R().curios?.owned?.length||0);b.removeAttribute('onclick');b.onclick=()=>toggle('curio')}
-   if(k==='ticket'&&st){b.innerHTML='招募券 <small>'+st.tickets.filter(t=>!t.used).length+(R()?.grayDepth156?'':'/'+st.fragments.length)+'</small>';b.onclick=()=>toggle('ticket')}
-   b.setAttribute('aria-expanded',String(sheet===k));
+   const k=key(b);if(!k)continue;if(b.dataset.fdKey!==k)b.dataset.fdKey=k;
+   if(k==='team'){if(!st){continue}if(b.textContent!=='編隊')b.textContent='編隊';b.removeAttribute('onclick');b.onclick=()=>toggle('team')}
+   if(k==='module'){const text='詞條 '+(R().equipment139?.modules?.length||0);if(b.textContent!==text)b.textContent=text;}
+   if(k==='curio'){const text=(R()?.grayDepth156?'收藏品 ':'奇物 ')+(R().curios?.owned?.length||0);if(b.textContent!==text)b.textContent=text;b.removeAttribute('onclick');b.onclick=()=>toggle('curio')}
+   if(k==='ticket'&&st){const html='招募券 <small>'+st.tickets.filter(t=>!t.used).length+(R()?.grayDepth156?'':'/'+st.fragments.length)+'</small>';if(b.innerHTML!==html)b.innerHTML=html;b.onclick=()=>toggle('ticket')}
+   if(b.getAttribute('aria-expanded')!==String(sheet===k))b.setAttribute('aria-expanded',String(sheet===k));
   }
-  for(const k of (R()?.grayDepth156?['team','ticket','curio','module']:order)){const b=buttons.find(x=>x.dataset.fdKey===k);if(b)dock.append(b)}
-  dock.classList.add('fd-dock');
+  for(const k of (R()?.grayDepth156?['team','ticket','curio','module']:order)){const b=buttons.find(x=>x.dataset.fdKey===k);if(b&&dock.children[(R()?.grayDepth156?['team','ticket','curio','module']:order).indexOf(k)]!==b)dock.append(b)}
+  if(!dock.classList.contains('fd-dock'))dock.classList.add('fd-dock');
   mount(dock);
  }
 
@@ -46,12 +46,19 @@ window.FrontierFieldDock=(()=>{
 
  function mount(dock){
   if(!dock)return;
-  document.querySelector('.fd-sheet')?.remove();
-  if(!sheet)return;
-  const host=document.createElement('section');host.className='fd-sheet fd-sheet-'+sheet;host.setAttribute('role','region');
-  host.innerHTML=sheet==='team'?teamView():sheet==='curio'?curioView():ticketView();
+  const old=document.querySelector('.fd-sheet');
+  if(!sheet){old?.remove();return;}
+  const html=sheet==='team'?teamView():sheet==='curio'?curioView():ticketView();
+  const viewport=innerWidth+':'+innerHeight;
+  if(old?.classList.contains('fd-sheet-'+sheet)&&old.__fdContent===html&&old.__fdDock===dock&&old.__fdViewport===viewport)return;
+  const reuse=old?.classList.contains('fd-sheet-'+sheet),host=reuse?old:document.createElement('section');
+  if(!reuse){old?.remove();host.className='fd-sheet fd-sheet-'+sheet;host.setAttribute('role','region');}
+  const scroll=host.scrollTop;
+  if(host.__fdContent!==html){host.innerHTML=html;host.__fdContent=html;}
   host.style.bottom=Math.round(window.innerHeight-dock.getBoundingClientRect().top)+'px';
-  document.body.append(host);bind(host);
+  host.__fdDock=dock;host.__fdViewport=viewport;
+  if(!reuse){document.body.append(host);bind(host);if(!window.FrontierMotion?.reduced())host.animate?.([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'cubic-bezier(.2,.7,.3,1)'});}
+  host.scrollTop=scroll;
  }
 
  /* ---------- 編隊：上排左出戰、右支援，下方候補；三區可互相拖曳，落在有人的格子上直接交換 ---------- */
@@ -311,7 +318,7 @@ window.FrontierFieldDock=(()=>{
   const el=document.createElement('aside');el.className='encounter142 entry147';el.dataset.duration='2200';el.setAttribute('popover','manual');el.setAttribute('aria-hidden','true');
   el.innerHTML='<div class="entry147-title"><small>OPERATION</small><b>'+type+'</b><span>'+esc147(region)+' · 第 ' +(r.grayDepth156?r.grayDepth156.wave:(r.expedition?.layer||0)+1)+(r.grayDepth156?' 波':' 層')+'</span><i></i></div>';
   document.body.append(el);try{el.showPopover?.()}catch{}encounterOverlay142=el;
-  const animation=el.animate?.([{opacity:0},{opacity:1,offset:.06},{opacity:1,offset:.76},{opacity:0}],{duration:2200,easing:'linear',fill:'both'});
+  const animation=el.animate?.([{opacity:0},{opacity:1,offset:.16},{opacity:1,offset:.76},{opacity:0}],{duration:2200,easing:'linear',fill:'both'});
   el.firstElementChild.animate?.([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)',offset:.22},{opacity:1,transform:'translateY(0)',offset:.72},{opacity:0,transform:'translateY(-5px)'}],{duration:2200,easing:'cubic-bezier(.2,.65,.3,1)',fill:'both'});
   const remove=()=>{el.remove();if(encounterOverlay142===el)encounterOverlay142=null};if(animation)animation.finished.then(remove,remove);setTimeout(remove,2300);
  }
