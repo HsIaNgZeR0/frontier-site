@@ -42,3 +42,8 @@ body.gray156-active #app,body.gray156-active.in-battle #app:has(.v113-battle-boa
 .gray156-active .gray156-kills{top:calc(var(--gray156-head) + 8px)}
 
 .gray156-hud.command148-hud .command148-wallet>.command148-hope,.gray156-hud.command148-hud .command148-wallet>.command148-ingot{width:116px!important}
+
+/* Match the main mode collection sheet while keeping it between the HUD and dock. */
+body.gray156-active .fd-sheet{box-sizing:border-box;max-height:calc(100dvh - var(--gray156-head) - 52px - env(safe-area-inset-bottom));overscroll-behavior:contain}
+.gray156-active .fd-curio-grid button{min-width:0;overflow-wrap:anywhere}
+.gray156-active .gray156-dock [data-fd-key="curio"]{display:block!important;visibility:visible!important}

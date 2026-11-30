@@ -1,6 +1,6 @@
 'use strict';
 window.FrontierGrayDepth156 = (() => {
-  const style=document.createElement('link');style.rel='stylesheet';style.href='gray-depth156.css?v=codex189grayhud';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='gray-depth156.css?v=codex192graycollection';document.head.append(style);
   const rules = FrontierGrayDepthRules156;
   const eliteSpecies=new Set(Object.values(FrontierRegionalEnemies.roster).flatMap(roster=>roster.elite));
   const active = () => !!R()?.grayDepth156 && !R().result;
@@ -296,7 +296,7 @@ window.FrontierGrayDepth156 = (() => {
     if(!overlay){overlay=document.createElement('div');overlay.id='gray156-overlay';document.body.append(overlay);}
     host=overlay;
     const support=document.querySelector('[data-battle-tool="support"] span');if(support&&support.textContent!=='戰術補給')support.textContent='戰術補給';
-    const stamp=[R().number,state().wave,state().phase,R().fieldPoints,R().recruitment144.hope,R().recruitment144.commander148.level,state().choiceIndex,state().refreshed,state().shop?.filter(x=>x.sold).length].join('-');
+    const stamp=[R().number,state().wave,state().phase,R().fieldPoints,R().recruitment144.hope,R().recruitment144.commander148.level,state().choiceIndex,state().refreshed,state().shop?.filter(x=>x.sold).length,R().curios?.owned.length,R().recruitment144.tickets.filter(t=>!t.used).length,R().equipment139?.modules.length,R().recruitment144.commander148.exp].join('-');
     if(host.querySelector('.gray156-hud')?.dataset.grayPaint===stamp)return;
     host.querySelectorAll('.gray156-hud,.gray156-dock,.gray156-stage,.gray156-choice,.gray156-supply,.gray156-kills').forEach(el=>el.remove());
     const r=R(),s=state(),g=r.recruitment144;
