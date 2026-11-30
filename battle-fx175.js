@@ -381,6 +381,10 @@ window.FrontierBattleFX=(()=>{
   /* 試作型統合中樞（原作 R-11 突擊動力裝甲 enemy_1256_lyacpa；bilibili BV1qx4y197KR 0:30–0:33 vs 2:00）：發動時整台機甲通紅發光並迸出紅色火花，之後回復原色。（命中未看清，命中維持通用演出） */
   frontier75_columbia_fourth(card){if(!card)return true;card.animate?.([{filter:'none'},{filter:'sepia(1) saturate(8) hue-rotate(-40deg) brightness(1.1) drop-shadow(0 0 8px #ff2020)',offset:.15},{filter:'sepia(1) saturate(8) hue-rotate(-40deg) brightness(1.1) drop-shadow(0 0 8px #ff2020)',offset:.85},{filter:'none'}],{duration:1500});
    const c=centerOf(card);for(let n=0;n<16;n++)spark(c.x+R(-c.r.width*.3,c.r.width*.3),c.y+R(-20,20),'#ff3a2a',{delay:R(0,.6),speed:R(80,220),life:R(.3,.5)});return true},
+  /* 火山共鳴體（原作城市「風行者」enemy_1348_rllamb；YouTube 4V7hSeXMm8U 1080p 0:42–0:56，PRTS：首次攻擊後爆炸、生成洋紅蒸汽）：
+     爆炸時噴出白粉色火花，之後地塊留下一團團洋紅粉色蒸汽雲 */
+  frontier75_siesta_fourth(card,rects){rects.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2,d=i*.05;flash(x,y,64,'#ffd0f0',{delay:d,life:.22});for(let n=0;n<16;n++)spark(x,y,n%2?'#ffffff':'#ff7ad0',{delay:d,speed:R(160,420)});
+    for(let n=0;n<10;n++){const px=x+R(-r.width*.3,r.width*.3),py=y+R(-12,14);add({life:R(1.4,2),delay:d+.08+R(0,.2),blend:'source-over',draw(p,k){const a=(k<.15?k/.15:1-(k-.15)/.85)*.5,rr=14+k*26;const g=cx.createRadialGradient(px,py-k*8,1,px,py-k*8,rr);g.addColorStop(0,rgba('#ffc0ec',a));g.addColorStop(1,rgba('#e040b0',0));cx.fillStyle=g;cx.beginPath();cx.arc(px,py-k*8,rr,0,Math.PI*2);cx.fill()}})}});return true},
   enemy_1583_suizzh(card){return suiPlume(card)},
   enemy_1584_suiyzh(card){return suiPlume(card)},
   /* 歲・尾 辭歲行最終關（YouTube -6q0t6XQ97k 1:13:05→1:13:15，1080p）：尾巴由平躺抬成直立，金白色長槍狀尾尖向下刺入目標格；
