@@ -34,7 +34,7 @@ window.FrontierSurveyV27=(()=>{
  function normalize(){const r=R();if(r&&!r.result)E.normalize(r,c)}
  const sync=FrontierGrid.sync;FrontierGrid.sync=function(...args){normalize();return sync(...args)};
  const saveBefore=save;save=function(...args){normalize();return saveBefore(...args)};
- const start=startRun;startRun=function(){if(choice&&(!E.ensure(db).tickets[choice.key]||db.contracts?.mode==='simulation'&&db.contracts.selected?.length)){toast('請確認定向券數量；模擬行動請選不使用。');return}const before=R();start();if(R()&&R()!==before&&!R().result){R().surveyRules27=27;if(choice)db=E.apply(db,{id:crypto.randomUUID(),seq:E.ensure(db).seq+1,at:Date.now(),type:'focus',run:R().number,key:choice.key,families:choice.families},c);normalize();save();render()}};
+ const start=startRun;startRun=function(){const gray=!!globalThis.FrontierGrayLaunch156;if(!gray&&choice&&(!E.ensure(db).tickets[choice.key]||db.contracts?.mode==='simulation'&&db.contracts.selected?.length)){toast('請確認定向券數量；模擬行動請選不使用。');return}const before=R();start();if(R()&&R()!==before&&!R().result){R().surveyRules27=27;if(!gray&&choice)db=E.apply(db,{id:crypto.randomUUID(),seq:E.ensure(db).seq+1,at:Date.now(),type:'focus',run:R().number,key:choice.key,families:choice.families},c);normalize();save();render()}};
  function bonusTicket(item,key){const d=c.definitions[item.itemId];if(d?.balance?.forge141||d?.category!=='material'||![4,5,6].includes(d.rarity)||E.hash(key)%21!==0)return null;const color={4:'blue',5:'silver',6:'gold'}[d.rarity];return{itemId:'survey_focus_'+color,qty:1}}
  function prepareSealedDrop(box){
   const r=R(),sealed=box?.sealed;

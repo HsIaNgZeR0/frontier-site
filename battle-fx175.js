@@ -159,7 +159,7 @@ window.FrontierBattleFX=(()=>{
   const node=o.node,firstContact=(form==='beam'||form==='chain'?.06:form==='cross'?.1:fam==='arts'||fam==='blast'?.19:.07)*1000;
   setTimeout(()=>{jolt(node,heavy?1.5:1);if(heavy){hitstop(70);shake(1.2)}else if(fam==='blast')shake(.8)},firstContact);
   return firstContact}
- function heal(rect,o={}){if(reduced()||!ensure())return;const pf=profile(o)||{},c=pf.h||o.tint||'#5ef09a';if(pf.m&&pf.h)motif(pf.m,rect.left+rect.width/2,rect.top+rect.height*.5,c,6,.05);constx=rect.left+rect.width/2,y=rect.top+rect.height*.5,w=Math.min(70,rect.width*.42),lite=mobile();
+ function heal(rect,o={}){if(reduced()||!ensure())return;const pf=profile(o)||{},c=pf.h||o.tint||'#5ef09a';if(pf.m&&pf.h)motif(pf.m,rect.left+rect.width/2,rect.top+rect.height*.5,c,6,.05);const x=rect.left+rect.width/2,y=rect.top+rect.height*.5,w=Math.min(70,rect.width*.42),lite=mobile();
   ring(x,rect.top+rect.height*.86,w,c,{flat:true,width:4,life:.6});flash(x,y,Math.max(50,w),c,{life:.45});
   for(let i=0;i<(lite?5:8);i++)cross(x+R(-w,w),y+R(-6,rect.height*.3),c,{delay:i*.05});
   for(let i=0;i<(lite?8:14);i++)mote(x+R(-w,w),y+R(0,rect.height*.35),c,{delay:R(0,.25)});

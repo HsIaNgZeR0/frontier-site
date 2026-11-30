@@ -1,6 +1,6 @@
 'use strict';
 window.FrontierGrayDepth156 = (() => {
-  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=codex193graysmoothb';document.head.append(style);}
+  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=codex194grayflow';document.head.append(style);}
   const rules = FrontierGrayDepthRules156;
   const eliteSpecies=new Set(Object.values(FrontierRegionalEnemies.roster).flatMap(roster=>roster.elite));
   const active = () => !!R()?.grayDepth156 && !R().result;
@@ -8,6 +8,28 @@ window.FrontierGrayDepth156 = (() => {
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const action = (name, fn) => FrontierRuntime.perform('gray156-' + name, () => {fn();save();render();});
   const data = () => FrontierCurioData.forRun(R());
+  let backdrop=null,backdropRun=null;
+  function rememberBattle(){
+    const source=document.querySelector('#app .v113-battle-board');if(!source)return;
+    const copy=source.cloneNode(true),properties=['display','position','top','right','bottom','left','width','height','min-width','min-height','max-width','max-height','box-sizing','padding','margin','border','border-radius','background','background-image','background-size','background-position','color','font-family','font-size','font-weight','line-height','text-align','overflow','opacity','transform','transform-origin','flex','flex-direction','align-items','justify-content','gap','grid-template-columns','grid-template-rows','object-fit','z-index'];
+    const originals=[source,...source.querySelectorAll('*')],copies=[copy,...copy.querySelectorAll('*')];
+    originals.forEach((el,i)=>{const style=getComputedStyle(el),node=copies[i];for(const key of properties)node.style.setProperty(key,style.getPropertyValue(key),'important');node.removeAttribute('id');node.removeAttribute('class');for(const attr of [...node.attributes])if(attr.name.startsWith('data-')||attr.name.startsWith('on'))node.removeAttribute(attr.name);node.removeAttribute('onclick');node.removeAttribute('onpointerdown');node.removeAttribute('tabindex');if(el.classList.contains('enemy-line')||el.classList.contains('combat-hud')||el.matches('[data-battle-tool]')||el.tagName==='BUTTON'&&!el.classList.contains('play-card')&&/結束回合/.test(el.textContent))node.style.setProperty('visibility','hidden','important');if(el.classList.contains('play-card')){node.className='gray194-frozen-card';node.style.setProperty('opacity','1','important');}if(el.classList.contains('v113-hand')){node.className='gray194-frozen-hand';node.style.setProperty('position','absolute','important');node.style.setProperty('top','auto','important');node.style.setProperty('bottom','8px','important');node.style.setProperty('margin','0','important');}if(el.classList.contains('team-panel')){node.className='gray194-frozen-team';node.style.setProperty('position','absolute','important');node.style.setProperty('top','0','important');}});
+    copy.style.setProperty('position','relative','important');copy.style.setProperty('left','0','important');copy.style.setProperty('top','0','important');
+    backdrop=document.createElement('div');backdrop.className='gray194-backdrop';backdrop.inert=true;backdrop.setAttribute('aria-hidden','true');backdrop.dataset.width=source.getBoundingClientRect().width;backdrop.append(copy);backdropRun=R().number;
+  }
+  function drawBackdrop(host){
+    const between=!R().battle&&state().cleared>0;host.classList.toggle('gray194-between',between);
+    if(!between){host.querySelector('.gray194-backdrop')?.remove();return;}
+    if(!backdrop||backdropRun!==R().number){
+      backdrop=document.createElement('div');backdrop.className='gray194-backdrop gray194-reloaded';backdrop.inert=true;backdrop.setAttribute('aria-hidden','true');backdropRun=R().number;
+      backdrop.innerHTML='<div class="gray194-roster">'+R().team.map(a=>'<span><img src="'+esc(FrontierAppearance80.src(a.id,'portrait',a.form))+'" alt=""><b>'+esc(FrontierCapture.units[a.id]?.name||a.id)+'</b><small>'+a.hp+'／'+a.max+'</small></span>').join('')+'</div><div class="gray194-deck-preview">'+R().deck.slice(0,3).map(c=>'<article><b>'+esc(FrontierOperatorGameV113.effects.describe(c.id)?.name||c.id)+'</b><small>本趟牌組</small></article>').join('')+'</div>';
+    }
+    const previous=host.querySelector('.gray194-backdrop');if(previous&&previous!==backdrop)previous.remove();
+    if(backdrop&&backdropRun===R().number){if(!backdrop.isConnected)host.prepend(backdrop);backdrop.style.setProperty('--gray194-scale',Math.min(1,(innerWidth-12)/Number(backdrop.dataset.width||innerWidth)));}
+  }
+  function waveNote(){const s=state();if(!s.cleared)return '';const d=rules.drops(s.cleared);return '<p class="gray194-wave-note">第 '+s.cleared+' 波完成 · 招募券 +'+d.tickets+' · 希望 +'+d.hope+' · 指揮經驗 +'+d.exp+' · 磁條 +'+d.modules+'</p>';}
+  function curioDetails(id){const d=data()[id];if(!d)return;const stage=document.querySelector('.gray156-choice');if(!stage)return;let detail=stage.querySelector('.gray194-curio-detail');if(!detail){detail=document.createElement('aside');detail.className='gray194-curio-detail';detail.setAttribute('role','status');stage.append(detail);}detail.innerHTML='<b>'+esc(d.name)+'</b><p>'+esc(d.effect||'')+'</p>';}
+
   function weeklyView(){
     const week=rules.week(Date.now()),paid=Math.min(3000,Math.max(0,db.grayDepth156?.weeks?.[week]||0));
     return '<section class="gray158-week"><small>本週合成玉</small><div><progress max="3000" value="'+paid+'" aria-label="本週合成玉進度"></progress><span>'+paid+'／3000</span></div></section>';
@@ -52,8 +74,7 @@ window.FrontierGrayDepth156 = (() => {
       const regionsBefore=structuredClone(db.regions);
       const medicineBefore=structuredClone(db.medicine?.loadout);
       db.run=null;
-      FrontierSurveyV27.clearFocus();
-      FrontierPrep149.clearTicket();
+
       for (const id of ['medicine-load-0','medicine-load-1']) {const input=document.getElementById(id);if(input)input.value='';}
       document.querySelectorAll('[id^="capture-load-"]').forEach(input => input.value='0');
       page='run';render();
@@ -66,6 +87,7 @@ window.FrontierGrayDepth156 = (() => {
       db.regions=regionsBefore;
       if(db.medicine)db.medicine.loadout=medicineBefore;
       closeModal();
+      backdrop=null;backdropRun=null;
       r.grayDepth156={version:1,difficulty,wave:1,cleared:0,phase:'prepare',choices:0,choiceIndex:0,kills:[],reward:0};
       r.expedition.layers=[{rows:[[node(1)]]}];r.expedition.layer=0;r.expedition.row=0;r.expedition.current=null;
       r.expedition.grayDepth156=true;r.expedition.graphVersion=0;delete r.endingRoute;delete r.survey16;
@@ -184,6 +206,7 @@ window.FrontierGrayDepth156 = (() => {
     const s=state(),wave=s.wave,d=rules.drops(wave),n=node(wave);
     FrontierCurios.emit('battleEnd',{won:true,noDowned:r.team.every(a=>a.hp>0)});
     FrontierOperatorGameV113.restoreActors(b);
+    rememberBattle();
     r.battle=null;selected=null;r.event=null;r.reward=null;
     FrontierExpeditionRecruit144.awardBattle(r.recruitment144,n,n.type,false);
     r.expedition.visited.push(n.id);r.expedition.current=null;r.expedition.row=0;
@@ -261,7 +284,7 @@ window.FrontierGrayDepth156 = (() => {
   }
   function cardsView(){
     const o=R().curios.offers.find(o=>o.key==='gray156:'+state().cleared+':choice:'+state().choiceIndex);
-    return '<section class="gray156-choice" role="dialog" aria-label="選擇收藏品"><p>選擇收藏品 · '+(state().choiceIndex+1)+'／3</p><div>'+ (o?.ids||[]).map(id=>'<button data-gray-curio="'+id+'" onclick="FrontierGrayDepth156.choose(\''+id+'\',&quot;'+o.key+'&quot;)">'+FrontierCurios.icon(id)+'<b>'+esc(data()[id].name)+'</b><small>長按查看效果</small></button>').join('')+'</div></section>';
+    return '<section class="gray156-choice" role="region" aria-label="選擇收藏品">'+waveNote()+'<p>選擇收藏品 · '+(state().choiceIndex+1)+'／3</p><div>'+ (o?.ids||[]).map(id=>'<button data-gray-curio="'+id+'" onclick="FrontierGrayDepth156.choose(\''+id+'\',&quot;'+o.key+'&quot;)">'+FrontierCurios.icon(id)+'<b>'+esc(data()[id].name)+'</b><small>'+esc(data()[id].effect||'')+'</small></button>').join('')+'</div></section>';
   }
   function commandDetails(){
     const g=R()?.recruitment144;if(!g)return;
@@ -294,7 +317,7 @@ window.FrontierGrayDepth156 = (() => {
     if(!active())return;
     let overlay=document.getElementById('gray156-overlay');
     if(!overlay){overlay=document.createElement('div');overlay.id='gray156-overlay';document.body.append(overlay);}
-    host=overlay;
+    host=overlay;drawBackdrop(host);
     const support=document.querySelector('[data-battle-tool="support"] span');if(support&&support.textContent!=='戰術補給')support.textContent='戰術補給';
     const stamp=[R().number,state().wave,state().phase,R().fieldPoints,R().recruitment144.hope,R().recruitment144.commander148.level,state().choiceIndex,state().refreshed,state().shop?.filter(x=>x.sold).length,R().curios?.owned.length,R().recruitment144.tickets.filter(t=>!t.used).length,R().equipment139?.modules.length,R().recruitment144.commander148.exp].join('-');
     if(host.querySelector('.gray156-hud')?.dataset.grayPaint===stamp)return;
@@ -314,7 +337,7 @@ window.FrontierGrayDepth156 = (() => {
     if(s.phase==='choice')host.insertAdjacentHTML('beforeend',cardsView());
     else if(s.phase==='merchant'){
       host.insertAdjacentHTML('beforeend',shopView());
-    }else if(!r.battle)host.insertAdjacentHTML('beforeend','<section class="gray156-stage"><h2>第 '+s.wave+' 波</h2><p>已完成 '+s.cleared+' 波 · 本趟合成玉 '+s.reward+'</p><button onclick="FrontierGrayDepth156.next()">'+(s.wave%5===0?'迎戰首領':'開始下一波')+'</button><button onclick="FrontierGrayDepth156.finish()">結束本趟</button></section>');
+    }else if(!r.battle)host.insertAdjacentHTML('beforeend','<section class="gray156-stage gray194-ready">'+waveNote()+'<h2>'+(s.cleared?'波間整備':'作戰準備')+' · 第 '+s.wave+' 波</h2><p>可使用底部招募券、編隊與詞條整備 · 本趟合成玉 '+s.reward+'</p>'+(!r.team.some(a=>a.hp>0)?'<p>先招募至少一名出戰幹員。</p><button onclick="FrontierGrayDepth156.open(\'ticket\')">使用招募券</button>':'<button class="primary" onclick="FrontierGrayDepth156.next()">'+(s.wave%5===0?'迎戰首領':'繼續作戰 · 第 '+s.wave+' 波')+'</button>')+'<button onclick="FrontierGrayDepth156.finish()">結束本趟</button></section>');
     const stage=host.querySelector('.gray156-stage,.gray156-choice');
     if(stage&&sameStage){stage.style.animation='none';stage.scrollTop=stageScroll;}
   }
@@ -355,9 +378,9 @@ window.FrontierGrayDepth156 = (() => {
   let timer=null,held=false;
   document.addEventListener('pointerdown',event=>{
     const button=event.target.closest('[data-gray-curio]');if(!button)return;held=false;
-    timer=setTimeout(()=>{held=true;const d=data()[button.dataset.grayCurio];modal(d.name,'<p>'+esc(d.effect)+'</p>','<button onclick="closeModal()">關閉</button>');},400);
+    timer=setTimeout(()=>{held=true;const d=data()[button.dataset.grayCurio];curioDetails(button.dataset.grayCurio);},400);
   });
   for(const event of ['pointerup','pointercancel','pointermove'])document.addEventListener(event,()=>clearTimeout(timer));
   document.addEventListener('click',event=>{if(held&&event.target.closest('[data-gray-curio]')){held=false;event.preventDefault();event.stopImmediatePropagation();}},true);
-  return {active,entry,launch,next,choose,buy,refresh,leave,finish,open,eligible,paint,killRewards,resume,park,scaleEnemies,commandDetails};
+  return {active,entry,launch,next,choose,buy,refresh,leave,finish,open,eligible,paint,killRewards,resume,park,scaleEnemies,commandDetails,curioDetails};
 })();
