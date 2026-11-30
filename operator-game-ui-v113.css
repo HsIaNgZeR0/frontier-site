@@ -334,8 +334,8 @@ body.in-battle .screen-workspace-body .card-battle.v113-battle-board .enemy-line
  position:absolute;inset:0;z-index:3;width:100%;height:100%;overflow:visible;pointer-events:none;
 }
 .v113-signature-rim rect{
- fill:none;stroke:#fff3ad;stroke-width:4;stroke-linecap:round;stroke-dasharray:23 77;
- vector-effect:non-scaling-stroke;animation:v113-signature-rim-cycle 2.05s linear infinite;animation-delay:var(--v113-rim-phase,0ms);
+ fill:none;stroke:#fff3ad;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:14 86;filter:drop-shadow(0 0 2px #ffe48a);
+ vector-effect:non-scaling-stroke;animation:v113-signature-rim-cycle 3.6s linear infinite;animation-delay:var(--v113-rim-phase,0ms);
 }
 @keyframes v113-signature-rim-cycle{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.v113-signature-rim rect{animation:none;stroke-dasharray:none;stroke-width:2}}
@@ -507,3 +507,40 @@ body.v132-tool-dragging{overscroll-behavior:none}
 /* 140: keep short-screen encounter additions out of the hand budget. */
 .v113-battle-board>.v113-status-lane:empty{display:none!important}
 @media(max-height:620px){body.in-battle .screen-workspace-body .card-battle.v113-battle-board .team-panel{gap:2px!important;margin:2px 0!important}body.in-battle .screen-workspace-body .card-battle.v113-battle-board .team-panel .v129-actor-row{--v129-row-height:24px;--v129-skill-height:4px}body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v129-actor-row .v113-actor-identity>.avatar{width:18px!important;height:18px!important}body.in-battle .screen-workspace-body .card-battle.v113-battle-board .enemy-line{--enemy-slot-height:92px;height:100px!important;min-height:100px!important}body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand{min-height:140px!important}}
+
+/* codex211: 卡牌平面設計（參考本家幹員卡／介面語彙：直角切角、左側職業色條、黑底名牌、細線刻度、斜紋底紋）。 */
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card{
+ --cc:var(--card-border50,#8fb3c4);
+ border-radius:2px!important;border:1px solid color-mix(in srgb,var(--cc) 55%,#ffffff1a)!important;
+ background:
+  linear-gradient(90deg,var(--cc) 0 3px,transparent 3px),
+  linear-gradient(180deg,transparent 0 41%,#0000 41%,#00000059 100%),
+  repeating-linear-gradient(135deg,#ffffff08 0 2px,transparent 2px 7px),
+  linear-gradient(180deg,#22303a 0%,#141c21 55%,#0d1316 100%)!important;
+ box-shadow:inset 0 0 0 1px #0009,0 6px 12px #0007!important;
+}
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card::before{
+ content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:
+  linear-gradient(225deg,var(--cc) 0 6px,transparent 6px) top right/13px 13px no-repeat,
+  linear-gradient(45deg,#ffffff40 0 4px,transparent 4px) bottom left/9px 9px no-repeat,
+  repeating-linear-gradient(90deg,#ffffff55 0 1px,transparent 1px 3px) right 7px bottom 6px/20px 4px no-repeat,
+  linear-gradient(#ffffff26,#ffffff26) left 7px bottom 8px/calc(100% - 38px) 1px no-repeat;
+}
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card .card-cost{
+ border-radius:0!important;background:#0b0f11!important;color:#fff!important;
+ border:1px solid var(--cc)!important;box-shadow:inset 0 -3px 0 var(--cc)!important;
+ font-weight:900!important;font-variant-numeric:tabular-nums;text-shadow:none!important;z-index:3;
+}
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card .card-art{
+ border-bottom:1px solid #ffffff1f;
+ -webkit-mask-image:linear-gradient(#000 70%,#0000);mask-image:linear-gradient(#000 70%,#0000);
+}
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card>b{
+ display:block;box-sizing:border-box;margin:0 0 3px 3px;padding:3px 6px 3px 5px;
+ background:linear-gradient(90deg,#000000d9,#00000080);border-left:2px solid var(--cc);
+ color:#fff;text-align:left;letter-spacing:.04em;font-weight:900;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card>p{text-align:left;padding:0 6px 0 7px;color:#c3d0d6!important;line-height:1.45}
+@media(prefers-reduced-motion:reduce){body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card::before{animation:none}}

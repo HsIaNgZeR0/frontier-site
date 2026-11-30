@@ -763,7 +763,7 @@ window.FrontierOperatorUIV113=(()=>{
   card.setAttribute('aria-label',skill.name+'，'+cost+' 行動點，長按查看');
   card.innerHTML='<span class="card-cost"></span><span class="card-class"></span><div class="card-art"><img alt=""></div><b></b><p></p><small></small>';
   if(!derived){
-   card.style.setProperty('--v113-rim-phase',-(performance.now()%2050)+'ms');
+   card.style.setProperty('--v113-rim-phase',-(performance.now()%3600)+'ms');
    card.insertAdjacentHTML('beforeend','<svg class="v113-signature-rim" aria-hidden="true" viewBox="0 0 100 160" preserveAspectRatio="none"><rect x="2" y="2" width="96" height="156" rx="5" pathLength="100"/></svg>');
   }
   card.querySelector('.card-cost').textContent=cost;
