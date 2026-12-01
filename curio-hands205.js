@@ -193,6 +193,6 @@ globalThis.FrontierCurioHands205=(()=>{
  }
  if(!register()){const wait=()=>{if(!register())setTimeout(wait,0)};setTimeout(wait,0)}
  // 傷害解析演出（單次傷害 ≥ 1000）。
- {const s=document.createElement('script');s.src='dmg-breakdown220.js?v=codex226dmgpen';document.head.append(s)}
+ {const s=document.createElement('script');s.src='dmg-breakdown220.js?v=codex227dmgfinal';document.head.append(s)}
  return{ids:Object.keys(added),register};
 })();

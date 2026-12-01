@@ -181,7 +181,8 @@
  function install(){
   const C=globalThis.FrontierCurios;if(!C?.beforeDamage||!C.damage||!globalThis.FrontierCombat)return false;if(C.dmg220)return true;C.dmg220=true;
   hookSources();
-  const before=C.beforeDamage;C.beforeDamage=function(t,raw,owner,type){const out=before.apply(this,arguments);
+  const before=C.beforeDamage;C.beforeDamage=function(t,raw,owner,type){try{hookSources()}catch(e){}// 有些模組比本檔晚載入，每次都補掛（已掛的會略過）
+   const out=before.apply(this,arguments);
    try{const b=R()?.battle;const a=b?.team?.find(x=>x.operator===owner)||R()?.team?.find(x=>x.operator===owner);const ty=type||'physical',vuln=(ty==='arts'?(+t?.nextArtsVulnerability||0):0)+(+t?.nextDamageVulnerability||0);
    pending={t,raw:Math.max(1,raw),out:out??raw,a,type:ty,def:t?.def||0,res:t?.res||0,tr:trace,curioLog,vuln,post:{}}}catch(e){}trace=null;curioLog=null;return out};
   const afterHit=job=>{let done=false;const want=String(Math.round(job.final));hidden.add(want);
