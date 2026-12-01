@@ -102,8 +102,11 @@ window.FrontierEquipmentUI139=(()=>{
   const list=playChoices(index,selection).filter(x=>!Object.hasOwn(selection.equipment139Choices||{},x.src.uid+':'+x.index));
   if(!list.length)return rawPlay(index,selection);
   const b=R().battle,battleId=b.operatorBattleId,uid=b.hand[index].uid;
-  if(window.FrontierCardInput143){FrontierCardInput143.tap(index);return false;}
-
+  showChoices(list,choices=>{
+   const current=R()?.battle,at=current?.hand.findIndex(c=>c.uid===uid);
+   if(current?.operatorBattleId!==battleId||at<0)throw Error('卡牌已不在原戰鬥手中');
+   return rawPlay(at,{...selection,equipment139Choices:{...selection.equipment139Choices,...choices},equipment139Resolved:true});
+  });
   return true;
  };
  const rawEnd=G.endChoice;G.endChoice=function(){if(!R()?.battle?.equipment139Loadout?.length)return rawEnd();const s=G.snapshot();if(s.phase!=='player'||s.pending.length)return rawEnd();const g=F.bag(s);if(g.enemyChoicesTurn!==s.turn){const list=s.team.filter(a=>a.hp>0).flatMap(a=>F.sources(s,a).flatMap(src=>(FrontierEquipmentRules139[src.id]||[]).flatMap((r,index)=>r.on.startsWith('incoming')&&r.choice?[{src,r,index}]:[])));if(list.length){showChoices(list,choices=>{const current=G.snapshot();F.bag(current).choices={...F.bag(current).choices,...choices};F.bag(current).enemyChoicesTurn=current.turn;G.apply(current);return G.endChoice()});return true}}if(g.endRequested!==s.turn){g.endRequested=s.turn;for(const a of s.team.filter(a=>a.hp>0))F.dispatch(s,a,'turnEnd',{id:'end139:'+s.turn},G.adapters());G.apply(s);if(s.pending.length){save();render();return true}}return rawEnd()};
