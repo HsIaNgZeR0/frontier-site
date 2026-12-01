@@ -894,12 +894,15 @@ window.FrontierOperatorUIV113=(()=>{
   const boardBottom=hand.closest('.v113-battle-board').getBoundingClientRect().bottom;
   const handHeight=hand.clientHeight,usable=Math.max(0,Math.min(handHeight,boardBottom-rect.top,viewBottom-rect.top));
   // Use the full fan envelope for card dimensions so drawing/spending cards only changes the spread.
-  const gray=!!R()?.grayDepth156;
-  const w=gray?Math.min(innerWidth>720?164:124,Math.max(92,width*.32)):Math.min(116,Math.max(76,width*.28));
-  const maxAngle=(gray?(usable<230?24:36):viewBottom<500?30:44)*Math.PI/180,halfAngle=maxAngle/2;
+  const w=Math.min(innerWidth>720?164:124,Math.max(92,width*.32));
+  const board=hand.closest('.v113-battle-board'),shell=hand.closest('.screen-shell');
+  const header=document.querySelector('.gray156-hud')?.getBoundingClientRect().height||80+(document.getElementById('developer-banner')?.getBoundingClientRect().height||0)+(parseFloat(shell&&getComputedStyle(shell).paddingTop)||0);
+  const occupied=['.team-panel','.enemy-line','.v113-hand-controls'].reduce((sum,key)=>sum+(board.querySelector(key)?.getBoundingClientRect().height||0),0);
+  const sizingUsable=Math.min(usable,Math.max(0,viewBottom-header-54-26-8-24-occupied));
+  const maxAngle=(sizingUsable<230?24:36)*Math.PI/180,halfAngle=maxAngle/2;
   const totalAngle=Math.min(maxAngle,Math.max(0,n-1)*8*Math.PI/180);
   const corner=Math.sin(halfAngle)*w/2;
-  const height=Math.max(24,Math.min(usable-2*corner-14,gray?Math.min(w*1.85,viewBottom<650?180:260):viewBottom<650?150:216));
+  const height=Math.max(24,Math.min(sizingUsable-2*corner-14,Math.min(w*1.85,viewBottom<650?180:260)));
   const maxX=Math.max(0,width/2-w*Math.cos(halfAngle)/2-height*Math.sin(halfAngle)-6);
   const spread=Math.min(62,2*maxX/Math.max(1,n-1)),curve=height*.65;
   const actualHalf=totalAngle/2,actualCorner=Math.sin(actualHalf)*w/2;
