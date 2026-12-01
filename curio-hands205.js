@@ -192,7 +192,7 @@ globalThis.FrontierCurioHands205=(()=>{
   return true;
  }
  if(!register()){const wait=()=>{if(!register())setTimeout(wait,0)};setTimeout(wait,0)}
- // 傷害解析演出預覽：只在本機開發環境載入，線上站台不會請求這支檔。
- if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const s=document.createElement('script');s.src='dmg-preview205.js?t='+Date.now();document.head.append(s)}
+ // 傷害解析演出（單次傷害 ≥ 1000）。
+ {const s=document.createElement('script');s.src='dmg-breakdown220.js?v=codex223dmg';document.head.append(s)}
  return{ids:Object.keys(added),register};
 })();

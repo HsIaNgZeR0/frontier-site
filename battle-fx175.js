@@ -201,7 +201,7 @@ window.FrontierBattleFX=(()=>{
   setTimeout(()=>{if(!ensure())return;const r=card.getBoundingClientRect();flash(r.left+r.width/2,r.top+r.height*.4,Math.max(40,r.width*.6),'#ffffff',{life:.22})},i*80+300)}
  new MutationObserver(()=>{if(watch.busy)return;watch.busy=true;setTimeout(scanBoard,30)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-label']});
  /* ── 傷害數字：本家風格粗斜體＋描邊，依傷害量放大 ── */
- const numColor={damage:'#ff9a52',arts:'#ff7ad9',heal:'#6dff9c',shield:'#8fd4ff',absorbed:'#c9d6e4',buff:'#ffe07a',hurt:'#ff5a4a'};
+ const numColor={damage:'#ff4a3d',arts:'#4fb6ff',heal:'#6dff9c',shield:'#8fd4ff',absorbed:'#c9d6e4',buff:'#ffe07a',hurt:'#ff5a4a'};
  function number(x,y,type,amount,o={}){const el=document.createElement('span');el.className='bfx-num';el.dataset.type=type;el.setAttribute('aria-hidden','true');
   const big=o.ratio>=.25||o.heavy;el.textContent=type==='buff'?'增益':(type==='heal'||type==='shield'?'+':'')+amount;if(type==='absorbed')el.textContent='護盾 −'+amount;
   el.style.cssText=`left:${x}px;top:${y}px;color:${numColor[type]||'#fff'};font-size:${big?34:type==='buff'?18:25}px`;document.body.append(el);
