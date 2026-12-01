@@ -273,7 +273,7 @@ window.FrontierOperatorUIV113=(()=>{
    art?.removeAttribute('data-inspect-actor');
    const artId=FrontierEnemyData.units[enemy.species]?.image,paths133=window.FrontierEnemyIdleAssets?.[enemy.species]||window.FrontierEnemyIdleAssets?.[artId];
    /* 優先用 Spine 小模型（原地待機）；同一隻已在播放就不重建，失敗退回 webp。 */
-   /* 機制單位／召喚物：血刃與裝置靠旗標區分，對應官方模型。 */const flagId=enemy.bloodblade75?'enemy_1186_bldbld':enemy.device75?'enemy_1369_bmbcar1':null,spineId=flagId?(window.FrontierEnemySpine?.has(flagId)?flagId:null):window.FrontierEnemySpine?.has(enemy.species)?enemy.species:window.FrontierEnemySpine?.has(artId)?artId:null;
+   /* 機制單位／召喚物：血刃與裝置靠旗標區分，對應官方模型。 */const flagId=enemy.bloodblade75?'enemy_1186_bldbld':enemy.device75?(enemy.device75.spine75||'enemy_1369_bmbcar1'):null,spineId=flagId?(window.FrontierEnemySpine?.has(flagId)?flagId:null):window.FrontierEnemySpine?.has(enemy.species)?enemy.species:window.FrontierEnemySpine?.has(artId)?artId:null;
    const life=FrontierEnemySpine.lifeOf(enemy,b),lifeKey=b.operatorBattleId+':'+enemy.uid,prevLife=FrontierEnemySpine.lastLife.get(lifeKey);FrontierEnemySpine.lastLife.set(lifeKey,life);
    if(figure&&spineId&&FrontierEnemySpine.mount(figure,spineId,enemy.id,life>=2?'B':'A')){if(prevLife&&life>prevLife){const ms=FrontierEnemySpine.transition(spineId,enemy.id,'B');requestAnimationFrame(()=>{try{window.FrontierBattleFX?.bossPhase(figure.closest('.enemy-card')||figure,enemy)}catch(e){}});FrontierEnemySpine.lock(ms||1200,enemy.boss||enemy.regionBoss?'第 '+life+' 階段':'再起')}figure.dataset.spine=spineId;figure.addEventListener('spine-failed',()=>{delete figure.dataset.spine;figure.dataset.spineFailed='1'},{once:true})}
    else if(figure&&paths133&&!figure.querySelector('canvas')){
