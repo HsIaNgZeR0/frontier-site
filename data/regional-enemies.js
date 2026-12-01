@@ -347,10 +347,7 @@ window.FrontierRegionalRoster = {
       "enemy_1429_lrwzrd"
     ],
     "bosses": {
-      "normal": {
-        "id": "enemy_1552_mmamiy",
-        "trait": "ambush"
-      },
+      "normal": { "id": "enemy_2081_skztxs", "trait": "charge" },
       "fate": {
         "id": "enemy_1554_lrtsia",
         "trait": "rally"
@@ -504,6 +501,7 @@ window.FrontierRegionalRoster = {
   "enemy_1413_mmstck": {"name":"賞金獵人“騎士”","wiki":"赏金猎人“骑士”","kind":"enemy","rarity":3,"image":"enemy_1413_mmstck","asset":true,"boss":false,"sourceStage":"BB-8","portraitSource":"https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/enemy/enemy_1413_mmstck.png","card":"strike","sourceId":"enemy_1413_mmstck","prefab":"enemy_1413_mmstck","originalDescription":"移动时逐渐加速，被阻挡后的首次攻击根据移速造成额外法术伤害","archetype":"fighter","ranged":false,"sourceStats":{"hp":9000,"atk":400,"def":200,"res":60},"captureSize":{"w":2,"h":2}},
   "enemy_1429_lrwzrd": {"name":"聚焦魂靈殘跡","wiki":"聚焦魂灵残迹","kind":"enemy","rarity":3,"image":"enemy_1429_lrwzrd","asset":true,"boss":false,"sourceStage":"14-21","portraitSource":"https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/enemy/enemy_1429_lrwzrd.png","card":"pierce","sourceId":"enemy_1429_lrwzrd","prefab":"enemy_1429_lrwzrd","originalDescription":"攻击造成法术伤害，可以拾取并最多同时保有三个魂灵涡流，保有魂灵涡流时，会消耗所有魂灵涡流对目标及其一条直线上的所有我方单位持续造成法术伤害。","archetype":"guard","ranged":true,"sourceStats":{"hp":8000,"atk":400,"def":400,"res":50},"captureSize":{"w":2,"h":2}},
   "enemy_1552_mmamiy": {"name":"「阿米婭」","wiki":"“阿米娅”","kind":"enemy","rarity":3,"image":"enemy_1552_mmamiy","asset":true,"boss":true,"sourceStage":"BB-10","portraitSource":"https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/enemy/enemy_1552_mmamiy.png","card":"strike","sourceId":"enemy_1552_mmamiy","prefab":"enemy_1552_mmamiy","originalDescription":"这是......阿米娅？","archetype":"guard","ranged":false,"sourceStats":{"hp":40000,"atk":3000,"def":4000,"res":80},"captureSize":{"w":2,"h":2}},
+  "enemy_2081_skztxs": {"name":"特雷西斯，黑冠尊主","wiki":"特雷西斯，黑冠尊主","kind":"enemy","rarity":3,"image":"enemy_2081_skztxs","asset":true,"boss":true,"sourceStage":"薩卡茲的無終奇語","portraitSource":"https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/enemy/enemy_2081_skztxs.png","card":"strike","sourceId":"enemy_2081_skztxs","prefab":"enemy_2081_skztxs","originalDescription":"大地的征服者，但他手中的笔并未在那张仪式性的地契上留下任何痕迹。","archetype":"guard","ranged":false,"sourceStats":{"hp":120000,"atk":1800,"def":2000,"res":60},"captureSize":{"w":2,"h":2}},
   "enemy_1554_lrtsia": {"name":"特蕾西婭","wiki":"特蕾西娅","kind":"enemy","rarity":3,"image":"enemy_1554_lrtsia","asset":true,"boss":true,"sourceStage":"14-21","portraitSource":"https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/enemy/enemy_1554_lrtsia.png","card":"strike","sourceId":"enemy_1554_lrtsia","prefab":"enemy_1554_lrtsia","originalDescription":"早已逝去之人，早已宽恕之罪。","archetype":"guard","ranged":false,"sourceStats":{"hp":50000,"atk":200,"def":500,"res":60},"captureSize":{"w":2,"h":2}},
   "enemy_2089_skzjkl": {"name":"奎隆，摩訶薩埵權化","wiki":"奎隆，摩诃萨埵权化","kind":"enemy","rarity":3,"image":"enemy_2089_skzjkl","asset":true,"boss":true,"sourceStage":"","portraitSource":"https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/enemy/enemy_2089_skzjkl.png","card":"strike","sourceId":"enemy_2089_skzjkl","prefab":"enemy_2089_skzjkl","originalDescription":"泰拉的觉者，阿纳萨。","archetype":"guard","ranged":false,"sourceStats":{"hp":300000,"atk":1800,"def":2000,"res":75},"captureSize":{"w":2,"h":2}}
  });
