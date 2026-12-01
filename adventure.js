@@ -184,7 +184,7 @@ window.FrontierAdventure=(()=>{
    case 'material':reward(FrontierProgress.materialId(['iron','device','rock','ketone','sugar'][d.index],2),2);break;
    case 'curio':case 'gamble':
     if(id==='gamble'&&e.roll>=60){FrontierEnvironment.pressure();outcome='未得到收藏品，地區負擔增加';}
-    else{FrontierCurios.offer(key);outcome='找到收藏品線索';}
+    else{FrontierCurios.offer(key);if(r.curios?.offers?.some(o=>o.key===key))outcome='找到收藏品線索';else{r.fieldPoints+=option.cost;outcome=option.cost?'目前已無可選收藏品，未消耗源石碇。':'目前已無可選收藏品，未取得物品。';}}
     break;
   }
   e.claimed=true;
