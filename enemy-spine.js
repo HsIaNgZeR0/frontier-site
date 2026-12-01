@@ -13,7 +13,7 @@ window.FrontierEnemySpine=(()=>{
  const has=id=>{const r=resolve(id);return !!r&&!failed.has(r)};
  const names=data=>data.animations.map(a=>a.name);
  /* 形態 A／B：B_Idle、Idle_B、Idle_BK 等命名都支援。 */
- const staged=(list,base,stage)=>list.find(n=>new RegExp('^'+stage+'_'+base+'$','i').test(n))||list.find(n=>new RegExp('^'+base+'_'+stage+'K?$','i').test(n));
+ const staged=(list,base,stage)=>list.find(n=>new RegExp('^'+stage+'_'+base+'$','i').test(n))||list.find(n=>new RegExp('^'+base+'_'+stage+'K?$','i').test(n))||list.find(n=>new RegExp('^'+base+'_'+({A:1,B:2,C:3})[stage]+'$','i').test(n));
  function pickIdle(data,stage='A'){const n=names(data);return staged(n,'Idle',stage)||(stage==='A'?null:staged(n,'Idle','A'))||n.find(x=>/^idle$/i.test(x))||n.find(x=>/idle/i.test(x))||n.find(x=>/default/i.test(x))||n[0]}
  /* 轉階段：Revive 系列 → A 形態倒下系列 → 單一 Die。回傳動作序列。 */
  function transitionSeq(data){const n=names(data),pick=re=>n.find(x=>re.test(x));
