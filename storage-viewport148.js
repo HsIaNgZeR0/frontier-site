@@ -50,11 +50,11 @@ window.FrontierStorageViewport148=(()=>{
   const spacer=()=>{const n=document.createElement('div');n.className='equipment148-spacer';n.setAttribute('aria-hidden','true');return n};
   const state={items,ids,before:spacer(),after:spacer(),key:null};views.set(grid,state);grid.classList.add('equipment148-window');paint(grid,state);metrics.mounts++;
  }schedule()}
- function update(){frame=0;for(const grid of document.querySelectorAll('#app .equipment148-window,#app .equipment142-grid[data-equipment184-uids]')){
+ function update(){frame=0;const jobs=[],tops=new Map();for(const grid of document.querySelectorAll('#app .equipment148-window,#app .equipment142-grid[data-equipment184-uids]')){
   const pane=grid.closest('.storage162-pane');if(pane?.style.contentVisibility==='hidden')continue;const state=views.get(grid);if(!state){layout188(grid);continue;}
-  const scroller=grid.closest('.storage162-pane,.screen-workspace-body'),top=scroller?.getBoundingClientRect().top||0,rect=grid.getBoundingClientRect(),d=dimensions();
-  paint(grid,state,Math.floor(Math.max(0,top-rect.top)/(d.height+d.gap))-2);
- }}
+  const scroller=grid.closest('.storage162-pane,.screen-workspace-body');if(!tops.has(scroller))tops.set(scroller,scroller?.getBoundingClientRect().top||0);const top=tops.get(scroller),rect=grid.getBoundingClientRect(),d=dimensions();
+  jobs.push([grid,state,Math.floor(Math.max(0,top-rect.top)/(d.height+d.gap))-2]);
+ }for(const args of jobs)paint(...args)}
  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
  document.addEventListener('scroll',e=>{if(e.target?.classList?.contains('visual-storage')||e.target?.classList?.contains('storage162-pane'))schedule()},{capture:true,passive:true});
  window.addEventListener('resize',()=>{viewportWidth=innerWidth;viewportHeight=innerHeight;schedule()},{passive:true});

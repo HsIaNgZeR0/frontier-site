@@ -119,9 +119,9 @@ window.FrontierContainmentYard=(()=>{
  function hit(wx,wy){let best=null;for(const m of mobs){if(!shown(m))continue;const b=box(m);if(wx>=b.l&&wx<=b.r&&wy>=b.t&&wy<=b.b&&(!best||m.y>best.y))best=m}return best}
  /* ---------- 主迴圈 ---------- */
  function tick(t){
-  raf=0;if(!yard?.isConnected||!renderer){stop();return}
+  raf=0;if(!yard?.isConnected||!renderer){stop();return}if(document.hidden){last=0;return}
   const dt=last?Math.min(.1,(t-last)/1000):0;last=t;clock+=dt;
-  for(const sp of species.values())prepare(sp);
+  let prepared=false;for(const sp of species.values()){if(prepared||sp.state!=='loading')continue;prepare(sp);if(sp.state!=='loading')prepared=true}
   /* 存檔物件可能被重新載入替換；以 uid 重新連結，名牌／愛心／篩選才會跟上 */
   if(db.capture?.instances!==srcArr){srcArr=db.capture?.instances;const map=new Map((srcArr||[]).map(i=>[i.uid,i]));for(const m of mobs){const i=map.get(m.i.uid);if(i){m.i=i;m.v=variantOf(i)}}updateCount()}
   syncFood();arrivals.clear();
@@ -172,12 +172,12 @@ window.FrontierContainmentYard=(()=>{
   const dpr=Math.min(2,devicePixelRatio||1),W=stage.clientWidth,H=stage.clientHeight;if(!W||!H)return;
   const vl=cam.x-W/2/cam.z-60,vr=cam.x+W/2/cam.z+60,vt=cam.y-H/2/cam.z-20,vb=cam.y+H/2/cam.z+160;
   const vis=mobs.filter(m=>shown(m)&&m.x>vl&&m.x<vr&&m.y>vt&&m.y<vb).sort((a,b)=>a.y-b.y);
-  const far=vis.length>60||cam.z<.75;
+  const far=vis.length>60||cam.z<.75||(vis.length>28&&cam.z<1.15);
   const c=yard.querySelector('.yard-gl'),[w,h]=sizeCanvas(c,dpr),g=ctx.gl;
   if(far){
-   const pending=new Map();let fresh=false;
-   for(const m of vis){if(m.sp?.state!=='ready')continue;const key=m.v||'';if(!m.sp.sheets?.[key]){bake(m.sp,m.v);fresh=true}if(m.sp.sheets[key].validFrames<F)pending.set(m.sp.id+':'+key,m)}
-   if(!fresh){const jobs=[...pending.values()].sort((a,b)=>a.sp.sheets[a.v||''].validFrames-b.sp.sheets[b.v||''].validFrames);for(const m of jobs.slice(0,2))bake(m.sp,m.v)}
+   const pending=new Map();
+   for(const m of vis){if(m.sp?.state!=='ready')continue;const key=m.v||'';if((m.sp.sheets?.[key]?.validFrames||0)<F)pending.set(m.sp.id+':'+key,m)}
+   const jobs=[...pending.values()].sort((a,b)=>(a.sp.sheets?.[a.v||'']?.validFrames||0)-(b.sp.sheets?.[b.v||'']?.validFrames||0));for(const m of jobs.slice(0,2))bake(m.sp,m.v);
   }
   else{
    // Only animate rigs actually visible; off-screen species need no pose work.
@@ -205,7 +205,7 @@ window.FrontierContainmentYard=(()=>{
   }
   // 閃光星芒
   const [fw,fh]=sizeCanvas(fx,dpr),f2=fx.getContext('2d');f2.setTransform(1,0,0,1,0,0);f2.clearRect(0,0,fw,fh);f2.setTransform(k,0,0,k,ox,oy);
-  for(const m of vis)if(m.sp?.state!=='ready'){const id=FrontierCapture.units[m.i.species]?.image;let img=fallbackImages.get(id);if(!img){img=new Image();img.src='assets/'+id+'.png';img.onerror=()=>{if(!img.dataset?.fallback){img.onerror=null;img.src='assets/rhodes-logo.png'}};fallbackImages.set(id,img)}if(img.complete&&img.naturalWidth){const b=box(m),w=Math.max(26,b.w),h=w*img.naturalHeight/img.naturalWidth;f2.drawImage(img,m.x-w/2,m.y-h,w,h)}}
+  for(const m of vis)if(m.sp?.state!=='ready'||far&&!m.sp.sheets?.[m.v||'']?.validFrames){const id=FrontierCapture.units[m.i.species]?.image;let img=fallbackImages.get(id);if(!img){img=new Image();img.src='assets/'+id+'.png';img.onerror=()=>{if(!img.dataset?.fallback){img.onerror=null;img.src='assets/rhodes-logo.png'}};fallbackImages.set(id,img)}if(img.complete&&img.naturalWidth){const b=box(m),w=Math.max(26,b.w),h=w*img.naturalHeight/img.naturalWidth;f2.drawImage(img,m.x-w/2,m.y-h,w,h)}}
   for(const m of vis){if(m.v!=='shiny')continue;const b=box(m);for(let q=0;q<4;q++){const p=(clock*.55+m.seed+q*.25)%1,a=Math.sin(p*Math.PI),x=b.cx+Math.sin(m.seed*7+q*2.3)*b.w*.45,y=b.t+b.h*(.1+.75*((q*.37+m.seed)%1))-p*6,sz=(1.6+1.3*a)*Math.max(.6,b.w/30);star(f2,x,y,sz,a)}}
   /* 已命名個體常駐名牌（固定字級，不隨縮放） */
   f2.setTransform(dpr,0,0,dpr,0,0);
@@ -421,6 +421,7 @@ window.FrontierContainmentYard=(()=>{
   const fb=e.target.closest?.('[data-yard-filter-open]');if(fb){const p=yard.querySelector('.yard-filter-panel');p.hidden=!p.hidden;fb.setAttribute('aria-expanded',String(!p.hidden));return}
   if(yard?.isConnected&&!e.target.closest?.('.yard-filter-panel,[data-yard-filter-open]')){const p=yard.querySelector('.yard-filter-panel');if(p&&!p.hidden){p.hidden=true;yard.querySelector('[data-yard-filter-open]')?.setAttribute('aria-expanded','false')}}
  });
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&yard?.isConnected&&renderer&&!raf){last=0;raf=requestAnimationFrame(tick)}});
  document.addEventListener('frontier:committed',()=>{if(yard?.isConnected){syncFood();updateFeedToolbar()}});
  document.addEventListener('change',e=>{const k=e.target.dataset?.yardFilter;if(!k||!(k in filt))return;filt[k]=e.target.checked;if(focus&&!shown(focus))close();updateCount()});
  document.addEventListener('submit',e=>{if(!e.target.closest?.('.yard-rename'))return;e.preventDefault();rename(e.target.querySelector('input').value)});
