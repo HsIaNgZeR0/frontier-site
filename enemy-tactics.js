@@ -52,7 +52,7 @@ window.FrontierEnemyTactics=(()=>{
   if(custom&&globalThis.FrontierRegional75)return FrontierRegional75.legacyNotices[custom];
   const data=bosses[id];if(!data)return '';
   const [name,p]=data,parts=['末段首領在生命降至 50% 時切換第二形態。'];
-  if(p.rings)parts.push('開場有 2 顆星環，每兩回合補 1 顆，上限 4。每顆使本體減傷 15%。第二形態立即補最多 2 顆，之後停止補充，普攻波及 1 人。第二形態擊破星環會使下回合初始 AP 減 1，最低 1，同一回合最多扣 1。');
+  if(p.rings)parts.push('開場有 2 顆星環，每兩回合補 1 顆，上限 4。每顆使本體減傷 15%。進入第二形態時先發動【熱寂】：引爆場上所有星環，每顆對全隊造成攻擊 40% 的法術傷害（星環引爆後重組留在場上）。第二形態立即補最多 2 顆，之後停止補充，普攻波及 1 人。第二形態擊破星環會使下回合初始 AP 減 1，最低 1，同一回合最多扣 1。');
   else{
    if(p.shield)parts.push('轉換時取得 '+p.shield+' 點護盾。');
    if(p.attack)parts.push('轉換時攻擊永久 +'+p.attack+'。');
@@ -95,7 +95,7 @@ window.FrontierEnemyTactics=(()=>{
   if(p.damage)e.damageType=p.damage;
   if(p.status){e.status=p.status;e.statusStacks=1}
   if(p.rally)for(const ally of s.enemies)if(ally!==e&&ally.hp>0&&!ally.regionalFragment)ally.atk+=p.rally;
-  if(p.rings)addRings(s,e,2);
+  if(p.rings){const n=rings(s,e).length,D=globalThis.FrontierOperatorDamageV113?.create();s.heatDeath={turn:s.turn,rings:n};if(n&&D)for(const a of (s.team||[]).filter(a=>a.hp>0&&!a.exited&&!a.friendly75))D.takeDamage(s,a,D.calculate(a,Math.floor(e.atk*.4)*n,'arts').damage,{sourceKind:'heatDeath'},'arts');addRings(s,e,2);}
   return true;
  }
  function beforeDamage(e,s,raw,type){
