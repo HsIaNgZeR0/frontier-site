@@ -60,7 +60,7 @@
   wrap(globalThis.FrontierEnemyTactics,'beforeDamage',(out,args)=>{if(pending&&pending.t===args[0]&&+args[2])pending.post.tactics=(+out)/(+args[2])});
   const EV=globalThis.FrontierEquipmentEvents139||globalThis.FrontierEquipmentEventsV139||Object.values(globalThis).find(v=>v&&typeof v==='object'&&typeof v.prepareHit==='function'&&typeof v.splitOutgoing==='function');
   wrap(globalThis.FrontierEquipmentTuning15,'actorBonus',out=>{if(pending&&out)pending.post.tuning={pp:out.physical_percent_pen||0,pf:out.physical_flat_pen||0,ar:out.arts_pen||0}});
-  wrap(EV,'prepareHit',(out,args)=>{if(pending&&out&&pending.t===args[2])pending.post.strip={ignoreDef:out.ignoreDef||0,ignoreDefPercent:out.ignoreDefPercent||0,ignoreRes:out.ignoreRes||0,blood:out.blood||0}});
+  wrap(EV,'prepareHit',(out,args)=>{if(pending&&out&&pending.t===args[2]){let ids=[];try{ids=[...new Set(EV.entries(args[0],args[1],'hit').filter(x=>/^ignore/.test(x.r?.op||'')).map(x=>x.src?.id).filter(Boolean))]}catch(e){}pending.post.strip={ignoreDef:out.ignoreDef||0,ignoreDefPercent:out.ignoreDefPercent||0,ignoreRes:out.ignoreRes||0,blood:out.blood||0,ids}}});
   // 收藏品逐件記錄：每個掛鉤生效時都會改 e.mult；在寫入當下看引擎正在執行哪一件（c.chain.active 最後一項）。
   const E=globalThis.FrontierCurioEngine;
   if(E?.dispatch&&!E.dispatch.dmg220){const orig=E.dispatch;const w=function(s,e,c){
@@ -136,7 +136,10 @@
    const p1=pen(st.ignoreDefPercent||0,st.ignoreDef||0,st.ignoreRes||0),a1=FrontierCombat.formula(cur,type,p1.d,p1.r);
    const p2=pen((st.ignoreDefPercent||0)+(tu.pp||0),(st.ignoreDef||0)+(tu.pf||0),(st.ignoreRes||0)+(tu.ar||0)),a2=FrontierCombat.formula(cur,type,p2.d,p2.r);
    if(Math.abs(raw0/cur-1)>.005)ordered.push({ico:'<span>防</span>',name:type==='arts'?'法抗 '+(res||0):'防禦 '+(def||0),kind:'敵方減免',op:'×',v:raw0/cur});
-   if(a1>raw0+.5)ordered.push({ico:mods.slice(0,4).map(m=>iconOf(m.id)).join('')||'<span>磁</span>',name:'磁條',kind:(type==='arts'?'法抗':'防禦')+'穿透',op:'×',v:a1/Math.max(1,raw0)});
+   if(a1>raw0+.5){const ids=st.ids||[],cat=globalThis.FrontierEquipmentCatalogV139?.entries,find=id=>(Array.isArray(cat)?cat.find(e=>e.id===id):cat?.[id]);
+    const names=ids.map(id=>find(id)?.name||mods.find(m=>m.id===id)?.name).filter(Boolean);
+    const isStrip=ids.length&&ids.every(id=>mods.some(m=>m.id===id));
+    ordered.push({ico:ids.slice(0,4).map(iconOf).join('')||mods.slice(0,4).map(m=>iconOf(m.id)).join('')||'<span>穿</span>',name:isStrip?'磁條':ids.length?'戰術裝備':'磁條',kind:(names.slice(0,2).join('、')||'')+(names.length?' · ':'')+(type==='arts'?'法抗':'防禦')+'穿透',op:'×',v:a1/Math.max(1,raw0)})}
    if(a2>a1+.5)ordered.push({ico:items.map(i=>iconOf(i.itemId)).slice(0,2).join('')||'<span>調</span>',name:'裝備調校',kind:(type==='arts'?'法抗':'防禦')+'穿透',op:'×',v:a2/Math.max(1,a1)});
    cur=a2;
   }
