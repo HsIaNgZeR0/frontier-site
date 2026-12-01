@@ -44,7 +44,7 @@
   elite:['enemy_1299_ymkilr','enemy_1205_sfpin','enemy_1209_sfden','enemy_10054_cjhot','enemy_1128_spmage','enemy_10052_cjshld'],
   bosses:{normal:{id:'enemy_1526_sfsui',trait:'arts'},fate:{id:'enemy_1538_ymmons',trait:'arts'},exchange:{id:'enemy_1550_dhnzzh',trait:'rush'}}};
  const T=window.FrontierRegionalReinforcementTraits||(window.FrontierRegionalReinforcementTraits={});
- Object.assign(T,{enemy_1298_ymmonk:'armor',enemy_1123_spsbr:'rush',enemy_1124_spbow:'snipe',enemy_1195_sfyin:'debt',enemy_2103_dykens:'arts',enemy_2104_dycast:'artillery',enemy_10053_cjman:'snipe',enemy_1299_ymkilr:'ambush',enemy_1205_sfpin:'burn',enemy_1209_sfden:'veil',enemy_10054_cjhot:'flare',enemy_1128_spmage:'casterChains',enemy_10052_cjshld:'barrier'});
+ Object.assign(T,{enemy_1295_ymph:'packFang',enemy_1295_ymph_2:'packFang',enemy_1298_ymmonk:'armor',enemy_1123_spsbr:'rush',enemy_1124_spbow:'snipe',enemy_1195_sfyin:'debt',enemy_2103_dykens:'arts',enemy_2104_dycast:'artillery',enemy_10053_cjman:'snipe',enemy_1299_ymkilr:'ambush',enemy_1205_sfpin:'burn',enemy_1209_sfden:'veil',enemy_10054_cjhot:'flare',enemy_1128_spmage:'casterChains',enemy_10052_cjshld:'barrier'});
  D.regions.yan={label:'大炎',boss:'歲',bossId:'frontier75_yan_fourth',key:'鎮歲柱拓片',event:'歲陵外的祭場',trial:'重立鎮歲柱',device:'鎮歲柱',mobs:[
   {id:'frontier75_yan_emerge',type:'emerge',role:'common',text:u.frontier75_yan_emerge.originalDescription},
   {id:'frontier75_yan_scholar',type:'scholar',role:'common',text:u.frontier75_yan_scholar.originalDescription},
