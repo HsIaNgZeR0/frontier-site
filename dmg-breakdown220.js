@@ -31,6 +31,7 @@
  @keyframes dmg205-slam{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}35%{opacity:1;transform:translate(-50%,-50%) scale(.92)}55%{transform:translate(-50%,-50%) scale(1.04)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
  @keyframes dmg205-out{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-50%,-80%)}}
  @keyframes dmg205-flash{0%{opacity:.45}100%{opacity:0}}
+ .dmg205.dense .dmg205-calc{top:max(56px,calc(50% - 260px))}.dmg205.dense .dmg205-row{padding:2px 0;gap:6px}.dmg205.dense .dmg205-ico img,.dmg205.dense .dmg205-ico span,.dmg205.dense .dmg205-ico svg{width:18px;height:18px}.dmg205.dense .dmg205-src small{display:inline;margin-left:6px}
  .dmg205.fast *{transition-duration:.11s!important}.dmg205.fast.done .dmg205-big{animation-duration:.45s}.dmg205.fast.out .dmg205-big{animation-duration:.25s}
  @media(prefers-reduced-motion:reduce){.dmg205 *{animation:none!important;transition:none!important}}`;
  const style=document.createElement('style');style.textContent=css;document.head.append(style);
@@ -54,7 +55,21 @@
   wrap(globalThis.FrontierEquipment,'attackBonus',flat('equipment'));
   wrap(globalThis.FrontierMedicine,'attackBonus',flat('medicine'));
   wrap(globalThis.FrontierArsenal,'attack',(out,args)=>{if(trace&&out&&+args[2])trace.gear={in:+args[2],out:+out.raw}});
+  // 收藏品之後的步驟：地區規則、敵方戰術、磁條（命中時的穿透）。寫進 pending.post。
+  wrap(globalThis.FrontierRegionalEnemies,'beforeDamage',(out,args)=>{if(pending&&pending.t===args[0]&&+args[1])pending.post.regional=(+out)/(+args[1])});
+  wrap(globalThis.FrontierEnemyTactics,'beforeDamage',(out,args)=>{if(pending&&pending.t===args[0]&&+args[2])pending.post.tactics=(+out)/(+args[2])});
+  const EV=globalThis.FrontierEquipmentEvents139||globalThis.FrontierEquipmentEventsV139||Object.values(globalThis).find(v=>v&&typeof v==='object'&&typeof v.prepareHit==='function'&&typeof v.splitOutgoing==='function');
+  wrap(globalThis.FrontierEquipmentTuning15,'actorBonus',out=>{if(pending&&out)pending.post.tuning={pp:out.physical_percent_pen||0,pf:out.physical_flat_pen||0,ar:out.arts_pen||0}});
+  wrap(EV,'prepareHit',(out,args)=>{if(pending&&out&&pending.t===args[2])pending.post.strip={ignoreDef:out.ignoreDef||0,ignoreDefPercent:out.ignoreDefPercent||0,ignoreRes:out.ignoreRes||0,blood:out.blood||0}});
+  // 收藏品逐件記錄：每個掛鉤生效時都會改 e.mult；在寫入當下看引擎正在執行哪一件（c.chain.active 最後一項）。
+  const E=globalThis.FrontierCurioEngine;
+  if(E?.dispatch&&!E.dispatch.dmg220){const orig=E.dispatch;const w=function(s,e,c){
+   if(e?.type!=='beforeDamage'||!c?.chain||Object.getOwnPropertyDescriptor(e,'mult')?.set)return orig.apply(this,arguments);
+   let v=+e.mult||0;const base=c.chain.active.length,log=[];
+   Object.defineProperty(e,'mult',{configurable:true,enumerable:true,get:()=>v,set:n=>{const id=c.chain.active.length>base?c.chain.active[c.chain.active.length-1]:'cap';log.push([id,(+n||0)-v]);v=+n||0}});
+   try{return orig.apply(this,arguments)}finally{delete e.mult;e.mult=v;curioLog=log}};w.dmg220=true;E.dispatch=w}
  }
+ let curioLog=null;
 
  function curiosFor(type){
   const r=R();const list=(r?.curios?.owned||[]).filter(x=>{try{return FrontierCurioEngine.active(r.curios,x.id)}catch(e){return false}}).map(x=>FrontierCurioData.entries[x.id]).filter(Boolean);
@@ -91,30 +106,56 @@
   const strip=mods.length?mods:null;
   // 磁條與收藏品同在 beforeDamage 內結算；有裝磁條時把磁條圖示列在收藏品之後一列顯示（倍率併入收藏品列）。
   const buffAmt=(flats.links||0)+(flats.adventure||0)+(flats.medicine||0)+power;
-  const buffSrc=(r?.team||[]).filter(x=>x!==a&&x.hp>0).slice(0,3);
-  // 依實際計算順序排列：ATK→技能→環境→（增益、裝備平值）→專屬裝備→收藏品／磁條→敵方狀態→防禦法抗
+  const mates=(r?.team||[]).filter(x=>x!==a&&x.operator!==uid&&x.hp>0).slice(0,3);
+  // 依實際計算順序：ATK→技能→環境→增益平值（各來源分列）→裝備→專屬裝備→收藏品（逐件）→地區／戰術→磁條穿透→防禦法抗→易傷→其他增益
   const ordered=[steps[0],steps[1]];if(steps.find(s=>s.name==='環境'))ordered.push(steps.find(s=>s.name==='環境'));
-  if(buffAmt>0)ordered.push({ico:(flats.links||flats.medicine)?buffSrc.map(x=>img(portraitOf(x))).join('')||img(portrait):img(portrait),name:'增益',kind:[power&&'自身強化',flats.links&&'隊友連結',flats.medicine&&'醫療增益',flats.adventure&&'冒險加成'].filter(Boolean).join('、'),op:'+',v:buffAmt});
+  if(power>0)ordered.push({ico:img(portrait),name:'自身強化',kind:'幹員自身 ATK 提升',op:'+',v:power});
+  if(flats.links)ordered.push({ico:mates.map(x=>img(portraitOf(x))).join('')||'<span>連</span>',name:'隊友連結',kind:'隊友提供的加成',op:'+',v:flats.links});
+  if(flats.medicine)ordered.push({ico:mates.map(x=>img(portraitOf(x))).join('')||'<span>醫</span>',name:'醫療增益',kind:'醫療幹員提供',op:'+',v:flats.medicine});
+  if(flats.adventure)ordered.push({ico:'<span>冒</span>',name:'冒險加成',kind:'本局冒險效果',op:'+',v:flats.adventure});
   const eq=steps.find(s=>s.name==='裝備');if(eq)ordered.push(eq);
   const ar=steps.find(s=>s.name==='專屬裝備');if(ar)ordered.push(ar);
-  if(Math.abs(curioRatio-1)>.005)ordered.push({ico:curios.slice(0,4).map(d=>img(d.icon?.path)).join('')||'<span>藏</span>',name:'收藏品',kind:curios.slice(0,3).map(d=>d.name).join('、')||'收藏品加成',op:'×',v:curioRatio});
-  if(strip)ordered.push({ico:strip.slice(0,4).map(m=>iconOf(m.id)).join('')||'<span>磁</span>',name:'磁條',kind:strip.map(m=>m.name||'').filter(Boolean).slice(0,2).join('、')||'已安裝磁條',op:'note'});
-  const after=type==='true'?out:FrontierCombat.formula(out,type,def,res);
-  // 校正：技能列取「剩下的部分」，讓 ATK→收藏品前的累計正好等於 raw（未記錄的平值併入技能列）。
+  // 校正：技能列取「剩下的部分」，讓收藏品前的累計正好等於 raw（天賦等未記錄的平值併入技能列）。
   {const gr=ar?ar.v:1;ordered[1].v=Math.max(0,(raw/gr-buffAmt-(eq?eq.v:0))/env/atk)}
-  if(Math.abs(final/Math.max(1,after)-1)>.02)ordered.push({ico:'<span>敵</span>',name:final>after?'敵方易傷／狀態':'敵方減傷／狀態',kind:'敵方狀態、地區規則',op:'×',v:final/Math.max(1,after)});
-  if(type!=='true'&&Math.abs(after/out-1)>.005)ordered.push({ico:'<span>防</span>',name:type==='arts'?'法抗 '+(res||0):'防禦 '+(def||0),kind:'敵方減免',op:'×',v:after/out});
-  const root=document.createElement('div');root.className='dmg205'+(fast?' fast':'');root.style.setProperty('--c',col);
+  // 收藏品：加法疊加（倍率 = 1 + 各件加成），逐件分列；上限截斷另列。
+  const sums=new Map();for(const [id,d] of info.curioLog||[])if(Math.abs(d)>1e-6)sums.set(id,(sums.get(id)||0)+d);
+  const entries=globalThis.FrontierCurioData?.entries||{};
+  // 上限截斷由外層包裝在記錄之後套用：以實際總倍率與逐件總和的差額補一列。
+  if(sums.size){const gap=(curioRatio-1)-[...sums.values()].reduce((x,y)=>x+y,0);if(Math.abs(gap)>.005)sums.set('cap',(sums.get('cap')||0)+gap);else sums.delete('cap')}
+  if(sums.size){for(const [id,d] of sums){const c=entries[id];ordered.push(id==='cap'?{ico:'<span>限</span>',name:'收藏品上限',kind:'加成總和上限',op:'c%',v:d,base:raw}:{ico:img(c?.icon?.path)||'<span>藏</span>',name:c?.name||id,kind:'收藏品',op:'c%',v:d,base:raw})}}
+  else if(Math.abs(curioRatio-1)>.005)ordered.push({ico:curios.slice(0,4).map(d=>img(d.icon?.path)).join('')||'<span>藏</span>',name:'收藏品',kind:curios.slice(0,3).map(d=>d.name).join('、')||'收藏品加成',op:'×',v:curioRatio});
+  // 收藏品之後還有地區規則、敵方戰術（各自倍率）。
+  const post=info.post||{};let cur=out;
+  if(post.regional&&Math.abs(post.regional-1)>.005){ordered.push({ico:'<span>區</span>',name:'地區規則',kind:'地區敵人效果',op:'×',v:post.regional,set:cur*post.regional});cur*=post.regional}
+  if(post.tactics&&Math.abs(post.tactics-1)>.005){ordered.push({ico:'<span>戰</span>',name:'敵方戰術',kind:'敵人戰術效果',op:'×',v:post.tactics,set:cur*post.tactics});cur*=post.tactics}
+  // 防禦／法抗：先算磁條、裝備調校的穿透，再算剩下的減免。
+  if(type!=='true'){
+   const st=post.strip||{},tu=post.tuning||{};
+   const pen=(pct,flatD,flatR)=>type==='physical'?{d:Math.max(0,def*(1-Math.min(1,pct))-flatD),r:res}:{d:def,r:Math.max(0,res-flatR)};
+   const raw0=FrontierCombat.formula(cur,type,def,res);
+   const p1=pen(st.ignoreDefPercent||0,st.ignoreDef||0,st.ignoreRes||0),a1=FrontierCombat.formula(cur,type,p1.d,p1.r);
+   const p2=pen((st.ignoreDefPercent||0)+(tu.pp||0),(st.ignoreDef||0)+(tu.pf||0),(st.ignoreRes||0)+(tu.ar||0)),a2=FrontierCombat.formula(cur,type,p2.d,p2.r);
+   if(Math.abs(raw0/cur-1)>.005)ordered.push({ico:'<span>防</span>',name:type==='arts'?'法抗 '+(res||0):'防禦 '+(def||0),kind:'敵方減免',op:'×',v:raw0/cur});
+   if(a1>raw0+.5)ordered.push({ico:mods.slice(0,4).map(m=>iconOf(m.id)).join('')||'<span>磁</span>',name:'磁條',kind:(type==='arts'?'法抗':'防禦')+'穿透',op:'×',v:a1/Math.max(1,raw0)});
+   if(a2>a1+.5)ordered.push({ico:items.map(i=>iconOf(i.itemId)).slice(0,2).join('')||'<span>調</span>',name:'裝備調校',kind:(type==='arts'?'法抗':'防禦')+'穿透',op:'×',v:a2/Math.max(1,a1)});
+   cur=a2;
+  }
+  // 易傷：讀命中前敵人身上的易傷值；剩下的差額＝隊友或自身的狀態增益（含磁條失血等）。
+  const vul=info.vuln||0;
+  if(vul>0){ordered.push({ico:'<span>易</span>',name:'敵方易傷',kind:'敵人身上的易傷狀態',op:'×',v:1+vul});cur*=1+vul}
+  const rest=final/Math.max(1,cur);
+  if(Math.abs(rest-1)>.02)ordered.push({ico:rest>1?(mates.map(x=>img(portraitOf(x))).join('')||img(portrait)):'<span>敵</span>',name:rest>1?'狀態增益':'敵方減傷',kind:rest>1?'隊友或自身的增益狀態':'敵方減傷狀態',op:'×',v:rest});
+  const root=document.createElement('div');root.className='dmg205'+(fast?' fast':'')+(ordered.length>8?' dense':'');root.style.setProperty('--c',col);
   root.innerHTML='<div class="dmg205-dim"></div><div class="dmg205-flash"></div><section class="dmg205-calc"><header><span>DAMAGE ANALYSIS · 傷害解析</span><b>'+NAME[type]+'傷害</b></header><div class="dmg205-rows"></div><div class="dmg205-total"><span>累計</span><b>0</b></div></section><div class="dmg205-big"></div>';
   document.body.append(root);const rows=root.querySelector('.dmg205-rows'),run=root.querySelector('.dmg205-total b');
   setTimeout(()=>root.classList.add('on'),16);await wait(250);
   let total=0;
   for(const s of ordered){
    const row=document.createElement('div');row.className='dmg205-row';
-   const txt=s.op==='note'?'—':s.op==='+'?'<em>+'+fmt(s.v)+'</em>':s.op==='×'?(s.mult?'× '+Math.round(s.v*100)+'%':'<em>'+(s.v>=1?'+':'−')+Math.round(Math.abs(s.v-1)*100)+'%</em>'):fmt(s.v);
+   const txt=s.op==='c%'?'<em>'+(s.v>=0?'+':'−')+Math.round(Math.abs(s.v)*100)+'%</em>':s.op==='note'?'—':s.op==='+'?'<em>+'+fmt(s.v)+'</em>':s.op==='×'?(s.mult?'× '+Math.round(s.v*100)+'%':'<em>'+(s.v>=1?'+':'−')+Math.round(Math.abs(s.v-1)*100)+'%</em>'):fmt(s.v);
    row.innerHTML='<span class="dmg205-ico">'+(s.ico||'<span>·</span>')+'</span><span class="dmg205-src">'+esc(s.name)+'<small>'+esc(s.kind)+'</small></span><span class="dmg205-v">'+txt+'</span>';
    rows.append(row);setTimeout(()=>row.classList.add('on'),16);
-   const next=s.op==='='?s.v:s.op==='×'?total*s.v:s.op==='+'?total+s.v:total,from=total,t0=performance.now();
+   const next=s.op==='c%'?total+s.base*s.v:s.op==='='?s.v:s.op==='×'?total*s.v:s.op==='+'?total+s.v:total,from=total,t0=performance.now();
    await new Promise(res=>{const f=()=>{const k=Math.min(1,(performance.now()-t0)/(320*sp));run.textContent=fmt(from+(next-from)*(1-Math.pow(1-k,3)));k<1?setTimeout(f,16):res()};f()});
    total=next;await wait(160);
   }
@@ -138,7 +179,8 @@
   const C=globalThis.FrontierCurios;if(!C?.beforeDamage||!C.damage||!globalThis.FrontierCombat)return false;if(C.dmg220)return true;C.dmg220=true;
   hookSources();
   const before=C.beforeDamage;C.beforeDamage=function(t,raw,owner,type){const out=before.apply(this,arguments);
-   try{const b=R()?.battle;const a=b?.team?.find(x=>x.operator===owner)||R()?.team?.find(x=>x.operator===owner);pending={t,raw:Math.max(1,raw),out:out??raw,a,type:type||'physical',def:t?.def||0,res:t?.res||0,tr:trace}}catch(e){}trace=null;return out};
+   try{const b=R()?.battle;const a=b?.team?.find(x=>x.operator===owner)||R()?.team?.find(x=>x.operator===owner);const ty=type||'physical',vuln=(ty==='arts'?(+t?.nextArtsVulnerability||0):0)+(+t?.nextDamageVulnerability||0);
+   pending={t,raw:Math.max(1,raw),out:out??raw,a,type:ty,def:t?.def||0,res:t?.res||0,tr:trace,curioLog,vuln,post:{}}}catch(e){}trace=null;curioLog=null;return out};
   const afterHit=job=>{let done=false;const want=String(Math.round(job.final));hidden.add(want);
    const go=()=>{if(done)return;done=true;obs.disconnect();clearTimeout(timer);setTimeout(()=>{show(job);setTimeout(()=>hidden.delete(want),1500)},120)};
    const hit=n=>n.nodeType===1&&[n,...(n.querySelectorAll?.('.bfx-num')||[])].some(x=>x.matches?.('.bfx-num')&&(x.textContent||'').replace(/\D/g,'')===want);
@@ -149,5 +191,5 @@
   return true;
  }
  if(!install()){const t=setInterval(()=>{if(install())clearInterval(t)},200)}
- globalThis.FrontierDmgBreakdown220={show,threshold:THRESHOLD};
+ globalThis.FrontierDmgBreakdown220={show,threshold:THRESHOLD,get lastCurioLog(){return curioLog}};
 })();
