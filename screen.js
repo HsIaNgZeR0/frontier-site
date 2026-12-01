@@ -1,6 +1,6 @@
 'use strict';
 window.FrontierScreen=(()=>{
- const mobile=()=>matchMedia('(max-width:720px)').matches;
+ const mobile=()=>matchMedia('(max-width:720px)').matches||(page==='run'&&!!R()?.grayDepth156);
  const titles={home:'羅德島終端',run:'作戰',roster:'幹員',base:'基建',warehouse:'倉庫',settings:'設定',tasks:'任務',dispatch:'外派',shop:'採購',doctor:'認知構築',recruitment:'招募與鍛造',statistics:'歷史戰績',collections:'收藏',containers:'開箱',encyclopedia:'敵人圖鑑',archive:'後勤檔案',collection:'戰術裝備'};
  let trail=[],bank=null,body=null,current=null,entries=[],activeContext=null,mounted=null,lastScene=null,rewardEntry=null,choiceBack=null,choiceCounter=0,draft={},bagTab=0;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

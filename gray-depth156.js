@@ -1,6 +1,6 @@
 'use strict';
 window.FrontierGrayDepth156 = (() => {
-  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=codex222operatorperf';document.head.append(style);}
+  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=codex224grayportrait';document.head.append(style);}
   const rules = FrontierGrayDepthRules156;
   const eliteSpecies=new Set(Object.values(FrontierRegionalEnemies.roster).flatMap(roster=>roster.elite));
   const active = () => !!R()?.grayDepth156 && !R().result;
@@ -336,7 +336,7 @@ window.FrontierGrayDepth156 = (() => {
   }
   function commandHud(){
     const g=R().recruitment144,c=g.commander148,T=FrontierExpeditionRecruit144.thresholdsFor(g),start=T[c.level-1],next=T[c.level],ratio=next?(c.exp-start)/(next-start):1,s=state();
-    return '<section class="gray156-hud command148-hud" aria-label="灰域縱深作戰資源"><button class="command148-level" onclick="FrontierGrayDepth156.commandDetails()" aria-label="指揮等級 '+c.level+'"><span class="command-exp-ring" style="--command-exp:'+Math.max(0,Math.min(1,ratio))*100+'%"><b>'+c.level+'</b></span><span class="command-exp-copy"><small>指揮等級</small><em>'+(next?Math.max(0,c.exp-start)+' / '+(next-start):'MAX')+' EXP</em></span></button><div class="command148-survey"><b>第 '+s.wave+' 波</b><small>'+(s.wave%5===0?'首領作戰':s.difficulty==='torment'?'磨難':'普通')+'</small></div><div class="command148-wallet"><button onclick="FrontierGrayDepth156.open(\'ticket\')" class="command148-hope" aria-label="希望 '+g.hope+'" style="--hope-fill:'+Math.min(100,g.hope/12*100)+'%"><img src="assets/ui-sami148/hope_icon.png" alt=""><span><small>希望</small><b>'+g.hope+'</b></span></button><span class="command148-ingot"><i class="command148-ingot-mark" aria-hidden="true"></i><span><small>源石碇</small><b>'+(R().fieldPoints||0).toLocaleString()+'</b></span></span></div></section>';
+    return '<section class="gray156-hud command148-hud" aria-label="灰域縱深作戰資源"><button class="command148-level" onclick="FrontierGrayDepth156.commandDetails()" aria-label="指揮等級 '+c.level+'"><span class="command-exp-ring" style="--command-exp:'+Math.max(0,Math.min(1,ratio))*100+'%"><b>'+c.level+'</b></span><span class="command-exp-copy"><small>指揮等級</small><em>'+(next?Math.max(0,c.exp-start)+' / '+(next-start):'MAX')+' EXP</em></span></button><button class="command148-survey gray223-pause" onclick="FrontierSession.pause()" aria-label="暫停灰域縱深"><b>第 '+s.wave+' 波</b><small>'+(s.wave%5===0?'首領作戰':s.difficulty==='torment'?'磨難':'普通')+'</small><span>暫停</span></button><div class="command148-wallet"><button onclick="FrontierGrayDepth156.open(\'ticket\')" class="command148-hope" aria-label="希望 '+g.hope+'" style="--hope-fill:'+Math.min(100,g.hope/12*100)+'%"><img src="assets/ui-sami148/hope_icon.png" alt=""><span><small>希望</small><b>'+g.hope+'</b></span></button><span class="command148-ingot"><i class="command148-ingot-mark" aria-hidden="true"></i><span><small>源石碇</small><b>'+(R().fieldPoints||0).toLocaleString()+'</b></span></span></div></section>';
   }
   function paint(){
     const inMode=!!R()?.grayDepth156&&page==='run';
