@@ -12,7 +12,7 @@ globalThis.FrontierRegional75=(()=>{
   m.evasionState=(Math.imul(m.evasionState,1664525)+1013904223)>>>0;
   return m.evasionState<3435973837;
  }
- const notices={chernobog:'壓力每輪＋1；開閥耗1 AP降2壓並露出核心1回合。壓力3時爆燃；連續兩輪開閥會灼傷隊伍。',lungmen:'警報每輪＋1；3層時發動加倍齊射並重置。1 AP干擾可關掉警報並使下次齊射啞火。',siesta:'熱量每輪＋1；3層時進入1回合過載易傷，之後重置。1 AP冷凝可降1熱並給全員護盾：安全與爆發不可兼得。',sargon:'沙盾3層，每次不同類型的有效命中或成功破韌可剝1層；每層減傷20%。全破後1回合易傷，下輪重塑。',kazimierz:'裁決在物理／法術間輪替；公布類型減傷55%，另一類型可穿透。1 AP挑戰可反轉裁決並取得全隊護盾。',kjerag:'暖爐熄滅時首領攻擊＋35%、物法減傷60%；以攻擊累積進度點燃2回合。點燃期間可安全輸出，需在熄滅前重新佈局。',siracusa:'血債每輪＋1，增加首領傷害；3層時扣除首領8%最大HP，但全隊遭血債追索。1 AP清算可清除血債，放棄自損收益。',columbia:'三回路輪替：修復／護盾／火力。1 AP切斷當前回路可阻止該輪功能並使首領本回合易傷25%。',victoria:'裝填→瞄準→開砲三輪循環；開砲攻擊波及全隊。裝填或瞄準期間成功破韌可炸膛，首領損失8%最大HP；1 AP安全閘降低下次砲擊50%。',iberia:'漲潮時所有同類後續傷害降低35%；退潮時傷害＋25%。1 AP燈塔聚光可淨化全隊並降低下輪潮襲；保留AP可在退潮爆發。',sami:'本體常態無敵，獨自開場。封閉時召喚普通／菁英增援，上限3；每輪自動充能1，擊倒／收容充能1或2（每輪額外上限2）。3能開1回合窗口，6能開2回合並清苗圃；窗口不能疊加。1 AP校準每輪限一次＋1能，無增援也不會卡死。本體首次被擊倒會完整復生一次，攻擊＋30%。',kazdel:'誓約輪替：生命／護盾／技藝。對應物理／法術交替可削除誓約盾；1 AP解譯可清除當輪誓約並獲得淨化。'};
+ const notices={chernobog:'壓力每輪＋1；開閥耗1 AP降2壓並露出核心1回合。壓力3時爆燃；連續兩輪開閥會灼傷隊伍。',lungmen:'警報每輪＋1；3層時發動加倍齊射（波及3人）並重置。1 AP干擾可將警報歸零，阻止即將到來的齊射。',siesta:'熱量每輪＋1；3層時進入1回合過載：首領受到傷害＋25%，但當輪攻擊波及3人，回合結束全隊再受40法術傷害，之後重置。1 AP冷凝可降1熱並給全員40護盾：安全與爆發不可兼得。',sargon:'沙盾3層，每次與上一擊不同類型的有效命中、成功破韌或1 AP擊碎可剝1層；每層減傷20%。全破後1回合易傷25%，下輪重塑。',kazimierz:'裁決在物理／法術間輪替；公布類型減傷55%，另一類型可穿透。1 AP挑戰可反轉裁決並取得全隊護盾。',kjerag:'暖爐熄滅時首領攻擊＋35%、物法減傷60%；以攻擊累積進度點燃2回合。點燃期間可安全輸出，需在熄滅前重新佈局。',siracusa:'血債每輪＋1，增加首領傷害；3層時扣除首領8%最大HP，但全隊遭血債追索。1 AP清算可清除血債，放棄自損收益。',columbia:'三回路輪替：修復／護盾／火力。1 AP切斷當前回路可阻止該輪功能並使首領本回合易傷25%。',victoria:'裝填→瞄準→開砲三輪循環；開砲攻擊波及全隊。裝填或瞄準期間成功破韌可炸膛，首領損失8%最大HP；1 AP安全閘降低下次砲擊50%。',iberia:'漲潮（奇數回合）時與上一擊同類型的傷害降低35%，首領攻擊＋20%；退潮（偶數回合）時首領受到傷害＋25%。1 AP燈塔聚光可淨化全隊並降低下輪潮襲；保留AP可在退潮爆發。',sami:'本體常態無敵，獨自開場。封閉時召喚普通／菁英增援，上限3；每輪自動充能1，擊倒／收容充能1或2（每輪額外上限2）。3能開1回合窗口，6能開2回合並清苗圃；窗口不能疊加。1 AP校準每輪限一次＋1能，無增援也不會卡死。本體首次被擊倒會完整復生一次，攻擊＋30%。',kazdel:'誓約輪替：生命／護盾／技藝。對應物理／法術交替可削除誓約盾；1 AP解譯可清除當輪誓約並獲得淨化。'};
  function addDevice(s,boss,name,kind,index=0){if(s.enemies.some(e=>e.device75?.owner===boss.uid&&e.device75.index===index))return;const uid=newUid(s);s.enemies.push({id:uid,uid,name,species:'frontier75_device',icon:'◇',poison:0,vuln:0,device75:{kind,index,owner:boss.uid,charge:0,threshold:kind==='dukare'?3:Math.max(100,Math.floor(boss.max*.045)),litUntil:0},hp:1,max:1,atk:0,def:0,res:0,block:0,damageType:'none',intent:'defend',boss:false,regionBoss:true,action:{kind:'defend',damageType:'none'},mechanicTier:boss.mechanicTier||0});}
  function bossFor(s){return s.enemies.find(e=>e.uid===s.region75?.bossUid)}
  function blocked(s,t){if(t.device75)return false;const m=s.region75;if(!m||!m.bossUid||!t.uid||t.uid!==m.bossUid)return false;return m.kind==='bloodknight'&&m.reviveUntil>=s.turn||m.kind==='sami'&&m.openUntil<s.turn||m.kind==='faust'&&s.turn===1||m.kind==='soul'||m.kind==='quilon'&&s.enemies.some(e=>e.extra75==='lotus'&&living(e));}
@@ -72,6 +72,7 @@ globalThis.FrontierRegional75=(()=>{
   if(m.kind==='sami'){m.charge=Math.min(6,m.charge+1);if(m.openUntil<=s.turn)summon(s,boss,2);if(m.phase===2&&s.turn%3===0)m.gardens=Math.min(2,(m.gardens||0)+1);if(m.gardens)damageTeam(s,m.gardens*10);}
   if(m.kind==='chernobog'&&m.pressure>=3){damageTeam(s,60);m.pressure=0;}
   if(m.kind==='siesta'&&m.pressure>=3){m.pressure=0;damageTeam(s,40);}
+  if(m.kind==='lungmen'&&m.pressure>=3)m.pressure=0;
   if(m.kind==='siracusa'&&m.debt>=3){boss.hp=Math.max(1,boss.hp-Math.floor(boss.max*.08));damageTeam(s,45);m.debt=0;}
   if(m.kind==='columbia'&&m.cutTurn!==s.turn){if(m.circuit===0)boss.hp=Math.min(boss.max,boss.hp+Math.floor(boss.max*.04));if(m.circuit===1)boss.block=(boss.block||0)+120;}
   if(m.kind==='sargon'&&m.shield===0&&m.openUntil<=s.turn)m.shield=3;
@@ -106,6 +107,7 @@ globalThis.FrontierRegional75=(()=>{
    if(k==='sargon')factor=1-Math.min(3,m.shield)*.2;
    if(k==='kazimierz'&&type===((s.turn+(m.reverseTurn===s.turn?1:0))%2?'physical':'arts'))factor=.45;
    if(k==='iberia'&&s.turn%2===1&&m.lastType===type)factor=.65;
+   if(k==='iberia'&&s.turn%2===0)factor=1.25;
    if(k==='graft'&&type===(s.turn%2?'physical':'arts')&&m.graftBreakTurn!==s.turn)factor=.4;
    if(['mandragora','minimalist'].includes(k)&&!(m.openUntil>=s.turn)&&type!=='true')factor=.55;
    if(k==='kazdel'&&type===(m.circuit===0?'physical':'arts')&&!m.decipherTurn)factor=.6;
@@ -130,7 +132,7 @@ globalThis.FrontierRegional75=(()=>{
    if(['cooler','water'].includes(k)){const targets=k==='water'?s.team.filter(living).sort((a,b)=>a.hp/a.max-b.hp/b.max).slice(0,1):s.team.filter(living);const D=globalThis.FrontierOperatorDamageV113?.create();for(const a of targets){D?.heal(s,a,a,Math.floor(a.max*(k==='water'?.15:.06)),{sourceKind:'region75',direct:false});if(k==='cooler'&&a.status?.burn)a.status.burn--;}}
    if(['carrier','debtor'].includes(k)&&!controlled(e)&&!e.captured){if(k==='carrier')damageTeam(s,20);else for(const a of livingAllies(s,e))a.block=(a.block||0)+60;}
   }}
- function breakEffect(s,e){const m=s.region75;if(e.mob75?.lastBreak===e.special?.id)return;if(e.mob75)e.mob75.lastBreak=e.special?.id||String(s.turn);const k=e.mob75?.kind;if(k==='box'&&m?.kind==='sami')m.charge=Math.min(6,m.charge+1);if(['sapper','choir'].includes(k)){const targets=k==='sapper'?s.enemies.filter(x=>living(x)&&!x.device75):[e];for(const a of targets)a.hp=Math.max(1,a.hp-Math.floor(a.max*.08));}if(e.uid===m?.bossUid&&m.kind==='graft')m.graftBreakTurn=s.turn;if(e.uid===m?.bossUid&&m.kind==='sargon'){m.shield=Math.max(0,m.shield-1);if(!m.shield)m.openUntil=s.turn+1;}if(e.uid===m?.bossUid&&m.kind==='victoria'&&s.turn%3!==0){e.hp=Math.max(1,e.hp-Math.floor(e.max*.08));m.safetyUntil=s.turn+1;} }
+ function breakEffect(s,e){const m=s.region75;if(e.mob75?.lastBreak===e.special?.id)return;if(e.mob75)e.mob75.lastBreak=e.special?.id||String(s.turn);const k=e.mob75?.kind;if(k==='box'&&m?.kind==='sami')m.charge=Math.min(6,m.charge+1);if(['sapper','choir'].includes(k)){const targets=k==='sapper'?s.enemies.filter(x=>living(x)&&!x.device75):[e];for(const a of targets)a.hp=Math.max(1,a.hp-Math.floor(a.max*.08));}if(e.uid===m?.bossUid&&m.kind==='graft')m.graftBreakTurn=s.turn;if(e.uid===m?.bossUid&&m.kind==='sargon'){m.shield=Math.max(0,m.shield-1);if(!m.shield)m.openUntil=s.turn+1;}if(e.uid===m?.bossUid&&m.kind==='victoria'&&s.turn%3!==0){e.hp=Math.max(1,e.hp-Math.floor(e.max*.08));} }
  function use(s,mode){const m=s.region75,b=bossFor(s);if(!m||!b||!living(b)||s.phase!=='player'||s.pending?.length)throw Error('請先完成目前行動');if(m.kind==='sami'){if(mode==='calibrate'){if(m.calibratedTurn===s.turn||s.energy<1||m.charge>=6)throw Error('本回合不能再校準');s.energy--;m.charge++;m.calibratedTurn=s.turn;return;}const need=mode==='long'?6:3;if(m.charge<need||m.openUntil>=s.turn)throw Error('充能不足或窗口已開啟');m.charge=0;m.openUntil=s.turn+(mode==='long'?1:0);if(mode==='long')m.gardens=0;return;}
   if(m.kind==='manfred'){
    if(cannonCharge(s)<2||s.energy<1)throw Error('城防炮需要 2 格充能與 1 AP');
@@ -149,7 +151,8 @@ globalThis.FrontierRegional75=(()=>{
   if(m.kind==='kazimierz'){m.reverseTurn=s.turn;for(const a of s.team.filter(living))a.block=(a.block||0)+30;}
   if(m.kind==='siracusa')m.debt=0;
   if(m.kind==='columbia'){m.cutTurn=s.turn;m.openUntil=s.turn;}
-  if(['victoria','iberia'].includes(m.kind))m.safetyUntil=s.turn+1;
+  if(m.kind==='iberia')m.safetyUntil=s.turn+1;
+  if(m.kind==='victoria')m.safetyUntil=s.turn+((3-s.turn%3)%3||3);
   if(['iberia','kazdel'].includes(m.kind)){for(const a of s.team.filter(living))globalThis.FrontierOperatorStatusDictionaryV31?.cleanse(s,a,a,99);m.decipherTurn=s.turn;}
  }
  function target(s,e,team){if(e.species==='enemy_1509_mousek')return team.slice().sort((a,b)=>s.turn%2?b.max-a.max:a.max-b.max)[0];const k=e.mob75?.kind;if(['spotter','assassin'].includes(k)){const counts={};for(const v of s.events||[])if(v.type==='ordinaryCardPlayed'&&v.turn===s.turn-1)counts[v.actor]=(counts[v.actor]||0)+1;return team.slice().sort((a,b)=>(counts[b.uid]||0)-(counts[a.uid]||0))[0];}if(k==='hex'||k==='duelist'&&s.turn%2===0)return team.slice().sort((a,b)=>b.atk-a.atk)[0];if(k==='rangefinder')return team.slice().sort((a,b)=>a.def-b.def)[0];if(k==='sniper')return team.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];return null;}
