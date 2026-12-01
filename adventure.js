@@ -122,7 +122,7 @@ window.FrontierAdventure=(()=>{
   const pool=regionalCatalog[r.expedition.regionId];
   if(!pool||!r.story.encounters121)return null;
   const seen=r.story.encounterSeen121??=[];
-  const available=pool.filter(x=>!seen.includes(x.id));
+  const available=pool.filter(x=>!seen.includes(x.id)&&(!x.original237||r.recruitment144?.snapshot.nodeRules215===1&&!r.grayDepth156));
   if(!available.length)return null;
   const selected=pick(available);seen.push(selected.id);
   return {type:'frontierEvent',id:selected.id,roll:rnd(100),claimed:false};
