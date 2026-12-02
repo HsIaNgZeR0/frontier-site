@@ -1,6 +1,6 @@
 'use strict';
 window.FrontierGrayDepth156 = (() => {
-  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=claude246graytoast';document.head.append(style);}
+  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=claude247graycheck';document.head.append(style);}
   const rules = FrontierGrayDepthRules156;
   const eliteSpecies=new Set(Object.values(FrontierRegionalEnemies.roster).flatMap(roster=>roster.elite));
   const active = () => !!R()?.grayDepth156 && !R().result;
@@ -224,9 +224,9 @@ window.FrontierGrayDepth156 = (() => {
     let box=document.getElementById('gray231-toasts');
     if(!box){box=document.createElement('div');box.id='gray231-toasts';box.setAttribute('role','status');box.setAttribute('aria-live','polite');document.body.append(box);}
     const el=document.createElement('div');el.className='gray231-toast';el.innerHTML='<span>'+label+'</span><b>'+value+'</b>';box.append(el);
-    const order=box.children.length-1,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(!still)el.animate([{opacity:0,transform:'translateX(16px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
-    setTimeout(()=>{const out=still?null:el.animate([{opacity:1},{opacity:0,transform:'translateY(-4px)'}],{duration:320,fill:'forwards'});(out?out.finished:Promise.resolve()).then(()=>el.remove(),()=>el.remove());},2400+order*450);
+    // 只用 CSS 動畫做效果，移除時機由計時器決定，避免動畫被暫停時殘留。
+    const order=box.children.length-1;
+    setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),340);},2400+order*450);
   }
   const check=checkBattle;
   checkBattle=function(...args){
@@ -374,7 +374,7 @@ window.FrontierGrayDepth156 = (() => {
     const inMode=!!R()?.grayDepth156&&page==='run';
     document.body.classList.toggle('gray156-active',inMode);
     let host=document.querySelector('#app');if(!host)return;
-    if(!inMode)document.getElementById('gray156-overlay')?.remove();
+    if(!inMode){document.getElementById('gray156-overlay')?.remove();document.getElementById('gray231-toasts')?.remove();}
     if(page==='home'){
       if(!host.querySelector('.gray156-entry'))(host.querySelector('.home20-controls')||host).insertAdjacentHTML('beforeend','<button class="gray156-entry" onclick="FrontierGrayDepth156.entry()">灰域縱深</button>');
       return;
@@ -383,7 +383,7 @@ window.FrontierGrayDepth156 = (() => {
     if(R()?.grayDepth156&&R().result){
       let result=document.getElementById('gray156-overlay');
       if(!result){result=document.createElement('div');result.id='gray156-overlay';document.body.append(result);}
-      if(!result.querySelector('[data-gray-result]'))result.innerHTML='<section class="gray156-stage gray196-result" data-gray-result><div class="gray196-head"><small>MISSION END · 作戰結束</small><h2>'+(state().difficulty==='torment'?'磨難':'普通')+'</h2></div><dl><div><dt>通關波次</dt><dd>'+state().cleared+'</dd></div><div><dt>合成玉</dt><dd>+'+(state().paid||0)+'</dd></div></dl><button class="primary gray196-go" onclick="FrontierGrayDepth156.park()">返回首頁</button></section>';
+      if(!result.querySelector('[data-gray-result]'))result.innerHTML='<section class="gray156-stage gray196-result" data-gray-result><div class="gray196-head"><small>MISSION END · 作戰結束</small><h2>灰域縱深<span>'+(state().difficulty==='torment'?'磨難':'普通')+'</span></h2></div><dl><div><dt>通關波次</dt><dd>'+state().cleared+'</dd></div><div><dt>合成玉</dt><dd>+'+(state().paid||0)+'</dd></div><div><dt>最高紀錄</dt><dd>'+(db.grayDepth156?.records?.[state().difficulty]||0)+'<small> 波</small></dd></div><div><dt>本週合成玉</dt><dd>'+Math.min(3000,db.grayDepth156?.weeks?.[rules.week(Date.now())]||0)+'<small>／3000</small></dd></div></dl>'+((state().paid||0)<(state().reward||0)?'<p class="gray196-hint">已達本週上限，超出的 '+((state().reward||0)-(state().paid||0))+' 合成玉未發放。</p>':'')+'<button class="primary gray196-go" onclick="FrontierGrayDepth156.park()">返回首頁</button></section>';
       return;
     }
     if(!R()||R().result){
