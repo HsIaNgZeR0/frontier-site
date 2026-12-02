@@ -34,3 +34,91 @@ const P='physical',A='arts',N=[
 ['129','術前導引','協同','arts',[[0,0],[1,0],[-1,1],[0,1],[0,2]],[{on:'artsHit',op:'buff',value:0.42,stat:'blood',target:'otherNext',type:P,period:'turn',max:1,sameEnemy:true}],'自己每回合首次普通魔法傷血後，下一名不同隊友對同敵普通物理攻擊血量傷害 +42%。'],
 ['130','刃後解構','協同','physical',[[0,0],[-1,0],[1,1],[0,1],[0,2]],[{on:'physicalHit',op:'buff',value:13,stat:'ignoreRes',target:'otherNext',type:A,period:'turn',max:1,sameEnemy:true}],'自己每回合首次普通物理傷血後，下一名不同隊友對同敵普通魔法攻擊視法抗降低 13 點。']];
 for(const [n,name,family,icon,shape,rules,desc] of N){const id='CAND-FM-'+n,occ=shape.length>=4?2:1;if((list||Object.values(C.entries)).some(d=>d.id===id))continue;const e={...base,id,name,family,base:'形狀 '+shape.length+' 格',slot_cost:occ,occupancy:occ,icon:'assets/equipment139/module-'+icon+'.svg',description:desc,shape254:shape};if(list)list.push(e);else C.entries[id]=e;R[id]=rules}})();
+
+// 255b：再新增 20 種戰術詞條（131～150）與 40 種探索詞條（151～190），並替 101 起的新詞條配上官方終末地裝備圖（同系列重用：183 與 121 同為醫療包）。
+(()=>{const C=globalThis.FrontierEquipmentCatalogV139,R=globalThis.FrontierEquipmentRules139;if(!C||!R)return;const list=Array.isArray(C.entries)?C.entries:Object.values(C.entries),base=list.find(d=>d.id==='CAND-FM-001');if(!base)return;
+const EXP=new Set();globalThis.FrontierModuleExplore255=id=>{const n=Number(String(id).slice(-3));return n>=91&&n<=100||EXP.has(String(id))};
+const ICON={'101':'endfield56-98520aee3d2f.png','102':'endfield-fd22c8077949.png','103':'endfield56-1d27f77e74bb.png','104':'endfield56-91d41a31c18a.png','105':'endfield56-7d53f633216c.png','106':'endfield-118a852258dd.png','107':'endfield-d67614032fc8.png','108':'endfield-f14e0dd971e6.png','109':'endfield56-476155572f0c.png','110':'endfield56-75b8ef4d8a29.png','111':'endfield-26256b798532.png','112':'endfield56-385b2c44793b.png','113':'endfield-537cf4fee109.png','114':'endfield56-007c52bf4548.png','115':'endfield56-1419ac76e04f.png','116':'endfield56-4536af298a53.png','117':'endfield56-9fa4e3018fb6.png','118':'endfield56-024924c6f4cf.png','119':'endfield56-306ec1813785.png','120':'endfield56-bb18535544b1.png','121':'endfield56-d642326b13d0.png','122':'endfield-6726bb7d4962.png','123':'endfield-72770b5052e2.png','124':'endfield56-5491a3753f81.png','125':'endfield56-21b6fe987757.png','126':'endfield56-04d6f3013f16.png','127':'endfield56-aace1dd4d2ae.png','128':'endfield-bf3c65d87214.png','129':'endfield-168ae282253c.png','130':'endfield56-68d0a5b6b17f.png','131':'endfield56-e75efc5f5944.png','132':'endfield-5e0686d42dbc.png','133':'endfield56-95eeb12886db.png','134':'endfield56-e5ba24cb88a2.png','135':'endfield56-b5211955e78a.png','136':'endfield56-8526ced93c2b.png','137':'endfield56-9fe40c3f3ad2.png','138':'endfield56-a41c878c6ee8.png','139':'endfield56-a4fb3d1496c9.png','140':'endfield56-bc40a795e3bd.png','141':'endfield56-37be300bba5d.png','142':'endfield56-c1811d7fb9e5.png','143':'endfield56-72aad4540502.png','144':'endfield-7a3bb3e099e2.png','145':'endfield56-848a76dc457f.png','146':'endfield-2f034bb740b7.png','147':'endfield-48a3e646d4c1.png','148':'endfield56-78ab604b751a.png','149':'endfield56-a51e107ed7fc.png','150':'endfield56-d3641929a917.png','151':'endfield-f71dad55a9c6.png','152':'endfield56-e4ad59d45f7e.png','153':'endfield56-9a9c686cfead.png','154':'endfield56-d9352f1a0ded.png','155':'endfield56-e2e76b44fa5f.png','156':'endfield-98258de4ac46.png','157':'endfield-347dcd18b944.png','158':'endfield56-61251cd9536a.png','159':'endfield56-ccdb6097eb83.png','160':'endfield-4fa3adcde45c.png','161':'endfield-6219fffac64f.png','162':'endfield56-224a3910a712.png','163':'endfield56-d76c93b0aa19.png','164':'endfield56-d8c9da0d867a.png','165':'endfield56-6626c15f3083.png','166':'endfield56-7dda5094b6d7.png','167':'endfield56-2edfcfc0dff4.png','168':'endfield56-9952dc236443.png','169':'endfield56-0dba4ea2efb9.png','170':'endfield-dcbe5b087187.png','171':'endfield56-8ca5cf5c01fc.png','172':'endfield-ad778a9d29b1.png','173':'endfield56-03f2d6c490d7.png','174':'endfield-36aeec0b05b2.png','175':'endfield56-c1a8e8aa4d50.png','176':'endfield56-9ac2f27299c4.png','177':'endfield56-fead80694a27.png','178':'endfield56-e32c33fedc2b.png','179':'endfield56-a70034df2ecf.png','180':'endfield56-ec9cd1d6fc8e.png','181':'endfield56-fa2993835890.png','182':'endfield56-b0e6f7a67736.png','183':'endfield56-d642326b13d0.png','184':'endfield56-f557299f0d55.png','185':'endfield56-c751ae1e364f.png','186':'endfield56-31a462212fb9.png','187':'endfield56-7817ce38b12a.png','188':'endfield56-df33b10f10f2.png','189':'endfield56-c63d6c45e945.png','190':'endfield-011b44c09c90.png'};
+const P='physical',A='arts',NT='notTrue',bs='battleStart255';
+const T=[
+['131','狂戰護符','代價','physical',[[0,0],[1,0],[0,1],[0,2],[1,2]],[{on:'hit',op:'blood',value:0.3,type:NT,when:{}},{on:'incoming',op:'reduceBlood',value:-0.3,type:NT}],'【代價】自身普通物理／魔法攻擊血量傷害 +30%；但自身受到的物理／魔法血量傷害也 +30%。'],
+['132','玻璃砲管','代價','physical',[[0,0],[0,1],[0,2],[0,3]],[{on:'hit',op:'blood',value:0.4,type:NT,when:{}},{on:'battleStart',op:'maxHp',value:-0.3}],'【代價】自身普通物理／魔法攻擊血量傷害 +40%；但自身最大 HP −30%。'],
+['133','點穴鉤','破韌','poise',[[0,0],[1,1],[2,2]],[{on:'hit',op:'poise',value:0.3,type:P,when:{}}],'本局自己普通物理攻擊破韌值 +30%；三格斜向相連。'],
+['134','獻祭刻印','代價','physical',[[0,0],[1,0],[2,0],[3,0],[0,1]],[{on:'hit',op:'blood',value:0.24,type:NT,when:{}},{on:bs,op:'othersHpPct',value:0.06}],'【代價】自身普通攻擊血量傷害 +24%；但每場戰鬥開始時，其他隊友各失去 6% 最大 HP（最低留 1）。'],
+['135','術式過載','法術常駐','arts',[[0,0],[0,1],[1,1],[1,2],[1,3]],[{on:'hit',op:'blood',value:0.36,type:A,when:{minCost:3}}],'自身原費用至少 3 AP 的普通魔法攻擊血量傷害 +36%；常駐。'],
+['136','蓄力狙擊','物理常駐','physical',[[0,0],[2,0],[1,1],[1,2]],[{on:'hit',op:'blood',value:0.3,type:P,when:{charging:true},period:'turn',max:1}],'自己每回合首次以普通物理攻擊命中正在蓄力的敵人時，該次血量傷害 +30%。'],
+['137','法陣破韌','破韌','arts',[[0,0],[1,0]],[{on:'hit',op:'poise',value:0.14,type:A,when:{}}],'本局自己普通魔法攻擊破韌值 +14%。'],
+['138','源石共振','法術常駐','arts',[[0,0],[0,2]],[{on:'hit',op:'blood',value:0.2,type:A,when:{debuff:true}}],'普通魔法攻擊對已帶有合法負面狀態的敵人血量傷害 +20%；兩格上下隔開一格。'],
+['139','雙相隔絕','防護','shield',[[0,0],[1,0],[0,1],[1,1],[2,1]],[{on:'incoming',op:'reduceBlood',value:0.14,type:A},{on:'incoming',op:'reduceShield',value:0.12,type:A}],'自身受到的魔法血量傷害 −14%；自身護盾承受魔法攻擊時，護盾耗損另減少 12%。'],
+['140','堅守構件','防護','shield',[[0,0],[1,0],[2,0],[1,1],[1,2]],[{on:'battleStart',op:'maxHp',value:0.16}],'自身最大 HP +16%；常駐，不於治療後重算。'],
+['141','速效止血','醫療','heal',[[0,0],[1,0],[2,1]],[{on:'heal',op:'amplify',value:0.16}],'自己普通治療卡治療量 +16%；常駐。'],
+['142','鐵壁換鋒','代價','shield',[[0,0],[1,0],[1,1],[2,1],[3,1]],[{on:'incoming',op:'reduceBlood',value:0.25,type:NT},{on:'hit',op:'blood',value:-0.15,type:NT,when:{}}],'【代價】自身受到的物理／魔法血量傷害 −25%；但自身普通攻擊血量傷害 −15%。'],
+['143','戰地再分配','協同','command',[[0,0],[1,0],[3,0]],[{on:'shieldedOther',op:'buff',value:1,stat:'discount',target:'recipient',period:'battle',max:1,sameEnemy:false}],'自己每戰首次給另一名隊友有效護盾後，該隊友下一張原費用至少 2 AP 的普通牌 AP −1。'],
+['144','起手雙換','抽牌','draw',[[0,0],[0,1],[1,0]],[{on:'battleStart',op:'cycleChoice',value:2,period:'battle',max:1}],'每場戰鬥開始時，可把起手至多 2 張普通牌置於牌庫底並各補抽 1 張；不增加牌數。'],
+['145','第三拍節費','節費','command',[[0,0],[1,0],[1,1],[2,1],[2,2]],[{on:'cardCost',op:'discount',value:1,type:'any',period:'turn',max:1,minOriginal:2,when:{qualifiedCardNumber:3}}],'自己每回合第三張原費用至少 2 AP 的普通牌 AP −1；最低 1 AP。'],
+['146','雙窗保留','抽牌','draw',[[0,0],[1,0],[2,0],[0,1],[1,1]],[{on:'turnEnd',op:'retainChoice',value:2,period:'turn',max:1}],'每回合結束可額外保留至多 2 張普通手牌至下回合；手牌上限照常。'],
+['147','三方協奏','協同','command',[[0,0],[1,0],[-1,0],[0,1]],[{on:'teamCard',op:'choose',value:0,distinctSources:3,choice:[{op:'draw',value:1},{op:'buffTargetChoice',stat:'effect',value:0.3,excludeSources:true}],period:'turn',max:1}],'每回合三名不同幹員分別成功打出普通牌後，可選：從既有牌庫抽一張普通牌，或讓一名隊友下一張普通牌效果量 +30%。'],
+['148','削弱接力','協同','control',[[0,0],[1,0],[1,1],[2,2]],[{on:'debuff',op:'buff',value:0.42,stat:'blood',target:'otherNext',period:'turn',max:1,sameEnemy:true}],'自己每回合首次成功施加負面狀態後，下一名不同隊友對同敵普通攻擊血量傷害 +42%。'],
+['149','急躁節拍','代價','command',[[0,0],[0,1],[1,1],[2,1],[2,2]],[{on:bs,op:'apFirst',value:-1},{on:'cardCost',op:'discount',value:1,type:'any',period:'turn',max:1,minOriginal:2}],'【代價】每場戰鬥第一回合 AP −1（最低 1）；之後每回合第一張原費用至少 2 AP 的普通牌 AP −1。'],
+['150','治療加勢','協同','heal',[[0,0],[2,0],[0,1],[2,1]],[{on:'healedOther',op:'buffChoice',value:0,target:'recipient',choice:[{op:'blood',value:0.18},{op:'poise',value:0.28}],period:'turn',max:1}],'自己有效治療另一名隊友後，其下一張普通攻擊可選：血量傷害 +18%，或破韌值 +28%；每回合一次。']];
+const H=(target,op,value)=>[{on:'host',target,op,value}];
+const X=[
+['151','共鳴調諧器','強化裝備',[[0,0],[1,0]],H('searchAlarm','amp',0.5),'所在探索裝備本體的「搜查警戒降低」效果 +50%；裝備本身沒有此效果時無作用。'],
+['152','收容增益線圈','強化裝備',[[0,0],[0,1]],H('captureChance','amp',0.5),'所在探索裝備本體的「收容成功率」加成 +50%；裝備本身沒有此效果時無作用。'],
+['153','藥效共振片','強化裝備',[[0,0],[1,1]],H('medicine','amp',0.5),'所在探索裝備本體的「藥品治療量」加成 +50%；裝備本身沒有此效果時無作用。'],
+['154','環境濾片','強化裝備',[[0,0],[1,0],[0,1]],H('environmentAlarm','amp',0.5),'所在探索裝備本體的「地區計量增幅降低」比例 +50%；固定點數減免不受影響。'],
+['155','抵禦襯層','強化裝備',[[0,0],[1,0],[2,0]],H('environmentDamage','amp',0.5),'所在探索裝備本體的「環境傷害降低」比例與上限 +50%；裝備本身沒有此效果時無作用。'],
+['156','次數擴充匣','強化裝備',[[0,0],[1,0],[-1,0],[0,1],[0,-1]],H('any','uses',1),'所在探索裝備本體每一項「有次數限制」的效果，次數上限各 +1；無次數限制的效果不受影響。'],
+['157','交易增值晶片','強化裝備',[[0,0],[2,0]],H('extractionTrade','amp',0.5),'所在探索裝備本體的「撤離交易品增值」比例 +50%；裝備本身沒有此效果時無作用。'],
+['158','開箱增產環','強化裝備',[[0,0],[1,0],[1,1],[2,1]],H('containerLoot','uses',1),'所在探索裝備本體的「開箱額外素材」次數上限 +1；全隊每趟額外素材上限照常。'],
+['159','撤離延伸閥','強化裝備',[[0,0],[0,1],[1,1]],H('exitCost','uses',1),'所在探索裝備本體的「撤離費用減免」可多用 1 次。'],
+['160','偵察延伸鏡','強化裝備',[[0,0],[1,2]],H('fork','uses',1),'所在探索裝備本體的「選路預覽」可多用 1 次。'],
+['161','戰地測繪記錄器','勘探',[[0,0],[1,0],[2,0],[2,1]],[{on:'nodeDone',node:['elite'],every:3,op:'survey',value:1}],'每完成三場緊急作戰，勘探點數 +1（勘探遠征才有勘探點數，上限 6）。'],
+['162','營地測繪儀','安全的角落',[[0,0],[1,0],[1,1]],[{on:'camp',action:'survey',op:'survey',value:1,period:'run',max:2}],'在安全的角落選擇「勘探點數 +1」時，額外再 +1（收益翻倍）；每趟 2 次。'],
+['163','營火補給包','安全的角落',[[0,0],[0,1]],[{on:'camp',action:'heal',op:'healPct',value:0.1}],'在安全的角落選擇「恢復幹員生命」時，存活幹員再多恢復 10% 最大 HP。'],
+['164','隱匿帷幕','安全的角落',[[0,0],[1,0],[0,1],[1,1]],[{on:'camp',action:'hide',op:'alertDown',value:5}],'在安全的角落選擇「隱蔽休整」時，警戒再 −5。'],
+['165','營地小金庫','安全的角落',[[0,0],[2,1]],[{on:'camp',action:'currency',op:'ingot',value:12}],'在安全的角落選擇取得源石錠時，額外 +12 源石錠。'],
+['166','行商熟客卡','詭異行商',[[0,0],[1,0],[2,0],[1,1]],[{on:'merchantPrice',op:'flat',value:2}],'詭異行商的每件商品售價固定 −2（最低 1）；與其他優待疊加。'],
+['167','議價晶片','詭異行商',[[0,0],[1,1],[2,0]],[{on:'merchantPrice',op:'pct',value:0.1}],'詭異行商的商品售價 −10%（無條件進位；全部百分比減價合計最多 −30%）。'],
+['168','掃描回收器','勘探',[[0,0],[1,0],[-1,1],[0,1]],[{on:'surveyScan',value:1,period:'run',max:1}],'本趟第一次「精準掃描」成功後，返還 1 勘探點數。'],
+['169','戰後勘查筆記','勘探',[[0,0],[0,1],[0,2]],[{on:'nodeDone',node:['battle'],every:4,op:'survey',value:1}],'每完成四場普通作戰，勘探點數 +1。'],
+['170','首領情報袋','勘探',[[0,0],[1,0],[0,1],[0,2]],[{on:'nodeDone',node:['boss'],every:1,op:'survey',value:1}],'每擊敗一名命運交鋒首領，勘探點數 +1。'],
+['171','拾荒清單','塵封之所',[[0,0],[1,1]],[{on:'nodeDone',node:['search','container'],every:2,op:'ingot',value:6}],'每完成兩次塵封之所，額外取得 6 源石錠。'],
+['172','奇遇紀錄簿','不期而遇',[[0,0],[1,0],[1,1],[1,2]],[{on:'nodeDone',node:['event','signal'],every:2,op:'alertDown',value:4}],'每完成兩次不期而遇，警戒 −4。'],
+['173','營地藥箱','安全的角落',[[0,0],[1,0]],[{on:'camp',action:'supply',op:'medkit',value:1,period:'run',max:2}],'在安全的角落選擇補給時，額外取得 1 份急救藥品；每趟 2 次。'],
+['174','危險容器透視片','塵封之所',[[0,0],[1,0],[2,0]],[{on:'dangerContainer',op:'preview',value:1,period:'run',max:2}],'本趟前兩次開啟危險容器前，預覽既有主獎勵類別與警戒代價；不改掉落。'],
+['175','低噪工具袋','塵封之所',[[0,0],[0,1],[1,0]],[{on:'searchAlarm',op:'flatReduction',value:1,period:'run',max:3}],'本趟前三次搜尋造成的警戒各 −1。'],
+['176','戰利品標記器','塵封之所',[[0,0],[1,0],[2,1],[2,2]],[{on:'containerLoot',op:'extraMaterial',value:1,tiers:[2],normalOnly:true,period:'run',max:2,teamCap:2}],'本趟前兩次開啟普通容器並取得戰利品時，額外獲得 1 件白色普通材料（全隊每趟額外素材上限照常）。'],
+['177','撬鎖校正片','塵封之所',[[0,0],[1,0],[1,1],[1,2],[2,2]],[{on:'searchAlarm',op:'reduceAlarm',value:0.15,runCap:3}],'本趟搜尋容器造成的警戒總增量 −15%，最多抵銷 3 點。'],
+['178','環境警報抑制片','地區',[[0,0],[1,0],[2,0],[1,-1]],[{on:'environmentAlarm',op:'reduce',value:0.15,runCap:3}],'本趟地區計量的增幅 −15%，最多抵銷 3 點。'],
+['179','防護濾毒罩','地區',[[0,0],[0,1],[1,1],[2,1]],[{on:'environmentDamage',op:'reduce',value:0.1,runCap:80}],'本趟環境傷害 −10%，最多抵銷 80 點。'],
+['180','收容回收夾','收容',[[0,0],[2,0],[1,1]],[{on:'captureSuccess',op:'refundDevice',value:1,device:['white','green'],period:'run',max:1}],'本趟首次以白／綠收容裝置成功收容時，返還該裝置。'],
+['181','失手緩衝墊','收容',[[0,0],[1,0]],[{on:'captureFailure',op:'nextChance',value:0.06,period:'run',max:2}],'本趟前兩次收容失敗後，下一次收容成功率 +6 個百分點。'],
+['182','靜音收容袋','收容',[[0,0],[0,2]],[{on:'captureFailure',op:'noAlarm',value:1,period:'run',max:1}],'本趟首次收容失敗不增加警戒。'],
+['183','急救分裝瓶','醫療',[[0,0],[1,0],[0,1]],[{on:'medicineUsed',op:'heal',value:40,target:'lowestHp',period:'run',max:2}],'本趟前兩次使用藥品後，生命比例最低的存活幹員另恢復 40 HP。'],
+['184','貨物封裝膜','撤離',[[0,0],[1,0],[2,0]],[{on:'extractionTrade',op:'amplify',value:0.06,period:'run',max:1}],'本趟撤離時一件普通交易品售價 +6%。'],
+['185','撤離減壓閥','撤離',[[0,0],[1,1],[1,0]],[{on:'exitCost',op:'discount',value:1,period:'run',max:1}],'本趟首次撤離費用 −1 AP。'],
+['186','撤離反悔券','撤離',[[0,0],[0,1]],[{on:'cancelExit',op:'refundAP',value:1,period:'run',max:1}],'本趟首次取消撤離時，返還已付撤離 AP 至多 1 點。'],
+['187','雙路偵察鏡','勘探',[[0,0],[1,0],[2,0],[3,0]],[{on:'fork',op:'reveal',value:2,period:'run',max:1}],'本趟第一次選路時多預覽兩條既有候選路線的房型；不生成房間。'],
+['188','收納側袋','背包',[[0,0],[1,0],[0,1],[1,1],[2,0]],[{on:'install',op:'sidebags',value:[{w:2,h:1,allow:'material'}]}],'本趟裝備者新增一個獨立 2×1 普通材料側袋。'],
+['189','冒險者賭注','代價',[[0,0],[1,0],[2,0],[2,1],[2,2]],[{on:'nodeDone',node:['elite'],every:1,op:'survey',value:1},{on:bs,op:'teamHpPct',value:0.05}],'【代價】每完成一場緊急作戰，勘探點數 +1；但每場戰鬥開始時全隊失去 5% 最大 HP（最低留 1）。'],
+['190','殘響烙印','詛咒',[[0,0],[1,0],[-1,0],[0,1],[0,-1]],[{on:bs,op:'teamHpPct',value:0.08},{on:bs,op:'apFirst',value:-1},{on:'curse255',op:'endingKey'}],'【詛咒】每場戰鬥開始時全隊失去 8% 最大 HP（最低留 1），第一回合 AP −1。若從第四層起每個節點都裝著它打到第五層首領，該地區第六層「遠方的回聲」會直接開啟（僅標準遠征）。']];
+const add=(n,name,family,shape,rules,desc,explore)=>{const id='CAND-FM-'+n,occ=shape.length>=4?2:1;if(explore)EXP.add(id);if(!list.some(d=>d.id===id)){const e={...base,id,name,family,base:'形狀 '+shape.length+' 格',slot_cost:occ,occupancy:occ,icon:'assets/equipment139/'+ICON[n],description:desc,shape254:shape,moduleKind:explore?'explore':'tactical'};if(Array.isArray(C.entries))C.entries.push(e);else C.entries[id]=e}R[id]=rules};
+for(const [n,name,family,,shape,rules,desc] of T)add(n,name,family,shape,rules,desc,false);
+for(const [n,name,family,shape,rules,desc] of X)add(n,name,family,shape,rules,desc,true);
+for(const d of list)if(/^CAND-FM-1[0-2]\d$|^CAND-FM-130$/.test(d.id)&&ICON[d.id.slice(-3)])d.icon='assets/equipment139/'+ICON[d.id.slice(-3)]})();
+
+// 255c：戰術詞條 191～200（補到戰術 150 種）。圖示 193/194/195/196/198/199/200 與同系列詞條共用（護甲／醫療包／增幅器／術式核心／爪刃／藥劑罐／背心）。
+(()=>{const C=globalThis.FrontierEquipmentCatalogV139,R=globalThis.FrontierEquipmentRules139;if(!C||!R)return;const list=Array.isArray(C.entries)?C.entries:Object.values(C.entries),base=list.find(d=>d.id==='CAND-FM-001');if(!base)return;const ICON={'191':'endfield56-e7e180885f7f.png','192':'endfield56-77e278a4ab61.png','193':'endfield56-306ec1813785.png','194':'endfield56-024924c6f4cf.png','195':'endfield-bf3c65d87214.png','196':'endfield56-476155572f0c.png','197':'endfield-325840f32442.png','198':'endfield56-21b6fe987757.png','199':'endfield56-4536af298a53.png','200':'endfield56-385b2c44793b.png'},NT='notTrue',bs='battleStart255';
+const T=[
+['191','血怒引信','代價',[[0,0],[1,0],[1,1]],[{on:'hit',op:'poise',value:0.35,type:NT,when:{}},{on:'incoming',op:'reduceBlood',value:-0.2,type:NT}],'【代價】自身普通物理／魔法攻擊破韌值 +35%；但自身受到的物理／魔法血量傷害 +20%。'],
+['192','孤狼協定','代價',[[0,0],[2,0],[1,1],[0,2],[2,2]],[{on:'hit',op:'blood',value:0.28,type:NT,when:{}},{on:bs,op:'teamHpPct',value:0.04}],'【代價】自身普通攻擊血量傷害 +28%；但每場戰鬥開始時全隊（含自己）失去 4% 最大 HP（最低留 1）。五格呈 X 字散開。'],
+['193','盾犧協議','代價',[[0,0],[1,0],[0,1]],[{on:'shield',op:'amplify',value:0.35},{on:'hit',op:'blood',value:-0.2,type:NT,when:{}}],'【代價】自身普通護盾牌護盾量 +35%；但自身普通攻擊血量傷害 −20%。'],
+['194','醫者斷刃','代價',[[0,0],[0,1],[0,2],[1,2]],[{on:'heal',op:'amplify',value:0.3},{on:'hit',op:'blood',value:-0.25,type:NT,when:{}}],'【代價】自己普通治療卡治療量 +30%；但自身普通攻擊血量傷害 −25%。'],
+['195','雙生共鳴','協同',[[0,0],[1,1],[2,0],[3,1]],[{on:'effectiveBuff',op:'buff',value:0.3,stat:'blood',target:'recipient',period:'turn',max:1,sameEnemy:false}],'自己每回合首次有效強化另一名隊友後，其下一張普通攻擊血量傷害 +30%。四格鋸齒相間。'],
+['196','爆裂術核','代價',[[0,0],[1,0],[2,0],[1,1],[1,-1]],[{on:'hit',op:'blood',value:0.3,type:'arts',when:{multiTarget:true}},{on:'incoming',op:'reduceBlood',value:-0.15,type:'arts'}],'【代價】自身同一張普通魔法攻擊命中至少兩名敵人時，各目標血量傷害 +30%；但自身受到的魔法血量傷害 +15%。'],
+['197','長程瞄具','物理常駐',[[0,0],[1,0],[2,0],[3,0]],[{on:'hit',op:'blood',value:0.2,type:'physical',when:{minCost:2}}],'自身原費用至少 2 AP 的普通物理攻擊血量傷害 +20%；常駐。'],
+['198','碎盾連抽','抽牌',[[0,0],[1,1],[0,2]],[{on:'shieldBreak',op:'draw',value:2,period:'battle',max:1}],'自己每戰首次擊破敵方護盾後，從既有牌庫抽 2 張普通牌。三格呈 < 字。'],
+['199','腐蝕狂潮','代價',[[0,0],[0,1],[1,1],[1,2]],[{on:'hit',op:'dotBlood',value:0.35,type:'any',when:{}},{on:'incoming',op:'reduceBlood',value:-0.1,type:NT}],'【代價】自己已有合法持續傷害狀態的每次血量傷害 +35%；但自身受到的物理／魔法血量傷害 +10%。'],
+['200','共擔之誓','代價',[[0,0],[1,0],[2,0],[0,1],[2,1]],[{on:'incoming',op:'reduceBlood',value:0.2,type:NT},{on:bs,op:'othersHpPct',value:0.05}],'【代價】自身受到的物理／魔法血量傷害 −20%；但每場戰鬥開始時其他隊友各失去 5% 最大 HP（最低留 1）。']];
+for(const [n,name,family,shape,rules,desc] of T){const id='CAND-FM-'+n,occ=shape.length>=4?2:1;if(!list.some(d=>d.id===id)){const e={...base,id,name,family,base:'形狀 '+shape.length+' 格',slot_cost:occ,occupancy:occ,icon:'assets/equipment139/'+ICON[n],description:desc,shape254:shape,moduleKind:'tactical'};if(Array.isArray(C.entries))C.entries.push(e);else C.entries[id]=e}R[id]=rules}})();
