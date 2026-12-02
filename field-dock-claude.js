@@ -216,7 +216,7 @@ window.FrontierFieldDock=(()=>{
   if(e.pilotDue75)return['駕駛員','第'+e.pilotDue75+'回合自爆：全隊受 90 法術傷害，之前擊倒',left(e.pilotDue75)+' 回合後自爆'];
   if(e.uid!==m.bossUid&&boss&&e.regionBoss&&m.kind==='duet')return[e.name,boss.hp>0?'與'+bn+'並存：任一方倒下，另一方攻擊 +50%':'搭檔已倒下：攻擊 +50%',boss.hp>0?'搭檔倒下會暴怒':'暴怒 攻擊+50%'];
   if(e.bloodblade75)return['凝血之刃','回流倒數 '+left(e.bladeDue)+' 回合：擊破可阻止'+bn+'回復 10%',left(e.bladeDue)+' 回合後回血'];
-  if(e.device75){const d=e.device75,act=d.litUntil>=b.turn;if(act)return[e.name,'已啟動至第'+d.litUntil+'回合','已啟動'];return d.kind==='dukare'?[e.name,'攻擊它推進 '+d.charge+'/'+d.threshold+'（每回合也會自動 +1）','攻擊推進 '+d.charge+'/'+d.threshold]:[e.name,'攻擊它累積充能 '+d.charge+'/'+d.threshold+'，充滿後啟動','攻擊充能']}
+  if(e.device75){const d=e.device75,act=d.litUntil>=b.turn;if(d.kind==='sage')return[e.name,'無敵，不攻擊；技力 '+d.charge+'/100，滿時發動【意志震蕩】','技力 '+d.charge+'/100'];if(d.kind==='ballista')return[e.name,'無敵；每回合結束射擊最前方幹員','無敵 · 射擊'];if(act)return[e.name,'已啟動至第'+d.litUntil+'回合','已啟動'];return d.kind==='dukare'?[e.name,'攻擊它推進 '+d.charge+'/'+d.threshold+'（每回合也會自動 +1）','攻擊推進 '+d.charge+'/'+d.threshold]:[e.name,'攻擊它累積充能 '+d.charge+'/'+d.threshold+'，充滿後啟動','攻擊充能']}
   const x=e.extra75;if(!x)return null;
   const map={lotus:['托生蓮座','存活時'+bn+'無敵：擊破解除','擊破解除無敵'],portal:['幽影門扉','擊破：'+bn+'損失 10% HP','擊破 首領-10%'],limb:['深海肢體','擊破：'+bn+'損失 6% HP','擊破 首領-6%'],cage:['繭籠','囚禁幹員無法出牌：擊破解救','擊破解救幹員'],vortex:['魂靈渦流',(e.extraDue75?'第'+e.extraDue75+'回合':'')+'回流：'+bn+'回復 8%，先擊破',(e.extraDue75?left(e.extraDue75)+' 回合後':'')+'回血'],crystal:['結晶區塊','每塊使'+bn+'減傷 25%：擊破或用消除樁清除','首領減傷25%'],experiment:m.kind==='carnival'?['活性實驗體','擊殺計分：搶在首領前擊殺','搶先擊殺']:['活性實驗體','分擔'+bn+'一半受傷：先清除再集火','分擔首領傷害']};
   return map[x]||[e.name,'機制單位','機制單位']}
