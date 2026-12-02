@@ -35,3 +35,5 @@
 #modal:has(.equipment60-base-instance) button{min-height:44px!important;min-width:44px}
 
 #app .visual-item-grid.ui-stock-grid.equipment60-grid.equipment142-grid:not([data-equipment184-uids]) .equipment60-instance .equipment60-name{height:auto!important;min-height:2.8em!important;max-height:none!important;white-space:normal!important;overflow:visible!important;font-size:13px!important;line-height:1.45!important;text-align:left!important;-webkit-line-clamp:unset!important}
+
+.equipment72-manager:has(.gray232-note) .equipment249-detail:has(>p){display:none!important}.equipment72-manager:has(.gray232-note) .equipment72-frames:not(:has(.equipment72-frame:not(.is-empty))){display:none!important}.equipment72-manager:has(.gray232-note) .equipment72-status{display:none!important}
