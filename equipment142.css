@@ -7,3 +7,8 @@
 #app .equipment142-grid .equipment60-instance > .equipment69-tuning-summary {
  grid-column: 1 / -1; align-self: start; min-height: 22px; padding-bottom: 3px!important;
 }
+
+[data-module-scale248="0.5"]{--module248:#e6ad43}[data-module-scale248="1.5"]{--module248:#bca1ef}[data-module-scale248="2"]{--module248:#ef8171}[data-module-scale248="1"]{--module248:#69bddd}
+[data-module-scale248] .equipment139-capacity-track span,[data-module-scale248] .equipment72-capacity i{border-color:var(--module248,#69bddd)!important}[data-module-scale248] .equipment139-capacity-track .filled,[data-module-scale248] .equipment72-capacity .filled{background:var(--module248,#69bddd)!important}.module-policy248,.module-potency248{display:block;font-size:12px;line-height:1.6;white-space:normal;overflow-wrap:anywhere;color:#c9d5dc}.equipment72-used{white-space:normal!important;font-size:11px!important}.equipment72-frame[data-module-scale248] .equipment72-used{color:var(--module248,#69bddd)}
+
+#modal:has(.equipment72-manager) button{min-height:44px!important;min-width:44px}.equipment72-module-copy{min-width:0}.equipment72-module-state{overflow-wrap:anywhere}
