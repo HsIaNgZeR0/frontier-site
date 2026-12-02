@@ -1,6 +1,6 @@
 'use strict';
 /* 遠征探索底部列（手機優先）：
-   順序 背包｜戰術奇物｜編隊｜詞條｜招募券｜紀錄；編隊／戰術奇物／招募券改為從底部列上方展開的區塊，不再彈窗。
+   順序 背包｜收藏品｜編隊｜詞條｜招募券｜紀錄；編隊／收藏品／招募券改為從底部列上方展開的區塊，不再彈窗。
    只改畫面，所有存檔變更都經由既有的 FrontierRecruitUI144.command（含驗證與交易保護）。 */
 window.FrontierFieldDock=(()=>{
  const order=['bag','curio','team','module','ticket','info'];
@@ -32,8 +32,8 @@ window.FrontierFieldDock=(()=>{
    const k=key(b);if(!k)continue;if(b.dataset.fdKey!==k)b.dataset.fdKey=k;
    if(k==='team'){if(!st){continue}if(b.textContent!=='編隊')b.textContent='編隊';b.removeAttribute('onclick');b.onclick=()=>toggle('team')}
    if(k==='module'){const text='詞條 '+(R().equipment139?.modules?.length||0);if(b.textContent!==text)b.textContent=text;}
-   if(k==='curio'){const text=(R()?.grayDepth156?'收藏品 ':'奇物 ')+(R().curios?.owned?.length||0);if(b.textContent!==text)b.textContent=text;b.removeAttribute('onclick');b.onclick=()=>toggle('curio')}
-   if(k==='ticket'&&st){const html='招募券 <small>'+st.tickets.filter(t=>!t.used).length+(R()?.grayDepth156||!st.fragments.length?'':' · 碎片 '+st.fragments.length)+'</small>';if(b.innerHTML!==html)b.innerHTML=html;b.onclick=()=>toggle('ticket')}
+   if(k==='curio'){const text=(R()?.grayDepth156?'收藏品 ':'收藏品 ')+(R().curios?.owned?.length||0);if(b.textContent!==text)b.textContent=text;b.removeAttribute('onclick');b.onclick=()=>toggle('curio')}
+   if(k==='ticket'&&st){const html='招募券 <small>'+st.tickets.filter(t=>!t.used).length+(R()?.grayDepth156||!st.fragments.length?'':'／殘頁 '+st.fragments.length)+'</small>';if(b.innerHTML!==html)b.innerHTML=html;b.onclick=()=>toggle('ticket')}
    if(b.getAttribute('aria-expanded')!==String(sheet===k))b.setAttribute('aria-expanded',String(sheet===k));
   }
   for(const k of (R()?.grayDepth156?['team','ticket','curio','module']:order)){const b=buttons.find(x=>x.dataset.fdKey===k);if(b&&dock.children[(R()?.grayDepth156?['team','ticket','curio','module']:order).indexOf(k)]!==b)dock.append(b)}
@@ -102,11 +102,11 @@ window.FrontierFieldDock=(()=>{
  window.addEventListener('pointerup',e=>{if(!drag||drag.pointer!==e.pointerId)return;const d=drag;drag=null;if(!d.ghost)return;d.ghost.remove();document.querySelectorAll('.fd-over').forEach(z=>z.classList.remove('fd-over'));const over=dropSlot(e.clientX,e.clientY);if(!over)return;const zone=over.dataset.fdZone,index=over.dataset.fdIndex!=null?Number(over.dataset.fdIndex):99;place(d.id,zone,index)});
  window.addEventListener('pointercancel',()=>{drag?.ghost?.remove();drag=null});
 
- /* ---------- 戰術奇物：約畫面 1/3 高，列出已持有 ---------- */
+ /* ---------- 收藏品：約畫面 1/3 高，列出已持有 ---------- */
  function curioView(){
   const owned=R().curios?.owned||[],D=FrontierCurioData.forRun(R()),f=curioFocus&&D[curioFocus];
   return (f?'<div class="fd-curio-detail"><b>'+esc(f.name)+'</b><p>'+esc(f.effect||'')+'</p></div>':'')+
-   (owned.length?'<div class="fd-curio-grid">'+owned.map(o=>{const d=D[o.id];return d?'<button type="button" data-fd-curio="'+o.id+'" aria-pressed="'+(curioFocus===o.id)+'">'+FrontierCurios.icon(o.id)+'<span>'+esc(d.name)+'</span></button>':''}).join('')+'</div>':'<p class="fd-empty">本局尚未取得戰術奇物。</p>');
+   (owned.length?'<div class="fd-curio-grid">'+owned.map(o=>{const d=D[o.id];return d?'<button type="button" data-fd-curio="'+o.id+'" aria-pressed="'+(curioFocus===o.id)+'">'+FrontierCurios.icon(o.id)+'<span>'+esc(d.name)+'</span></button>':''}).join('')+'</div>':'<p class="fd-empty">本局尚未取得收藏品。</p>');
  }
 
  /* ---------- 招募券：左完整券（點擊直接招募）、右殘頁，最右合成 ---------- */
@@ -246,21 +246,21 @@ window.FrontierFieldDock=(()=>{
   grid.innerHTML=r.deck.map((c,i)=>{let html='';try{html=cardHtml(c,i,'reward')}catch{html='<button class="play-card">'+esc(c.id)+'</button>'}return '<div class="fd-card-slot" data-fd-card="'+i+'">'+html+'</div>'}).join('');
   for(const el of grid.querySelectorAll('[onclick]'))el.removeAttribute('onclick');
   for(const slot of grid.querySelectorAll('[data-fd-card]')){const i=Number(slot.dataset.fdCard),c=r.deck[i],disabled=s.stage==='upgrade'&&typeof FrontierStrategy.canUpgrade==='function'&&!FrontierStrategy.canUpgrade(c);if(disabled)slot.classList.add('is-disabled');slot.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!disabled)FrontierStrategy.pickCard(i)},true)}
-  const anchor=[...body.querySelectorAll('h3,h2')].find(h=>/選擇移除|選擇升級/.test(h.textContent));if(anchor){anchor.replaceWith(title)}else body.prepend(title);title.after(grid)} /* 戰後戰術奇物：和其他戰利品顯示在同一區；普通作戰直接取得 1 個，緊急作戰／首領二選一。 */
+  const anchor=[...body.querySelectorAll('h3,h2')].find(h=>/選擇移除|選擇升級/.test(h.textContent));if(anchor){anchor.replaceWith(title)}else body.prepend(title);title.after(grid)} /* 戰後收藏品：和其他戰利品顯示在同一區；普通作戰直接取得 1 個，緊急作戰／首領二選一。 */
  function curioDrops(){const r=R();if(page!=='run'||!r||r.result)return;const s=window.FrontierCurios?.curios?.();if(!s)return;
   if(!r.reward){if(s.lastAuto)delete s.lastAuto;return}
   document.querySelectorAll('.curio-offer-entry').forEach(n=>n.remove());
   const list=document.querySelector('#app .reward-stage-items'),host=list||document.querySelector('#app .compact-reward-content')||document.querySelector('#app .screen-workspace-body');if(!host||host.querySelector('.fd-curio-drop'))return;
   const D=FrontierCurioData.forRun(R()),offer=s.offers?.[0],got=!offer&&s.lastAuto&&D[s.lastAuto.id]?s.lastAuto.id:null;if(!offer&&!got)return;
-  /* 戰後戰術奇物：與其他戰利品同樣的方框；多選時在方框內直接點選。 */
+  /* 戰後收藏品：與其他戰利品同樣的方框；多選時在方框內直接點選。 */
   const box=document.createElement('article');box.className='rewards151-block fd-curio-drop';
   if(offer){box.innerHTML='<div class="fd-curio-choices">'+offer.ids.map(id=>'<button type="button" data-fd-claim="'+id+'" aria-label="選擇 '+esc(D[id]?.name||id)+'">'+FrontierCurios.icon(id)+'<b>'+esc(D[id]?.name||id)+'</b><small>'+esc(D[id]?.effect||'')+'</small></button>').join('')+'</div>';
    box.addEventListener('click',e=>{const c=e.target.closest('[data-fd-claim]');if(c)FrontierCurios.claim(offer.key,c.dataset.fdClaim)})}
   else box.innerHTML='<div class="rewards151-art">'+FrontierCurios.icon(got)+'</div><div><h3>'+esc(D[got].name)+'</h3><p>'+esc(D[got].effect||'')+'</p></div>';
   if(list)list.append(box);else host.append(box)}
- /* 有待選戰術奇物時不另開彈窗，改捲到戰利品方框。 */
- if(typeof modal==='function'){const baseModal=modal;window.modal=modal=function(title,...rest){if(String(title).startsWith('戰術戰術奇物 · 選擇')&&R()?.reward){const box=document.querySelector('.fd-curio-drop');if(box){box.scrollIntoView({block:'center',behavior:'smooth'});box.animate?.([{outline:'2px solid #d4eb96'},{outline:'2px solid transparent'}],{duration:900})}toast('PRTS｜請先在戰利品中選擇戰術奇物。');return}return baseModal(title,...rest)}} /* 詭異行商商品格式（刷新後亦同）：0～1 結局藏品（地區模組另行附加）、1 個依層數的箱子、1 張單一職業招募券、
-    3 個戰術奇物、2 個裝備詞條、2～3 個依層數的素材（最低綠色）。 */
+ /* 有待選收藏品時不另開彈窗，改捲到戰利品方框。 */
+ if(typeof modal==='function'){const baseModal=modal;window.modal=modal=function(title,...rest){if(String(title).startsWith('戰術收藏品 · 選擇')&&R()?.reward){const box=document.querySelector('.fd-curio-drop');if(box){box.scrollIntoView({block:'center',behavior:'smooth'});box.animate?.([{outline:'2px solid #d4eb96'},{outline:'2px solid transparent'}],{duration:900})}toast('PRTS｜請先在戰利品中選擇收藏品。');return}return baseModal(title,...rest)}} /* 詭異行商商品格式（刷新後亦同）：0～1 結局藏品（地區模組另行附加）、1 個依層數的箱子、1 張單一職業招募券、
+    3 個收藏品、2 個裝備詞條、2～3 個依層數的素材（最低綠色）。 */
  if(window.FrontierTrading?.fieldMerchant){const buildMerchant=FrontierTrading.fieldMerchant;FrontierTrading.fieldMerchant=function(node){buildMerchant(node);const r=R(),e=r?.event;if(e?.type!=='fieldMerchant'||!r.recruitment144&&!r.expedition)return;
   const layer=r.expedition.layer||0,seed=h32([r.number,node.id,e.talentRefresh43||globalThis.FrontierNodeShopRefresh215||0,'merchant149'].join(':')),rnd=k=>h32(seed+':'+k);
   const defs=FrontierInventory.definitions,rows=e.rows,box=rows.find(x=>x.type==='container'),curios=rows.filter(x=>x.type==='curio').slice(0,3);
@@ -272,9 +272,9 @@ window.FrontierFieldDock=(()=>{
   for(let i=0;i<count;i++){const tier=Math.max(3,Math.min(5,tiers[layer]+(rnd('tier'+i)%3===0?1:0)));mats.push({id:'material:'+i,type:'material',item:FrontierProgress.materialId(families[rnd('fam'+i)%families.length],Math.min(5,tier)),qty:tier===3?3:tier===4?2:1,price:{3:14,4:22,5:38}[Math.min(5,tier)]})}
   e.rows=[box,ticket,...curios,...(r.equipment139?modules:[]),...mats].filter(Boolean);e.rows=e.rows.filter(row=>FrontierEnvironment.marketAvailable(row));for(const row of e.rows)row.price=FrontierEnvironment.marketPrice(row.price);e.format149=true;save();render()}}
  if(window.FrontierTrading?.fieldBuy){const buyField=FrontierTrading.fieldBuy;FrontierTrading.fieldBuy=function(id){const r=R(),e=r?.event,row=e?.rows?.find(x=>x.id===id);if(row?.type!=='ticket144')return buyField(id);
-  if(e.bought[id]||r.fieldPoints<row.price){toast('源石碇不足。');return}const g=r.recruitment144,E=FrontierExpeditionRecruit144;
+  if(e.bought[id]||r.fieldPoints<row.price){toast('源石錠不足。');return}const g=r.recruitment144,E=FrontierExpeditionRecruit144;
   return FrontierRuntime.perform('merchant-ticket',()=>{r.recruitment144=E.command(g,{id:crypto.randomUUID(),seq:g.seq+1,type:'shopTicket',args:{role:row.role,key:'shop:'+r.number+':'+e.node+':'+(e.talentRefresh43||0)}},FrontierCapture.units);r.fieldPoints-=row.price;e.bought[id]=true;save();render();toast('已購入'+(roleName[row.role]||row.role)+'招募券。');return true})}}
- function merchantTicketCard(){const e=R()?.event;if(e?.type!=='fieldMerchant')return;const row=e.rows?.find(x=>x.type==='ticket144'),card=document.querySelector('[data-field-product="ticket144"]');if(!row||!card||card.dataset.fdDone)return;card.dataset.fdDone='1';const pic=card.querySelector('.store-picture');if(pic)pic.innerHTML=FrontierRecruit152.art({roles:[row.role],kind:'class'});const b=card.querySelector('b');if(b)b.textContent=(roleName[row.role]||row.role)+'招募券';const s=card.querySelector('small');if(s)s.textContent='只能招募'+(roleName[row.role]||row.role)+' · '+row.price+'源石碇'}
+ function merchantTicketCard(){const e=R()?.event;if(e?.type!=='fieldMerchant')return;const row=e.rows?.find(x=>x.type==='ticket144'),card=document.querySelector('[data-field-product="ticket144"]');if(!row||!card||card.dataset.fdDone)return;card.dataset.fdDone='1';const pic=card.querySelector('.store-picture');if(pic)pic.innerHTML=FrontierRecruit152.art({roles:[row.role],kind:'class'});const b=card.querySelector('b');if(b)b.textContent=(roleName[row.role]||row.role)+'招募券';const s=card.querySelector('small');if(s)s.textContent='只能招募'+(roleName[row.role]||row.role)+' · '+row.price+'源石錠'}
  /* ===== 警戒值（全難度，0～100） =====
     主要來源：搜索房間行動（既有規則）；各種戰鬥少量增加；每消耗 1 點勘察 +3；部分不期而遇選項的代價。
     安全的角落可選「隱蔽休整」降低警戒。75 以上離開搜索房間會被追擊（既有規則，現套用所有難度）。 */
@@ -334,7 +334,7 @@ window.FrontierAcquisition140=(()=>{
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function holdings(s){const r=s?.run,out=new Map();if(!r)return out;
   const add=(kind,id,qty,extra)=>{if(!qty)return;const key=kind+':'+id,v=out.get(key)||{kind,id,qty:0,...extra};v.qty+=qty;out.set(key,v)};
-  add('currency','ingot',r.fieldPoints||0,{name:'源石碇'});add('survey','survey',r.survey16?.surveyIndex||0,{name:'勘探點數'});
+  add('currency','ingot',r.fieldPoints||0,{name:'源石錠'});add('survey','survey',r.survey16?.surveyIndex||0,{name:'勘探點數'});
   for(const [id,n]of Object.entries(r.field?.materials||{}))add('item',id,n);
   for(const id of r.bag||[])add('item',id,1);
   for(const i of r.itemCargo||[])add('item',i.itemId,i.qty||1);
@@ -352,7 +352,7 @@ window.FrontierAcquisition140=(()=>{
  function card(row){const d=FrontierInventory.definitions[row.id],c=row.kind==='curio'&&FrontierCurioData.forRun(R())[row.id];
   const art=row.kind==='currency'?'<img src="assets/currencies/ingot-flat139.png" alt="">':row.kind==='survey'?'<img src="assets/ui-sami148/icon.png" alt="">':row.kind==='story'?'<img src="assets/regions/'+esc(({chernobog:'ursus',kazdel:'babel'})[row.region]||row.region)+'.png" alt="">':c?FrontierCurios.icon(row.id):['ticket','fragment'].includes(row.kind)?FrontierRecruit152.art(row.ticket,row.kind==='fragment'):FrontierIcons.html(row.id);
   const name=row.name||c?.name||d?.name||row.ticket?.name||(row.kind==='fragment'?'招募殘頁':row.id);
-  const heading=row.kind==='currency'?'取得源石碇':row.kind==='survey'?'取得勘探點數':row.kind==='story'?'取得劇情證物':c?'取得戰術奇物':row.kind==='module'?'取得增幅模組':row.kind==='ticket'?'取得招募券':row.kind==='fragment'?'取得招募殘頁':d?.category==='collection'?'取得收藏品':d?.category==='medicine'?'取得戰術補給':d?.category==='captureDevice'?'取得收容裝置':'取得物資';
+  const heading=row.kind==='currency'?'取得源石錠':row.kind==='survey'?'取得勘探點數':row.kind==='story'?'取得劇情證物':c?'取得收藏品':row.kind==='module'?'取得增幅模組':row.kind==='ticket'?'取得招募券':row.kind==='fragment'?'取得招募殘頁':d?.category==='collection'?'取得收藏品':d?.category==='medicine'?'取得戰術補給':d?.category==='captureDevice'?'取得收容裝置':'取得物資';
   return '<article class="acq140-card"><div class="acq140-art">'+art+'</div><div><small>'+heading+'</small><b>'+esc(name)+'</b><span>×'+row.qty+'</span></div></article>';
  }
  function target(row){if(row.kind==='currency')return document.querySelector('.command148-ingot,.ingot145-wallet');if(row.kind==='survey')return document.querySelector('.command148-survey,.survey16-indicator');const key=row.kind==='curio'?'curio':row.kind==='ticket'||row.kind==='fragment'?'ticket':row.kind==='module'?'module':'bag';return document.querySelector('[data-fd-key="'+key+'"]')||document.querySelector(key==='bag'?'[data-battle-tool="supply"]':key==='curio'?'.curio-entry':'.screen-combat-actions');}

@@ -11,7 +11,7 @@ window.FrontierEnvironment=(()=>{
   lungmen:'交戰和搜查提高通緝，明處事件、營地與交涉可降低。3 星起先鋒 ATK＋25，4 星起行商停售封存箱，5 星起其餘敵人 ATK＋15。',
   siesta:'搜查、緊急作戰和每兩次行動累積熱壓，營地和行商降低。3 起全隊開場灼燒 2 層，5 起每輪另有一人灼燒 2 層。',
   sargon:'每兩次行動消耗 1 份水，開箱搜索額外耗水，營地和行商可補水。剩 1 份時開場少抽 1 張，缺水時少抽 2 張且勘察視野縮短。',
-  kazimierz:'交戰提高曝光，緊急作戰＋2，明處事件與營地降低。3 起先鋒 ATK＋25、勝利多 8 源石碇；5 起先鋒另有 60 護盾、勝利多 12 源石碇。',
+  kazimierz:'交戰提高曝光，緊急作戰＋2，明處事件與營地降低。3 起先鋒 ATK＋25、勝利多 8 源石錠；5 起先鋒另有 60 護盾、勝利多 12 源石錠。',
   kjerag:'長時間移動、搜查和緊急作戰累積寒冷，行商與營地可取暖。3 起首回合 −1 AP，5 起每回合 −1 AP，最低 2 AP。',
   siracusa:'交戰增加敵意，明處事件與營地可降低。交涉增加信任，每層信任使商價 −5%；敵意 3 起先鋒 ATK＋30、商價＋20%。',
   columbia:'交戰及搜查提高干擾，營地、行商和明處事件可降低。干擾 2 時先鋒開場有 80 護盾，3 時全體敵人各有 100 護盾。',
@@ -182,7 +182,7 @@ window.FrontierEnvironment=(()=>{
     case 'lungmen':return s.value>=3?'先鋒 ATK＋25'+(s.value>=5?' · 其餘敵人 ATK＋15':'')+(s.value>=4?' · 封存箱停售':''):'';
     case 'siesta':return s.value>=3?'全隊開場灼燒 2 層'+(s.value>=5?' · 各輪另有一人灼燒':''):'';
     case 'sargon':return s.value===0?'缺水 · 開場最多少抽 2 張':s.value===1?'開場少抽 1 張':'';
-    case 'kazimierz':return s.value>=5?'先鋒 ATK＋25／60 盾 · 勝利＋12 源石碇':s.value>=3?'先鋒 ATK＋25 · 勝利＋8 源石碇':'';
+    case 'kazimierz':return s.value>=5?'先鋒 ATK＋25／60 盾 · 勝利＋12 源石錠':s.value>=3?'先鋒 ATK＋25 · 勝利＋8 源石錠':'';
     case 'siracusa':return s.hostility>=3?'先鋒 ATK＋30 · 商價受敵意影響':s.trust>0?'行商折扣':'';
     case 'columbia':return s.value===3?'敵方全體開場＋100 盾':s.value===2?'敵方先鋒開場＋80 盾':'';
     case 'victoria':return s.front>0?'開場全隊＋'+(s.front===2?60:40)+' 盾':s.front<0?(s.front===-2?'敵方全體':'敵方先鋒')+' ATK＋30':'';
@@ -213,7 +213,7 @@ window.FrontierEnvironment=(()=>{
   return d.name+' · '+state;
  }
  function view(){const s=current();if(!s)return'';const active=effect(s);return `<section class="panel environment-panel"><b>${label(s)}${active?' · '+active:''}</b><p class="tiny muted">${rules(s)}</p>${s.region==='sami'&&s.value>=4?'<p>坍縮範式：遮蔽'+(s.value>=8?'／認知干擾':'')+(s.value>=12?'／追擊':'')+'</p>':''}</section>`}
- function forecast(region){const d=definitions[region],level=db.exploration?.regions[region]?.level||0,brief={chernobog:['工業污染','抗毒／淨化戰術補給；持續治療'],lungmen:['都市盤查','降低通緝的情報事件；預留源石碇'],siesta:['火山熱流','抗灼戰術補給；灼傷減免防護'],sargon:['乾燥沙海','耐力補給；降低負重，營地補水'],kazimierz:['公開賽事','穿甲與破盾攻擊；選擇低調路線'],kjerag:['持續降雪','抗寒戰術補給；防凍護具，注意首回合能量'],siracusa:['家族巡查','交涉情報；避免不必要敵意'],columbia:['設施干擾','淨化與技能冷卻管理'],victoria:['交錯戰線','支援物資；防護與續航'],iberia:['週期潮汐','神經穩定戰術補給；留意高潮接敵'],sami:['異常坍縮','淨化與情報工具；預留營地穩定'],kazdel:['戰場殘響','自願契約的負面牌整理與保命戰術補給'],yan:['歲夢侵擾','護盾與灼燒防護；預留營地平復歲夢']}[region];return `<h3>${d.name}</h3><p>${regionalRules[region]}</p>${level>=2?`<section class="forecast-detail"><b>Lv.2 行前詳報</b><p>預測環境：${brief[0]}<br>建議整備：${brief[1]}</p><p class="tiny">環境依實際探索行動推進，開箱搜索也計入；暫停不推進。營地與戰術補給可處理風險，不會加金紅掉率。</p></section>`:'<p class="tiny muted">地區探索Lv.2可讀取整備與行動規則詳報。</p>'}${level>=5?'<p class="tiny">Lv.5：可尋找高階地區調查，完成後保存專屬觀測檔案。</p>':''}<p class="tiny muted">預報提供環境規則，不揭露寶箱內容或完整隱藏結局條件。</p>`}
+ function forecast(region){const d=definitions[region],level=db.exploration?.regions[region]?.level||0,brief={chernobog:['工業污染','抗毒／淨化戰術補給；持續治療'],lungmen:['都市盤查','降低通緝的情報事件；預留源石錠'],siesta:['火山熱流','抗灼戰術補給；灼傷減免防護'],sargon:['乾燥沙海','耐力補給；降低負重，營地補水'],kazimierz:['公開賽事','穿甲與破盾攻擊；選擇低調路線'],kjerag:['持續降雪','抗寒戰術補給；防凍護具，注意首回合能量'],siracusa:['家族巡查','交涉情報；避免不必要敵意'],columbia:['設施干擾','淨化與技能冷卻管理'],victoria:['交錯戰線','支援物資；防護與續航'],iberia:['週期潮汐','神經穩定戰術補給；留意高潮接敵'],sami:['異常坍縮','淨化與情報工具；預留營地穩定'],kazdel:['戰場殘響','自願契約的負面牌整理與保命戰術補給'],yan:['歲夢侵擾','護盾與灼燒防護；預留營地平復歲夢']}[region];return `<h3>${d.name}</h3><p>${regionalRules[region]}</p>${level>=2?`<section class="forecast-detail"><b>Lv.2 行前詳報</b><p>預測環境：${brief[0]}<br>建議整備：${brief[1]}</p><p class="tiny">環境依實際探索行動推進，開箱搜索也計入；暫停不推進。營地與戰術補給可處理風險，不會加金紅掉率。</p></section>`:'<p class="tiny muted">地區探索Lv.2可讀取整備與行動規則詳報。</p>'}${level>=5?'<p class="tiny">Lv.5：可尋找高階地區調查，完成後保存專屬觀測檔案。</p>':''}<p class="tiny muted">預報提供環境規則，不揭露寶箱內容或完整隱藏結局條件。</p>`}
 
  function enter(node){return window.FrontierCurios?FrontierCurios.withEnvironment(()=>enterBase(node)):enterBase(node)}
 

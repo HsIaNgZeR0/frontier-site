@@ -317,4 +317,9 @@ body.gray156-active #app .v113-battle-board .team-panel:has(>:nth-child(3)){grid
 .atlas-record-toggle::before{content:"結局";align-self:center;margin-right:4px;font-size:11px;letter-spacing:.04em;color:#9fb0a8}
 .squad143-marks{position:relative;padding-top:14px}
 .squad143-marks::before{content:"結局紀錄";position:absolute;top:0;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.04em;color:#9fb0a8;white-space:nowrap}
-body:not(.gray156-active) #app .command148-hud .command148-wallet>.command148-hope{min-height:36px}body:not(.gray156-active) .fd-dock [data-fd-key="ticket"] small{white-space:nowrap}
+body:not(.gray156-active) .fd-dock [data-fd-key="ticket"] small{white-space:nowrap}
+
+/* 希望按鈕外觀維持 27px，但用透明延伸區把可點範圍擴到約 44px。 */
+body:not(.gray156-active) .command148-wallet>.command148-hope::after{content:"";position:absolute;top:-9px;bottom:-8px;left:-14px;right:-4px;z-index:3}
+.rewards151-list>.rewards151-all{display:block;width:100%;min-height:48px;margin:0 0 10px;border:0;border-radius:0;font-weight:700;font-size:15px;background:#d4eb96;color:#13201a}
+.settlement142-rare-sum{display:block;margin-top:8px;font-size:12px;letter-spacing:.04em;color:#9babad;text-align:center}

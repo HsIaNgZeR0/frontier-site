@@ -224,7 +224,7 @@ window.FrontierCollectionData=[
   "artReference": {
    "name": "高卢银行支票",
    "source": "https://prts.wiki/w/%E5%82%80%E5%BD%B1%E4%B8%8E%E7%8C%A9%E7%BA%A2%E5%AD%A4%E9%92%BB/%E9%95%BF%E7%94%9F%E8%80%85%E5%AE%9D%E7%9B%92#%E9%AB%98%E5%8D%A2%E9%93%B6%E8%A1%8C%E6%94%AF%E7%A5%A8",
-   "note": "使用原作集成戰略道具圖示作為此奇物的視覺參照"
+   "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
  },
  {
@@ -314,7 +314,7 @@ window.FrontierCollectionData=[
   "artReference": {
    "name": "路线说明图",
    "source": "https://prts.wiki/w/%E5%82%80%E5%BD%B1%E4%B8%8E%E7%8C%A9%E7%BA%A2%E5%AD%A4%E9%92%BB/%E9%95%BF%E7%94%9F%E8%80%85%E5%AE%9D%E7%9B%92#%E8%B7%AF%E7%BA%BF%E8%AF%B4%E6%98%8E%E5%9B%BE",
-   "note": "使用原作集成戰略道具圖示作為此奇物的視覺參照"
+   "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
  },
  {
@@ -494,7 +494,7 @@ window.FrontierCollectionData=[
   "artReference": {
    "name": "空白遗书",
    "source": "https://prts.wiki/w/%E5%82%80%E5%BD%B1%E4%B8%8E%E7%8C%A9%E7%BA%A2%E5%AD%A4%E9%92%BB/%E9%95%BF%E7%94%9F%E8%80%85%E5%AE%9D%E7%9B%92#210",
-   "note": "使用原作集成戰略道具圖示作為此奇物的視覺參照"
+   "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
  },
  {
@@ -551,7 +551,7 @@ window.FrontierCollectionData=[
   "artReference": {
    "name": "《杜林地上环游记》",
    "source": "https://prts.wiki/w/%E5%82%80%E5%BD%B1%E4%B8%8E%E7%8C%A9%E7%BA%A2%E5%AD%A4%E9%92%BB/%E9%95%BF%E7%94%9F%E8%80%85%E5%AE%9D%E7%9B%92#%E3%80%8A%E6%9D%9C%E6%9E%97%E5%9C%B0%E4%B8%8A%E7%8E%AF%E6%B8%B8%E8%AE%B0%E3%80%8B",
-   "note": "使用原作集成戰略道具圖示作為此奇物的視覺參照"
+   "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
  },
  {
@@ -755,7 +755,7 @@ window.FrontierCollectionData=[
   "artReference": {
    "name": "教堂救济餐券",
    "source": "https://prts.wiki/w/%E6%B0%B4%E6%9C%88%E4%B8%8E%E6%B7%B1%E8%93%9D%E4%B9%8B%E6%A0%91/%E7%94%9F%E7%89%A9%E5%88%B6%E5%93%81%E9%99%88%E8%AE%BE#%E6%95%99%E5%A0%82%E6%95%91%E6%B5%8E%E9%A4%90%E5%88%B8",
-   "note": "使用原作集成戰略道具圖示作為此奇物的視覺參照"
+   "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
  },
  {
@@ -833,7 +833,7 @@ window.FrontierCollectionData=[
   "artReference": {
    "name": "全局作战文件",
    "source": "https://prts.wiki/w/%E5%82%80%E5%BD%B1%E4%B8%8E%E7%8C%A9%E7%BA%A2%E5%AD%A4%E9%92%BB/%E9%95%BF%E7%94%9F%E8%80%85%E5%AE%9D%E7%9B%92#%E5%85%A8%E5%B1%80%E4%BD%9C%E6%88%98%E6%96%87%E4%BB%B6",
-   "note": "使用原作集成戰略道具圖示作為此奇物的視覺參照"
+   "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
  },
  {
@@ -859,7 +859,7 @@ window.FrontierCollectionData=[
   "artReference": {
    "name": "地区行动方案",
    "source": "https://prts.wiki/w/%E6%B0%B4%E6%9C%88%E4%B8%8E%E6%B7%B1%E8%93%9D%E4%B9%8B%E6%A0%91/%E7%94%9F%E7%89%A9%E5%88%B6%E5%93%81%E9%99%88%E8%AE%BE#%E5%9C%B0%E5%8C%BA%E8%A1%8C%E5%8A%A8%E6%96%B9%E6%A1%88",
-   "note": "使用原作集成戰略道具圖示作為此奇物的視覺參照"
+   "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
  },
  {
@@ -916,7 +916,7 @@ window.FrontierCollectionData=[
   "artReference": {
    "name": "便携经书",
    "source": "https://prts.wiki/w/%E6%B0%B4%E6%9C%88%E4%B8%8E%E6%B7%B1%E8%93%9D%E4%B9%8B%E6%A0%91/%E7%94%9F%E7%89%A9%E5%88%B6%E5%93%81%E9%99%88%E8%AE%BE#%E4%BE%BF%E6%90%BA%E7%BB%8F%E4%B9%A6",
-   "note": "使用原作集成戰略道具圖示作為此奇物的視覺參照"
+   "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
  },
  {

@@ -12,12 +12,12 @@ window.FrontierEventChoices135=(()=>{
    const path=e.endingPath||(e.id==='ending_exchange_entry'?'exchange':'fate'),state=r.endingRoute?.branches?.[path]||r.endingRoute,route=FrontierEndings.definitions[r.expedition.regionId]?.[path];
    if(e.id!=='ending_followup')return '取得「'+(route?.key||'結局證物')+'」，開啟後續結局線索。';
    const step=route?.steps[state?.stage||0];
-   return ({fight:'進入強化緊急作戰；勝利推進結局，失敗依遠征規則結算。',pay:'消耗 12 源石碇，推進這條結局線索。',intel:'消耗 5 情報，推進這條結局線索。',report:'交付已取得的證物，推進這條結局線索。'})[step]||'完成當前調查，推進這條結局線索。';
+   return ({fight:'進入強化緊急作戰；勝利推進結局，失敗依遠征規則結算。',pay:'消耗 12 源石錠，推進這條結局線索。',intel:'消耗 5 情報，推進這條結局線索。',report:'交付已取得的證物，推進這條結局線索。'})[step]||'完成當前調查，推進這條結局線索。';
   }
   if(code==='FrontierEndings.action(false)')return '放下這條結局線索；仍可探索其他路線。';
   if(code==='FrontierEndings.scoutInstead()')return '勘探點數 +1；不取得這次的證物，放下這條故事線。';
   if(code==='FrontierEndings.original()'){const destination=e.originalMerchant?'前往原行商':e.originalCamp?'返回營地選項':'返回原本的區域事件';return destination+'；'+(['ending_followup','ending_exchange_entry'].includes(e.id)?'放下這條結局線索。':'不取得這次的結局證物。')}
-  if(code==='FrontierEncounters.openPicker()')return '交出一件戰術奇物或詞條，隨機換成同類未持有品項。';
+  if(code==='FrontierEncounters.openPicker()')return '交出一件收藏品或詞條，隨機換成同類未持有品項。';
   if(code==='FrontierEncounters.showResult()')return '查看交換結果與物品圖示，再繼續前進。';
   if(/FrontierAdventure\.(?:select\(false|chooseRegional\('leave'|resolveRegional\('skip')/.test(code))return '不領取此選項的收益，繼續探索。';
   if(code==='FrontierAdventure.select(true)')return FrontierAdventure.events[e.id]?.choice||'';
@@ -58,7 +58,7 @@ window.FrontierEventChoices135=(()=>{
   if(button.classList.contains('fd-camp-alert')||/hideAtCamp/.test(code))return 'chaos_purify';
   if(choice){if(['cred','trade','currency'].includes(choice))return 'gold';if(['survey','paidSurvey'].includes(choice))return 'vision';if(['relief','environment','cleanse'].includes(choice))return 'chaos_purify';if(choice==='heal')return 'hp';if(['material','supply','curio','module'].includes(choice))return 'relic';if(choice==='gamble')return 'unknown'}
   if(/遭遇.*(?:作戰|戰鬥)|進入.*(?:作戰|戰鬥)|挑戰.*作戰/.test(detail)&&!/(?:可能|機率|%)/.test(detail))return 'battle';
-  if(/源石碇.*[+＋]|取得.*源石碇/.test(detail))return 'gold';
+  if(/源石錠.*[+＋]|取得.*源石錠/.test(detail))return 'gold';
   if(/恢復.*(?:生命|HP)|治療/.test(detail))return 'hp';
   if(/取得|獲得|三選一/.test(detail))return 'relic';
   return 'unknown';
@@ -89,7 +89,7 @@ window.FrontierEventChoices135=(()=>{
    const article=button.closest('article'),label=button.querySelector('b,strong'),effect=button.querySelector('small,:scope>span');
    const plain=button.cloneNode(true);plain.querySelectorAll('small,:scope>span:not(.currency-icon),img,svg,i').forEach(n=>n.remove());
    let title=text(label)||text(plain)||text(button),detail=text(effect)||description(button,e);
-   if(title==='交換收藏品或詞條')title='交換奇物或詞條';
+   if(title==='交換收藏品或詞條')title='交換收藏品或詞條';
    const parts=title.split(/\s*·\s*/);if(parts.length>1&&!detail){title=parts.shift();detail=parts.join(' · ')}
    const icon=art(button);
    if(article&&e.id==='gift_choice'){const item=e.gifts?.[buttons.indexOf(button)],d=FrontierInventory.definitions[item?.itemId];title=article.querySelector('h3')?.textContent||title;if(d){button.dataset.itemId=d.id;const grade=({2:'白階',3:'綠階',4:'藍階',5:'銀階',6:'金階',7:'紅階'})[d.rarity]||'',category=({material:'素材',equipment:'裝備',medicine:'戰術補給',record:'作戰紀錄',collection:'收藏品'})[d.category]||'物品';detail=grade+category+' ×'+(item.qty||1)+' · '+(d.gridSize?.w||1)+'×'+(d.gridSize?.h||1)+' 格；裝入背包並撤離後保留。'}const image=article.querySelector('img,svg');if(image)button.prepend(image)}

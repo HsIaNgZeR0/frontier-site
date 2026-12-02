@@ -67,9 +67,9 @@ globalThis.FrontierCurioHands205=(()=>{
   ['R045','湧動之餐','幹員直接提供的治療與護盾量 +10%；全隊承受的持續傷害 −12%。','rogue_1_relic_sp05','所有我方单位受到的治疗和生命回复效果+30%，且受到的元素损伤-30%',[S2('healAmp143',{value:.1}),S2('reduce',{filter:'rangedDot',value:.12}),S2('reduce',{filter:'meleeDot',value:.12})]],
   ['R048','「枯木的回聲」','每回合開始時，存活幹員各恢復 20 HP；戰鬥中全隊最大 HP −10%。','rogue_3_relic_fight_7','所有干员每秒恢复50生命值，但最大生命-25%',[S2('regen143',{value:20}),S2('stats',{values:{max:-.1}})]],
   ['R050','湖中神盾','每場開戰時全隊獲得 30 護盾，且最大 HP +10%；開戰維持生命比例。','rogue_3_relic_fight_21','护盾值+1；战斗开始时如果拥有护盾值，所有我方单位的最大生命+60%',[S2('openingShield',{value:30}),S2('stats',{values:{max:.1}})]],
-  ['R054','友誼之證','每場戰鬥勝利時，額外獲得 2 源石碇。','rogue_1_relic_m07','战斗掉落的源石锭+30%',[]],
-  ['R056','財眼','取得時獲得 3 源石碇；每局只生效一次。','rogue_4_relic_explore_10','源石锭+5，被派遣的队员可以额外带回5源石锭',[S2('coins',{value:3})]],
-  ['R060','至寶指環','每場戰鬥勝利時，額外獲得 3 源石碇。','rogue_1_relic_r32','战斗掉落的源石锭+50%',[]]
+  ['R054','友誼之證','每場戰鬥勝利時，額外獲得 2 源石錠。','rogue_1_relic_m07','战斗掉落的源石锭+30%',[]],
+  ['R056','財眼','取得時獲得 3 源石錠；每局只生效一次。','rogue_4_relic_explore_10','源石锭+5，被派遣的队员可以额外带回5源石锭',[S2('coins',{value:3})]],
+  ['R060','至寶指環','每場戰鬥勝利時，額外獲得 3 源石錠。','rogue_1_relic_r32','战斗掉落的源石锭+50%',[]]
  ];
  const rules=globalThis.FrontierCurioStacking145?.rules;
  for(const [id,name,effect,oid,oeffect,ms] of replaced){
@@ -93,7 +93,7 @@ globalThis.FrontierCurioHands205=(()=>{
  const statPatch=(id,atk,rank,text)=>patch(id,d=>({...d,rank,mechanics137:Object.freeze([Object.freeze({...d.mechanics137[0],values:{atk}})]),baseEffect205:text}));
  statPatch('R030',.06,'normal','戰鬥中先鋒、近衛、重裝與特種 ATK +6%。');
  statPatch('R062',.14,'rare','戰鬥中先鋒、近衛、重裝與特種 ATK +14%。');
- for(const [id,v] of [['R058',5],['R104',3],['R105',3],['R167',9]])patch(id,d=>({...d,mechanics137:Object.freeze(d.mechanics137.map(m=>m.kind==='coins'?Object.freeze({...m,value:v}):m)),baseEffect205:d.effect.replace(/獲得 \d+ 源石碇/,'獲得 '+v+' 源石碇').split(' 同類百分比')[0]}));
+ for(const [id,v] of [['R058',5],['R104',3],['R105',3],['R167',9]])patch(id,d=>({...d,mechanics137:Object.freeze(d.mechanics137.map(m=>m.kind==='coins'?Object.freeze({...m,value:v}):m)),baseEffect205:d.effect.replace(/獲得 \d+ 源石錠/,'獲得 '+v+' 源石錠').split(' 同類百分比')[0]}));
  const entries=Object.freeze({...old.entries,...added});
  globalThis.FrontierCurioData=Object.freeze({...old,entries,forRun:r=>r?.curios&&!r.curios.rules137?old.legacyEntries:entries});
 

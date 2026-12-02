@@ -25,7 +25,7 @@ window.FrontierSupport175=(()=>{
   operator_v31_spot:{name:'掩護換位',type:'A',ap:[1,0],cd:3,target:'ally2',text:e=>'選擇 2 名出戰幹員，交換敵人預告要攻擊他們的目標。'},
   char_124_kroos:{name:'偵查射擊',type:'P',text:e=>'敵人意圖額外顯示之後 '+(e?2:1)+' 回合的行動。'},
   operator_v31_adnachiel:{name:'連射標定',type:'A',ap:1,cd:3,target:'enemy',val:[10,20],text:e=>'指定 1 名敵人被標定 2 回合：我方每段攻擊對它額外 +'+v([10,20],e)+' 傷害。'},
-  operator_v31_catapult:{name:'爆破回收',type:'P',val:[4,6],text:e=>'單張牌擊倒 2 名以上敵人時，獲得 '+v([4,6],e)+' 源石碇（每場 1 次）。'},
+  operator_v31_catapult:{name:'爆破回收',type:'P',val:[4,6],text:e=>'單張牌擊倒 2 名以上敵人時，獲得 '+v([4,6],e)+' 源石錠（每場 1 次）。'},
   operator_v31_lava:{name:'引燃',type:'A',ap:1,cd:3,target:'enemy',val:[3,5],text:e=>'指定 1 名敵人：下次受到法術傷害時附加 '+v([3,5],e)+' 層殘焰（每回合開始每層受 10 點真實傷害，之後減少 1 層；與灼燒、灼燃為不同狀態）。'},
   char_210_stward:{name:'法術解析',type:'P',val:[5,10],text:e=>'每回合我方對法抗最高敵人的第一擊法術傷害，忽略 '+v([5,10],e)+' 點法抗。'},
   hibiscus:{name:'預防處方',type:'A',ap:1,cd:2,target:'ally',val:[.4,.6],text:e=>'指定 1 名出戰幹員：本次敵方行動中下一次受到的異常無效，並改為恢復 '+pct(v([.4,.6],e))+' ATK 的 HP。'},
@@ -33,7 +33,7 @@ window.FrontierSupport175=(()=>{
   operator_v31_orchid:{name:'遲滯咒',type:'A',ap:1,cd:2,uses:2,target:'enemy',text:e=>'指定 1 名敵人：跳過它下一次普通行動（首領與精英'+(e?'可':'不可')+'；預告的特殊技能不受影響）。每場 2 次。'},
   char_151_myrtle:{name:'治癒之歌',type:'P',th:[4,3,3],uses:[3,4,5],text:e=>'回合結束時若本回合花費 ≥'+v([4,3,3],e)+' 行動點，下回合 +1 行動點'+(e===2?'，並恢復 HP 比例最低者 10% ATK':'')+'（每場 '+v([3,4,5],e)+' 次）。'},
   char_355_ethan:{name:'誘捕',type:'A',ap:1,cd:3,target:'enemy',val:[2,3,3],text:e=>'指定 1 名敵人附加 '+v([2,3,3],e)+' 層纏繞'+(e===2?'；若因此束縛，返還 1 行動點':'')+'。'},
-  char_272_strong:{name:'行商',type:'P',val:[.15,.2,.25],text:e=>'戰鬥勝利時有 '+pct(v([.15,.2,.25],e))+' 機率額外獲得 3 源石碇。'},
+  char_272_strong:{name:'行商',type:'P',val:[.15,.2,.25],text:e=>'戰鬥勝利時有 '+pct(v([.15,.2,.25],e))+' 機率額外獲得 3 源石錠。'},
   operator_v31_ambriel:{name:'高點觀測',type:'A',ap:1,cd:4,target:'none',val:[.5,.6,.75],text:e=>'本回合我方物理攻擊無視目標 '+pct(v([.5,.6,.75],e))+' 防禦。'},
   operator_v31_vigna:{name:'衝鋒號',type:'P',val:[1,1,2],text:e=>'每回合首張先鋒或近衛攻擊牌，使命中的敵人失衡衝擊 +'+v([1,1,2],e)+'。'},
   'amiya:caster':{name:'情緒共鳴',type:'A',ap:1,cd:2,uses:2,target:'none',val:[.15,.2,.25],text:e=>'本回合全隊下一張術師攻擊牌傷害 +'+pct(v([.15,.2,.25],e))+'。每場 2 次。'},
@@ -50,7 +50,7 @@ window.FrontierSupport175=(()=>{
   operator_v31_specter:{name:'不死之軀',type:'P',runUses:[1,2,3],text:e=>'每場第一位將倒下的出戰幹員保留最低 HP、攻擊 +20%，於下個己方回合結束時倒下'+(e===2?'（期間擊倒敵人則不倒下）':'')+'。整趟遠征 '+v([1,2,3],e)+' 次。'},
   char_103_angel:{name:'彈藥補給',type:'P',val:[.3,.35,.4],text:e=>'每回合首張多段攻擊牌結算後，追加一發 '+pct(v([.3,.35,.4],e))+' ATK 物理傷害。'},
   char_202_demkni:{name:'鈣化弱點',type:'A',ap:1,cd:3,uses:2,target:'none',val:[.1,.12,.15],text:e=>'全體敵人 2 回合內受到的法術傷害 +'+pct(v([.1,.12,.15],e))+'，且無法保留護盾。每場 2 次。'},
-  char_172_svrash:{name:'喀蘭號令',type:'A',ap:1,cd:2,uses:[1,1,2],target:'none',text:e=>'本回合我方物理攻擊無視防禦，但手中攻擊牌費用 +1'+(e?'；本回合每擊倒 1 名敵人獲得 2 源石碇':'')+'。每場 '+v([1,1,2],e)+' 次。'},
+  char_172_svrash:{name:'喀蘭號令',type:'A',ap:1,cd:2,uses:[1,1,2],target:'none',text:e=>'本回合我方物理攻擊無視防禦，但手中攻擊牌費用 +1'+(e?'；本回合每擊倒 1 名敵人獲得 2 源石錠':'')+'。每場 '+v([1,1,2],e)+' 次。'},
   operator_v31_surtr:{name:'熔核餘燼',type:'A',ap:2,cd:3,target:'enemy',val:[.9,1.1,1.4],text:e=>'對 1 名敵人造成 '+pct(v([.9,1.1,1.4],e))+' ATK 法術傷害；若擊倒，返還 2 行動點。'},
   operator_v31_eyjafjalla:{name:'火山加速',type:'P',val:[0,.05,.1],text:e=>'每回合第一張術師牌結算後，手牌中 1 張術師牌本回合費用 -1'+(e?'，下一張術師牌 +'+pct(v([0,.05,.1],e)):'')+'。'},
   operator_v31_hoshiguma:{name:'鬼門挑撥',type:'A',ap:1,cd:3,target:'none',val:[.2,.25,.3],text:e=>'本回合敵人的單體攻擊改為指向防禦最高的出戰幹員，其防禦 +'+pct(v([.2,.25,.3],e))+'。'},
@@ -81,7 +81,7 @@ window.FrontierSupport175=(()=>{
  function professionOf(s,c){const i=cardInfo(c);return i&&s.team.find(a=>a.operator===i.owner&&a.form===i.form)?.profession}
  function pseudo(m){return{uid:'support175:'+m.id,id:m.id,operator:'support175',atk:m.atk,def:m.def0,hp:1,max:1,elite:m.e,profession:FrontierCapture.units[m.id]?.role}}
  function gainAP(s,n,why){s.energy+=n;state(s).gained=(state(s).gained||0)+n;if(why)log(why)}
- function fieldPoints(n,why){const r=R();r.fieldPoints=(r.fieldPoints||0)+n;log(why+' · 源石碇 +'+n)}
+ function fieldPoints(n,why){const r=R();r.fieldPoints=(r.fieldPoints||0)+n;log(why+' · 源石錠 +'+n)}
 
  /* ---------- 主動技能 ---------- */
  const actives={
