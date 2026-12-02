@@ -32,7 +32,7 @@ window.FrontierEncounters=(()=>{
    return Object.keys(FrontierCurioData.forRun(R())).filter(id=>(!window.FrontierCurioOriginal137||FrontierCurioOriginal137.eligible(R(),id))&&FrontierCurioEngine.implemented.has(id)&&!excluded.has(id)&&(!restored(r)||rank===undefined||grade(kind,id)===rank)).sort();
   }
   const excluded=new Set((r.equipment139?.modules||[]).map(x=>x.id));
-  return Object.values(catalog).filter(d=>d.category==='runModule'&&!excluded.has(d.id)&&(!restored(r)||rank===undefined||grade(kind,d.id)===rank)).map(d=>d.id).sort();
+  return Object.values(catalog).filter(d=>d.category==='runModule'&&d.id!=='CAND-FM-190'&&!excluded.has(d.id)&&(!restored(r)||rank===undefined||grade(kind,d.id)===rank)).map(d=>d.id).sort();
  }
  function eligible(kind){
   const r=R();if(!r||!poolFor(r,kind).length)return [];

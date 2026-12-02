@@ -264,7 +264,7 @@ window.FrontierFieldDock=(()=>{
  if(window.FrontierTrading?.fieldMerchant){const buildMerchant=FrontierTrading.fieldMerchant;FrontierTrading.fieldMerchant=function(node){buildMerchant(node);const r=R(),e=r?.event;if(e?.type!=='fieldMerchant'||!r.recruitment144&&!r.expedition)return;
   const layer=r.expedition.layer||0,seed=h32([r.number,node.id,e.talentRefresh43||globalThis.FrontierNodeShopRefresh215||0,'merchant149'].join(':')),rnd=k=>h32(seed+':'+k);
   const defs=FrontierInventory.definitions,rows=e.rows,box=rows.find(x=>x.type==='container'),curios=rows.filter(x=>x.type==='curio').slice(0,3);
-  const modulePool=Object.values(defs).filter(d=>d.category==='runModule'),owned=new Set((r.equipment139?.modules||[]).map(m=>m.id)),fresh=modulePool.filter(d=>!owned.has(d.id)),pool=fresh.length>=2?fresh:modulePool;
+  const modulePool=Object.values(defs).filter(d=>d.category==='runModule'&&d.id!=='CAND-FM-190'),owned=new Set((r.equipment139?.modules||[]).map(m=>m.id)),fresh=modulePool.filter(d=>!owned.has(d.id)),pool=fresh.length>=2?fresh:modulePool;
   const modules=[];for(let i=0;modules.length<2&&i<pool.length*2&&pool.length;i++){const d=pool[rnd('module'+i)%pool.length];if(!modules.some(m=>m.item===d.id))modules.push({id:'module:'+modules.length,type:'module',item:d.id,qty:1,price:18+12*(d.occupancy||1)})}
   const roleList=r.recruitment144?.snapshot.nodeRules215&&layer===0&&!r.survey16?.sideBranchReturnNode?['PIONEER','CASTER','MEDIC']:window.FrontierExpeditionRecruit144?.roles||['PIONEER','WARRIOR','TANK','SNIPER','CASTER','MEDIC','SUPPORT','SPECIAL'];
   const ticket=r.recruitment144?{id:'ticket144',type:'ticket144',role:roleList[rnd('role')%roleList.length],qty:1,price:20+Math.min(10,Math.round(layer*2.5))}:null;

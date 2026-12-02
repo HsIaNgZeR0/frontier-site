@@ -1,7 +1,7 @@
 'use strict';
 // 255：探索詞條的新觸發點。只讀寫本趟 run；規則來源仍是 FrontierEquipmentRules139（on:nodeDone／camp／merchantPrice／surveyScan）。
 globalThis.FrontierExplore255=(()=>{
- const X=()=>globalThis.FrontierEquipmentExplore139,cur=()=>globalThis.R?.();
+ const X=()=>globalThis.FrontierEquipmentExplore139,EQ=()=>globalThis.FrontierEquipmentRegistry139?.E,cur=()=>{try{return typeof R==='function'?R():undefined}catch{return undefined}};
  const live=r=>!!(r?.equipment139&&!r.result&&X());
  const list=(r,on)=>live(r)?X().entries({run:r},on).filter(e=>X().available({run:r},e)):[];
  const say=t=>{try{globalThis.toast?.(t)}catch{}};
@@ -26,17 +26,22 @@ globalThis.FrontierExplore255=(()=>{
    if(q.op==='apFirst'){b.energy=Math.max(1,(b.energy||0)+q.value);hit=true}
    else if(q.op==='teamHpPct'||q.op==='othersHpPct'){for(const a of r.team||[]){if(a.hp<=0||a.exited||q.op==='othersHpPct'&&a.id===owner)continue;a.hp=Math.max(1,a.hp-Math.ceil(a.max*q.value));hit=true}}}
   return hit}
- // 詛咒鑰匙：從第四層（layer 3）起每個完成的節點都裝著，第五層首領前把「遠方的回聲」標為就緒
- function curseTrack(r,type){const e=r?.expedition,x=r?.equipment139;if(!e||!x||!live(r))return;const on=list(r,'curse255').length>0;if(!on){delete x.curse255;return}const layer=e.layer??0;if(x.curse255==null)x.curse255=layer;
-  if(type==='boss'&&layer===4&&x.curse255<=3&&e.mode==='standard'){const four=r.endingRoute?.version===2?r.endingRoute.branches?.fourth:null;if(four&&['open','seeking','abandoned'].includes(four.phase)&&!(e.extension?.paths||[]).includes('fourth')){four.phase='ready';four.stage=2;four.slots=Array.isArray(four.slots)?four.slots:[];x.curseOpened255=r.number;say('PRTS｜殘響烙印共鳴：第六層「遠方的回聲」已開啟')}}}
+ // 257：殘響烙印＝「遠方的回聲」的結局線索本體。只能由行商購買結局線索取得，購入當下立刻裝上探索裝備並鎖定到本趟結束；不提供任何額外觸發條件。
+ const KEY='CAND-FM-190';
+ function keyFrame(r){const x=r?.equipment139;if(!x)return{legacy:true};const E=EQ();if(!E)return{error:'裝備系統尚未就緒'};const items=(r.equipment?.items||[]).filter(i=>{const d=E.all[i.itemId];return (d?.equipmentKind||d?.slot)==='explore'});if(!items.length)return{frame:null};
+  for(const i of items){const probe={run:{...r,...(r.survey16?{survey16:{...r.survey16,freshModules:[...(r.survey16.freshModules||[]),'probe257']}}:{}),equipment139:{...x,modules:[...x.modules,{uid:'probe257',id:KEY,installedOn:null}]}}};try{E.install(probe,{module:'probe257',frame:i.uid});return{frame:i.uid}}catch{}}
+  return{error:'結局線索「殘響烙印」必須立刻裝上探索裝備：請先騰出探索裝備的詞條空位。'}}
+ function bindKey(){const r=cur(),x=r?.equipment139,k=keyFrame(r);if(k.legacy)return null;if(k.error)throw Error(k.error);const uid='module139:'+r.number+':'+x.next++;x.modules.push({uid,id:KEY,installedOn:null});x.key257=uid;if(r.survey16&&Array.isArray(r.survey16.freshModules)&&!r.survey16.freshModules.includes(uid))r.survey16.freshModules.push(uid);if(!k.frame){say('PRTS｜沒有攜帶探索裝備，殘響烙印暫存於詞條欄，裝上後即鎖定');return uid}try{db=EQ().install(db,{module:uid,frame:k.frame})}catch(err){x.modules=x.modules.filter(m=>m.uid!==uid);x.next--;delete x.key257;if(r.survey16?.freshModules)r.survey16.freshModules=r.survey16.freshModules.filter(u=>u!==uid);throw err}db.run.equipment139.key257=uid;try{FrontierEquipmentUI139.syncModules()}catch{}return uid}
+ const locked=r=>{const x=r?.equipment139;return x?.key257?x.modules.find(m=>m.uid===x.key257):null};
  let done=false;
- function install(){if(done)return true;if(!globalThis.FrontierMerchant143&&typeof globalThis.completeNode==='function')globalThis.FrontierMerchant143={price:b=>b,stub255:true};const M=globalThis.FrontierMerchant143,W=globalThis.FrontierRewards139,S=globalThis.FrontierSurveyIndex16;if(typeof globalThis.completeNode!=='function'||!M?.price||!W?.camp||!S?.scan)return false;done=true;
-  const oldComplete=globalThis.completeNode;globalThis.completeNode=function(...a){const r=cur(),t=nodeType(r),id=r?.expedition?.current;try{if(id)curseTrack(r,t)}catch(err){console.warn('explore255 curse',err)}const out=oldComplete.apply(this,a);try{const n=cur();if(t&&id&&n===r&&n.expedition?.visited?.includes(id)&&nodeDone(n,t,id)){globalThis.save?.();globalThis.render?.()}}catch(err){console.warn('explore255 nodeDone',err)}return out};
+ function install(){if(done)return true;if(!globalThis.FrontierMerchant143&&typeof globalThis.completeNode==='function')globalThis.FrontierMerchant143={price:b=>b,stub255:true};const M=globalThis.FrontierMerchant143,W=globalThis.FrontierRewards139,S=globalThis.FrontierSurveyIndex16;if(typeof globalThis.completeNode!=='function'||!EQ()?.install||!M?.price||!W?.camp||!S?.scan)return false;done=true;
+  const E=EQ(),oldInstall=E.install;E.install=function(s,cmd){const k=locked(s?.run);if(k&&cmd?.module===k.uid&&k.installedOn)throw Error('「殘響烙印」是結局線索，已與裝備綁定到本趟結束。');return oldInstall.call(this,s,cmd)};
+  const oldComplete=globalThis.completeNode;globalThis.completeNode=function(...a){const r=cur(),t=nodeType(r),id=r?.expedition?.current;const out=oldComplete.apply(this,a);try{const n=cur();if(t&&id&&n===r&&n.expedition?.visited?.includes(id)&&nodeDone(n,t,id)){globalThis.save?.();globalThis.render?.()}}catch(err){console.warn('explore255 nodeDone',err)}return out};
   const oldPrice=M.price;M.price=function(base,r=cur()){return price(oldPrice.call(this,base,r),r)};
   const oldCamp=W.camp;W.camp=function(action,...a){const r=cur(),node=r?.expedition?.current,before=r?.event?.type==='camp'&&!r.event.reward139?node:null;const out=oldCamp.call(this,action,...a);try{const n=cur();if(before&&n===r&&n.expedition?.visited?.includes(before)&&camp(n,action)){globalThis.save?.();globalThis.render?.()}}catch(err){console.warn('explore255 camp',err)}return out};
   const oldScan=S.scan;S.scan=function(r,id,...a){const ok=oldScan.call(this,r,id,...a);try{if(ok)scanned(r,id)}catch(err){console.warn('explore255 scan',err)}return ok};
   if(typeof globalThis.startBattle==='function'){const oldBattle=globalThis.startBattle;globalThis.startBattle=function(...a){const before=cur()?.battle,out=oldBattle.apply(this,a);try{const r=cur();if(r?.battle&&r.battle!==before&&battleStart(r)){globalThis.FrontierCombat?.sync?.();globalThis.save?.();globalThis.render?.()}}catch(err){console.warn('explore255 battle',err)}return out}}
   return true}
  if(!install()){let n=0;const t=setInterval(()=>{if(install()||++n>80)clearInterval(t)},250);globalThis.addEventListener?.('load',install)}
- return{install,nodeDone,camp,price,scanned,nodeType,apply,battleStart,curseTrack};
+ return{install,nodeDone,camp,price,scanned,nodeType,apply,battleStart,keyFrame,bindKey,KEY};
 })();

@@ -67,7 +67,7 @@ window.FrontierRewards139=(()=>{
   const r=R(),e=r?.event;
   if(!r?.equipment139||e?.type!=='fieldMerchant'||e.rows.some(row=>row.type==='module'))return;
   const slot=e.rows.findLastIndex(row=>row.type==='material');
-  const pool=Object.values(E.defs).filter(d=>d.category==='runModule');
+  const pool=Object.values(E.defs).filter(d=>d.category==='runModule'&&d.id!=='CAND-FM-190');
   if(slot<0||!pool.length)return;
   const unowned=pool.filter(d=>!r.equipment139.modules.some(m=>m.id===d.id)),choices=unowned.length?unowned:pool;
   const chosen=choices[E.hash([db.rng.seed,r.number,node.id,'module-stock'].join(':'))%choices.length];
