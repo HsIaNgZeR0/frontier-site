@@ -228,3 +228,39 @@ body.gray156-active.in-battle .battle-region-strip{flex:none;min-height:20px;tex
  body.gray156-active.in-battle .screen-workspace-body:has(.v113-battle-board){width:min(100%,1100px)!important;align-self:center!important}
  body.gray156-active .gray156-hud.command148-hud{padding-inline:max(12px,calc((100vw - 1100px) / 2))!important}
 }
+
+/* claude230: 灰域縱深 UI/UX 整理 — 遮住主模式頂列、凍結手牌不再穿透、全文顯示收藏品效果、商店底部留白、第 1 波空白補上隊伍與波次路線。 */
+body.gray156-active .screen-shell>.screen-top{display:none!important}
+.gray194-backdrop{top:var(--gray156-head)!important}
+@keyframes gray193-stage-in{from{transform:translateY(8px)}to{transform:translateY(0)}}
+.gray194-between .gray194-ready{background:#101f26!important;box-shadow:0 -8px 24px #000a}
+.gray194-between .gray156-kills,.gray156-active .gray156-kills{top:calc(var(--gray156-head) + 8px);bottom:auto}
+.gray194-ready:not(.gray194-between .gray194-ready){display:flex;flex-direction:column}
+.gray194-ready:not(.gray194-between .gray194-ready)>button.gray196-go{margin-top:auto}
+.gray230-team-head{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 6px;font-size:10px;letter-spacing:.12em;color:#9fb0a8}.gray230-team-head span{font-size:13px;letter-spacing:0;color:#fff;font-variant-numeric:tabular-nums}
+.gray230-team{display:grid;grid-template-columns:repeat(var(--slots,3),minmax(0,1fr));gap:8px;margin:0 0 12px}
+.gray230-team>.slot{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;min-width:0;background:#ffffff0a;border:1px solid #3d4f58;border-bottom:3px solid #56707c;font-size:12px;text-align:center}
+.gray230-team>.slot img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#0c151b}
+.gray230-team>.slot small{padding:4px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e2e9e4;font-size:12px}
+.gray230-team>.slot.empty{border-style:dashed;border-bottom-style:solid;border-bottom-color:#c9a63f;color:#c9a63f;cursor:pointer;min-height:44px}
+.gray230-team>.slot.empty b{display:grid;place-items:center;aspect-ratio:1;font-size:28px;font-weight:300}
+.gray230-team>.slot.empty:active{filter:brightness(1.2)}.gray230-road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px 0 6px;padding:0;list-style:none}
+.gray230-road li{position:relative;display:grid;justify-items:center;gap:1px;padding:5px 2px;background:#ffffff0a;border-bottom:2px solid #56707c;font-variant-numeric:tabular-nums}
+.gray230-road li b{font-size:15px}.gray230-road li small{font-size:10px;color:#9fb0a8}
+.gray230-road li.now{border-bottom-color:#d4eb96;background:#d4eb9614}
+.gray230-road li.boss{border-bottom-color:#e0524b}.gray230-road li.boss small{color:#ff9a92}
+.gray230-road li em{position:absolute;top:-7px;right:-2px;padding:0 4px;font-style:normal;font-size:9px;line-height:14px;background:#c9a63f;color:#13201a}
+.gray197-choice .gray197-cards button small{-webkit-line-clamp:unset!important;display:block!important;overflow:visible}
+@media(max-width:560px){
+ .gray156-choice>.gray197-cards{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+ .gray197-cards button{display:grid!important;grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;row-gap:4px;align-items:start;justify-items:start;min-height:0!important;padding:10px 12px!important;text-align:left}
+ .gray197-cards button>:first-child{grid-row:1/3;width:64px!important;height:64px!important;align-self:center}
+ .gray197-cards button>b{font-size:15px}
+ .gray197-cards button>small{font-size:12px!important;line-height:1.55}
+ .gray197-cards button[aria-pressed="true"]{transform:none}
+}
+body.gray156-active .gray156-shop .store-heading{margin-bottom:8px}
+body.gray156-active .gray156-shop>button.talent-refresh43{margin:0 0 10px}
+body.gray156-active .gray156-shop.merchant154 .store-grid{padding-bottom:72px}
+.gray194-between .gray194-ready{max-height:calc(100dvh - var(--gray156-head) - 80px - env(safe-area-inset-bottom))!important}.gray194-between .gray194-ready .gray194-wave-note{margin-bottom:8px}
+#gray156-overlay:has(.gray156-shop,.gray197-choice) .gray156-kills{display:none!important}.gray194-between .gray197-choice{background:linear-gradient(#0b1419f0,#0b1419fa)!important}
