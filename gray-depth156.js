@@ -1,6 +1,6 @@
 'use strict';
 window.FrontierGrayDepth156 = (() => {
-  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=claude248graymodule';document.head.append(style);}
+  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=claude249mainux';document.head.append(style);}
   const rules = FrontierGrayDepthRules156;
   const eliteSpecies=new Set(Object.values(FrontierRegionalEnemies.roster).flatMap(roster=>roster.elite));
   const active = () => !!R()?.grayDepth156 && !R().result;
@@ -318,14 +318,14 @@ window.FrontierGrayDepth156 = (() => {
   function open(kind){
     if(!active())return;
     if(['team','ticket','curio'].includes(kind)){FrontierFieldDock.toggle(kind);const empty=document.querySelector('.fd-sheet-curio .fd-empty');if(empty)empty.textContent='本趟尚未取得收藏品，每波結束後可三選一。';}
-    if(kind==='module'){FrontierEquipmentUI139.manage();moduleSheet();}
+    if(kind==='module')FrontierEquipmentUI139.manage();
     if(kind==='supply')modal('戰術補給',FrontierMedicine.view(),'<button onclick="closeModal()">關閉</button>');
   }
   // 詞條管理：灰域內改成 HUD 與底欄之間的半透明浮出面板（比照收藏品三選一），點面板外或 ✕ 即收起。
   function moduleSheet(){
     const dialog=document.getElementById('modal'),root=dialog?.querySelector('.equipment72-manager');if(!root)return;
-    dialog.classList.add('gray232-sheet');
-    const done=()=>{dialog.classList.remove('gray232-sheet');observer.disconnect();dialog.removeEventListener('close',done);dialog.removeEventListener('click',outside);};
+    dialog.classList.add('gray232-sheet');dialog.classList.toggle('gray232-main',!document.body.classList.contains('gray156-active'));
+    const done=()=>{dialog.classList.remove('gray232-sheet','gray232-main');observer.disconnect();dialog.removeEventListener('close',done);dialog.removeEventListener('click',outside);};
     const outside=e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)closeModal();}};
     const defs=FrontierEquipmentRegistry139.E.defs;
     const enhance=()=>{
@@ -437,7 +437,9 @@ window.FrontierGrayDepth156 = (() => {
     const stage=host.querySelector('.gray156-stage,.gray156-choice');
     if(stage&&sameStage){stage.style.animation='none';stage.scrollTop=stageScroll;}
   }
-  const modalBefore=modal;modal=function(...args){document.getElementById('modal')?.classList.remove('gray232-sheet');return modalBefore(...args);};
+  const modalBefore=modal;modal=function(...args){document.getElementById('modal')?.classList.remove('gray232-sheet','gray232-main');return modalBefore(...args);};
+  // 主模式與灰域共用：任何地方打開詞條管理都改用浮出面板。
+  if(FrontierEquipmentUI139?.manage&&!FrontierEquipmentUI139.manage.sheet232){const manageBefore=FrontierEquipmentUI139.manage;const wrapped=function(...args){const out=manageBefore.apply(this,args);moduleSheet();return out;};wrapped.sheet232=true;try{FrontierEquipmentUI139.manage=wrapped;}catch{}}
   const renderBefore=render;render=function(...args){const out=renderBefore(...args);paint();return out;};
   const host=document.getElementById('app');
   const observer=new MutationObserver(()=>{

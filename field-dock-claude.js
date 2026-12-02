@@ -33,7 +33,7 @@ window.FrontierFieldDock=(()=>{
    if(k==='team'){if(!st){continue}if(b.textContent!=='編隊')b.textContent='編隊';b.removeAttribute('onclick');b.onclick=()=>toggle('team')}
    if(k==='module'){const text='詞條 '+(R().equipment139?.modules?.length||0);if(b.textContent!==text)b.textContent=text;}
    if(k==='curio'){const text=(R()?.grayDepth156?'收藏品 ':'奇物 ')+(R().curios?.owned?.length||0);if(b.textContent!==text)b.textContent=text;b.removeAttribute('onclick');b.onclick=()=>toggle('curio')}
-   if(k==='ticket'&&st){const html='招募券 <small>'+st.tickets.filter(t=>!t.used).length+(R()?.grayDepth156?'':'/'+st.fragments.length)+'</small>';if(b.innerHTML!==html)b.innerHTML=html;b.onclick=()=>toggle('ticket')}
+   if(k==='ticket'&&st){const html='招募券 <small>'+st.tickets.filter(t=>!t.used).length+(R()?.grayDepth156||!st.fragments.length?'':' · 碎片 '+st.fragments.length)+'</small>';if(b.innerHTML!==html)b.innerHTML=html;b.onclick=()=>toggle('ticket')}
    if(b.getAttribute('aria-expanded')!==String(sheet===k))b.setAttribute('aria-expanded',String(sheet===k));
   }
   for(const k of (R()?.grayDepth156?['team','ticket','curio','module']:order)){const b=buttons.find(x=>x.dataset.fdKey===k);if(b&&dock.children[(R()?.grayDepth156?['team','ticket','curio','module']:order).indexOf(k)]!==b)dock.append(b)}

@@ -308,3 +308,13 @@ body.gray156-active #app .v113-battle-board .team-panel:has(>:nth-child(3)){grid
 #modal.gray232-sheet .gray232-desc{margin:3px 0 0;font-size:12px;line-height:1.5;color:#b9c6cc}
 #modal.gray232-sheet .gray232-note{margin:0 0 8px;padding:6px 10px;font-size:12px;line-height:1.5;color:#ffcf86;background:#ffcf8614;border-left:3px solid #ffcf86}
 #modal.gray232-sheet{transform:none!important;translate:none!important;top:var(--gray156-head,82px)!important;left:0!important;right:0!important;bottom:calc(52px + env(safe-area-inset-bottom))!important}
+#modal.gray232-sheet.gray232-main{top:auto!important;bottom:0!important;max-height:86dvh!important;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}#modal.gray232-sheet.gray232-main>.screen-tool-head b::before{content:"MODULES · "}
+
+/* claude233: 主模式 UI 補強（放在此檔是因為它在所有模式都會載入）。 */
+#modal.gray232-sheet.gray232-main{height:auto!important;min-height:0!important}
+.home20 .home20-recruitment b{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.home20 .gray156-entry::after{content:"GRAY DEPTH · 無盡波次"!important}
+.atlas-record-toggle::before{content:"結局";align-self:center;margin-right:4px;font-size:11px;letter-spacing:.04em;color:#9fb0a8}
+.squad143-marks{position:relative;padding-top:14px}
+.squad143-marks::before{content:"結局紀錄";position:absolute;top:0;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.04em;color:#9fb0a8;white-space:nowrap}
+body:not(.gray156-active) #app .command148-hud .command148-wallet>.command148-hope{min-height:36px}body:not(.gray156-active) .fd-dock [data-fd-key="ticket"] small{white-space:nowrap}
