@@ -263,4 +263,30 @@ body.gray156-active .gray156-shop .store-heading{margin-bottom:8px}
 body.gray156-active .gray156-shop>button.talent-refresh43{margin:0 0 10px}
 body.gray156-active .gray156-shop.merchant154 .store-grid{padding-bottom:72px}
 .gray194-between .gray194-ready{max-height:calc(100dvh - var(--gray156-head) - 80px - env(safe-area-inset-bottom))!important}.gray194-between .gray194-ready .gray194-wave-note{margin-bottom:8px}
-#gray156-overlay:has(.gray156-shop,.gray197-choice) .gray156-kills{display:none!important}.gray194-between .gray197-choice{background:linear-gradient(#0b1419f0,#0b1419fa)!important}
+#gray156-overlay:has(.gray156-shop,.gray197-choice) .gray156-kills{display:none!important}
+
+/* claude231: 獲得提示小框（依序淡出）與商店就地選購，不跳彈窗。 */
+#gray231-toasts{position:fixed;top:calc(var(--gray156-head,82px) + 6px);right:8px;z-index:260;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;max-width:min(260px,70vw)}
+.gray231-toast{display:flex;align-items:center;gap:10px;min-height:26px;padding:3px 10px;background:#0d1a21e6;border-left:3px solid #d4eb96;box-shadow:0 2px 8px #0007;font-size:12px;color:#dfe7e2;white-space:nowrap}
+.gray231-toast span{overflow:hidden;text-overflow:ellipsis}
+.gray231-toast b{display:inline-flex;align-items:center;gap:2px;color:#d4eb96;font-variant-numeric:tabular-nums}
+.gray231-toast b img,.gray231-toast b svg,.gray231-toast b .currency-icon{width:14px!important;height:14px!important}
+body.gray156-active .gray156-shop .store-card:not(.sold154){cursor:pointer}
+body.gray156-active .gray156-shop .store-card.gray231-picked{outline:2px solid #d4eb96;outline-offset:-2px}
+.gray231-pick{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 10px;margin:8px -4px 0;padding:10px;background:#0c1519f5;backdrop-filter:blur(4px);border-top:2px solid #d4eb96;box-shadow:0 -6px 18px #000a;animation:gray231-up .2s ease-out}
+@keyframes gray231-up{from{transform:translateY(12px);opacity:.4}to{transform:none;opacity:1}}
+.gray231-pick .store-picture{width:56px;height:56px;display:grid;place-items:center;background:#ffffff0d}
+.gray231-pick .store-picture img,.gray231-pick .store-picture .curio-icon,.gray231-pick .store-picture svg{max-width:50px!important;max-height:50px!important;width:auto!important;height:auto!important}
+.gray231-pick-text b{font-size:14px;color:#fff}.gray231-pick-text p{margin:3px 0 0;font-size:12px;line-height:1.5;color:#c7d0cc;max-height:5.6em;overflow:auto}
+.gray231-pick-act{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.gray231-pick-act button{min-height:44px;margin:0;border-radius:0}
+.gray231-pick-act .primary{display:flex;align-items:center;justify-content:center;gap:4px;background:#d4eb96;color:#13201a;border:0;font-weight:700}
+.gray231-pick-act .primary:disabled{background:#2a363c;color:#7f8d93}
+.gray231-pick-act .primary img,.gray231-pick-act .primary .currency-icon{width:18px!important;height:18px!important}
+.gray231-cancel{padding:0 14px;background:transparent;border:1px solid #5d6e6a;color:#aebbb6}
+body.gray156-active .gray156-shop:has(.gray231-pick)>button.store-leave{display:none}.gray231-toast{min-width:168px;justify-content:space-between;box-sizing:border-box}
+.gray231-pick>.store-picture{grid-area:1/1!important;order:0!important;margin:0!important}.gray231-pick>.gray231-pick-text{grid-area:1/2!important;min-width:0}.gray231-pick>.gray231-pick-act{grid-area:2/1/3/3!important}
+body.gray156-active #app .v113-battle-board .team-panel:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:720px){body.gray156-active #app .v113-battle-board .team-panel:has(>:nth-child(3)) .v113-actor-identity{padding-right:3px!important;font-size:11px!important;letter-spacing:-.02em}body.gray156-active #app .v113-battle-board .team-panel:has(>:nth-child(3)) .v113-actor-identity *{font-size:11px!important}}
+@media(max-width:720px){body.gray156-active #app .v113-battle-board .team-panel:has(>:nth-child(3)) .v113-actor-identity{gap:2px!important;padding-left:2px!important}body.gray156-active #app .v113-battle-board .team-panel:has(>:nth-child(3)) .v113-actor-identity>.avatar{width:22px!important;height:22px!important;flex:none}body.gray156-active #app .v113-battle-board .team-panel:has(>:nth-child(3)) .v113-actor-identity>span:last-child{flex:none!important;min-width:max-content!important;overflow:visible!important;margin-left:auto}}
+.gray231-toast span{display:inline-flex;align-items:center;gap:4px}.gray231-ico{width:16px;height:16px;object-fit:contain}.gray231-toast{max-width:min(300px,80vw)}
