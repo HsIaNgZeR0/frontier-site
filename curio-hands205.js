@@ -49,8 +49,8 @@ globalThis.FrontierCurioHands205=(()=>{
  // mechanics137 一律給值（空陣列也算），讓舊的自創掛鉤在原作規則下停用。舊規則局（legacyEntries）不受影響。
  const S2=(kind,extra)=>Object.freeze({kind,...extra});
  const replaced=[
-  ['R002','突擊協議－利刃','開戰時每有一名存活先鋒或近衛，該戰先鋒與近衛造成的傷害 +3%（最多 +15%）。','rogue_1_relic_n18','战斗编队中每有一名先锋和近卫干员，所有先锋和近卫干员的攻击力+8%',[]],
-  ['R009','遠程協議－遙擊','開戰時每有一名存活醫療或狙擊，該戰醫療與狙擊造成的傷害 +3%（最多 +15%）。','rogue_1_relic_n22','战斗编队中每有一名医疗和狙击干员，所有医疗和狙击干员的攻击力+8%',[]],
+  ['R002','突擊協議－利刃','場上每有一名存活先鋒或近衛，先鋒與近衛造成的傷害 +3%（最多 +15%）。','rogue_1_relic_n18','战斗编队中每有一名先锋和近卫干员，所有先锋和近卫干员的攻击力+8%',[]],
+  ['R009','遠程協議－遙擊','場上每有一名存活醫療或狙擊，醫療與狙擊造成的傷害 +3%（最多 +15%）。','rogue_1_relic_n22','战斗编队中每有一名医疗和狙击干员，所有医疗和狙击干员的攻击力+8%',[]],
   ['R010','「游禽的右眼」','戰鬥中近衛與狙擊 ATK +8%，輔助與術師 ATK −3%。','rogue_1_relic_m01','所有近卫和狙击干员的攻击力+15%，所有辅助和术师干员的攻击力-5%',[S2('stats',{values:{atk:.08},roles:['WARRIOR','SNIPER']}),S2('stats',{values:{atk:-.03},roles:['SUPPORT','CASTER']})]],
   ['R011','黃金平原','每名幹員每場首次使用招牌技能後，卡牌計數型招牌蓄能 +1。','rogue_6_relic_fight_27','我方干员技能结束时获得2点技力',[]],
   ['R012','鐵衛－無鋒','重裝受到敵人直接攻擊後，獲得 20 護盾（每名重裝每回合一次）。','rogue_1_relic_p15','所有【重装】干员在受到攻击后获得2点技力',[]],
@@ -139,7 +139,7 @@ globalThis.FrontierCurioHands205=(()=>{
   // 敵方 RES 會被戰鬥引擎重算，改以「每名敵人疊層、術師法傷提升」等效呈現削抗。
   reg('R190','damage',(e,c)=>!!ownerIs(c,e,C)&&e.damageType==='arts'&&e.target&&(e.target.r190||0)<5,(e,c)=>{e.target.r190=(e.target.r190||0)+1});
   reg('R190','beforeDamage',(e,c)=>!!ownerIs(c,e,C)&&e.damageType==='arts'&&(e.target?.r190||0)>0,e=>add(e,.03*e.target.r190),':amp');
-  reg('R191','turnStart',()=>true,(e,c)=>bump(c.flags,'R191',5));
+  reg('R191','turnStart',()=>true,(e,c)=>bump(c.flags,'R191',6));
   reg('R191','beforeDamage',(e,c)=>!!ownerIs(c,e,X),(e,c)=>add(e,.04*Math.max(0,(c.flags.R191||0)-1)),':amp');
   reg('R192','signature137',(e,c)=>e.actor&&role(e.actor)===U,(e,c)=>{c.flags['R192:'+key(e.actor)]=1});
   reg('R192','turnStart',()=>true,(e,c)=>{for(const a of of(c,U))if(c.flags['R192:'+key(a)]){const low=alive(c).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];if(low)c.shield(low,Math.round(a.atk*.4))}},':turn');

@@ -9,7 +9,7 @@
   const result=c.damage(t,scale+plus,0,'physical',{...extra,ignoreDef:(extra.ignoreDef||0)+(q.ignoreUntil>=s.turn?q.ignoreDef||0:0)});
   if(result?.damage>0){q.firstShot=s.turn;if(a.operator===LUN)delete q.nextBoost;if(a.operator===APR&&q.ignoreUntil>=s.turn){delete q.ignoreUntil;delete q.ignoreDef}if(a.operator===LUN){if(sig(s,a)&&q.discountTurn!==s.turn)q.discountTurn=s.turn;if(q.nextKillDraw?.until>=s.turn&&result?.hp<=0){c.draw(1);delete q.nextKillDraw}if(sig(s,a)&&result?.hp<=0&&!q.ambushKill){q.ambushKill=true;q.killTurn=s.turn;q.camouflage=q.ambushUntil}}}return result}
  X.register(APR,{init(s,a){const q=Q(a);q.window=1;q.lastEntry=1;q.nextEntry=[4,3,3][L(a)]},startPlayerTurn(s,a){if(Q(a).nextEntry<=s.turn)enter(s,a)},isCamouflage:(s,a)=>Q(a).window===s.turn||Q(a).camouflage>=s.turn,
-  cost(s,a,d){return L(a)===2&&Q(a).window===1&&s.turn===1&&d.cost===2&&!Q(a).initialDiscount?-1:0},afterCard(s,a,d){if(L(a)===2&&s.turn===1&&d.cost===2)Q(a).initialDiscount=true}
+  cost(s,a,d){return L(a)===2&&Q(a).window===1&&s.turn===1&&d.cost===2&&FrontierTacticsData.cards[d.id]?.kind==='attack'&&!Q(a).initialDiscount?-1:0},afterCard(s,a,d){if(L(a)===2&&s.turn===1&&d.cost===2&&FrontierTacticsData.cards[d.id]?.kind==='attack')Q(a).initialDiscount=true}
  });
  X.register(LUN,{isCamouflage:(s,a)=>Q(a).camouflage>=s.turn||L(a)>=1&&!sig(s,a),cost(s,a,d){return sig(s,a)&&d.id!=='LUN-03'&&d.cost>=2&&Q(a).discountTurn!==s.turn?-1:0}});
  (window.FrontierOperatorEffectExtensionsV113??=[]).push(({register})=>{
