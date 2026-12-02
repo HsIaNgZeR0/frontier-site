@@ -1,6 +1,6 @@
 'use strict';
 window.FrontierGrayDepth156 = (() => {
-  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=claude247graycheck';document.head.append(style);}
+  if(!document.getElementById('gray156-style')){const style=document.createElement('link');style.id='gray156-style';style.rel='stylesheet';style.href='gray-depth156.css?v=claude248graymodule';document.head.append(style);}
   const rules = FrontierGrayDepthRules156;
   const eliteSpecies=new Set(Object.values(FrontierRegionalEnemies.roster).flatMap(roster=>roster.elite));
   const active = () => !!R()?.grayDepth156 && !R().result;
@@ -318,8 +318,33 @@ window.FrontierGrayDepth156 = (() => {
   function open(kind){
     if(!active())return;
     if(['team','ticket','curio'].includes(kind)){FrontierFieldDock.toggle(kind);const empty=document.querySelector('.fd-sheet-curio .fd-empty');if(empty)empty.textContent='本趟尚未取得收藏品，每波結束後可三選一。';}
-    if(kind==='module')FrontierEquipmentUI139.manage();
+    if(kind==='module'){FrontierEquipmentUI139.manage();moduleSheet();}
     if(kind==='supply')modal('戰術補給',FrontierMedicine.view(),'<button onclick="closeModal()">關閉</button>');
+  }
+  // 詞條管理：灰域內改成 HUD 與底欄之間的半透明浮出面板（比照收藏品三選一），點面板外或 ✕ 即收起。
+  function moduleSheet(){
+    const dialog=document.getElementById('modal'),root=dialog?.querySelector('.equipment72-manager');if(!root)return;
+    dialog.classList.add('gray232-sheet');
+    const done=()=>{dialog.classList.remove('gray232-sheet');observer.disconnect();dialog.removeEventListener('close',done);dialog.removeEventListener('click',outside);};
+    const outside=e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)closeModal();}};
+    const defs=FrontierEquipmentRegistry139.E.defs;
+    const enhance=()=>{
+      if(!root.isConnected)return done();
+      let noFrame=false;
+      for(const row of root.querySelectorAll('[data-row72]')){
+        const m=R()?.equipment139?.modules.find(x=>x.uid===row.dataset.row72),d=m&&defs[m.id],copy=row.querySelector('.equipment72-module-copy');
+        if(d&&copy&&!copy.querySelector('.gray232-desc'))copy.insertAdjacentHTML('beforeend','<p class="gray232-desc">'+esc(d.description||'')+'</p>');
+        const state=row.querySelector('.equipment72-module-state'),quiet=/沒有裝備/.test(state?.textContent||'');
+        row.classList.toggle('gray232-quiet',quiet);if(quiet)noFrame=true;
+      }
+      let note=root.querySelector('.gray232-note');
+      const anyGear=(R()?.equipment?.items||[]).some(i=>R().team.some(a=>a.id===i.owner)),text=anyGear?'此幹員沒有攜帶裝備，詞條需裝在裝備上，請切換上方幹員。':'目前隊伍都沒有攜帶裝備，詞條暫時無法安裝；出發前替幹員配上裝備即可使用。';
+      if(noFrame){if(!note)root.querySelector('.equipment72-status')?.insertAdjacentHTML('afterend','<p class="gray232-note"></p>');note=root.querySelector('.gray232-note');if(note.textContent!==text)note.textContent=text;}
+      else if(note)note.remove();
+    };
+    const observer=new MutationObserver(()=>{observer.disconnect();try{enhance();}finally{if(root.isConnected)observer.observe(root,{childList:true,subtree:true,characterData:true});}});
+    enhance();observer.observe(root,{childList:true,subtree:true,characterData:true});
+    dialog.addEventListener('close',done);dialog.addEventListener('click',outside);
   }
   function cardsView(){
     const o=R().curios.offers.find(o=>o.key==='gray156:'+state().cleared+':choice:'+state().choiceIndex);
@@ -412,6 +437,7 @@ window.FrontierGrayDepth156 = (() => {
     const stage=host.querySelector('.gray156-stage,.gray156-choice');
     if(stage&&sameStage){stage.style.animation='none';stage.scrollTop=stageScroll;}
   }
+  const modalBefore=modal;modal=function(...args){document.getElementById('modal')?.classList.remove('gray232-sheet');return modalBefore(...args);};
   const renderBefore=render;render=function(...args){const out=renderBefore(...args);paint();return out;};
   const host=document.getElementById('app');
   const observer=new MutationObserver(()=>{

@@ -294,3 +294,17 @@ body.gray156-active #app .v113-battle-board .team-panel:has(>:nth-child(3)){grid
 .gray196-result dd small{font-size:13px;font-weight:400;color:#9fb0a8}body.gray156-active .fd-curio-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .gray230-team{max-width:calc(var(--slots,3) * 112px)}@media(min-width:721px){.gray156-stage.gray194-ready:not(.gray194-between .gray194-ready)>*{width:100%;max-width:720px;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}.gray194-between .gray194-ready{left:50%!important;right:auto!important;width:min(720px,calc(100vw - 24px));transform:translateX(-50%)}}
 @media(min-width:721px){.gray156-stage.gray194-ready>.gray230-team{max-width:calc(var(--slots,3) * 112px)!important;margin-left:0!important}.gray156-stage.gray194-ready>.gray230-team-head{max-width:calc(var(--slots,3) * 112px)!important}.gray156-stage.gray194-ready>button.gray196-quit{width:auto!important;margin-right:max(0px,calc((100% - 720px) / 2))!important}}
+
+/* claude232: 灰域內詞條管理改成半透明浮出面板。 */
+#modal.gray232-sheet{position:fixed!important;inset:var(--gray156-head,82px) 0 calc(52px + env(safe-area-inset-bottom)) 0!important;margin:0!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;box-sizing:border-box;padding:0 12px 12px!important;border:0!important;border-top:2px solid #d4eb96!important;border-radius:0!important;background:linear-gradient(#0c151bdb,#0c151bf2)!important;backdrop-filter:blur(3px);overflow:auto;box-shadow:none!important;animation:gray231-up .22s ease-out}
+#modal.gray232-sheet::backdrop{background:#02090d55!important}
+#modal.gray232-sheet>.row{display:none!important}
+#modal.gray232-sheet>.screen-tool-head{position:sticky;top:0;z-index:2;margin:0 -12px 10px;padding:6px 12px;background:#14212a;border-bottom:1px solid #ffffff14}
+#modal.gray232-sheet>.screen-tool-head b{font-size:12px;letter-spacing:.08em;color:#d4eb96}
+#modal.gray232-sheet>.screen-tool-head b::before{content:"MODULES · "}
+#modal.gray232-sheet .screen-simple-dialog{padding:0!important;max-height:none!important;overflow:visible!important}
+#modal.gray232-sheet .equipment72-frame.is-empty .equipment72-used{display:none}
+#modal.gray232-sheet .gray232-quiet .equipment72-module-state{display:none}
+#modal.gray232-sheet .gray232-desc{margin:3px 0 0;font-size:12px;line-height:1.5;color:#b9c6cc}
+#modal.gray232-sheet .gray232-note{margin:0 0 8px;padding:6px 10px;font-size:12px;line-height:1.5;color:#ffcf86;background:#ffcf8614;border-left:3px solid #ffcf86}
+#modal.gray232-sheet{transform:none!important;translate:none!important;top:var(--gray156-head,82px)!important;left:0!important;right:0!important;bottom:calc(52px + env(safe-area-inset-bottom))!important}
