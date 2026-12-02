@@ -92,3 +92,34 @@
 .equipment252-hint{font-size:11px!important;line-height:1.6!important;color:#9db6c2!important;margin:6px 0 0!important}
 .equipment72-manager .equipment72-frame>.equipment72-capacity i[data-tier252]{border-color:var(--t252)!important}.equipment72-manager .equipment72-frame>.equipment72-capacity i[data-tier252].filled{background:var(--t252)!important}
 .equipment72-manager .equipment249-detail:has(.gray232-note) .equipment252-hint{display:none}
+
+/* 254 拼圖格盤 */
+.equipment254-board{--c254:44px;display:grid;grid-template-columns:repeat(var(--w),var(--c254));grid-auto-rows:var(--c254);gap:3px;justify-content:center;margin:12px 0 6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.equipment254-void{visibility:hidden}
+.equipment72-manager .cell254{position:relative;min-width:0!important;min-height:0!important;width:var(--c254);height:var(--c254);padding:0!important;margin:0!important;border:2px solid var(--t252)!important;border-radius:0!important;background:color-mix(in srgb,var(--t252) 22%,#0f1d24)!important;color:#e8f1f5;cursor:pointer;touch-action:none}
+.equipment72-manager .cell254.on{background:var(--pc)!important;border-color:var(--pc)!important;cursor:grab}
+.equipment72-manager .cell254.on::after{content:"";position:absolute;right:0;bottom:0;border-left:11px solid transparent;border-bottom:11px solid var(--t252)}
+.equipment72-manager .cell254[data-edge*="t"]{border-top-color:#e8f1f5!important}.equipment72-manager .cell254[data-edge*="r"]{border-right-color:#e8f1f5!important}.equipment72-manager .cell254[data-edge*="b"]{border-bottom-color:#e8f1f5!important}.equipment72-manager .cell254[data-edge*="l"]{border-left-color:#e8f1f5!important}
+.cell254>b{font-size:20px;line-height:1;color:var(--t252);text-shadow:0 0 6px color-mix(in srgb,var(--t252) 70%,transparent),0 0 1px #000}
+.cell254>span{position:absolute;left:4px;top:2px;font-size:11px;opacity:.85}
+.equipment72-manager .cell254.g-ok{outline:3px solid #d6ed81;outline-offset:-3px;background:color-mix(in srgb,#d6ed81 30%,#0f1d24)!important}
+.equipment72-manager .cell254.g-no{outline:3px solid #ff5a5a;outline-offset:-3px}
+.equipment72-manager .cell254.lift{opacity:.35}
+.is-drag254 .cell254{cursor:grabbing}
+.equipment254-none{font-size:12px;color:#8aa1ab;margin:10px 0}
+.equipment254-count{font-size:12px;color:#9db6c2;white-space:nowrap}
+.equipment252-legend li>i{width:12px;height:12px;flex:none;background:var(--pc);box-shadow:inset 0 0 0 2px var(--t252)}
+.equipment252-legend li{align-items:center;border-left-color:var(--t252)!important}
+.equipment252-legend li>span{color:var(--t252)!important}
+/* 頁籤小格盤 */
+.equipment72-manager .equipment72-frame>.equipment72-capacity{display:grid!important;grid-template-columns:repeat(var(--w,1),6px);gap:1px;height:auto!important;justify-content:center}
+.equipment72-manager .equipment72-frame>.equipment72-capacity i{width:6px!important;height:6px!important;transform:none!important;border:1px solid var(--t252,#69bddd)!important;background:transparent}
+.equipment72-manager .equipment72-frame>.equipment72-capacity i.v{visibility:hidden}
+.equipment72-manager .equipment72-frame>.equipment72-capacity i.filled{background:var(--t252)!important}
+/* 詞條形狀 */
+.equipment72-manager .equipment72-module-capacity{display:inline-flex!important;align-items:center;gap:6px}
+.equipment254-mini{display:grid;grid-template-columns:repeat(var(--w),10px);grid-auto-rows:10px;gap:1px;padding:4px;cursor:grab;touch-action:none}
+.equipment254-mini>i{display:block;background:var(--pc)}.equipment254-mini>i.c{background:#e8f1f5;box-shadow:inset 0 0 0 2px var(--pc)}.equipment254-mini>i.v{visibility:hidden}
+.equipment72-manager .equipment254-rot{min-width:44px!important;min-height:44px!important;padding:0!important;font-size:18px!important;line-height:1;background:#1d3440!important;border:1px solid #456573!important;color:#e8f1f5!important}
+@media(max-width:359px){.equipment254-board{--c254:42px}}
+.equipment72-manager .equipment72-module-capacity .equipment254-mini>i{transform:none!important;width:10px!important;height:10px!important;background:var(--pc)!important;border:0!important;box-shadow:none!important}.equipment72-manager .equipment72-module-capacity .equipment254-mini>i.c{background:#e8f1f5!important;box-shadow:inset 0 0 0 2px var(--pc)!important}.equipment72-manager .equipment72-module-capacity .equipment254-mini>i.v{visibility:hidden}
