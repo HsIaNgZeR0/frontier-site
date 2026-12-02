@@ -3,7 +3,7 @@ globalThis.FrontierEquipmentRules139={"CAND-EQ-T-010":[{"on":"hit","op":"blood",
 // 255：新增 30 種自由形狀詞條（FM-101～130，皆為戰術詞條）。shape254 以核心 [0,0] 為原點，可含斷開格。
 (()=>{const C=globalThis.FrontierEquipmentCatalogV139,R=globalThis.FrontierEquipmentRules139;if(!C||!R)return;const list=Array.isArray(C.entries)?C.entries:null,base=(list||Object.values(C.entries)).find(d=>d.id==='CAND-FM-001');if(!base)return;
 const P='physical',A='arts',N=[
-['101','重錘衝程','物理常駐','physical',[[0,0],[0,1],[0,2],[1,2],[2,2]],[{on:'hit',op:'blood',value:0.34,type:P,when:{minCost:3}}],'自身原費用至少 3 AP 的普通物理攻擊血量傷害 +34%；常駐。'],
+['101','重錘衝程','物理常駐','physical',[[0,0],[0,1],[0,2],[1,2]],[{on:'hit',op:'blood',value:0.34,type:P,when:{minCost:3}}],'自身原費用至少 3 AP 的普通物理攻擊血量傷害 +34%；常駐。'],
 ['102','交錯刃','物理常駐','physical',[[0,0],[1,1]],[{on:'hit',op:'blood',value:0.09,type:P,when:{}}],'本局自身普通物理攻擊的血量傷害 +9%；常駐。斜向兩格，中間可留給其他詞條。'],
 ['103','碎甲鑽頭','物理穿透','physical',[[0,0],[1,0],[1,1],[2,1]],[{on:'hit',op:'ignoreDef',value:45,type:P,when:{}}],'本局自己普通物理攻擊結算時，忽略敵人 45 點物理防禦（最低 0）；常駐。'],
 ['104','盾裂鋸','物理穿透','physical',[[0,0],[0,1],[1,1],[2,1],[2,0]],[{on:'hit',op:'shieldDamage',value:0.32,type:P,when:{}}],'自身普通物理攻擊對敵方護盾傷害 +32%；常駐。'],
@@ -11,15 +11,15 @@ const P='physical',A='arts',N=[
 ['106','星芒法陣','法術常駐','arts',[[0,0],[1,2]],[{on:'hit',op:'blood',value:0.1,type:A,when:{}}],'本局自身普通魔法攻擊血量傷害 +10%；常駐。兩格呈騎士步跳開。'],
 ['107','析光稜鏡','法術穿透','arts',[[0,0],[1,0],[-1,1],[0,1]],[{on:'hit',op:'ignoreRes',value:6,type:A,when:{}}],'本局自己普通魔法攻擊結算時，視目標法抗降低 6 點（最低 0），不改目標面板；常駐。'],
 ['108','咏唱迴圈','法術常駐','arts',[[0,0],[1,0],[0,1]],[{on:'hit',op:'blood',value:0.15,type:A,when:{originalCost:1}}],'本局自身原費用 1 AP 的普通魔法攻擊血量傷害 +15%；常駐。'],
-['109','群星落','法術常駐','arts',[[0,0],[1,0],[1,1],[2,1],[2,2]],[{on:'hit',op:'blood',value:0.22,type:A,when:{multiTarget:true}}],'自身同一張普通魔法攻擊對至少兩名不同敵人造成血量傷害時，各目標血量傷害 +22%。'],
+['109','群星落','法術常駐','arts',[[0,0],[1,0],[1,1],[2,1]],[{on:'hit',op:'blood',value:0.22,type:A,when:{multiTarget:true}}],'自身同一張普通魔法攻擊對至少兩名不同敵人造成血量傷害時，各目標血量傷害 +22%。'],
 ['110','術盾剝離','法術穿透','arts',[[0,0],[0,1],[1,1],[1,2]],[{on:'hit',op:'shieldDamage',value:0.28,type:A,when:{}}],'自身普通魔法攻擊對敵方護盾造成的傷害 +28%；常駐。'],
 ['111','緩衝夾層','防護','shield',[[0,0],[1,0],[0,1],[1,1]],[{on:'incoming',op:'reduceBlood',value:0.13,type:'notTrue'}],'自身受到的物理／魔法血量傷害 −13%；常駐。'],
-['112','鐵壁襯墊','防護','shield',[[0,0],[-1,0],[1,0],[0,1],[0,2]],[{on:'incoming',op:'reduceBlood',value:0.12,type:P},{on:'incoming',op:'flatBloodReduction',value:12,type:P,when:{multiHit:true},turnCap:36}],'自身受到的物理血量傷害 −12%；對原本有至少兩段命中的物理攻擊，每段再減少 12 點（每回合最多 36）。'],
+['112','鐵壁襯墊','防護','shield',[[0,0],[-1,0],[1,0],[0,1],[0,2]],[{on:'incoming',op:'reduceBlood',value:0.12,type:P},{on:'incoming',op:'flatBloodReduction',value:12,type:P,when:{multiHit:true},turnCap:36,capScope257:'turn'}],'自身受到的物理血量傷害 −12%；對原本有至少兩段命中的物理攻擊，每段再減少 12 點（每回合最多 36）。'],
 ['113','生命儲槽','防護','shield',[[0,0],[2,0],[1,1]],[{on:'battleStart',op:'maxHp',value:0.11}],'自身最大 HP +11%；常駐，不於治療後重算。三格互不相連。'],
 ['114','破韌楔','破韌','poise',[[0,0],[1,0],[2,0],[1,-1]],[{on:'hit',op:'poise',value:0.24,type:'notTrue',when:{}}],'本局自己普通物理或魔法攻擊造成的破韌值 +24%；不影響血量傷害。'],
-['115','連段齒輪','連擊','poise',[[0,0],[1,0],[1,1],[1,2],[2,2]],[{on:'hit',op:'blood',value:0.08,type:'any',when:{multiHit:true,hitNumber:1}},{on:'hit',op:'blood',value:0.16,type:'any',when:{multiHit:true,hitAtLeast:2}}],'本局自己普通多段攻擊的第一段血量傷害 +8%，第二段起各 +16%；原本單段攻擊不適用。'],
+['115','連段齒輪','連擊','poise',[[0,0],[1,0],[1,1],[1,2]],[{on:'hit',op:'blood',value:0.1,type:'any',when:{multiHit:true,hitNumber:1}},{on:'hit',op:'blood',value:0.2,type:'any',when:{multiHit:true,hitAtLeast:2}}],'本局自己普通多段攻擊的第一段血量傷害 +10%，第二段起各 +20%；原本單段攻擊不適用。'],
 ['116','蝕刻強化劑','持續傷害','control',[[0,0],[0,1],[0,2],[-1,2]],[{on:'hit',op:'dotBlood',value:0.28,type:'any',when:{}}],'自己已有合法持續傷害狀態的每次血量傷害 +28%；常駐。'],
-['117','雙點緩釋器','持續傷害','control',[[0,0],[2,0]],[{on:'dotStatus',op:'extend',value:1,period:'battle',max:2}],'自己普通削弱卡成功施加合法持續傷害時，持續時間 +1 敵方階段；每戰前兩次有效。兩格中間隔一格。'],
+['117','雙點緩釋器','持續傷害','control',[[0,0],[2,0]],[{on:'dotStatus',op:'extend',value:1,period:'battle',max:1}],'自己普通削弱卡成功施加合法持續傷害時，持續時間 +1 敵方階段；每戰首次有效。兩格中間隔一格。'],
 ['118','急救夾板','醫療','heal',[[0,0],[0,1],[1,1]],[{on:'heal',op:'amplify',value:0.28,when:{lowHp:0.5}}],'自己治療 HP 低於 50% 的隊友時，治療量 +28%；每次有效治療適用。'],
 ['119','護盾鍍層','護盾','shield',[[0,0],[1,0],[1,1],[2,1]],[{on:'shield',op:'amplify',value:0.19}],'自身普通護盾牌護盾量 +19%；常駐。'],
 ['120','滿載護層','護盾','shield',[[0,0],[1,1],[2,0]],[{on:'shield',op:'amplify',value:0.26,when:{fullHp:true}}],'自己提供護盾給滿血隊友時，該次護盾量 +26%。三格呈 V 字散開。'],
@@ -27,9 +27,9 @@ const P='physical',A='arts',N=[
 ['122','抽牌突擊','抽牌','draw',[[0,0],[1,0],[2,0],[2,1]],[{on:'drawCardEffect',op:'buff',value:0.4,stat:'blood',target:'self',period:'turn',max:1,sameEnemy:false}],'自己每回合首次由原始抽牌效果成功抽牌後，下一張自身普通攻擊血量傷害 +40%。'],
 ['123','跳格保留扣','抽牌','draw',[[0,0],[2,1]],[{on:'turnEnd',op:'retainChoice',value:1,period:'turn',max:1}],'每回合結束可額外保留1張普通手牌至下回合；手牌上限照常。兩格呈騎士步跳開。'],
 ['124','十字節能晶片','節費','command',[[0,0],[1,0],[-1,0],[0,1],[0,-1]],[{on:'cardCost',op:'discount',value:1,type:'any',period:'battle',max:2,minOriginal:2}],'每戰前兩張原費用至少 2 AP 的普通牌 AP −1；最低 1 AP。'],
-['125','碎盾回收器','抽牌','draw',[[0,0],[1,0],[1,1],[2,1]],[{on:'shieldBreak',op:'draw',value:1,period:'turn',max:1}],'自己每回合首次擊破敵方護盾後，從既有牌庫抽 1 張普通牌；每回合一次。'],
+['125','碎盾回收器','抽牌','draw',[[0,0],[1,0],[1,1],[2,1]],[{on:'shieldBreak',op:'draw',value:2,when:{drawCategory:'healing'},period:'turn',max:1}],'自己每回合首次擊破敵方護盾後，從既有牌庫抽最多 2 張普通治療／護盾牌；牌庫沒有符合牌時不觸發；每回合一次。'],
 ['126','斷招速寫','控制','control',[[0,0],[1,0],[2,0]],[{on:'break',op:'draw',value:2,period:'battle',max:1}],'自己每戰首次打斷合法蓄力後，從既有牌庫抽 2 張牌；手牌上限照常。'],
-['127','壓制長臂','控制','control',[[0,0],[1,0],[2,0],[3,0],[1,1]],[{on:'control',op:'controlPressure',value:1,when:{charging:true},period:'turn',max:1}],'自己合法控制效果作用於正在蓄力的敵人時，該次有效控制層數 +1；每回合一次。'],
+['127','壓制長臂','控制','control',[[0,0],[1,0],[2,0],[3,0],[1,1]],[{on:'control',op:'controlPressure',value:2,when:{charging:true},period:'turn',max:1}],'自己合法控制效果作用於正在蓄力的敵人時，該次有效控制層數 +2；每回合一次。'],
 ['128','增益放大器','協同','command',[[0,0],[1,0],[2,0],[1,1]],[{on:'effectiveBuff',op:'buff',value:0.38,stat:'blood',target:'recipient',period:'turn',max:1,sameEnemy:false}],'自己每回合首次有效強化另一名隊友後，其下一張普通攻擊血量傷害 +38%。'],
 ['129','術前導引','協同','arts',[[0,0],[1,0],[-1,1],[0,1],[0,2]],[{on:'artsHit',op:'buff',value:0.42,stat:'blood',target:'otherNext',type:P,period:'turn',max:1,sameEnemy:true}],'自己每回合首次普通魔法傷血後，下一名不同隊友對同敵普通物理攻擊血量傷害 +42%。'],
 ['130','刃後解構','協同','physical',[[0,0],[-1,0],[1,1],[0,1],[0,2]],[{on:'physicalHit',op:'buff',value:13,stat:'ignoreRes',target:'otherNext',type:A,period:'turn',max:1,sameEnemy:true}],'自己每回合首次普通物理傷血後，下一名不同隊友對同敵普通魔法攻擊視法抗降低 13 點。']];
@@ -102,7 +102,7 @@ const X=[
 ['187','雙路偵察鏡','勘探',[[0,0],[1,0],[2,0],[3,0]],[{on:'fork',op:'reveal',value:2,period:'run',max:1}],'本趟第一次選路時多預覽兩條既有候選路線的房型；不生成房間。'],
 ['188','收納側袋','背包',[[0,0],[1,0],[0,1],[1,1],[2,0]],[{on:'install',op:'sidebags',value:[{w:2,h:1,allow:'material'}]}],'本趟裝備者新增一個獨立 2×1 普通材料側袋。'],
 ['189','冒險者賭注','代價',[[0,0],[1,0],[2,0],[2,1],[2,2]],[{on:'nodeDone',node:['elite'],every:1,op:'survey',value:1},{on:bs,op:'teamHpPct',value:0.05}],'【代價】每完成一場緊急作戰，勘探點數 +1；但每場戰鬥開始時全隊失去 5% 最大 HP（最低留 1）。'],
-['190','殘響烙印','詛咒',[[0,0],[1,0],[-1,0],[0,1],[0,-1]],[{on:bs,op:'teamHpPct',value:0.08},{on:bs,op:'apFirst',value:-1},{on:'curse255',op:'endingKey'}],'【詛咒】每場戰鬥開始時全隊失去 8% 最大 HP（最低留 1），第一回合 AP −1。若從第四層起每個節點都裝著它打到第五層首領，該地區第六層「遠方的回聲」會直接開啟（僅標準遠征）。']];
+['190','殘響烙印','詛咒',[[0,0],[1,0],[-1,0],[0,1],[0,-1]],[{on:bs,op:'teamHpPct',value:0.05},{on:bs,op:'apFirst',value:-1}],'【結局線索】只在詭異行商購入「遠方的回聲」結局線索時取得，購入當下立刻裝上探索裝備並鎖定到本趟結束。代價：每場戰鬥開始時全隊失去 5% 最大 HP（最低留 1），第一回合 AP −1。不會在一般獎勵中出現。']];
 const add=(n,name,family,shape,rules,desc,explore)=>{const id='CAND-FM-'+n,occ=shape.length>=4?2:1;if(explore)EXP.add(id);if(!list.some(d=>d.id===id)){const e={...base,id,name,family,base:'形狀 '+shape.length+' 格',slot_cost:occ,occupancy:occ,icon:'assets/equipment139/'+ICON[n],description:desc,shape254:shape,moduleKind:explore?'explore':'tactical'};if(Array.isArray(C.entries))C.entries.push(e);else C.entries[id]=e}R[id]=rules};
 for(const [n,name,family,,shape,rules,desc] of T)add(n,name,family,shape,rules,desc,false);
 for(const [n,name,family,shape,rules,desc] of X)add(n,name,family,shape,rules,desc,true);
