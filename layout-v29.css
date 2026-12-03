@@ -19,3 +19,4 @@
 @media(max-height:720px){.bag-ux .bag-ux-pan{height:38dvh!important}.bag-ux .bag-ux-safe{max-height:29dvh!important}}
 
 /* claude281: 手機觸控熱區與倉庫捲軸 */.home20-footer{position:relative;z-index:2}.home20-footer button{position:relative}.home20-footer button::after{content:"";position:absolute;left:50%;bottom:0;width:max(100%,44px);height:44px;transform:translateX(-50%)}.storage162-pane{scrollbar-width:none!important}.storage162-pane::-webkit-scrollbar{display:none!important}
+/* claude284: 手機小字可讀性 */.atlas-difficulties button small,.atlas-endings span,.home20-operation small,.home20-footer button,.public73-slot-head span,.talent-major43 em,.limited176-tabs button i{font-size:10px!important}.home20-greeting{font-size:11px!important}
