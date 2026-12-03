@@ -37,7 +37,7 @@ window.FrontierGestures=(()=>{
    if(index>=0)document.querySelector('.hand [data-hand-index="'+index+'"]')?.classList.remove('card-play-pending');
   });
  }
- function remove(){if(!drag)return;clearDamagePreview(drag);cancelAnimationFrame(drag.paintFrame);drag.highlight?.classList.remove('drag-target');clearTimeout(drag.timer);clearTimeout(drag.lockTimer);drag.hand?.classList.remove('v113-hand-inspecting');drag.ghost?.remove();drag.preview?.remove();drag.zone?.remove();drag.modeRows?.forEach(row=>row.guide.remove());drag.allies?.remove();drag.el.classList.remove('card-held');document.querySelectorAll('.drag-target').forEach(el=>el.classList.remove('drag-target'));try{drag.el.releasePointerCapture(drag.pointer)}catch{}drag=null}
+ function remove(){if(!drag)return;clearDamagePreview(drag);cancelAnimationFrame(drag.paintFrame);drag.highlight?.classList.remove('drag-target');clearTimeout(drag.timer);clearTimeout(drag.lockTimer);drag.hand?.classList.remove('v113-hand-inspecting');drag.ghost?.remove();drag.preview?.remove();drag.zone?.remove();drag.modeRows?.forEach(row=>row.guide.remove());drag.allies?.remove();drag.discardHint?.remove();drag.el.classList.remove('card-held');document.querySelectorAll('.drag-target').forEach(el=>el.classList.remove('drag-target'));try{drag.el.releasePointerCapture(drag.pointer)}catch{}drag=null}
  function valid(){if(!drag||R()?.number!==drag.run)return false;const b=R()?.battle;if(R()?.operatorSystemVersion===113)return !!b&&b.turn===drag.turn&&b.operatorBattleId===drag.battle.operatorBattleId&&(drag.virtualOwner?b.skills?.some(c=>c.owner===drag.virtualOwner):b.hand.some(c=>c.uid===drag.card.uid));return b===drag.battle&&b.hand[drag.index]===drag.card}
  function kindOf(state){const kind163=globalThis.FrontierOperators163?.signatureKind?.(state);if(kind163)return kind163;if(state.virtualOwner){const skill=R()?.battle?.skills?.find(c=>c.owner===state.virtualOwner);return ['physical','arts','true'].includes(skill?.type)?'attack':'draw'}if(R()?.operatorSystemVersion===113){const meta=FrontierOperatorGameV113.effects.describe(state.card.id);if(meta&&(meta.attack||['enemy','enemies','highestDefEnemy','lowestDefEnemy'].includes(meta.target)))return meta.aoe?'all':'attack'}return cardStats(state.card).kind}
  function clearDamagePreview(state){clearTimeout(state.damageTimer);state.damageAnchor=undefined;for(const el of state.damageLabels||[])el.remove();state.damageLabels=[]}
@@ -175,7 +175,7 @@ window.FrontierGestures=(()=>{
  }
  function move(e){
   if(!drag||e.pointerId!==drag.pointer)return;if(!valid()){remove();return}e.preventDefault();
-  if(!drag.moving&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;
+  drag.minY=Math.min(drag.minY??drag.y,e.clientY);if(!drag.moving&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;
   drag.lastPointerX=e.clientX;drag.lastPointerY=e.clientY;
   if(!drag.locked&&!drag.moving&&Math.abs(e.clientX-drag.x)>18&&Math.abs(e.clientY-drag.y)<12&&Math.abs(e.clientX-drag.x)>Math.abs(e.clientY-drag.y)*2.2){drag.moving=true;drag.scrolling=true;clearTimeout(drag.timer);drag.preview?.remove()}
   if(drag.scrolling&&drag.hand.classList.contains('v113-hand')&&Math.abs(e.clientY-drag.y)>=32){drag.scrolling=false;drag.moving=false;drag.locked=true;clearTimeout(drag.lockTimer)}
@@ -198,9 +198,10 @@ window.FrontierGestures=(()=>{
    if(state.highlight!==highlight){state.highlight?.classList.remove('drag-target');highlight?.classList.add('drag-target');state.highlight=highlight}
    if(hit)damagePreview(hit.dataset.enemyId);else if(state.damageAnchor!==undefined)clearDamagePreview(state);
    state.ghost.style.setProperty('--ghost-x',x+'px');
-   state.ghost.style.setProperty('--ghost-y',(y-(modern?85:0))+'px');
+   state.ghost.style.setProperty('--ghost-y',(y-(modern?85:0))+'px');discardHint(state,y,modern);
   });
  }
+ /* 下滑棄牌提示：只有一路往下拖才算棄牌；中途往上拖過就視為取消，避免出牌失手被棄掉。 */ const DISCARD_DY=64,UP_CANCEL=30; function discardHint(state,y,modern){if(!modern||state.virtualOwner)return;const up=(state.minY??state.y)<state.y-UP_CANCEL,dy=y-state.y;if(up||dy<14){if(state.discardHint)state.discardHint.hidden=true;state.ghost?.classList.remove('v286-discard-armed');return}let h=state.discardHint;if(!h){h=document.createElement('div');h.className='v286-discard-hint';h.setAttribute('role','status');document.body.append(h);state.discardHint=h}h.hidden=false;const armed=dy>=DISCARD_DY;h.classList.toggle('armed',armed);h.style.setProperty('--p',String(Math.min(1,dy/DISCARD_DY)));h.textContent=armed?'放開即棄牌':'繼續下滑可棄牌・往上拖取消';state.ghost?.classList.toggle('v286-discard-armed',armed)}
  function handIndex(state){
   const battle=R()?.battle;
   if(R()?.operatorSystemVersion===113&&battle?.operatorBattleId===state.battle.operatorBattleId)return battle.hand.findIndex(card=>card.uid===state.card.uid);
@@ -217,7 +218,7 @@ window.FrontierGestures=(()=>{
   const hit=attack&&!overChoice?target(e.clientX,e.clientY):null;
   if(R()?.operatorSystemVersion===113&&state.moving&&!attack&&!state.allies&&e.clientY<state.y-16)state.allies=FrontierOperatorUIV113.allyTargets(state);
   const ally=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-ally-uid]:not([data-disabled])')?.dataset.allyUid;
-  const downward=state.moving&&e.clientY>=state.y+52;const allowed=state.moving&&(['attack','all'].includes(kind)?!!hit:e.clientY<state.y-45);
+  const downward=state.moving&&e.clientY>=state.y+DISCARD_DY&&(state.minY??state.y)>=state.y-UP_CANCEL;const allowed=state.moving&&(['attack','all'].includes(kind)?!!hit:e.clientY<state.y-45);
   remove();
   if(allowed&&state.card.id==='curio_tactic'&&state.curioTactic){const index=handIndex(state);if(index>=0)FrontierRuntime.perform('curio-tactic-drag',()=>FrontierCurios.playTemporary(handIndex(state),state.curioTactic));return;}
   if(R()?.operatorSystemVersion===113&&state.moving&&!downward&&!['attack','all'].includes(kind)){if(ally)FrontierRuntime.perform('support-card-drag',()=>FrontierOperatorUIV113.dropSupport(state,ally));else if(e.clientY<state.y-45&&!state.allies)FrontierRuntime.perform('support-card-drag',()=>FrontierOperatorUIV113.dropSupport(state,R().team.find(a=>a.operator===cards[state.card.id]?.owner)?.uid));return}
