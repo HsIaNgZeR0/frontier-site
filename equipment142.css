@@ -182,3 +182,33 @@
 .equipment72-manager .equipment72-module-row{padding:6px 8px!important}
 .equipment72-manager .equipment72-module-row.is-installed::after{top:auto;bottom:6px}
 .equipment72-manager .equipment254-void{width:var(--c254)!important;height:var(--c254)!important}
+
+/* 263：手機詞條面板。面板固定滿版高度時，詞條清單往下延伸吃掉剩餘空間（兩欄、上下捲動），底部「返回」常駐可見。 */
+@media(max-width:720px){
+ #modal:has(.equipment72-manager)>.screen-simple-dialog{flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding-bottom:6px!important}
+ #modal:has(.equipment72-manager) .equipment72-manager{flex:1 1 0;min-height:0;display:flex!important;flex-direction:column!important;overflow:hidden}
+ #modal:has(.equipment72-manager) .equipment72-manager>*{flex:0 0 auto}
+ .equipment72-manager .equipment72-module-list{flex:1 1 0!important;min-height:96px!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:max-content!important;align-content:start!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scroll-snap-type:none!important;padding:0 2px 4px 0!important}
+ .equipment72-manager .equipment72-module-row{flex:none!important;width:auto!important}
+ #modal:has(.equipment72-manager)>.row{display:flex!important;flex:0 0 auto!important;padding:6px 12px calc(10px + env(safe-area-inset-bottom))!important;margin:0!important;border-top:1px solid #2c4350}
+ #modal:has(.equipment72-manager)>.row>button{flex:1 1 auto;min-height:44px}
+}
+/* 263：新版詞條格盤小圖（倉庫／圖鑑），取代舊的長條插槽標記。 */
+.equipment263-board{display:inline-grid;grid-template-columns:repeat(var(--w,1),11px);gap:2px;padding:4px;border:1px solid #2c4350;background:#0d161b;justify-content:center;align-content:center;flex:0 0 auto;vertical-align:middle}
+.equipment263-board i{display:block!important;margin:0!important;border-radius:1px!important;width:11px!important;height:11px!important;box-sizing:border-box;border:1px solid var(--t252,#4fc3f7);background:color-mix(in srgb,var(--t252,#4fc3f7) 38%,transparent)}
+.equipment263-board i.v{visibility:hidden}
+/* 263：手機倉庫裝備詳情一屏看完：小圖示＋名稱＋格盤同列，內容不必捲動。 */
+@media(max-width:720px){
+ body #modal:has(.equipment60-base-instance)>.screen-simple-dialog{padding:10px 12px!important}
+ body #modal .equipment60-base-instance{display:flex!important;flex-direction:column!important;gap:6px!important;min-height:0!important}
+ body #modal .equipment60-base-instance .equipment139-frame-header{display:flex!important;flex-direction:column!important;gap:6px!important;margin:0!important;padding:0!important}
+ body #modal .equipment60-base-instance .equipment139-frame-title{display:grid!important;grid-template-columns:64px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;margin:0!important;text-align:left!important}
+ body #modal .equipment60-base-instance .equipment139-frame-title>.item-icon{width:64px!important;height:64px!important;min-height:0!important;margin:0!important;padding:3px!important;box-sizing:border-box}
+ body #modal .equipment60-base-instance .equipment139-frame-title>.item-icon img{width:100%!important;height:100%!important;object-fit:contain!important}
+ body #modal .equipment60-base-instance .equipment139-frame-title h3{margin:0 0 2px!important;font-size:17px!important;line-height:1.25!important}
+ body #modal .equipment60-base-instance .equipment139-frame-title p{margin:0!important;font-size:12px!important}
+ body #modal .equipment60-base-instance .equipment139-base-stats{margin:0!important;padding:5px 8px!important}
+ body #modal .equipment60-base-instance .equipment139-base-effect{margin:0!important;font-size:13.5px!important;line-height:1.5!important}
+ body #modal .equipment60-base-instance>p{margin:0!important;font-size:12px!important;line-height:1.4!important}
+ body #modal .equipment60-base-instance>button{min-height:44px!important;margin:2px 0 0!important}
+}
