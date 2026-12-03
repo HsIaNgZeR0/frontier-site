@@ -40,7 +40,7 @@ window.FrontierNavigation134=(()=>{
   if(!node||reduced()||document.hidden||!node.isConnected)return;
   for(const a of node.getAnimations())if(a.id==='frontier-enter78')a.cancel();
   localAnimations.get(node)?.cancel();
-  const a=node.animate([{opacity:kind==='selection'?.55:.25,transform:kind==='selection'?'translateY(3px)':'translateY(10px)'},{opacity:1,transform:'none'}],{duration:kind==='selection'?220:320,easing:'cubic-bezier(.2,.7,.2,1)'});
+  const a=node.animate([{opacity:kind==='return'?.72:kind==='selection'?.55:.25,transform:kind==='return'?'none':kind==='selection'?'translateY(3px)':'translateY(10px)'},{opacity:1,transform:'none'}],{duration:kind==='return'?180:kind==='selection'?220:320,easing:'cubic-bezier(.2,.7,.2,1)'});
   a.id='frontier-context258';localAnimations.set(node,a);a.finished.catch(()=>{}).finally(()=>{if(localAnimations.get(node)===a)localAnimations.delete(node)});
  }
  function scene258(){const r=typeof R==='function'?R():null;return page==='run'?[r?.number||0,r?.expedition?.current||'',r?.result?'result':r?.battle?'battle':r?.reward?'reward':r?.event?.type||'map',r?.event?.id||'',r?.event?.searchScene?.active??''].join(':'):page;}
@@ -50,7 +50,10 @@ window.FrontierNavigation134=(()=>{
   }return out;
  };
  // Same-dialog body replacements and first-open detail panels get an entry; no input lock.
- const priorModal258=modal;modal=function(...args){const out=priorModal258.apply(this,args);localEnter(document.querySelector('#modal .screen-simple-dialog')||document.querySelector('#modal'));return out;};
+ const priorModal258=modal;modal=function(...args){const wasOpen=!!document.querySelector('#modal')?.open,title=document.querySelector('#modal .screen-tool-head b')?.textContent;const out=priorModal258.apply(this,args);const host=document.querySelector('#modal .screen-simple-dialog')||document.querySelector('#modal');if(!wasOpen||title!==String(args[0]||''))localEnter(host);else{for(const a of host?.getAnimations()||[])if(a.id==='frontier-enter78'||a.id==='frontier-context258')a.cancel();}return out;};
+ // BV1Mb4y1y7vU p2 36.8–37.1s: recruitment panel dissolves back to the hub.
+ // Close immediately so focus and subsequent actions remain available; animate the revealed view only.
+ const priorClose259=closeModal;closeModal=function(...args){const open=!!document.querySelector('#modal')?.open;const out=priorClose259.apply(this,args);if(open&&!document.querySelector('#modal')?.open)localEnter(content(),'return');return out;};
  window.addEventListener('click',e=>{const button=e.target.closest?.('[data-atlas-difficulty],.atlas-pin,.atlas-record-toggle,.atlas-confirm,.atlas-back');if(!button)return;
   cancelAnimationFrame(selectionFrame);selectionFrame=requestAnimationFrame(()=>{const host=document.querySelector('.atlas-detail');localEnter(button.matches('[data-atlas-difficulty]')?host?.querySelector('.atlas-actions'):host,'selection')});
  },true);
