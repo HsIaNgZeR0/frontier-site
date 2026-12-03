@@ -1,0 +1,3882 @@
+{
+  "updated": "2026-12-03",
+  "note": "Specific acquisition records retained by this project; no grant of rights implied. Some are historical mappings; see per-record asset paths.",
+  "groups": [
+    {
+      "key": "equipment",
+      "entries": [
+        {
+          "id": "CAND-EQ-T-010",
+          "name": "制式火控壓片",
+          "original": "佩科5",
+          "game": "明日方舟：終末地",
+          "path": "assets/equipment139/endfield56-e9947980341a.png",
+          "source": "https://wiki.biligame.com/zmd/%E4%BD%A9%E7%A7%915",
+          "asset": "https://patchwiki.biligame.com/images/zmd/0/02/aycbd7kccwlqx7a0q9zn1nftlnwigmv.png"
+        },
+        {
+          "id": "CAND-EQ-T-030",
+          "name": "簡配術式繞線",
+          "original": "吉米尼12",
+          "game": "明日方舟：終末地",
+          "path": "assets/equipment139/endfield56-6ce4fb941a15.png",
+          "source": "https://wiki.biligame.com/zmd/%E5%90%89%E7%B1%B3%E5%B0%BC12",
+          "asset": "https://patchwiki.biligame.com/images/zmd/8/88/e4j1jib9yipco3uxbmr2kbdguvmbfbe.png"
+        },
+        {
+          "id": "CAND-EQ-T-050",
+          "name": "醫療加壓墊",
+          "original": "集成化重甲",
+          "game": "明日方舟：終末地",
+          "path": "assets/equipment139/endfield56-85ca1a2c753e.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%9B%86%E6%88%90%E5%8C%96%E9%87%8D%E7%94%B2",
+          "asset": "https://patchwiki.biligame.com/images/zmd/b/b9/9z97rujpxrjvucwevh7a5qkfjkieq8f.png"
+        },
+        {
+          "id": "CAND-EQ-T-070",
+          "name": "護幕接地片",
+          "original": "矿场滤尘衣",
+          "game": "明日方舟：終末地",
+          "path": "assets/equipment139/endfield56-f8ed2b424a14.png",
+          "source": "https://wiki.biligame.com/zmd/%E7%9F%BF%E5%9C%BA%E6%BB%A4%E5%B0%98%E8%A1%A3",
+          "asset": "https://patchwiki.biligame.com/images/zmd/8/88/ic1rcqjzk50dvvg71ld4hpw4731vho8.png"
+        },
+        {
+          "id": "CAND-EQ-T-100",
+          "name": "韌性讀取片",
+          "original": "矿场护腕",
+          "game": "明日方舟：終末地",
+          "path": "assets/equipment139/endfield56-82a5a007d435.png",
+          "source": "https://wiki.biligame.com/zmd/%E7%9F%BF%E5%9C%BA%E6%8A%A4%E8%85%95",
+          "asset": "https://patchwiki.biligame.com/images/zmd/a/a5/3t8uqn683baoenxuix68q09ed7fcsov.png"
+        },
+        {
+          "id": "CAND-EQ-T-130",
+          "name": "舊式令式協調器",
+          "original": "集成化战术手套",
+          "game": "明日方舟：終末地",
+          "path": "assets/equipment139/endfield56-e59a6e59654d.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%9B%86%E6%88%90%E5%8C%96%E6%88%98%E6%9C%AF%E6%89%8B%E5%A5%97",
+          "asset": "https://patchwiki.biligame.com/images/zmd/8/85/7nijh42a0ttoc4swj1ww9cu1hcdn30k.png"
+        },
+        {
+          "id": "CAND-EQ-T-170",
+          "name": "回授護甲",
+          "original": "集成化轻甲",
+          "game": "明日方舟：終末地",
+          "path": "assets/equipment139/endfield56-e88bba5d93df.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%9B%86%E6%88%90%E5%8C%96%E8%BD%BB%E7%94%B2",
+          "asset": "https://patchwiki.biligame.com/images/zmd/9/92/j6vjaqqumq72y3jv0j4t71jiz6htcls.png"
+        },
+        {
+          "id": "CAND-EQ-T-190",
+          "name": "低耗控制板・輕量接續",
+          "original": "应急联络仪",
+          "game": "明日方舟：終末地",
+          "path": "assets/equipment139/endfield56-5d148c94a1c1.png",
+          "source": "https://wiki.biligame.com/zmd/%E5%BA%94%E6%80%A5%E8%81%94%E7%BB%9C%E4%BB%AA",
+          "asset": "https://patchwiki.biligame.com/images/zmd/0/09/ew306mnj0gjb3meph67gxpff6jni616.png"
+        },
+        {
+          "id": "CAND-EQ-E-010",
+          "name": "簡易分裝背具",
+          "original": "集成化合金板",
+          "game": "明日方舟：終末地",
+          "path": "assets/equipment139/endfield56-3a6481f942d7.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%9B%86%E6%88%90%E5%8C%96%E5%90%88%E9%87%91%E6%9D%BF",
+          "asset": "https://patchwiki.biligame.com/images/zmd/1/15/0u3i1x99g3v86cughbuwtudoexrz32r.png"
+        },
+        {
+          "id": "CAND-EQ-E-050",
+          "name": "回收式捕獲扣",
+          "original": "集成化重甲片",
+          "game": "明日方舟：終末地",
+          "path": "assets/equipment139/endfield56-5a486d810ad2.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%9B%86%E6%88%90%E5%8C%96%E9%87%8D%E7%94%B2%E7%89%87",
+          "asset": "https://patchwiki.biligame.com/images/zmd/7/74/qwxes9b9fup9gy3a7xb03d3jot9wsq5.png"
+        },
+        {
+          "id": "CAND-EQ-T-001",
+          "name": "反作用動能芯",
+          "original": "“自由、洋葱圈和我”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_acdrop.png",
+          "source": "https://prts.wiki/w/%E9%85%B8%E7%B3%96",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_acdrop.png"
+        },
+        {
+          "id": "CAND-EQ-T-003",
+          "name": "術式聚焦晶片",
+          "original": "女巫的帽子",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_nights.png",
+          "source": "https://prts.wiki/w/%E5%A4%9C%E7%83%9F",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_nights.png"
+        },
+        {
+          "id": "CAND-EQ-T-011",
+          "name": "穿甲脈衝器",
+          "original": "猎刀",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_shotst.png",
+          "source": "https://prts.wiki/w/%E6%B5%81%E6%98%9F",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_shotst.png"
+        },
+        {
+          "id": "CAND-EQ-T-013",
+          "name": "術抗掃描器",
+          "original": "DWDB-221E",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_amiya.png",
+          "source": "https://prts.wiki/w/%E9%98%BF%E7%B1%B3%E5%A8%85",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_amiya.png"
+        },
+        {
+          "id": "CAND-EQ-T-021",
+          "name": "盾面破壞器",
+          "original": "“兄弟”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_broca.png",
+          "source": "https://prts.wiki/w/%E5%B8%83%E6%B4%9B%E5%8D%A1",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_broca.png"
+        },
+        {
+          "id": "CAND-EQ-T-022",
+          "name": "表層穿透探針",
+          "original": "锈损的断刀",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_flameb.png",
+          "source": "https://prts.wiki/w/%E7%82%8E%E5%AE%A2",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_flameb.png"
+        },
+        {
+          "id": "CAND-EQ-T-023",
+          "name": "法術滲透電極",
+          "original": "萨卡兹的刀",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_lava2.png",
+          "source": "https://prts.wiki/w/%E7%82%8E%E7%8B%B1%E7%82%8E%E7%86%94",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_lava2.png"
+        },
+        {
+          "id": "CAND-EQ-T-032",
+          "name": "斷勢測距鏡",
+          "original": "野战狙击套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_milu.png",
+          "source": "https://prts.wiki/w/%E5%AE%88%E6%9E%97%E4%BA%BA",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_milu.png"
+        },
+        {
+          "id": "CAND-EQ-T-033",
+          "name": "雙擊校準盤",
+          "original": "做工优良的衬衣",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_bibeak.png",
+          "source": "https://prts.wiki/w/%E6%9F%8F%E5%96%99",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_bibeak.png"
+        },
+        {
+          "id": "CAND-EQ-T-041",
+          "name": "副擊彈匣",
+          "original": "枪刃清洁套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_sddrag.png",
+          "source": "https://prts.wiki/w/%E8%8B%87%E8%8D%89",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_sddrag.png"
+        },
+        {
+          "id": "CAND-EQ-T-042",
+          "name": "殘留毒性密封片",
+          "original": "密林撷萃",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_vrdant.png",
+          "source": "https://prts.wiki/w/%E7%BB%B4%E8%8D%BB",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_vrdant.png"
+        },
+        {
+          "id": "CAND-EQ-T-051",
+          "name": "腐蝕增幅鹽",
+          "original": "诡异的调色盘",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_deepcl.png",
+          "source": "https://prts.wiki/w/%E6%B7%B1%E6%B5%B7%E8%89%B2",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_deepcl.png"
+        },
+        {
+          "id": "CAND-EQ-T-052",
+          "name": "操控回路",
+          "original": "新的开始",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_greyy.png",
+          "source": "https://prts.wiki/w/%E6%A0%BC%E9%9B%B7%E4%BC%8A",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_greyy.png"
+        },
+        {
+          "id": "CAND-EQ-T-061",
+          "name": "斷招接線盒",
+          "original": "长枪替补套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_wildmn.png",
+          "source": "https://prts.wiki/w/%E9%87%8E%E9%AC%83",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_wildmn.png"
+        },
+        {
+          "id": "CAND-EQ-T-062",
+          "name": "醫護濾波器",
+          "original": "医不自治",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_susuro.png",
+          "source": "https://prts.wiki/w/%E8%8B%8F%E8%8B%8F%E6%B4%9B",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_susuro.png"
+        },
+        {
+          "id": "CAND-EQ-T-063",
+          "name": "群體醫療分配器",
+          "original": "集水装置",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_tuye.png",
+          "source": "https://prts.wiki/w/%E5%9B%BE%E8%80%B6",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_tuye.png"
+        },
+        {
+          "id": "CAND-EQ-T-071",
+          "name": "護盾校正環",
+          "original": "受赐玩物",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_baslin.png",
+          "source": "https://prts.wiki/w/%E6%B7%B1%E5%BE%8B",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_baslin.png"
+        },
+        {
+          "id": "CAND-EQ-T-072",
+          "name": "緊急救援片",
+          "original": "母亲的领巾",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_folnic.png",
+          "source": "https://prts.wiki/w/%E4%BA%9A%E5%8F%B6",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_folnic.png"
+        },
+        {
+          "id": "CAND-EQ-T-073",
+          "name": "緩衝護甲",
+          "original": "“钢铁之心”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_morgan.png",
+          "source": "https://prts.wiki/w/%E6%91%A9%E6%A0%B9",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_morgan.png"
+        },
+        {
+          "id": "CAND-EQ-T-081",
+          "name": "抗術內襯",
+          "original": "“司祭的祝福”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_beewax.png",
+          "source": "https://prts.wiki/w/%E8%9C%9C%E8%9C%A1",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_beewax.png"
+        },
+        {
+          "id": "CAND-EQ-T-083",
+          "name": "生命擴容器",
+          "original": "蜜糖馅饼礼包",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_sunbr.png",
+          "source": "https://prts.wiki/w/%E5%8F%A4%E7%B1%B3",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_sunbr.png"
+        },
+        {
+          "id": "CAND-EQ-T-091",
+          "name": "戰術增幅線",
+          "original": "伟大的摇滚",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_vigna.png",
+          "source": "https://prts.wiki/w/%E7%BA%A2%E8%B1%86",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_vigna.png"
+        },
+        {
+          "id": "CAND-EQ-T-093",
+          "name": "防護號令器",
+          "original": "冬将军的毕业礼物",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_headbr.png",
+          "source": "https://prts.wiki/w/%E5%87%9B%E5%86%AC",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_headbr.png"
+        },
+        {
+          "id": "CAND-EQ-T-101",
+          "name": "負面狀態輸出核",
+          "original": "水蓝色黎明",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_crow.png",
+          "source": "https://prts.wiki/w/%E7%BE%BD%E6%AF%9B%E7%AC%94",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_crow.png"
+        },
+        {
+          "id": "CAND-EQ-T-102",
+          "name": "起手整牌匣",
+          "original": "待确认的申请表",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_skgoat.png",
+          "source": "https://prts.wiki/w/%E5%9C%B0%E7%81%B5",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_skgoat.png"
+        },
+        {
+          "id": "CAND-EQ-T-103",
+          "name": "應急減耗器",
+          "original": "“江河之韵”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_finlpp.png",
+          "source": "https://prts.wiki/w/%E6%B8%85%E6%B5%81",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_finlpp.png"
+        },
+        {
+          "id": "CAND-EQ-T-111",
+          "name": "術式減耗器",
+          "original": "正义黯淡",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_delphn.png",
+          "source": "https://prts.wiki/w/%E6%88%B4%E8%8F%B2%E6%81%A9",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_delphn.png"
+        },
+        {
+          "id": "CAND-EQ-T-112",
+          "name": "物理減耗器",
+          "original": "传承与开拓",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_lionhd.png",
+          "source": "https://prts.wiki/w/%E8%8E%B1%E6%81%A9%E5%93%88%E7%89%B9",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_lionhd.png"
+        },
+        {
+          "id": "CAND-EQ-T-121",
+          "name": "指揮減耗器",
+          "original": "翻盖手机",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_utage.png",
+          "source": "https://prts.wiki/w/%E5%AE%B4",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_utage.png"
+        },
+        {
+          "id": "CAND-EQ-T-123",
+          "name": "傷害轉護模組",
+          "original": "黛丝特的毕业礼",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_provs.png",
+          "source": "https://prts.wiki/w/%E4%BD%86%E4%B9%A6",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_provs.png"
+        },
+        {
+          "id": "CAND-EQ-T-131",
+          "name": "法術回能墊",
+          "original": "胧夜微明",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_tknogi.png",
+          "source": "https://prts.wiki/w/%E6%9C%88%E7%A6%BE",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_tknogi.png"
+        },
+        {
+          "id": "CAND-EQ-T-132",
+          "name": "盾後追擊器",
+          "original": "防身口红",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_swire.png",
+          "source": "https://prts.wiki/w/%E8%AF%97%E6%80%80%E9%9B%85",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_swire.png"
+        },
+        {
+          "id": "CAND-EQ-T-142",
+          "name": "治後精準器",
+          "original": "“仙药”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_ncdeer.png",
+          "source": "https://prts.wiki/w/%E4%B9%9D%E8%89%B2%E9%B9%BF",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_ncdeer.png"
+        },
+        {
+          "id": "CAND-EQ-T-143",
+          "name": "削弱接力器",
+          "original": "香薰耳坠",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_melnte.png",
+          "source": "https://prts.wiki/w/%E7%8E%AB%E6%8B%89",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_melnte.png"
+        },
+        {
+          "id": "CAND-EQ-T-151",
+          "name": "物法交替器",
+          "original": "无可抹消",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_serum.png",
+          "source": "https://prts.wiki/w/%E8%9A%80%E6%B8%85",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_serum.png"
+        },
+        {
+          "id": "CAND-EQ-T-153",
+          "name": "法物交替器",
+          "original": "幽明烛光",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_ghost.png",
+          "source": "https://prts.wiki/w/%E5%B9%BD%E7%81%B5%E9%B2%A8",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_ghost.png"
+        },
+        {
+          "id": "CAND-EQ-T-162",
+          "name": "多人合擊環",
+          "original": "红眉咏春拳谱",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_waaifu.png",
+          "source": "https://prts.wiki/w/%E6%A7%90%E7%90%A5",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_waaifu.png"
+        },
+        {
+          "id": "CAND-EQ-T-163",
+          "name": "廣域火力器",
+          "original": "未竟的旅程",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_savage.png",
+          "source": "https://prts.wiki/w/%E6%9A%B4%E8%A1%8C",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_savage.png"
+        },
+        {
+          "id": "CAND-EQ-T-172",
+          "name": "層壓破盾片",
+          "original": "“最初的惊喜”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_inside.png",
+          "source": "https://prts.wiki/w/%E9%9A%90%E7%8E%B0",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_inside.png"
+        },
+        {
+          "id": "CAND-EQ-T-173",
+          "name": "短期補牌器",
+          "original": "限量版年历",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_robin.png",
+          "source": "https://prts.wiki/w/%E7%BD%97%E5%AE%BE",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_robin.png"
+        },
+        {
+          "id": "CAND-EQ-T-181",
+          "name": "護幕交接器",
+          "original": "《乔弗瑞古今童话集》精装本",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_bena.png",
+          "source": "https://prts.wiki/w/%E8%B4%9D%E5%A8%9C",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_bena.png"
+        },
+        {
+          "id": "CAND-EQ-T-182",
+          "name": "治療護盾轉譯器",
+          "original": "八点档情景剧录像带",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_hmau.png",
+          "source": "https://prts.wiki/w/%E5%90%BD",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_hmau.png"
+        },
+        {
+          "id": "CAND-EQ-T-191",
+          "name": "反擊電容",
+          "original": "“不落”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_clour.png",
+          "source": "https://prts.wiki/w/%E7%BA%A2%E4%BA%91",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_clour.png"
+        },
+        {
+          "id": "CAND-EQ-T-192",
+          "name": "切牌選擇器",
+          "original": "《闹闹生存挑战3 联机版》",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_kirara.png",
+          "source": "https://prts.wiki/w/%E7%BB%AE%E8%89%AF",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_kirara.png"
+        },
+        {
+          "id": "CAND-EQ-T-193",
+          "name": "滲透術防片",
+          "original": "布艺苹果",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_vodfox.png",
+          "source": "https://prts.wiki/w/%E5%B7%AB%E6%81%8B",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_vodfox.png"
+        },
+        {
+          "id": "CAND-EQ-T-201",
+          "name": "軸向換牌器",
+          "original": "旧物",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_kazema.png",
+          "source": "https://prts.wiki/w/%E9%A3%8E%E4%B8%B8",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_kazema.png"
+        },
+        {
+          "id": "CAND-EQ-T-202",
+          "name": "抗術屏障片",
+          "original": "小石头",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_bdhkgt.png",
+          "source": "https://prts.wiki/w/%E6%88%AA%E4%BA%91",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_bdhkgt.png"
+        },
+        {
+          "id": "CAND-EQ-T-203",
+          "name": "火力共享端",
+          "original": "真心的话和想冒的险",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_kroos2.png",
+          "source": "https://prts.wiki/w/%E5%AF%92%E8%8A%92%E5%85%8B%E6%B4%9B%E4%B8%9D",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_kroos2.png"
+        },
+        {
+          "id": "CAND-EQ-T-204",
+          "name": "靜態抗性隔層",
+          "original": "超强棒球套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_snakek.png",
+          "source": "https://prts.wiki/w/%E8%9B%87%E5%B1%A0%E7%AE%B1",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_snakek.png"
+        },
+        {
+          "id": "CAND-EQ-E-001",
+          "name": "雙格緊縮包",
+          "original": "“专属餐具”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_scave.png",
+          "source": "https://prts.wiki/w/%E6%B8%85%E9%81%93%E5%A4%AB",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_scave.png"
+        },
+        {
+          "id": "CAND-EQ-E-003",
+          "name": "散件專用匣",
+          "original": "杰西卡的订单",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_jesica.png",
+          "source": "https://prts.wiki/w/%E6%9D%B0%E8%A5%BF%E5%8D%A1",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_jesica.png"
+        },
+        {
+          "id": "CAND-EQ-E-012",
+          "name": "醫療薄型背袋",
+          "original": "“私人收藏”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_myrtle.png",
+          "source": "https://prts.wiki/w/%E6%A1%83%E9%87%91%E5%A8%98",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_myrtle.png"
+        },
+        {
+          "id": "CAND-EQ-E-021",
+          "name": "戰利束帶",
+          "original": "断竹插花作品",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_gyuki.png",
+          "source": "https://prts.wiki/w/%E7%BC%A0%E4%B8%B8",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_gyuki.png"
+        },
+        {
+          "id": "CAND-EQ-E-032",
+          "name": "容器導覽器",
+          "original": "“灵机一动”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_windft.png",
+          "source": "https://prts.wiki/w/%E6%8E%A0%E9%A3%8E",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_windft.png"
+        },
+        {
+          "id": "CAND-EQ-E-041",
+          "name": "低價掃描片",
+          "original": "自制登山杖",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_qanik.png",
+          "source": "https://prts.wiki/w/%E9%9B%AA%E7%BB%92",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_qanik.png"
+        },
+        {
+          "id": "CAND-EQ-E-043",
+          "name": "副訊號天線",
+          "original": "母爱的倒影",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_swllow.png",
+          "source": "https://prts.wiki/w/%E7%81%B0%E5%96%89",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_swllow.png"
+        },
+        {
+          "id": "CAND-EQ-E-053",
+          "name": "警戒隔離泡棉",
+          "original": "作战靴",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_moeshd.png",
+          "source": "https://prts.wiki/w/%E5%8F%AF%E9%A2%82",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_moeshd.png"
+        },
+        {
+          "id": "CAND-EQ-E-061",
+          "name": "無聲開鎖套件",
+          "original": "“毕业设计”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_almond.png",
+          "source": "https://prts.wiki/w/%E6%9D%8F%E4%BB%81",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_almond.png"
+        },
+        {
+          "id": "CAND-EQ-E-063",
+          "name": "標準收容校準尺",
+          "original": "雪花球",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_totter.png",
+          "source": "https://prts.wiki/w/%E9%93%85%E8%B8%9D",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_totter.png"
+        },
+        {
+          "id": "CAND-EQ-E-071",
+          "name": "低階裝置緩衝器",
+          "original": "“成长的足迹”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_firwhl.png",
+          "source": "https://prts.wiki/w/%E7%81%AB%E5%93%A8",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_firwhl.png"
+        },
+        {
+          "id": "CAND-EQ-E-073",
+          "name": "捕獲恢復片",
+          "original": "蚀电屏蔽扳手·壹型",
+          "game": "明日方舟：終末地",
+          "path": "assets/equipment139/endfield56-1d80b14f24be.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%9A%80%E7%94%B5%E5%B1%8F%E8%94%BD%E6%89%B3%E6%89%8B%C2%B7%E5%A3%B9%E5%9E%8B",
+          "asset": "https://patchwiki.biligame.com/images/zmd/0/01/dajdqhz8io4u7jrkaili3ydwf33vc5j.png"
+        },
+        {
+          "id": "CAND-EQ-E-082",
+          "name": "野外急救節流環",
+          "original": "重装信使手电",
+          "game": "明日方舟：終末地",
+          "path": "assets/equipment139/endfield56-67395313fc92.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%87%8D%E8%A3%85%E4%BF%A1%E4%BD%BF%E6%89%8B%E7%94%B5",
+          "asset": "https://patchwiki.biligame.com/images/zmd/1/1f/gluirv99yhpphpe960rqnt8mgo04371.png"
+        },
+        {
+          "id": "CAND-EQ-E-083",
+          "name": "環境密封布",
+          "original": "寻乡人的启明星",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_buildr.png",
+          "source": "https://prts.wiki/w/%E9%9D%92%E6%9E%B3",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_buildr.png"
+        },
+        {
+          "id": "CAND-EQ-E-091",
+          "name": "撤離校驗針",
+          "original": "黑角的随身笔记",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_noirc2.png",
+          "source": "https://prts.wiki/w/%E7%81%AB%E9%BE%99S%E9%BB%91%E8%A7%92",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_noirc2.png"
+        },
+        {
+          "id": "CAND-EQ-E-101",
+          "name": "通用收容固定帶",
+          "original": "“檐下听雨”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_nothin.png",
+          "source": "https://prts.wiki/w/%E4%B9%8C%E6%9C%89",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_nothin.png"
+        },
+        {
+          "id": "CAND-EQ-T-004",
+          "name": "高精動能標定器",
+          "original": "枪支调试工具组",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_cuttle.png",
+          "source": "https://prts.wiki/w/%E5%AE%89%E5%93%B2%E6%8B%89",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_cuttle.png"
+        },
+        {
+          "id": "CAND-EQ-T-005",
+          "name": "雙環術式晶簇",
+          "original": "重力校准模块",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_aglina.png",
+          "source": "https://prts.wiki/w/%E5%AE%89%E6%B4%81%E8%8E%89%E5%A8%9C",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_aglina.png"
+        },
+        {
+          "id": "CAND-EQ-T-014",
+          "name": "鎧甲破析儀",
+          "original": "尖端铝热单元",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_franka.png",
+          "source": "https://prts.wiki/w/%E8%8A%99%E5%85%B0%E5%8D%A1",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_franka.png"
+        },
+        {
+          "id": "CAND-EQ-T-015",
+          "name": "術抗剝離器",
+          "original": "法杖保养套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_indigo.png",
+          "source": "https://prts.wiki/w/%E6%B7%B1%E9%9D%9B",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_indigo.png"
+        },
+        {
+          "id": "CAND-EQ-T-025",
+          "name": "韌性負荷測量器",
+          "original": "便携测电设备",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_pudd.png",
+          "source": "https://prts.wiki/w/%E5%B8%83%E4%B8%81",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_pudd.png"
+        },
+        {
+          "id": "CAND-EQ-T-026",
+          "name": "超導盾面裂解器",
+          "original": "电磁调节器",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_pasngr.png",
+          "source": "https://prts.wiki/w/%E5%BC%82%E5%AE%A2",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_pasngr.png"
+        },
+        {
+          "id": "CAND-EQ-T-034",
+          "name": "薄膜繞盾配線",
+          "original": "加长鞭刃丝线",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_sophia.png",
+          "source": "https://prts.wiki/w/%E9%9E%AD%E5%88%83",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_sophia.png"
+        },
+        {
+          "id": "CAND-EQ-T-035",
+          "name": "連擊移相器",
+          "original": "可替换刀具套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_cutter.png",
+          "source": "https://prts.wiki/w/%E5%88%BB%E5%88%80",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_cutter.png"
+        },
+        {
+          "id": "CAND-EQ-T-044",
+          "name": "離散副擊晶片",
+          "original": "手里剑",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_yuki.png",
+          "source": "https://prts.wiki/w/%E7%99%BD%E9%9B%AA",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_yuki.png"
+        },
+        {
+          "id": "CAND-EQ-T-045",
+          "name": "持續侵蝕分配器",
+          "original": "标准比色卡",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_bluep.png",
+          "source": "https://prts.wiki/w/%E8%93%9D%E6%AF%92",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_bluep.png"
+        },
+        {
+          "id": "CAND-EQ-T-054",
+          "name": "殘留效應封裝器",
+          "original": "超级喷漆套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_ethan.png",
+          "source": "https://prts.wiki/w/%E4%BC%8A%E6%A1%91",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_ethan.png"
+        },
+        {
+          "id": "CAND-EQ-T-055",
+          "name": "拘束增幅環",
+          "original": "机械式陷阱压力板",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_rfrost.png",
+          "source": "https://prts.wiki/w/%E9%9C%9C%E5%8D%8E",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_rfrost.png"
+        },
+        {
+          "id": "CAND-EQ-T-056",
+          "name": "蓄力壓制電極",
+          "original": "新型电控设备技术原型",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_greyy2.png",
+          "source": "https://prts.wiki/w/%E6%89%BF%E6%9B%A6%E6%A0%BC%E9%9B%B7%E4%BC%8A",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_greyy2.png"
+        },
+        {
+          "id": "CAND-EQ-T-064",
+          "name": "泛用急救矩陣",
+          "original": "外科医疗套组",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_breeze.png",
+          "source": "https://prts.wiki/w/%E5%BE%AE%E9%A3%8E",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_breeze.png"
+        },
+        {
+          "id": "CAND-EQ-T-065",
+          "name": "綜合護盾矩陣",
+          "original": "改良骑士盾牌",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_nearl.png",
+          "source": "https://prts.wiki/w/%E4%B8%B4%E5%85%89",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_nearl.png"
+        },
+        {
+          "id": "CAND-EQ-T-066",
+          "name": "破損封阻層",
+          "original": "武将甲胄",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_akafyu.png",
+          "source": "https://prts.wiki/w/%E8%B5%A4%E5%86%AC",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_akafyu.png"
+        },
+        {
+          "id": "CAND-EQ-T-074",
+          "name": "法術絕緣晶格",
+          "original": "父亲的袍子",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_yak.png",
+          "source": "https://prts.wiki/w/%E8%A7%92%E5%B3%B0",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_yak.png"
+        },
+        {
+          "id": "CAND-EQ-T-075",
+          "name": "生命校準骨架",
+          "original": "外骨骼装备",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_glacus.png",
+          "source": "https://prts.wiki/w/%E6%A0%BC%E5%8A%B3%E5%85%8B%E6%96%AF",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_glacus.png"
+        },
+        {
+          "id": "CAND-EQ-T-076",
+          "name": "全隊命令擴增器",
+          "original": "“监护者”单兵通讯单元",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_absin.png",
+          "source": "https://prts.wiki/w/%E8%8B%A6%E8%89%BE",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_absin.png"
+        },
+        {
+          "id": "CAND-EQ-T-084",
+          "name": "護衛號令強化版",
+          "original": "应急通讯指南",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_elysm.png",
+          "source": "https://prts.wiki/w/%E6%9E%81%E5%A2%83",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_elysm.png"
+        },
+        {
+          "id": "CAND-EQ-T-085",
+          "name": "敵方異常壓制器",
+          "original": "怀中御守",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_lisa.png",
+          "source": "https://prts.wiki/w/%E9%93%83%E5%85%B0",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_lisa.png"
+        },
+        {
+          "id": "CAND-EQ-T-086",
+          "name": "戰術循環記錄器",
+          "original": "工程记录仪",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_cement.png",
+          "source": "https://prts.wiki/w/%E6%B4%8B%E7%81%B0",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_cement.png"
+        },
+        {
+          "id": "CAND-EQ-T-094",
+          "name": "雙次節費模組",
+          "original": "未组装的钟表",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_halo.png",
+          "source": "https://prts.wiki/w/%E6%98%9F%E6%BA%90",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_halo.png"
+        },
+        {
+          "id": "CAND-EQ-T-095",
+          "name": "術式節律輸入端",
+          "original": "注意力保持装置",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_mint.png",
+          "source": "https://prts.wiki/w/%E8%96%84%E7%BB%BF",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_mint.png"
+        },
+        {
+          "id": "CAND-EQ-T-105",
+          "name": "物理節律輸入端",
+          "original": "弩箭调试箱",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_toddi.png",
+          "source": "https://prts.wiki/w/%E7%86%94%E6%B3%89",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_toddi.png"
+        },
+        {
+          "id": "CAND-EQ-T-106",
+          "name": "醫療節律輸入端",
+          "original": "“请遵医嘱”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_ccheal.png",
+          "source": "https://prts.wiki/w/%E5%98%89%E7%BB%B4%E5%B0%94",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_ccheal.png"
+        },
+        {
+          "id": "CAND-EQ-T-114",
+          "name": "指揮節律輸入端",
+          "original": "情报人员资料夹",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_hamoni.png",
+          "source": "https://prts.wiki/w/%E5%92%8C%E5%BC%A6",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_hamoni.png"
+        },
+        {
+          "id": "CAND-EQ-T-115",
+          "name": "攻守共享導線",
+          "original": "工匠团的回响",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_blemsh.png",
+          "source": "https://prts.wiki/w/%E7%91%95%E5%85%89",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_blemsh.png"
+        },
+        {
+          "id": "CAND-EQ-T-116",
+          "name": "恢復投射核心",
+          "original": "“两生花”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_nightm.png",
+          "source": "https://prts.wiki/w/%E5%A4%9C%E9%AD%94",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_nightm.png"
+        },
+        {
+          "id": "CAND-EQ-T-124",
+          "name": "護盾反應偏導器",
+          "original": "盾用摄制模块",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_aurora.png",
+          "source": "https://prts.wiki/w/%E6%9E%81%E5%85%89",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_aurora.png"
+        },
+        {
+          "id": "CAND-EQ-T-125",
+          "name": "治療牽引裝置",
+          "original": "“爱琴之吻”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_flower.png",
+          "source": "https://prts.wiki/w/%E8%B0%83%E9%A6%99%E5%B8%88",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_flower.png"
+        },
+        {
+          "id": "CAND-EQ-T-134",
+          "name": "負面共鳴發射器",
+          "original": "“天地通明”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_leizi.png",
+          "source": "https://prts.wiki/w/%E6%83%8A%E8%9B%B0",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_leizi.png"
+        },
+        {
+          "id": "CAND-EQ-T-136",
+          "name": "混合轟擊介面",
+          "original": "“灵魂共鸣”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_sesa.png",
+          "source": "https://prts.wiki/w/%E6%85%91%E7%A0%82",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_sesa.png"
+        },
+        {
+          "id": "CAND-EQ-T-145",
+          "name": "雙人火力適配器",
+          "original": "首战支援套组",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_fartth.png",
+          "source": "https://prts.wiki/w/%E8%BF%9C%E7%89%99",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_fartth.png"
+        },
+        {
+          "id": "CAND-EQ-T-146",
+          "name": "擴域穿透發生器",
+          "original": "轻机枪枪架",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_tachak.png",
+          "source": "https://prts.wiki/w/%E6%88%98%E8%BD%A6",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_tachak.png"
+        },
+        {
+          "id": "CAND-EQ-T-154",
+          "name": "破盾反制回路",
+          "original": "破城矛弹夹",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_bpipe.png",
+          "source": "https://prts.wiki/w/%E9%A3%8E%E7%AC%9B",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_bpipe.png"
+        },
+        {
+          "id": "CAND-EQ-T-155",
+          "name": "第三次行動紀錄器",
+          "original": "打字机色带",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_bgsnow.png",
+          "source": "https://prts.wiki/w/%E9%B8%BF%E9%9B%AA",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_bgsnow.png"
+        },
+        {
+          "id": "CAND-EQ-T-164",
+          "name": "自律護幕環",
+          "original": "半自动造型工具套组",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_robrta.png",
+          "source": "https://prts.wiki/w/%E7%BD%97%E6%AF%94%E8%8F%88%E5%A1%94",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_robrta.png"
+        },
+        {
+          "id": "CAND-EQ-T-165",
+          "name": "生命穩壓再分配器",
+          "original": "医疗环境分析装置",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_plosis.png",
+          "source": "https://prts.wiki/w/%E7%99%BD%E9%9D%A2%E9%B8%AE",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_plosis.png"
+        },
+        {
+          "id": "CAND-EQ-T-174",
+          "name": "傷後感應反擊器",
+          "original": "泡泡闪光必杀剑",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_bubble.png",
+          "source": "https://prts.wiki/w/%E6%B3%A1%E6%B3%A1",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_bubble.png"
+        },
+        {
+          "id": "CAND-EQ-T-175",
+          "name": "手牌保留通訊器",
+          "original": "耐低温通讯设备",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_blackd.png",
+          "source": "https://prts.wiki/w/%E8%AE%AF%E4%BD%BF",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_blackd.png"
+        },
+        {
+          "id": "CAND-EQ-T-184",
+          "name": "抽取回饋處理器",
+          "original": "读书笔记",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_glassb.png",
+          "source": "https://prts.wiki/w/%E7%9C%9F%E7%90%86",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_glassb.png"
+        },
+        {
+          "id": "CAND-EQ-T-185",
+          "name": "蓄勢平衡器",
+          "original": "锻椎者",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_hpsts.png",
+          "source": "https://prts.wiki/w/%E7%81%AB%E7%A5%9E",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_hpsts.png"
+        },
+        {
+          "id": "CAND-EQ-T-194",
+          "name": "守勢接管模組",
+          "original": "“一路以来”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_bison.png",
+          "source": "https://prts.wiki/w/%E6%8B%9C%E6%9D%BE",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_bison.png"
+        },
+        {
+          "id": "CAND-EQ-T-195",
+          "name": "本能防衛接點",
+          "original": "闲置的拳击手套",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_demkni.png",
+          "source": "https://prts.wiki/w/%E5%A1%9E%E9%9B%B7%E5%A8%85",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_demkni.png"
+        },
+        {
+          "id": "CAND-EQ-T-205",
+          "name": "五路開放式接口",
+          "original": "咪波控制终端XP",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_otter.png",
+          "source": "https://prts.wiki/w/%E6%A2%85%E5%B0%94",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_otter.png"
+        },
+        {
+          "id": "CAND-EQ-T-206",
+          "name": "延續式治護路由器",
+          "original": "紧急防卫程序",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_silent.png",
+          "source": "https://prts.wiki/w/%E8%B5%AB%E9%BB%98",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_silent.png"
+        },
+        {
+          "id": "CAND-EQ-T-207",
+          "name": "斷面折衝分析器",
+          "original": "攻城器械训练装置",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_poca.png",
+          "source": "https://prts.wiki/w/%E6%97%A9%E9%9C%B2",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_poca.png"
+        },
+        {
+          "id": "CAND-EQ-E-004",
+          "name": "折疊式背包層",
+          "original": "佣兵的行囊",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_cqbw.png",
+          "source": "https://prts.wiki/w/W",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_cqbw.png"
+        },
+        {
+          "id": "CAND-EQ-E-005",
+          "name": "分類後勤箱",
+          "original": "破墙榴弹战术收纳包",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_ash.png",
+          "source": "https://prts.wiki/w/%E7%81%B0%E7%83%AC",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_ash.png"
+        },
+        {
+          "id": "CAND-EQ-E-006",
+          "name": "大件固定帶",
+          "original": "潮湿的剑袋",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_skadi.png",
+          "source": "https://prts.wiki/w/%E6%96%AF%E5%8D%A1%E8%92%82",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_skadi.png"
+        },
+        {
+          "id": "CAND-EQ-E-014",
+          "name": "收容生體架",
+          "original": "“封闭的希望”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_cgbird.png",
+          "source": "https://prts.wiki/w/%E5%A4%9C%E8%8E%BA",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_cgbird.png"
+        },
+        {
+          "id": "CAND-EQ-E-024",
+          "name": "資源採集篩選器",
+          "original": "野外考察套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_ceylon.png",
+          "source": "https://prts.wiki/w/%E9%94%A1%E5%85%B0",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_ceylon.png"
+        },
+        {
+          "id": "CAND-EQ-E-025",
+          "name": "定向精煉錶",
+          "original": "自制千斤顶",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_chiave.png",
+          "source": "https://prts.wiki/w/%E8%B4%BE%E7%BB%B4",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_chiave.png"
+        },
+        {
+          "id": "CAND-EQ-E-035",
+          "name": "深層容器檢視鏡",
+          "original": "专业级改良镜头",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_folivo.png",
+          "source": "https://prts.wiki/w/%E7%A8%80%E9%9F%B3",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_folivo.png"
+        },
+        {
+          "id": "CAND-EQ-E-044",
+          "name": "路線再規劃終端",
+          "original": "便携雷达的辅助器材",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_glaze.png",
+          "source": "https://prts.wiki/w/%E5%AE%89%E6%AF%94%E5%B0%94",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_glaze.png"
+        },
+        {
+          "id": "CAND-EQ-E-045",
+          "name": "警戒截流器",
+          "original": "隐秘行动工具包",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_gravel.png",
+          "source": "https://prts.wiki/w/%E7%A0%BE",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_gravel.png"
+        },
+        {
+          "id": "CAND-EQ-E-054",
+          "name": "後勤撤離鑰",
+          "original": "锁与匙之家",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_mostma.png",
+          "source": "https://prts.wiki/w/%E8%8E%AB%E6%96%AF%E6%8F%90%E9%A9%AC",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_mostma.png"
+        },
+        {
+          "id": "CAND-EQ-E-055",
+          "name": "廣譜收容穩定片",
+          "original": "Mon2tr",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_kalts.png",
+          "source": "https://prts.wiki/w/%E5%87%AF%E5%B0%94%E5%B8%8C",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_kalts.png"
+        },
+        {
+          "id": "CAND-EQ-E-064",
+          "name": "大型裝置觸媒",
+          "original": "仿生海龙改型",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_weedy.png",
+          "source": "https://prts.wiki/w/%E6%B8%A9%E8%92%82",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_weedy.png"
+        },
+        {
+          "id": "CAND-EQ-E-075",
+          "name": "戰術急救備援包",
+          "original": "外勤私人补给包",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_texas.png",
+          "source": "https://prts.wiki/w/%E5%BE%B7%E5%85%8B%E8%90%A8%E6%96%AF",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_texas.png"
+        },
+        {
+          "id": "CAND-EQ-E-084",
+          "name": "環境隔離外罩",
+          "original": "客制化防火服",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_sqrrel.png",
+          "source": "https://prts.wiki/w/%E9%98%BF%E6%B6%88",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_sqrrel.png"
+        },
+        {
+          "id": "CAND-EQ-E-095",
+          "name": "回收估價介面",
+          "original": "王权金币",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_pasngr.png",
+          "source": "https://prts.wiki/w/%E5%BC%82%E5%AE%A2",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_pasngr.png"
+        },
+        {
+          "id": "CAND-EQ-E-102",
+          "name": "迴圈式採集支架",
+          "original": "恶地奇异工具套组",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_humus.png",
+          "source": "https://prts.wiki/w/%E4%BC%91%E8%B0%9F%E6%96%AF",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_humus.png"
+        },
+        {
+          "id": "CAND-EQ-E-103",
+          "name": "五格分層勘查框",
+          "original": "祖玛玛的工具箱",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_zumama.png",
+          "source": "https://prts.wiki/w/%E6%A3%AE%E8%9A%BA",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_zumama.png"
+        },
+        {
+          "id": "CAND-EQ-T-007",
+          "name": "重型物理能核",
+          "original": "过载的武器与过热的心脏",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_huang.png",
+          "source": "https://prts.wiki/w/%E7%85%8C",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_huang.png"
+        },
+        {
+          "id": "CAND-EQ-T-009",
+          "name": "臨界術式引擎",
+          "original": "实验用反重力模块",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_aglina.png",
+          "source": "https://prts.wiki/w/%E5%AE%89%E6%B4%81%E8%8E%89%E5%A8%9C",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_aglina.png"
+        },
+        {
+          "id": "CAND-EQ-T-018",
+          "name": "超頻穿甲樁",
+          "original": "耀阳锋刃",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_nearl2.png",
+          "source": "https://prts.wiki/w/%E8%80%80%E9%AA%91%E5%A3%AB%E4%B8%B4%E5%85%89",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_nearl2.png"
+        },
+        {
+          "id": "CAND-EQ-T-019",
+          "name": "深相術抗破解器",
+          "original": "“错过的声音”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_amgoat.png",
+          "source": "https://prts.wiki/w/%E8%89%BE%E9%9B%85%E6%B3%95%E6%8B%89",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_amgoat.png"
+        },
+        {
+          "id": "CAND-EQ-T-028",
+          "name": "確證破韌機",
+          "original": "断罪之拳",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_peacok.png",
+          "source": "https://prts.wiki/w/%E6%96%AD%E7%BD%AA%E8%80%85",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_peacok.png"
+        },
+        {
+          "id": "CAND-EQ-T-029",
+          "name": "全幅盾面崩解器",
+          "original": "“小小的丑东西”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_zumama.png",
+          "source": "https://prts.wiki/w/%E6%A3%AE%E8%9A%BA",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_zumama.png"
+        },
+        {
+          "id": "CAND-EQ-T-037",
+          "name": "繞盾直擊主機",
+          "original": "罗德岛制式剑",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_chen.png",
+          "source": "https://prts.wiki/w/%E9%99%88",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_chen.png"
+        },
+        {
+          "id": "CAND-EQ-T-038",
+          "name": "高速連擊編碼器",
+          "original": "精钢刀具套组",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_strong.png",
+          "source": "https://prts.wiki/w/%E5%AD%91",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_strong.png"
+        },
+        {
+          "id": "CAND-EQ-T-047",
+          "name": "侵蝕時序擴展器",
+          "original": "深蓝之籽",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_mizuki.png",
+          "source": "https://prts.wiki/w/%E6%B0%B4%E6%9C%88",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_mizuki.png"
+        },
+        {
+          "id": "CAND-EQ-T-048",
+          "name": "禁制連結增幅器",
+          "original": "“誓言”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_gnosis.png",
+          "source": "https://prts.wiki/w/%E7%81%B5%E7%9F%A5",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_gnosis.png"
+        },
+        {
+          "id": "CAND-EQ-T-057",
+          "name": "群體醫護主機",
+          "original": "古朴的急救箱",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_whispr.png",
+          "source": "https://prts.wiki/w/%E7%B5%AE%E9%9B%A8",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_whispr.png"
+        },
+        {
+          "id": "CAND-EQ-T-059",
+          "name": "廣域護幕發射器",
+          "original": "混沌阵列",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_nian.png",
+          "source": "https://prts.wiki/w/%E5%B9%B4",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_nian.png"
+        },
+        {
+          "id": "CAND-EQ-T-067",
+          "name": "鋼殼抗性矩陣",
+          "original": "友人们的赠礼",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_hsguma.png",
+          "source": "https://prts.wiki/w/%E6%98%9F%E7%86%8A",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_hsguma.png"
+        },
+        {
+          "id": "CAND-EQ-T-068",
+          "name": "反術波阻斷核心",
+          "original": "“使徒”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_shining.png",
+          "source": "https://prts.wiki/w/%E9%97%AA%E7%81%B5",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_shining.png"
+        },
+        {
+          "id": "CAND-EQ-T-069",
+          "name": "生命再生支架",
+          "original": "锈枝",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_quercu.png",
+          "source": "https://prts.wiki/w/%E5%A4%8F%E6%A0%8E",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_quercu.png"
+        },
+        {
+          "id": "CAND-EQ-T-077",
+          "name": "全域戰術播報器",
+          "original": "高保真通讯耳机",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_aprl.png",
+          "source": "https://prts.wiki/w/%E5%9B%9B%E6%9C%88",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_aprl.png"
+        },
+        {
+          "id": "CAND-EQ-T-078",
+          "name": "集群防線指令端",
+          "original": "“骑士家族”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_nearl2.png",
+          "source": "https://prts.wiki/w/%E8%80%80%E9%AA%91%E5%A3%AB%E4%B8%B4%E5%85%89",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_nearl2.png"
+        },
+        {
+          "id": "CAND-EQ-T-079",
+          "name": "負面瓦解處理器",
+          "original": "“续针”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_slbell.png",
+          "source": "https://prts.wiki/w/%E5%88%9D%E9%9B%AA",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_slbell.png"
+        },
+        {
+          "id": "CAND-EQ-T-087",
+          "name": "戰術資料洪流",
+          "original": "“图书馆”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_heyak.png",
+          "source": "https://prts.wiki/w/%E9%9C%8D%E5%B0%94%E6%B5%B7%E9%9B%85",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_heyak.png"
+        },
+        {
+          "id": "CAND-EQ-T-088",
+          "name": "基礎費用統合器",
+          "original": "专业无人机操作模块",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_mgllan.png",
+          "source": "https://prts.wiki/w/%E9%BA%A6%E5%93%B2%E4%BC%A6",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_mgllan.png"
+        },
+        {
+          "id": "CAND-EQ-T-089",
+          "name": "術式費用迴路",
+          "original": "“乐理阐释者”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_ebnhlz.png",
+          "source": "https://prts.wiki/w/%E9%BB%91%E9%94%AE",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_ebnhlz.png"
+        },
+        {
+          "id": "CAND-EQ-T-097",
+          "name": "物理費用迴路",
+          "original": "定制弩配件套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_shwaz.png",
+          "source": "https://prts.wiki/w/%E9%BB%91",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_shwaz.png"
+        },
+        {
+          "id": "CAND-EQ-T-099",
+          "name": "醫護支援迴路",
+          "original": "“生命的短暂”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_myrrh.png",
+          "source": "https://prts.wiki/w/%E6%9C%AB%E8%8D%AF",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_myrrh.png"
+        },
+        {
+          "id": "CAND-EQ-T-107",
+          "name": "中樞調度指令",
+          "original": "教学用龙腾无人机",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_mgllan.png",
+          "source": "https://prts.wiki/w/%E9%BA%A6%E5%93%B2%E4%BC%A6",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_mgllan.png"
+        },
+        {
+          "id": "CAND-EQ-T-108",
+          "name": "穩定吸收核心",
+          "original": "铁钳号·爬行者",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_ironmn.png",
+          "source": "https://prts.wiki/w/%E7%99%BD%E9%93%81",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_ironmn.png"
+        },
+        {
+          "id": "CAND-EQ-T-109",
+          "name": "術式醫療回饋器",
+          "original": "什锦果味医用箱",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_haak.png",
+          "source": "https://prts.wiki/w/%E9%98%BF",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_haak.png"
+        },
+        {
+          "id": "CAND-EQ-T-117",
+          "name": "防線破壞授權",
+          "original": "嘉维尔的折磨",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_gvial2.png",
+          "source": "https://prts.wiki/w/%E7%99%BE%E7%82%BC%E5%98%89%E7%BB%B4%E5%B0%94",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_gvial2.png"
+        },
+        {
+          "id": "CAND-EQ-T-118",
+          "name": "無縫救援指令",
+          "original": "医者",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_kalts.png",
+          "source": "https://prts.wiki/w/%E5%87%AF%E5%B0%94%E5%B8%8C",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_kalts.png"
+        },
+        {
+          "id": "CAND-EQ-T-119",
+          "name": "消解連擊主機",
+          "original": "“冰焰”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_sntlla.png",
+          "source": "https://prts.wiki/w/%E5%AF%92%E6%AA%80",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_sntlla.png"
+        },
+        {
+          "id": "CAND-EQ-T-127",
+          "name": "雙系協同校準器",
+          "original": "“同熔”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_ifrit.png",
+          "source": "https://prts.wiki/w/%E4%BC%8A%E8%8A%99%E5%88%A9%E7%89%B9",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_ifrit.png"
+        },
+        {
+          "id": "CAND-EQ-T-128",
+          "name": "二人合奏演算機",
+          "original": "改弦更张",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_erato.png",
+          "source": "https://prts.wiki/w/%E5%9F%83%E6%8B%89%E6%89%98",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_erato.png"
+        },
+        {
+          "id": "CAND-EQ-T-137",
+          "name": "多目標殲滅器",
+          "original": "“律外”特种弹药配给组",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_phenxi.png",
+          "source": "https://prts.wiki/w/%E8%8F%B2%E4%BA%9A%E6%A2%85%E5%A1%94",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_phenxi.png"
+        },
+        {
+          "id": "CAND-EQ-T-139",
+          "name": "特裝爆盾反制器",
+          "original": "“典范之人”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_horn.png",
+          "source": "https://prts.wiki/w/%E5%8F%B7%E8%A7%92",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_horn.png"
+        },
+        {
+          "id": "CAND-EQ-T-147",
+          "name": "高速戰術翻頁機",
+          "original": "魔方挂坠",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_kafka.png",
+          "source": "https://prts.wiki/w/%E5%8D%A1%E5%A4%AB%E5%8D%A1",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_kafka.png"
+        },
+        {
+          "id": "CAND-EQ-T-148",
+          "name": "自適應防線條款",
+          "original": "“请勿叩门”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_nian.png",
+          "source": "https://prts.wiki/w/%E5%B9%B4",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_nian.png"
+        },
+        {
+          "id": "CAND-EQ-T-158",
+          "name": "生命重構發生器",
+          "original": "难得清醒",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_slent2.png",
+          "source": "https://prts.wiki/w/%E6%B7%AC%E7%BE%BD%E8%B5%AB%E9%BB%98",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_slent2.png"
+        },
+        {
+          "id": "CAND-EQ-T-159",
+          "name": "逆相反擊總成",
+          "original": "刺棱钝刃",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_cqbw.png",
+          "source": "https://prts.wiki/w/W",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_cqbw.png"
+        },
+        {
+          "id": "CAND-EQ-T-168",
+          "name": "戰術保留核心",
+          "original": "源石骰子收纳盒",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_ebnhlz.png",
+          "source": "https://prts.wiki/w/%E9%BB%91%E9%94%AE",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_ebnhlz.png"
+        },
+        {
+          "id": "CAND-EQ-T-169",
+          "name": "抽牌分流矩陣",
+          "original": "梦之城堡立体书",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_iris.png",
+          "source": "https://prts.wiki/w/%E7%88%B1%E4%B8%BD%E4%B8%9D",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_iris.png"
+        },
+        {
+          "id": "CAND-EQ-T-177",
+          "name": "極限蓄勢切換器",
+          "original": "训练用木桩",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_yato2.png",
+          "source": "https://prts.wiki/w/%E9%BA%92%E9%BA%9FR%E5%A4%9C%E5%88%80",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_yato2.png"
+        },
+        {
+          "id": "CAND-EQ-T-179",
+          "name": "全隊護衛轉運器",
+          "original": "骑警套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_grani.png",
+          "source": "https://prts.wiki/w/%E6%A0%BC%E6%8B%89%E5%B0%BC",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_grani.png"
+        },
+        {
+          "id": "CAND-EQ-T-188",
+          "name": "持續增幅總成",
+          "original": "牧人的歌",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_sleach.png",
+          "source": "https://prts.wiki/w/%E7%90%B4%E6%9F%B3",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_sleach.png"
+        },
+        {
+          "id": "CAND-EQ-T-189",
+          "name": "敵方異常擴散器",
+          "original": "“不谢的苗圃”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_podego.png",
+          "source": "https://prts.wiki/w/%E6%B3%A2%E7%99%BB%E5%8F%AF",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_podego.png"
+        },
+        {
+          "id": "CAND-EQ-T-197",
+          "name": "雙重治護共振器",
+          "original": "“长骑”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_blemsh.png",
+          "source": "https://prts.wiki/w/%E7%91%95%E5%85%89",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_blemsh.png"
+        },
+        {
+          "id": "CAND-EQ-T-199",
+          "name": "混合能量連攜器",
+          "original": "身向云泥",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_saga.png",
+          "source": "https://prts.wiki/w/%E5%B5%AF%E5%B3%A8",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_saga.png"
+        },
+        {
+          "id": "CAND-EQ-E-007",
+          "name": "全向高密背架",
+          "original": "“移动的窝”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_lunacu.png",
+          "source": "https://prts.wiki/w/%E5%AD%90%E6%9C%88",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_lunacu.png"
+        },
+        {
+          "id": "CAND-EQ-E-017",
+          "name": "雙功能後勤箱",
+          "original": "出门必备套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_ashlok.png",
+          "source": "https://prts.wiki/w/%E7%81%B0%E6%AF%AB",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_ashlok.png"
+        },
+        {
+          "id": "CAND-EQ-E-029",
+          "name": "活體隔震支架",
+          "original": "训练用尾部防护套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_mantic.png",
+          "source": "https://prts.wiki/w/%E7%8B%AE%E8%9D%8E",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_mantic.png"
+        },
+        {
+          "id": "CAND-EQ-E-038",
+          "name": "高價物品束存器",
+          "original": "铁皮首饰盒",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_rope.png",
+          "source": "https://prts.wiki/w/%E6%9A%97%E7%B4%A2",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_rope.png"
+        },
+        {
+          "id": "CAND-EQ-E-047",
+          "name": "物資重分配終端",
+          "original": "神秘的道具包",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_red.png",
+          "source": "https://prts.wiki/w/%E7%BA%A2",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_red.png"
+        },
+        {
+          "id": "CAND-EQ-E-048",
+          "name": "高危容器分析儀",
+          "original": "军用望远镜",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_doberm.png",
+          "source": "https://prts.wiki/w/%E6%9D%9C%E5%AE%BE",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_doberm.png"
+        },
+        {
+          "id": "CAND-EQ-E-049",
+          "name": "分流探路投影機",
+          "original": "纯铜单筒望远镜",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_lumen.png",
+          "source": "https://prts.wiki/w/%E6%B5%81%E6%98%8E",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_lumen.png"
+        },
+        {
+          "id": "CAND-EQ-E-057",
+          "name": "隱蔽搜尋主控機",
+          "original": "独自旅行套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_platnm.png",
+          "source": "https://prts.wiki/w/%E7%99%BD%E9%87%91",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_platnm.png"
+        },
+        {
+          "id": "CAND-EQ-E-067",
+          "name": "彈性撤離指揮機",
+          "original": "新手侦探礼包",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_mm.png",
+          "source": "https://prts.wiki/w/%E6%A2%85",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_mm.png"
+        },
+        {
+          "id": "CAND-EQ-E-077",
+          "name": "收容增幅主機",
+          "original": "科技新星",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_demkni.png",
+          "source": "https://prts.wiki/w/%E5%A1%9E%E9%9B%B7%E5%A8%85",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_demkni.png"
+        },
+        {
+          "id": "CAND-EQ-E-078",
+          "name": "單次裝置復寫器",
+          "original": "无人机喷涂套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_spuria.png",
+          "source": "https://prts.wiki/w/%E7%A9%BA%E6%9E%84",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_spuria.png"
+        },
+        {
+          "id": "CAND-EQ-E-079",
+          "name": "收容壓力抑制器",
+          "original": "可执行的幻想",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_forcer.png",
+          "source": "https://prts.wiki/w/%E8%A7%81%E8%A1%8C%E8%80%85",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_forcer.png"
+        },
+        {
+          "id": "CAND-EQ-E-088",
+          "name": "戰場醫療補給匣",
+          "original": "应急储备",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_bldsk.png",
+          "source": "https://prts.wiki/w/%E5%8D%8E%E6%B3%95%E7%90%B3",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_bldsk.png"
+        },
+        {
+          "id": "CAND-EQ-E-097",
+          "name": "全域環境抗性罩",
+          "original": "阻燃处理方案",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_skfire.png",
+          "source": "https://prts.wiki/w/%E5%A4%A9%E7%81%AB",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_skfire.png"
+        },
+        {
+          "id": "CAND-EQ-E-099",
+          "name": "高階搜索增益機",
+          "original": "占卜师旅行套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_fmout.png",
+          "source": "https://prts.wiki/w/%E8%BF%9C%E5%B1%B1",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_fmout.png"
+        },
+        {
+          "id": "CAND-FM-001",
+          "name": "穩態彈道",
+          "original": "原創 physical 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-physical.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-002",
+          "name": "破甲楔片",
+          "original": "原創 physical 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-physical.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-003",
+          "name": "盾面齒輪",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-004",
+          "name": "穿盾針",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-005",
+          "name": "二次撞針",
+          "original": "原創 physical 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-physical.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-006",
+          "name": "近接回饋",
+          "original": "原創 physical 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-physical.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-007",
+          "name": "重壓組件",
+          "original": "原創 physical 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-physical.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-008",
+          "name": "破防後襲",
+          "original": "原創 poise 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-poise.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-009",
+          "name": "物理副段",
+          "original": "原創 physical 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-physical.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-010",
+          "name": "反彈壓片",
+          "original": "原創 physical 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-physical.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-011",
+          "name": "鋸齒切割",
+          "original": "原創 control 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-control.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-012",
+          "name": "純鋒殘片",
+          "original": "原創 physical 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-physical.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-013",
+          "name": "共振電弧",
+          "original": "原創 arts 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-arts.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-014",
+          "name": "源石解析片",
+          "original": "原創 arts 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-arts.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-015",
+          "name": "術式護盾解析",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-016",
+          "name": "滲透式法陣",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-017",
+          "name": "短式咏唱",
+          "original": "原創 arts 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-arts.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-018",
+          "name": "強效術印",
+          "original": "原創 arts 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-arts.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-019",
+          "name": "術式鏈路",
+          "original": "原創 arts 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-arts.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-020",
+          "name": "雙相術法",
+          "original": "原創 arts 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-arts.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-021",
+          "name": "法術副段",
+          "original": "原創 arts 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-arts.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-022",
+          "name": "削弱回響",
+          "original": "原創 control 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-control.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-023",
+          "name": "導流護援",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-024",
+          "name": "術傷返導",
+          "original": "原創 arts 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-arts.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-025",
+          "name": "傷害穩定器",
+          "original": "原創 physical 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-physical.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-026",
+          "name": "機能破盾針",
+          "original": "原創 poise 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-poise.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-027",
+          "name": "目標回收鏡",
+          "original": "原創 draw 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-draw.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-028",
+          "name": "物理隔絕層",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-029",
+          "name": "法術隔絕層",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-030",
+          "name": "雙層護服",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-031",
+          "name": "生命擴容片",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-032",
+          "name": "反擊護板",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-033",
+          "name": "破韌加速片",
+          "original": "原創 poise 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-poise.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-034",
+          "name": "斷招手套",
+          "original": "原創 poise 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-poise.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-035",
+          "name": "截斷增幅端",
+          "original": "原創 poise 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-poise.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-036",
+          "name": "干擾延長線",
+          "original": "原創 control 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-control.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-037",
+          "name": "控後攻勢",
+          "original": "原創 control 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-control.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-038",
+          "name": "韌性換傷片",
+          "original": "原創 poise 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-poise.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-039",
+          "name": "傷害換韌片",
+          "original": "原創 poise 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-poise.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-040",
+          "name": "控制蓄電",
+          "original": "原創 control 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-control.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-041",
+          "name": "斷招回牌器",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-042",
+          "name": "雙軌瞄準器",
+          "original": "原創 poise 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-poise.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-043",
+          "name": "餘震單元",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-044",
+          "name": "連擊潤滑油",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-045",
+          "name": "溢出副射流",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-046",
+          "name": "持續燃蝕劑",
+          "original": "原創 control 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-control.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-047",
+          "name": "殘留延長片",
+          "original": "原創 control 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-control.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-048",
+          "name": "續傷汲取器",
+          "original": "原創 control 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-control.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-049",
+          "name": "持續護壓",
+          "original": "原創 control 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-control.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-050",
+          "name": "輪次擴散片",
+          "original": "原創 control 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-control.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-051",
+          "name": "醫療加成片",
+          "original": "原創 heal 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-heal.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-052",
+          "name": "護盾增幅片",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-053",
+          "name": "急救補償器",
+          "original": "原創 heal 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-heal.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-054",
+          "name": "共護擴散端",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-055",
+          "name": "群體治療強化板",
+          "original": "原創 heal 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-heal.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-056",
+          "name": "診療後盾",
+          "original": "原創 heal 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-heal.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-057",
+          "name": "護盾後療",
+          "original": "原創 heal 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-heal.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-058",
+          "name": "餘量轉盾器",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-059",
+          "name": "盾轉攻備援",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-060",
+          "name": "醫療副脈衝",
+          "original": "原創 heal 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-heal.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-061",
+          "name": "隊友抗術補片",
+          "original": "原創 arts 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-arts.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-062",
+          "name": "治後回能器",
+          "original": "原創 heal 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-heal.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-063",
+          "name": "護盾續航模組",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-064",
+          "name": "無傷支援箱",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-065",
+          "name": "起手調牌",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-066",
+          "name": "首牌節費",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-067",
+          "name": "物理節費",
+          "original": "原創 physical 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-physical.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-068",
+          "name": "術式節費",
+          "original": "原創 arts 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-arts.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-069",
+          "name": "治療節費",
+          "original": "原創 heal 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-heal.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-070",
+          "name": "護盾節費",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-071",
+          "name": "支援節費",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-072",
+          "name": "抽牌後攻勢",
+          "original": "原創 draw 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-draw.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-073",
+          "name": "換牌晶片",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-074",
+          "name": "保留窗口",
+          "original": "原創 draw 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-draw.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-075",
+          "name": "高費回補",
+          "original": "原創 draw 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-draw.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-076",
+          "name": "兩人續抽",
+          "original": "原創 draw 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-draw.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-077",
+          "name": "續用減耗",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-078",
+          "name": "抽取截面",
+          "original": "原創 draw 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-draw.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-079",
+          "name": "物法聯動片",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-080",
+          "name": "法物聯動片",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-081",
+          "name": "雙人接棒",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-082",
+          "name": "三人合議",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-083",
+          "name": "增益翻譯器",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-084",
+          "name": "弱化追擊器",
+          "original": "原創 control 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-control.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-085",
+          "name": "醫療接力筆",
+          "original": "原創 heal 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-heal.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-086",
+          "name": "護衛添力器",
+          "original": "原創 shield 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-shield.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-087",
+          "name": "魔法策應器",
+          "original": "原創 arts 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-arts.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-088",
+          "name": "物理策應器",
+          "original": "原創 physical 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-physical.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-089",
+          "name": "雙人持續律",
+          "original": "原創 control 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-control.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-090",
+          "name": "雙人加護",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-091",
+          "name": "側袋鎖扣",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-092",
+          "name": "折疊戰利袋",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-093",
+          "name": "醫療隨身袋",
+          "original": "原創 heal 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-heal.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-094",
+          "name": "戰地掃描片",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-095",
+          "name": "容器辨識器",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-096",
+          "name": "捕獲校正圈",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-097",
+          "name": "束帶復用片",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-098",
+          "name": "搜查消音墊",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-099",
+          "name": "野外藥效貼",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-FM-100",
+          "name": "分支置換片",
+          "original": "原創 command 電路示意圖",
+          "game": "原創替代圖示 / Original fallback",
+          "path": "assets/equipment139/module-command.svg",
+          "source": "",
+          "asset": ""
+        },
+        {
+          "id": "CAND-EQ-T-208",
+          "name": "過載撞針",
+          "original": "D32钢椅",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_jaksel.png",
+          "source": "https://prts.wiki/w/%E6%9D%B0%E5%85%8B",
+          "asset": "https://media.prts.wiki/c/c8/%E6%A8%A1%E7%BB%84_D32%E9%92%A2%E6%A4%85.png"
+        },
+        {
+          "id": "CAND-EQ-T-209",
+          "name": "逆相術式線圈",
+          "original": "大菲林脱敏实验",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_cammou.png",
+          "source": "https://prts.wiki/w/%E5%8D%A1%E8%BE%BE",
+          "asset": "https://media.prts.wiki/e/e6/%E6%A8%A1%E7%BB%84_%E5%A4%A7%E8%8F%B2%E6%9E%97%E8%84%B1%E6%95%8F%E5%AE%9E%E9%AA%8C.png"
+        },
+        {
+          "id": "CAND-EQ-T-210",
+          "name": "赤熱槍管",
+          "original": "移动电箱",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_pinecn.png",
+          "source": "https://prts.wiki/w/%E6%9D%BE%E6%9E%9C",
+          "asset": "https://media.prts.wiki/a/ae/%E6%A8%A1%E7%BB%84_%E7%A7%BB%E5%8A%A8%E7%94%B5%E7%AE%B1.png"
+        },
+        {
+          "id": "CAND-EQ-T-211",
+          "name": "共鳴汲取器",
+          "original": "咬紧牙关",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_brownb.png",
+          "source": "https://prts.wiki/w/%E7%8C%8E%E8%9C%82",
+          "asset": "https://media.prts.wiki/c/c8/%E6%A8%A1%E7%BB%84_%E5%92%AC%E7%B4%A7%E7%89%99%E5%85%B3.png"
+        },
+        {
+          "id": "CAND-EQ-T-212",
+          "name": "引雷針",
+          "original": "移动八音盒",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_akkord.png",
+          "source": "https://prts.wiki/w/%E5%8D%8F%E5%BE%8B",
+          "asset": "https://media.prts.wiki/7/79/%E6%A8%A1%E7%BB%84_%E7%A7%BB%E5%8A%A8%E5%85%AB%E9%9F%B3%E7%9B%92.png"
+        },
+        {
+          "id": "CAND-EQ-T-213",
+          "name": "承傷誓約",
+          "original": "生还的人与物",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_luton.png",
+          "source": "https://prts.wiki/w/%E9%9C%B2%E6%89%98",
+          "asset": "https://media.prts.wiki/3/31/%E6%A8%A1%E7%BB%84_%E7%94%9F%E8%BF%98%E7%9A%84%E4%BA%BA%E4%B8%8E%E7%89%A9.png"
+        },
+        {
+          "id": "CAND-EQ-T-214",
+          "name": "前哨擋板",
+          "original": "守护的道路",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_durnar.png",
+          "source": "https://prts.wiki/w/%E5%9D%9A%E9%9B%B7",
+          "asset": "https://media.prts.wiki/6/67/%E6%A8%A1%E7%BB%84_%E5%AE%88%E6%8A%A4%E7%9A%84%E9%81%93%E8%B7%AF.png"
+        },
+        {
+          "id": "CAND-EQ-T-215",
+          "name": "急救過量注射",
+          "original": "地上巡旅纪念灯",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_chnut.png",
+          "source": "https://prts.wiki/w/%E8%A4%90%E6%9E%9C",
+          "asset": "https://media.prts.wiki/d/d1/%E6%A8%A1%E7%BB%84_%E5%9C%B0%E4%B8%8A%E5%B7%A1%E6%97%85%E7%BA%AA%E5%BF%B5%E7%81%AF.png"
+        },
+        {
+          "id": "CAND-EQ-T-216",
+          "name": "稜鏡盾陣",
+          "original": "震撼存储",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_liskam.png",
+          "source": "https://prts.wiki/w/%E9%9B%B7%E8%9B%87",
+          "asset": "https://media.prts.wiki/8/87/%E6%A8%A1%E7%BB%84_%E9%9C%87%E6%92%BC%E5%AD%98%E5%82%A8.png"
+        },
+        {
+          "id": "CAND-EQ-T-217",
+          "name": "碎骨錘頭",
+          "original": "芳汀之书",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_spikes.png",
+          "source": "https://prts.wiki/w/%E8%8A%B3%E6%B1%80",
+          "asset": "https://media.prts.wiki/e/e5/%E6%A8%A1%E7%BB%84_%E8%8A%B3%E6%B1%80%E4%B9%8B%E4%B9%A6.png"
+        },
+        {
+          "id": "CAND-EQ-T-218",
+          "name": "溢流護盾陣列",
+          "original": "在田野上",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_grabds.png",
+          "source": "https://prts.wiki/w/%E5%B0%8F%E6%BB%A1",
+          "asset": "https://media.prts.wiki/8/81/%E6%A8%A1%E7%BB%84_%E5%9C%A8%E7%94%B0%E9%87%8E%E4%B8%8A.png"
+        },
+        {
+          "id": "CAND-EQ-T-219",
+          "name": "血契短刃",
+          "original": "钳钳自助餐",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_blkngt.png",
+          "source": "https://prts.wiki/w/%E8%B1%86%E8%8B%97",
+          "asset": "https://media.prts.wiki/7/7e/%E6%A8%A1%E7%BB%84_%E9%92%B3%E9%92%B3%E8%87%AA%E5%8A%A9%E9%A4%90.png"
+        },
+        {
+          "id": "CAND-EQ-T-220",
+          "name": "戰意傳導器",
+          "original": "多功能测绘仪-改良版",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_haini.png",
+          "source": "https://prts.wiki/w/%E6%B5%B7%E9%9C%93",
+          "asset": "https://media.prts.wiki/4/42/%E6%A8%A1%E7%BB%84_%E5%A4%9A%E5%8A%9F%E8%83%BD%E6%B5%8B%E7%BB%98%E4%BB%AA-%E6%94%B9%E8%89%AF%E7%89%88.png"
+        },
+        {
+          "id": "CAND-EQ-T-221",
+          "name": "失控冷卻晶片",
+          "original": "未命名的无人机",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_rockr.png",
+          "source": "https://prts.wiki/w/%E6%B4%9B%E6%B4%9B",
+          "asset": "https://media.prts.wiki/a/a5/%E6%A8%A1%E7%BB%84_%E6%9C%AA%E5%91%BD%E5%90%8D%E7%9A%84%E6%97%A0%E4%BA%BA%E6%9C%BA.png"
+        },
+        {
+          "id": "CAND-EQ-T-222",
+          "name": "燃燭獻禮",
+          "original": "结晶胸花",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_hbisc2.png",
+          "source": "https://prts.wiki/w/%E6%BF%AF%E5%B0%98%E8%8A%99%E8%93%89",
+          "asset": "https://media.prts.wiki/8/84/%E6%A8%A1%E7%BB%84_%E7%BB%93%E6%99%B6%E8%83%B8%E8%8A%B1.png"
+        },
+        {
+          "id": "CAND-EQ-T-223",
+          "name": "反應裝甲片",
+          "original": "战术盾牌维护油",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_blitz.png",
+          "source": "https://prts.wiki/w/%E9%97%AA%E5%87%BB",
+          "asset": "https://media.prts.wiki/9/93/%E6%A8%A1%E7%BB%84_%E6%88%98%E6%9C%AF%E7%9B%BE%E7%89%8C%E7%BB%B4%E6%8A%A4%E6%B2%B9.png"
+        },
+        {
+          "id": "CAND-EQ-T-224",
+          "name": "隊列虹吸環",
+          "original": "基于咖啡的神经活性剂",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_udflow.png",
+          "source": "https://prts.wiki/w/%E6%B7%B1%E5%B7%A1",
+          "asset": "https://media.prts.wiki/6/67/%E6%A8%A1%E7%BB%84_%E5%9F%BA%E4%BA%8E%E5%92%96%E5%95%A1%E7%9A%84%E7%A5%9E%E7%BB%8F%E6%B4%BB%E6%80%A7%E5%89%82.png"
+        },
+        {
+          "id": "CAND-EQ-T-225",
+          "name": "斷流穿刺錐",
+          "original": "暖意的归宿",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_caper.png",
+          "source": "https://prts.wiki/w/%E8%B7%83%E8%B7%83",
+          "asset": "https://media.prts.wiki/8/8d/%E6%A8%A1%E7%BB%84_%E6%9A%96%E6%84%8F%E7%9A%84%E5%BD%92%E5%AE%BF.png"
+        },
+        {
+          "id": "CAND-EQ-T-226",
+          "name": "焦土術陣",
+          "original": "以雪为线",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_kjera.png",
+          "source": "https://prts.wiki/w/%E8%80%B6%E6%8B%89",
+          "asset": "https://media.prts.wiki/6/61/%E6%A8%A1%E7%BB%84_%E4%BB%A5%E9%9B%AA%E4%B8%BA%E7%BA%BF.png"
+        },
+        {
+          "id": "CAND-EQ-T-227",
+          "name": "雙刃指揮旗",
+          "original": "过往留痕",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_lasher.png",
+          "source": "https://prts.wiki/w/%E8%A1%A1%E6%B2%99",
+          "asset": "https://media.prts.wiki/f/f9/%E6%A8%A1%E7%BB%84_%E8%BF%87%E5%BE%80%E7%95%99%E7%97%95.png"
+        },
+        {
+          "id": "CAND-EQ-T-228",
+          "name": "灼心引擎",
+          "original": "后街圆盾",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_dagda.png",
+          "source": "https://prts.wiki/w/%E8%BE%BE%E6%A0%BC%E8%BE%BE",
+          "asset": "https://media.prts.wiki/2/2b/%E6%A8%A1%E7%BB%84_%E5%90%8E%E8%A1%97%E5%9C%86%E7%9B%BE.png"
+        },
+        {
+          "id": "CAND-EQ-T-229",
+          "name": "漆黑術核",
+          "original": "“新家园”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_malist.png",
+          "source": "https://prts.wiki/w/%E8%87%B3%E7%AE%80",
+          "asset": "https://media.prts.wiki/a/ae/%E6%A8%A1%E7%BB%84_%E2%80%9C%E6%96%B0%E5%AE%B6%E5%9B%AD%E2%80%9D.png"
+        },
+        {
+          "id": "CAND-EQ-T-230",
+          "name": "掠奪者契約",
+          "original": "“汉娜的脱臼复位套装”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_tiger.png",
+          "source": "https://prts.wiki/w/%E5%9B%A0%E9%99%80%E7%BD%97",
+          "asset": "https://media.prts.wiki/a/a1/%E6%A8%A1%E7%BB%84_%E2%80%9C%E6%B1%89%E5%A8%9C%E7%9A%84%E8%84%B1%E8%87%BC%E5%A4%8D%E4%BD%8D%E5%A5%97%E8%A3%85%E2%80%9D.png"
+        },
+        {
+          "id": "CAND-EQ-T-231",
+          "name": "殉道者壁壘",
+          "original": "非魔法厨艺",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_sensi.png",
+          "source": "https://prts.wiki/w/%E6%A3%AE%E8%A5%BF",
+          "asset": "https://media.prts.wiki/9/9c/%E6%A8%A1%E7%BB%84_%E9%9D%9E%E9%AD%94%E6%B3%95%E5%8E%A8%E8%89%BA.png"
+        },
+        {
+          "id": "CAND-EQ-T-232",
+          "name": "狂戰誓印",
+          "original": "这些花朵的含义",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_flint.png",
+          "source": "https://prts.wiki/w/%E7%87%A7%E7%9F%B3",
+          "asset": "https://media.prts.wiki/7/73/%E6%A8%A1%E7%BB%84_%E8%BF%99%E4%BA%9B%E8%8A%B1%E6%9C%B5%E7%9A%84%E5%90%AB%E4%B9%89.png"
+        },
+        {
+          "id": "CAND-EQ-T-233",
+          "name": "鎮魂聖歌",
+          "original": "碎片",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_vendla.png",
+          "source": "https://prts.wiki/w/%E5%88%BA%E7%8E%AB",
+          "asset": "https://media.prts.wiki/4/43/%E6%A8%A1%E7%BB%84_%E7%A2%8E%E7%89%87.png"
+        },
+        {
+          "id": "CAND-EQ-T-234",
+          "name": "荊棘盾核",
+          "original": "“时间的痕迹”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_branch.png",
+          "source": "https://prts.wiki/w/%E6%8A%98%E6%A1%A0",
+          "asset": "https://media.prts.wiki/3/34/%E6%A8%A1%E7%BB%84_%E2%80%9C%E6%97%B6%E9%97%B4%E7%9A%84%E7%97%95%E8%BF%B9%E2%80%9D.png"
+        },
+        {
+          "id": "CAND-EQ-T-235",
+          "name": "斷罪重錘",
+          "original": "副语言符号展示系统",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_fuze.png",
+          "source": "https://prts.wiki/w/%E5%AF%BC%E7%81%AB%E7%B4%A2",
+          "asset": "https://media.prts.wiki/7/79/%E6%A8%A1%E7%BB%84_%E5%89%AF%E8%AF%AD%E8%A8%80%E7%AC%A6%E5%8F%B7%E5%B1%95%E7%A4%BA%E7%B3%BB%E7%BB%9F.png"
+        },
+        {
+          "id": "CAND-EQ-T-236",
+          "name": "指揮官重擔",
+          "original": "华贵璀璨的死斗",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_heidi.png",
+          "source": "https://prts.wiki/w/%E6%B5%B7%E8%92%82",
+          "asset": "https://media.prts.wiki/f/f7/%E6%A8%A1%E7%BB%84_%E5%8D%8E%E8%B4%B5%E7%92%80%E7%92%A8%E7%9A%84%E6%AD%BB%E6%96%97.png"
+        },
+        {
+          "id": "CAND-EQ-T-237",
+          "name": "血樁",
+          "original": "牵风",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_wanqin.png",
+          "source": "https://prts.wiki/w/%E4%B8%87%E9%A1%B7",
+          "asset": "https://media.prts.wiki/c/cf/%E6%A8%A1%E7%BB%84_%E7%89%B5%E9%A3%8E.png"
+        },
+        {
+          "id": "CAND-EQ-T-238",
+          "name": "寒焰共振器",
+          "original": "柠檬味的童年",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_aroma.png",
+          "source": "https://prts.wiki/w/%E9%98%BF%E7%BD%97%E7%8E%9B",
+          "asset": "https://media.prts.wiki/f/f8/%E6%A8%A1%E7%BB%84_%E6%9F%A0%E6%AA%AC%E5%91%B3%E7%9A%84%E7%AB%A5%E5%B9%B4.png"
+        },
+        {
+          "id": "CAND-EQ-T-239",
+          "name": "堅壁誓言",
+          "original": "“日复一日”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_pianst.png",
+          "source": "https://prts.wiki/w/%E8%BD%A6%E5%B0%94%E5%B0%BC",
+          "asset": "https://media.prts.wiki/9/96/%E6%A8%A1%E7%BB%84_%E2%80%9C%E6%97%A5%E5%A4%8D%E4%B8%80%E6%97%A5%E2%80%9D.png"
+        },
+        {
+          "id": "CAND-EQ-T-240",
+          "name": "汲能護環",
+          "original": "“石棉大战双头钳兽”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_asbest.png",
+          "source": "https://prts.wiki/w/%E7%9F%B3%E6%A3%89",
+          "asset": "https://media.prts.wiki/2/2a/%E6%A8%A1%E7%BB%84_%E2%80%9C%E7%9F%B3%E6%A3%89%E5%A4%A7%E6%88%98%E5%8F%8C%E5%A4%B4%E9%92%B3%E5%85%BD%E2%80%9D.png"
+        },
+        {
+          "id": "CAND-EQ-T-241",
+          "name": "燃命藥劑",
+          "original": "腿部护理套装",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_harold.png",
+          "source": "https://prts.wiki/w/%E5%93%88%E6%B4%9B%E5%BE%B7",
+          "asset": "https://media.prts.wiki/a/a7/%E6%A8%A1%E7%BB%84_%E8%85%BF%E9%83%A8%E6%8A%A4%E7%90%86%E5%A5%97%E8%A3%85.png"
+        },
+        {
+          "id": "CAND-EQ-T-242",
+          "name": "徹甲爆芯彈",
+          "original": "“桀骜”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_coldst.png",
+          "source": "https://prts.wiki/w/%E5%86%B0%E9%85%BF",
+          "asset": "https://media.prts.wiki/d/d3/%E6%A8%A1%E7%BB%84_%E2%80%9C%E6%A1%80%E9%AA%9C%E2%80%9D.png"
+        },
+        {
+          "id": "CAND-EQ-T-243",
+          "name": "術抗崩解陣",
+          "original": "带有灼痕的裙子",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_amiya3.png",
+          "source": "https://prts.wiki/w/%E9%98%BF%E7%B1%B3%E5%A8%85",
+          "asset": "https://media.prts.wiki/9/94/%E6%A8%A1%E7%BB%84_%E5%B8%A6%E6%9C%89%E7%81%BC%E7%97%95%E7%9A%84%E8%A3%99%E5%AD%90.png"
+        },
+        {
+          "id": "CAND-EQ-T-244",
+          "name": "疫病聖瓶",
+          "original": "“遥远陌生的世界”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_iana.png",
+          "source": "https://prts.wiki/w/%E5%8F%8C%E6%9C%88",
+          "asset": "https://media.prts.wiki/c/cc/%E6%A8%A1%E7%BB%84_%E2%80%9C%E9%81%A5%E8%BF%9C%E9%99%8C%E7%94%9F%E7%9A%84%E4%B8%96%E7%95%8C%E2%80%9D.png"
+        },
+        {
+          "id": "CAND-EQ-T-245",
+          "name": "護衛協定",
+          "original": "闲暇时分",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_cathy.png",
+          "source": "https://prts.wiki/w/%E5%87%AF%E7%91%9F%E7%90%B3",
+          "asset": "https://media.prts.wiki/d/da/%E6%A8%A1%E7%BB%84_%E9%97%B2%E6%9A%87%E6%97%B6%E5%88%86.png"
+        },
+        {
+          "id": "CAND-EQ-T-246",
+          "name": "戰陣鼓",
+          "original": "“齐唱”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_sora.png",
+          "source": "https://prts.wiki/w/%E7%A9%BA",
+          "asset": "https://media.prts.wiki/d/de/%E6%A8%A1%E7%BB%84_%E2%80%9C%E9%BD%90%E5%94%B1%E2%80%9D.png"
+        },
+        {
+          "id": "CAND-EQ-T-247",
+          "name": "殲滅協議",
+          "original": "逃亡路上的应急小包",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_aosta.png",
+          "source": "https://prts.wiki/w/%E5%A5%A5%E6%96%AF%E5%A1%94",
+          "asset": "https://media.prts.wiki/7/71/%E6%A8%A1%E7%BB%84_%E9%80%83%E4%BA%A1%E8%B7%AF%E4%B8%8A%E7%9A%84%E5%BA%94%E6%80%A5%E5%B0%8F%E5%8C%85.png"
+        },
+        {
+          "id": "CAND-EQ-T-248",
+          "name": "熾天熔爐",
+          "original": "“故乡的山岩”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_pallas.png",
+          "source": "https://prts.wiki/w/%E5%B8%95%E6%8B%89%E6%96%AF",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_pallas.png"
+        },
+        {
+          "id": "CAND-EQ-T-249",
+          "name": "終焉術式",
+          "original": "无题长卷",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_dusk.png",
+          "source": "https://prts.wiki/w/%E5%A4%95",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_dusk.png"
+        },
+        {
+          "id": "CAND-EQ-T-250",
+          "name": "王冠的代價",
+          "original": "厚重的经卷",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_irene.png",
+          "source": "https://prts.wiki/w/%E8%89%BE%E4%B8%BD%E5%A6%AE",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_irene.png"
+        },
+        {
+          "id": "CAND-EQ-T-251",
+          "name": "無畏殉身",
+          "original": "护身符",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_hsguma.png",
+          "source": "https://prts.wiki/w/%E6%98%9F%E7%86%8A",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_hsguma.png"
+        },
+        {
+          "id": "CAND-EQ-T-252",
+          "name": "血之聖餐",
+          "original": "干枯剑鞘",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_shining.png",
+          "source": "https://prts.wiki/w/%E9%97%AA%E7%81%B5",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_shining.png"
+        },
+        {
+          "id": "CAND-EQ-T-253",
+          "name": "不落要塞",
+          "original": "土石的根系",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_mudrok.png",
+          "source": "https://prts.wiki/w/%E6%B3%A5%E5%B2%A9",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_mudrok.png"
+        },
+        {
+          "id": "CAND-EQ-T-254",
+          "name": "狂瀾破陣",
+          "original": "往日残梦",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_skadi.png",
+          "source": "https://prts.wiki/w/%E6%96%AF%E5%8D%A1%E8%92%82",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_skadi.png"
+        },
+        {
+          "id": "CAND-EQ-T-255",
+          "name": "群星殞落",
+          "original": "“终夜无寐”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_003_dusk.png",
+          "source": "https://prts.wiki/w/%E5%A4%95",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_003_dusk.png"
+        },
+        {
+          "id": "CAND-EQ-T-256",
+          "name": "王庭軍令",
+          "original": "诗短梦长",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_ling.png",
+          "source": "https://prts.wiki/w/%E4%BB%A4",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_ling.png"
+        },
+        {
+          "id": "CAND-EQ-T-257",
+          "name": "噬命之刃",
+          "original": "“糖果盒”",
+          "game": "明日方舟",
+          "path": "assets/modules56/uniequip_002_siege.png",
+          "source": "https://prts.wiki/w/%E6%8E%A8%E8%BF%9B%E4%B9%8B%E7%8E%8B",
+          "asset": "https://raw.githubusercontent.com/Aceship/Arknight-Images/main/equip/icon/uniequip_002_siege.png"
+        }
+      ]
+    },
+    {
+      "key": "supply",
+      "entries": [
+        {
+          "id": "med_aid_t3",
+          "name": "戰地急救包",
+          "original": "荞愈胶囊",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-0c0d65c06ce9.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8D%9E%E6%84%88%E8%83%B6%E5%9B%8A",
+          "asset": "https://patchwiki.biligame.com/images/zmd/9/93/0i4tqojpbajtbd0wlga8es1ej8kdy7k.png"
+        },
+        {
+          "id": "med_aid_t4",
+          "name": "改良戰地急救包",
+          "original": "优质荞愈胶囊",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-fb574af2023c.png",
+          "source": "https://wiki.biligame.com/zmd/%E4%BC%98%E8%B4%A8%E8%8D%9E%E6%84%88%E8%83%B6%E5%9B%8A",
+          "asset": "https://patchwiki.biligame.com/images/zmd/4/48/s03mg6afu1r8otvi2dt72ljo1k00b67.png"
+        },
+        {
+          "id": "med_aid_t5",
+          "name": "精密戰地急救包",
+          "original": "精选荞愈胶囊",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-6ca44658f2f8.png",
+          "source": "https://wiki.biligame.com/zmd/%E7%B2%BE%E9%80%89%E8%8D%9E%E6%84%88%E8%83%B6%E5%9B%8A",
+          "asset": "https://patchwiki.biligame.com/images/zmd/b/ba/o7k767xfvic44bu9cchfmntikp9kdv3.png"
+        },
+        {
+          "id": "med_aid_t6",
+          "name": "特級戰地急救包",
+          "original": "大瓶荞复锭剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-8befa046eb30.png",
+          "source": "https://wiki.biligame.com/zmd/%E5%A4%A7%E7%93%B6%E8%8D%9E%E5%A4%8D%E9%94%AD%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/3/3d/0pknb3qa8j9hrok405h03907t8k57c5.png"
+        },
+        {
+          "id": "med_clot_t3",
+          "name": "創傷封合貼",
+          "original": "芽针粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-48c69498f226.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8A%BD%E9%92%88%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/e/e1/0nz09a5aq0x6w5e5l7go2ulkyvl9rvf.png"
+        },
+        {
+          "id": "med_clot_t4",
+          "name": "改良創傷封合貼",
+          "original": "芽针针剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-2faffa4d5b3b.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8A%BD%E9%92%88%E9%92%88%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/7/73/bd3kby7qz1v489ysa57o6l7xo62qmja.png"
+        },
+        {
+          "id": "med_clot_t5",
+          "name": "精密創傷封合貼",
+          "original": "芽针针剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-2faffa4d5b3b.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8A%BD%E9%92%88%E9%92%88%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/7/73/bd3kby7qz1v489ysa57o6l7xo62qmja.png"
+        },
+        {
+          "id": "med_clot_t6",
+          "name": "特級創傷封合貼",
+          "original": "芽针针剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-2faffa4d5b3b.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8A%BD%E9%92%88%E9%92%88%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/7/73/bd3kby7qz1v489ysa57o6l7xo62qmja.png"
+        },
+        {
+          "id": "med_antidote_t3",
+          "name": "過濾罐",
+          "original": "秘方醒神茶",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-fee8c1f1e677.png",
+          "source": "https://wiki.biligame.com/zmd/%E7%A7%98%E6%96%B9%E9%86%92%E7%A5%9E%E8%8C%B6",
+          "asset": "https://patchwiki.biligame.com/images/zmd/e/ec/k8lmqqvq32l53c8jf565tcn81dmu9to.png"
+        },
+        {
+          "id": "med_antidote_t4",
+          "name": "改良過濾罐",
+          "original": "秘方醒神茶",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-fee8c1f1e677.png",
+          "source": "https://wiki.biligame.com/zmd/%E7%A7%98%E6%96%B9%E9%86%92%E7%A5%9E%E8%8C%B6",
+          "asset": "https://patchwiki.biligame.com/images/zmd/e/ec/k8lmqqvq32l53c8jf565tcn81dmu9to.png"
+        },
+        {
+          "id": "med_antidote_t5",
+          "name": "精密過濾罐",
+          "original": "秘方醒神茶",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-fee8c1f1e677.png",
+          "source": "https://wiki.biligame.com/zmd/%E7%A7%98%E6%96%B9%E9%86%92%E7%A5%9E%E8%8C%B6",
+          "asset": "https://patchwiki.biligame.com/images/zmd/e/ec/k8lmqqvq32l53c8jf565tcn81dmu9to.png"
+        },
+        {
+          "id": "med_antidote_t6",
+          "name": "特級過濾罐",
+          "original": "秘方醒神茶",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-fee8c1f1e677.png",
+          "source": "https://wiki.biligame.com/zmd/%E7%A7%98%E6%96%B9%E9%86%92%E7%A5%9E%E8%8C%B6",
+          "asset": "https://patchwiki.biligame.com/images/zmd/e/ec/k8lmqqvq32l53c8jf565tcn81dmu9to.png"
+        },
+        {
+          "id": "med_fire_t3",
+          "name": "冷卻噴霧",
+          "original": "柑实粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-205c5a26a7ab.png",
+          "source": "https://wiki.biligame.com/zmd/%E6%9F%91%E5%AE%9E%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/1/12/gyfript7x7qesld9rh9o4nbyea21pry.png"
+        },
+        {
+          "id": "med_fire_t4",
+          "name": "改良冷卻噴霧",
+          "original": "柑实冲剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-ee1423275f60.png",
+          "source": "https://wiki.biligame.com/zmd/%E6%9F%91%E5%AE%9E%E5%86%B2%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/0/05/phsw68bx52hvpmfgbcjzdxxasw43hc2.png"
+        },
+        {
+          "id": "med_fire_t5",
+          "name": "精密冷卻噴霧",
+          "original": "小瓶柑实冲剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-302e5c7b53cd.png",
+          "source": "https://wiki.biligame.com/zmd/%E5%B0%8F%E7%93%B6%E6%9F%91%E5%AE%9E%E5%86%B2%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/5/5a/2souwh52vxowcz7e8lqw8fmsvtqlsbd.png"
+        },
+        {
+          "id": "med_fire_t6",
+          "name": "特級冷卻噴霧",
+          "original": "小瓶柑实冲剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-302e5c7b53cd.png",
+          "source": "https://wiki.biligame.com/zmd/%E5%B0%8F%E7%93%B6%E6%9F%91%E5%AE%9E%E5%86%B2%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/5/5a/2souwh52vxowcz7e8lqw8fmsvtqlsbd.png"
+        },
+        {
+          "id": "med_cold_t3",
+          "name": "保溫毯",
+          "original": "锦草软饮",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-2906148303e6.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%94%A6%E8%8D%89%E8%BD%AF%E9%A5%AE",
+          "asset": "https://patchwiki.biligame.com/images/zmd/0/04/7g6hxxpygn710cxidddsaazws2jfd96.png"
+        },
+        {
+          "id": "med_cold_t4",
+          "name": "改良保溫毯",
+          "original": "锦草软饮",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-2906148303e6.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%94%A6%E8%8D%89%E8%BD%AF%E9%A5%AE",
+          "asset": "https://patchwiki.biligame.com/images/zmd/0/04/7g6hxxpygn710cxidddsaazws2jfd96.png"
+        },
+        {
+          "id": "med_cold_t5",
+          "name": "精密保溫毯",
+          "original": "锦草软饮",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-2906148303e6.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%94%A6%E8%8D%89%E8%BD%AF%E9%A5%AE",
+          "asset": "https://patchwiki.biligame.com/images/zmd/0/04/7g6hxxpygn710cxidddsaazws2jfd96.png"
+        },
+        {
+          "id": "med_cold_t6",
+          "name": "特級保溫毯",
+          "original": "锦草软饮",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-2906148303e6.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%94%A6%E8%8D%89%E8%BD%AF%E9%A5%AE",
+          "asset": "https://patchwiki.biligame.com/images/zmd/0/04/7g6hxxpygn710cxidddsaazws2jfd96.png"
+        },
+        {
+          "id": "med_neural_t3",
+          "name": "穩頻耳罩",
+          "original": "荞花粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-740e5f6d8d8f.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8D%9E%E8%8A%B1%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/4/4e/piixqx4bwdbhomsvwl3ibeuvxo5bizj.png"
+        },
+        {
+          "id": "med_neural_t4",
+          "name": "改良穩頻耳罩",
+          "original": "荞愈药粉",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-0502cbea30d6.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8D%9E%E6%84%88%E8%8D%AF%E7%B2%89",
+          "asset": "https://patchwiki.biligame.com/images/zmd/6/6a/dt153h2jzb9thnevrv0azlqybqwf9ev.png"
+        },
+        {
+          "id": "med_neural_t5",
+          "name": "精密穩頻耳罩",
+          "original": "理智回复液",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-ff4b95eb7987.png",
+          "source": "https://wiki.biligame.com/zmd/%E7%90%86%E6%99%BA%E5%9B%9E%E5%A4%8D%E6%B6%B2",
+          "asset": "https://patchwiki.biligame.com/images/zmd/a/ac/86wrli7pk521usg88500di6ihf82cj4.png"
+        },
+        {
+          "id": "med_neural_t6",
+          "name": "特級穩頻耳罩",
+          "original": "理智回复液",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-ff4b95eb7987.png",
+          "source": "https://wiki.biligame.com/zmd/%E7%90%86%E6%99%BA%E5%9B%9E%E5%A4%8D%E6%B6%B2",
+          "asset": "https://patchwiki.biligame.com/images/zmd/a/ac/86wrli7pk521usg88500di6ihf82cj4.png"
+        },
+        {
+          "id": "med_shield_t3",
+          "name": "便攜掩體",
+          "original": "锦草粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-3c618b4edffb.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%94%A6%E8%8D%89%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/8/8c/b7gmlmoyo3zpc0y94lgf3nj1uqacj56.png"
+        },
+        {
+          "id": "med_shield_t4",
+          "name": "改良便攜掩體",
+          "original": "锦草粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-3c618b4edffb.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%94%A6%E8%8D%89%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/8/8c/b7gmlmoyo3zpc0y94lgf3nj1uqacj56.png"
+        },
+        {
+          "id": "med_shield_t5",
+          "name": "精密便攜掩體",
+          "original": "锦草粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-3c618b4edffb.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%94%A6%E8%8D%89%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/8/8c/b7gmlmoyo3zpc0y94lgf3nj1uqacj56.png"
+        },
+        {
+          "id": "med_shield_t6",
+          "name": "特級便攜掩體",
+          "original": "锦草粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-3c618b4edffb.png",
+          "source": "https://wiki.biligame.com/zmd/%E9%94%A6%E8%8D%89%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/8/8c/b7gmlmoyo3zpc0y94lgf3nj1uqacj56.png"
+        },
+        {
+          "id": "med_assault_t3",
+          "name": "標靶信標",
+          "original": "荆刺芽针粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-396abef20313.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8D%86%E5%88%BA%E8%8A%BD%E9%92%88%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/a/a2/rvwejg79y5v5xl0pmvug7phcsk992eu.png"
+        },
+        {
+          "id": "med_assault_t4",
+          "name": "改良標靶信標",
+          "original": "荆刺芽针粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-396abef20313.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8D%86%E5%88%BA%E8%8A%BD%E9%92%88%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/a/a2/rvwejg79y5v5xl0pmvug7phcsk992eu.png"
+        },
+        {
+          "id": "med_assault_t5",
+          "name": "精密標靶信標",
+          "original": "荆刺芽针粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-396abef20313.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8D%86%E5%88%BA%E8%8A%BD%E9%92%88%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/a/a2/rvwejg79y5v5xl0pmvug7phcsk992eu.png"
+        },
+        {
+          "id": "med_assault_t6",
+          "name": "特級標靶信標",
+          "original": "荆刺芽针粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-396abef20313.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8D%86%E5%88%BA%E8%8A%BD%E9%92%88%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/a/a2/rvwejg79y5v5xl0pmvug7phcsk992eu.png"
+        },
+        {
+          "id": "med_focus_t3",
+          "name": "震盪模組",
+          "original": "芽针粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-48c69498f226.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8A%BD%E9%92%88%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/e/e1/0nz09a5aq0x6w5e5l7go2ulkyvl9rvf.png"
+        },
+        {
+          "id": "med_focus_t4",
+          "name": "改良震盪模組",
+          "original": "芽针针剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-2faffa4d5b3b.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8A%BD%E9%92%88%E9%92%88%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/7/73/bd3kby7qz1v489ysa57o6l7xo62qmja.png"
+        },
+        {
+          "id": "med_focus_t5",
+          "name": "精密震盪模組",
+          "original": "应急理智加强剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-b5192335f4bc.png",
+          "source": "https://wiki.biligame.com/zmd/%E5%BA%94%E6%80%A5%E7%90%86%E6%99%BA%E5%8A%A0%E5%BC%BA%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/d/df/669zm85yvtf6kgt9neaujfrf4ly17vf.png"
+        },
+        {
+          "id": "med_focus_t6",
+          "name": "特級震盪模組",
+          "original": "应急理智加强剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-b5192335f4bc.png",
+          "source": "https://wiki.biligame.com/zmd/%E5%BA%94%E6%80%A5%E7%90%86%E6%99%BA%E5%8A%A0%E5%BC%BA%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/d/df/669zm85yvtf6kgt9neaujfrf4ly17vf.png"
+        },
+        {
+          "id": "med_stride_t3",
+          "name": "靜音牽引索",
+          "original": "柑实冲剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-ee1423275f60.png",
+          "source": "https://wiki.biligame.com/zmd/%E6%9F%91%E5%AE%9E%E5%86%B2%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/0/05/phsw68bx52hvpmfgbcjzdxxasw43hc2.png"
+        },
+        {
+          "id": "med_stride_t4",
+          "name": "改良靜音牽引索",
+          "original": "柑实冲剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-ee1423275f60.png",
+          "source": "https://wiki.biligame.com/zmd/%E6%9F%91%E5%AE%9E%E5%86%B2%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/0/05/phsw68bx52hvpmfgbcjzdxxasw43hc2.png"
+        },
+        {
+          "id": "med_stride_t5",
+          "name": "精密靜音牽引索",
+          "original": "柑实冲剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-ee1423275f60.png",
+          "source": "https://wiki.biligame.com/zmd/%E6%9F%91%E5%AE%9E%E5%86%B2%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/0/05/phsw68bx52hvpmfgbcjzdxxasw43hc2.png"
+        },
+        {
+          "id": "med_stride_t6",
+          "name": "特級靜音牽引索",
+          "original": "柑实冲剂",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-ee1423275f60.png",
+          "source": "https://wiki.biligame.com/zmd/%E6%9F%91%E5%AE%9E%E5%86%B2%E5%89%82",
+          "asset": "https://patchwiki.biligame.com/images/zmd/0/05/phsw68bx52hvpmfgbcjzdxxasw43hc2.png"
+        },
+        {
+          "id": "med_purify_t3",
+          "name": "淨化信號匣",
+          "original": "荞愈药粉",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-0502cbea30d6.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8D%9E%E6%84%88%E8%8D%AF%E7%B2%89",
+          "asset": "https://patchwiki.biligame.com/images/zmd/6/6a/dt153h2jzb9thnevrv0azlqybqwf9ev.png"
+        },
+        {
+          "id": "med_purify_t4",
+          "name": "改良淨化信號匣",
+          "original": "荞愈药粉",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-0502cbea30d6.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8D%9E%E6%84%88%E8%8D%AF%E7%B2%89",
+          "asset": "https://patchwiki.biligame.com/images/zmd/6/6a/dt153h2jzb9thnevrv0azlqybqwf9ev.png"
+        },
+        {
+          "id": "med_purify_t5",
+          "name": "精密淨化信號匣",
+          "original": "荞愈药粉",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-0502cbea30d6.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8D%9E%E6%84%88%E8%8D%AF%E7%B2%89",
+          "asset": "https://patchwiki.biligame.com/images/zmd/6/6a/dt153h2jzb9thnevrv0azlqybqwf9ev.png"
+        },
+        {
+          "id": "med_purify_t6",
+          "name": "特級淨化信號匣",
+          "original": "荞愈药粉",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-0502cbea30d6.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8D%9E%E6%84%88%E8%8D%AF%E7%B2%89",
+          "asset": "https://patchwiki.biligame.com/images/zmd/6/6a/dt153h2jzb9thnevrv0azlqybqwf9ev.png"
+        },
+        {
+          "id": "med_capture_t3",
+          "name": "收容誘導器",
+          "original": "蓬茸锦草粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-e4a3b7fa7e30.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%93%AC%E8%8C%B8%E9%94%A6%E8%8D%89%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/a/a0/3x7sr3iflonpc3xspk6ljkzhb5dj1ne.png"
+        },
+        {
+          "id": "med_capture_t4",
+          "name": "改良收容誘導器",
+          "original": "蓬茸锦草粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-e4a3b7fa7e30.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%93%AC%E8%8C%B8%E9%94%A6%E8%8D%89%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/a/a0/3x7sr3iflonpc3xspk6ljkzhb5dj1ne.png"
+        },
+        {
+          "id": "med_capture_t5",
+          "name": "精密收容誘導器",
+          "original": "蓬茸锦草粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-e4a3b7fa7e30.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%93%AC%E8%8C%B8%E9%94%A6%E8%8D%89%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/a/a0/3x7sr3iflonpc3xspk6ljkzhb5dj1ne.png"
+        },
+        {
+          "id": "med_capture_t6",
+          "name": "特級收容誘導器",
+          "original": "蓬茸锦草粉末",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-e4a3b7fa7e30.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%93%AC%E8%8C%B8%E9%94%A6%E8%8D%89%E7%B2%89%E6%9C%AB",
+          "asset": "https://patchwiki.biligame.com/images/zmd/a/a0/3x7sr3iflonpc3xspk6ljkzhb5dj1ne.png"
+        },
+        {
+          "id": "med_revive_t3",
+          "name": "緊急救援索",
+          "original": "刻术瓶",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-3c21c8fee7a8.png",
+          "source": "https://wiki.biligame.com/zmd/%E5%88%BB%E6%9C%AF%E7%93%B6",
+          "asset": "https://patchwiki.biligame.com/images/zmd/2/27/3hgvb39jpkyi7hdttenxqu3b7u4x5nz.png"
+        },
+        {
+          "id": "med_revive_t4",
+          "name": "改良緊急救援索",
+          "original": "刻术瓶",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-3c21c8fee7a8.png",
+          "source": "https://wiki.biligame.com/zmd/%E5%88%BB%E6%9C%AF%E7%93%B6",
+          "asset": "https://patchwiki.biligame.com/images/zmd/2/27/3hgvb39jpkyi7hdttenxqu3b7u4x5nz.png"
+        },
+        {
+          "id": "med_revive_t5",
+          "name": "精密緊急救援索",
+          "original": "刻术铁瓶",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-0bef72e5f77d.png",
+          "source": "https://wiki.biligame.com/zmd/%E5%88%BB%E6%9C%AF%E9%93%81%E7%93%B6",
+          "asset": "https://patchwiki.biligame.com/images/zmd/1/14/gt3gv8k2lx7zpy91aunox5wn3ilf517.png"
+        },
+        {
+          "id": "med_revive_t6",
+          "name": "特級緊急救援索",
+          "original": "刻术铁瓶",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-0bef72e5f77d.png",
+          "source": "https://wiki.biligame.com/zmd/%E5%88%BB%E6%9C%AF%E9%93%81%E7%93%B6",
+          "asset": "https://patchwiki.biligame.com/images/zmd/1/14/gt3gv8k2lx7zpy91aunox5wn3ilf517.png"
+        },
+        {
+          "id": "med_stamina_t3",
+          "name": "行軍應變包",
+          "original": "柑实罐头",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-e26f5b1262d0.png",
+          "source": "https://wiki.biligame.com/zmd/%E6%9F%91%E5%AE%9E%E7%BD%90%E5%A4%B4",
+          "asset": "https://patchwiki.biligame.com/images/zmd/8/8c/3bc4fq9m1ce6t4e6s3vg8v0tyshadtf.png"
+        },
+        {
+          "id": "med_stamina_t4",
+          "name": "改良行軍應變包",
+          "original": "优质柑实罐头",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-6f4da1947794.png",
+          "source": "https://wiki.biligame.com/zmd/%E4%BC%98%E8%B4%A8%E6%9F%91%E5%AE%9E%E7%BD%90%E5%A4%B4",
+          "asset": "https://patchwiki.biligame.com/images/zmd/d/d5/3r09qe0vdpc55y534bdsr53m5kl4vyt.png"
+        },
+        {
+          "id": "med_stamina_t5",
+          "name": "精密行軍應變包",
+          "original": "精选柑实罐头",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-8ef15599f70c.png",
+          "source": "https://wiki.biligame.com/zmd/%E7%B2%BE%E9%80%89%E6%9F%91%E5%AE%9E%E7%BD%90%E5%A4%B4",
+          "asset": "https://patchwiki.biligame.com/images/zmd/2/2a/0h9lffhnc220hsy150xibrokka0zuzg.png"
+        },
+        {
+          "id": "med_stamina_t6",
+          "name": "特級行軍應變包",
+          "original": "精选柑实罐头",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-8ef15599f70c.png",
+          "source": "https://wiki.biligame.com/zmd/%E7%B2%BE%E9%80%89%E6%9F%91%E5%AE%9E%E7%BD%90%E5%A4%B4",
+          "asset": "https://patchwiki.biligame.com/images/zmd/2/2a/0h9lffhnc220hsy150xibrokka0zuzg.png"
+        },
+        {
+          "id": "med_scout_t3",
+          "name": "偵察探針",
+          "original": "荞愈胶囊",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-0c0d65c06ce9.png",
+          "source": "https://wiki.biligame.com/zmd/%E8%8D%9E%E6%84%88%E8%83%B6%E5%9B%8A",
+          "asset": "https://patchwiki.biligame.com/images/zmd/9/93/0i4tqojpbajtbd0wlga8es1ej8kdy7k.png"
+        },
+        {
+          "id": "med_scout_t4",
+          "name": "改良偵察探針",
+          "original": "优质荞愈胶囊",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-fb574af2023c.png",
+          "source": "https://wiki.biligame.com/zmd/%E4%BC%98%E8%B4%A8%E8%8D%9E%E6%84%88%E8%83%B6%E5%9B%8A",
+          "asset": "https://patchwiki.biligame.com/images/zmd/4/48/s03mg6afu1r8otvi2dt72ljo1k00b67.png"
+        },
+        {
+          "id": "med_scout_t5",
+          "name": "精密偵察探針",
+          "original": "应急理智浓缩液",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-e746a38a8877.png",
+          "source": "https://wiki.biligame.com/zmd/%E5%BA%94%E6%80%A5%E7%90%86%E6%99%BA%E6%B5%93%E7%BC%A9%E6%B6%B2",
+          "asset": "https://patchwiki.biligame.com/images/zmd/e/e3/c283qiyb2m0py3sxgwd1hd1nuvcfg8j.png"
+        },
+        {
+          "id": "med_scout_t6",
+          "name": "特級偵察探針",
+          "original": "应急理智浓缩液",
+          "game": "明日方舟：終末地",
+          "path": "assets/medicine56/endfield-e746a38a8877.png",
+          "source": "https://wiki.biligame.com/zmd/%E5%BA%94%E6%80%A5%E7%90%86%E6%99%BA%E6%B5%93%E7%BC%A9%E6%B6%B2",
+          "asset": "https://patchwiki.biligame.com/images/zmd/e/e3/c283qiyb2m0py3sxgwd1hd1nuvcfg8j.png"
+        }
+      ]
+    },
+    {
+      "key": "containers",
+      "entries": [
+        {
+          "id": "world01",
+          "name": "Scene Protocol Crate I",
+          "original": "int_trchest_common_low",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/world-I.png",
+          "source": "https://wand.com/maps/arknights-endfield/valley-iv/checklist/storage-crate/storage-crate-i",
+          "asset": ""
+        },
+        {
+          "id": "world02",
+          "name": "Scene Protocol Crate II",
+          "original": "int_trchest_common_normal",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/world-II.png",
+          "source": "https://wand.com/maps/arknights-endfield/valley-iv/checklist/storage-crate/storage-crate-ii",
+          "asset": ""
+        },
+        {
+          "id": "world03",
+          "name": "Scene Protocol Crate III",
+          "original": "int_trchest_common_high",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/world-III.png",
+          "source": "https://wand.com/maps/arknights-endfield/valley-iv/checklist/storage-crate/storage-crate-iii",
+          "asset": ""
+        },
+        {
+          "id": "item0",
+          "name": "Weapon Supply: Gloomwald",
+          "original": "Weapon Supply: Gloomwald",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_wpn_selfselect_bp_6.png",
+          "source": "https://endfieldtools.dev/items/weapon-supply-gloomwald/",
+          "asset": ""
+        },
+        {
+          "id": "item1",
+          "name": "Multi-Purpose Breakthrough Selection Crate",
+          "original": "Multi-Purpose Breakthrough Selection Crate",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_bp_selfselect_break.png",
+          "source": "https://endfieldtools.dev/items/multi-purpose-breakthrough-selection-crate/",
+          "asset": ""
+        },
+        {
+          "id": "item2",
+          "name": "Cycling Crate-o-Surprise [L]",
+          "original": "Cycling Crate-o-Surprise [L]",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_bp_random_new_3.png",
+          "source": "https://endfieldtools.dev/items/cycling-crate-o-surprise-l/",
+          "asset": ""
+        },
+        {
+          "id": "item3",
+          "name": "Weapon Supply: Blighted Sea",
+          "original": "Weapon Supply: Blighted Sea",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_wpn_selfselect_bp_5.png",
+          "source": "https://endfieldtools.dev/items/weapon-supply-blighted-sea/",
+          "asset": ""
+        },
+        {
+          "id": "item4",
+          "name": "Weapon Supply: Ink Scroll",
+          "original": "Weapon Supply: Ink Scroll",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_wpn_selfselect_bp_7.png",
+          "source": "https://endfieldtools.dev/items/weapon-supply-ink-scroll/",
+          "asset": ""
+        },
+        {
+          "id": "item10",
+          "name": "Multi-Purpose EXP Selection Crate",
+          "original": "Multi-Purpose EXP Selection Crate",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_bp_selfselect_exp.png",
+          "source": "https://endfieldtools.dev/items/multi-purpose-exp-selection-crate/",
+          "asset": ""
+        },
+        {
+          "id": "item11",
+          "name": "Skill Up Selection Crate",
+          "original": "Skill Up Selection Crate",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_bp_selfselect_skill.png",
+          "source": "https://endfieldtools.dev/items/skill-up-selection-crate/",
+          "asset": ""
+        },
+        {
+          "id": "item12",
+          "name": "Advanced Progression Selection Crate Ⅰ",
+          "original": "Advanced Progression Selection Crate Ⅰ",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_bp_selfselect_skillsp_1.png",
+          "source": "https://endfieldtools.dev/items/advanced-progression-selection-crate-i/",
+          "asset": ""
+        },
+        {
+          "id": "item13",
+          "name": "Advanced Progression Selection Crate Ⅱ",
+          "original": "Advanced Progression Selection Crate Ⅱ",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_bp_selfselect_skillsp_2.png",
+          "source": "https://endfieldtools.dev/items/advanced-progression-selection-crate-ii/",
+          "asset": ""
+        },
+        {
+          "id": "item14",
+          "name": "Exchange Crate-o-Surprise [S]",
+          "original": "Exchange Crate-o-Surprise [S]",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_bp_random_1.png",
+          "source": "https://endfieldtools.dev/items/exchange-crate-o-surprise-s/",
+          "asset": ""
+        },
+        {
+          "id": "item15",
+          "name": "Cycling Crate-o-Surprise [M]",
+          "original": "Cycling Crate-o-Surprise [M]",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_bp_random_new_2.png",
+          "source": "https://endfieldtools.dev/items/cycling-crate-o-surprise-m/",
+          "asset": ""
+        },
+        {
+          "id": "item16",
+          "name": "Exchange Crate-o-Surprise [M]",
+          "original": "Exchange Crate-o-Surprise [M]",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_bp_random_2.png",
+          "source": "https://endfieldtools.dev/items/exchange-crate-o-surprise-m/",
+          "asset": ""
+        },
+        {
+          "id": "item17",
+          "name": "Exchange Crate-o-Surprise [L]",
+          "original": "Exchange Crate-o-Surprise [L]",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_bp_random_3.png",
+          "source": "https://endfieldtools.dev/items/exchange-crate-o-surprise-l/",
+          "asset": ""
+        },
+        {
+          "id": "item18",
+          "name": "New Horizons Weapon Supply",
+          "original": "New Horizons Weapon Supply",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_wpn_selfselect_gacha_beginner.png",
+          "source": "https://endfieldtools.dev/items/new-horizons-weapon-supply/",
+          "asset": ""
+        },
+        {
+          "id": "item19",
+          "name": "Curated Weapon Supply",
+          "original": "Curated Weapon Supply",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/item_case_wpn_selfselect_common_advlevel.png",
+          "source": "https://endfieldtools.dev/items/curated-weapon-supply/",
+          "asset": ""
+        },
+        {
+          "id": "world04",
+          "name": "Scene Protocol Crate IV",
+          "original": "int_trchest_common_gorgeous_postmodel",
+          "game": "明日方舟：終末地",
+          "path": "assets/room-boxes146/world-IV.png",
+          "source": "https://wand.com/maps/arknights-endfield/valley-iv/checklist/storage-crate/storage-crate-iv",
+          "asset": ""
+        }
+      ]
+    }
+  ]
+}
