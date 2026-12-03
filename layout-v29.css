@@ -24,3 +24,12 @@
 
 /* claude288: reward card type labels readable on phones */
 .reward-cards .play-card>small{font-size:10px!important;line-height:1.25;letter-spacing:.02em}
+
+/* claude289: 320 寬手機與地圖／戰鬥小字 */
+.screen-combat-actions.fd-dock>button{font-size:11px!important}
+.ui-map-legend{font-size:10px!important}
+.command148-level .command-exp-copy small{font-size:10px!important}
+.v132-battle-tools .v132-tool-toggle>span{font-size:10px!important;white-space:nowrap}
+.home20-assistant-name small{font-size:9px!important}
+@media(max-width:340px){.home20-recruitment b{font-size:12.5px!important}}
+@media(max-width:360px){.home20 .gray156-entry::after{letter-spacing:.06em!important;white-space:nowrap}}
