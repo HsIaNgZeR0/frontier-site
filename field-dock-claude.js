@@ -250,6 +250,8 @@ window.FrontierFieldDock=(()=>{
  function curioDrops(){const r=R();if(page!=='run'||!r||r.result)return;const s=window.FrontierCurios?.curios?.();if(!s)return;
   if(!r.reward){if(s.lastAuto)delete s.lastAuto;return}
   document.querySelectorAll('.curio-offer-entry').forEach(n=>n.remove());
+  /* 已確認物資後會進入「選擇一項收藏品」頁面，那裡已列出同一組選項，不再在下方重複附加。 */
+  if(document.querySelector('#app [onclick^="FrontierCurios.claim"]')){document.querySelectorAll('#app .fd-curio-drop').forEach(n=>n.remove());return}
   const list=document.querySelector('#app .reward-stage-items'),host=list||document.querySelector('#app .compact-reward-content')||document.querySelector('#app .screen-workspace-body');if(!host||host.querySelector('.fd-curio-drop'))return;
   const D=FrontierCurioData.forRun(R()),offer=s.offers?.[0],got=!offer&&s.lastAuto&&D[s.lastAuto.id]?s.lastAuto.id:null;if(!offer&&!got)return;
   /* 戰後收藏品：與其他戰利品同樣的方框；多選時在方框內直接點選。 */
