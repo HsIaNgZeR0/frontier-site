@@ -40,3 +40,7 @@ Lorc、Delapouite、Faithtoken / Game-icons.net，CC BY 3.0：https://creativeco
 ## v125 戰術奇物60圖（2026-11-18）
 60件戰術奇物改為60張不同的《明日方舟》官方肉鴿藏品圖像，透過PRTS鏡像取得。逐件配對與預覽見根目錄CURIO-ICONS-V125.md；原圖URL、原作名稱、權利人、來源與輸出SHA256見data/curio-icons-v125.json。原圖等比縮圖至192像素內，保留透明度，無AI生成或重繪。圖像權利歸Hypergryph等原權利人；PRTS不是授權人，不宣稱CC0或概括商用授權。僅參照外觀，本遊戲名稱、效果、固定ID與存檔不變。
 來源：https://prts.wiki/w/水月与深蓝之树/生物制品陈设
+
+
+## 2026-12-04 介面字體角色對照
+Bender（Jovanny Lemonad）與Source Han Serif TW（Adobe）採SIL OFL 1.1，以WOFF2本機載入並保留授權。圖形與出處詳assets/fonts/SOURCES284.md；中文大名宋體採授權近似字，不宣稱本家商用中文字型已獲授權或完全同款。既有說明文字使用完整繁體思源黑體。

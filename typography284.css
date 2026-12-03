@@ -1,0 +1,26 @@
+/* Typography roles follow the archived in-game screenshots in reports/type284.
+   FrontierSerif is an OFL visual substitute; it is not claimed to be the game's exact Chinese display face. */
+@font-face{font-family:FrontierBender284;src:url('assets/fonts/FrontierBender-400-284.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:FrontierBender284;src:url('assets/fonts/FrontierBender-700-284.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:Bender;src:url('assets/fonts/FrontierBender-400-284.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Bender;src:url('assets/fonts/FrontierBender-700-284.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:FrontierSerif284;src:url('assets/fonts/FrontierSerif-700-284.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+:root{--frontier-font-text:FrontierSans148,'Noto Sans CJK TC',sans-serif;--frontier-font-title:FrontierSerif284,FrontierSans148,serif;--frontier-font-hud:FrontierBender284,FrontierSans148,sans-serif}
+/* Prominent Chinese display names and homepage navigation use the serif role.
+   Body copy, small operator cards and controls retain the full Traditional Chinese sans face. */
+body.home20-preview .home20 :is(.home20-operation-main>b,.home20-tile b,.home20-assistant-name strong),
+body.home20-preview .home20 .gray156-entry,
+#modal .v113-operator-profile .operator284-name{font-family:var(--frontier-font-title);font-weight:700;letter-spacing:-.025em;font-synthesis:none;font-kerning:normal}
+#modal .v113-operator-profile .operator284-name{font-size:20px;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+#modal .v113-operator-profile .operator284-meta{font-family:var(--frontier-font-text);font-size:12px;font-weight:400;letter-spacing:0;line-height:1.4}
+body.home20-preview .home20 .home20-assistant-name strong{line-height:1.25}
+/* Stable, locally served HUD numerals; do not replace numeric tables or body text with display lettering. */
+body :is(.home20-wallet b,.home20-doctor-profile>span,.command148-level b,.command148-wallet b,.command148-survey .survey16-indicator span,.recruit147-cost b,.b601-count b,.b601-ver strong,.b601-row-val b),
+#modal .recruit146-subhead .recruit-hope-bar b{font-family:var(--frontier-font-hud);font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums;font-synthesis:none}
+body.home20-preview .home20-wallet b{font-size:12px}
+/* Latin annotation follows the narrow, angular HUD role observed beside the in-game Chinese labels. */
+body.home20-preview .home20 :is(.home20-doctor-profile>small,.home20-control-heading>small,.home20-operation-tag,.home20-tile small,.home20-assistant-name>small,.home20-footer),
+body.home20-preview .home20 .gray156-entry::after{font-family:var(--frontier-font-hud);font-weight:400;letter-spacing:.045em;font-synthesis:none}
+body.home20-preview .home20 .home20-tile small{font-size:9px!important;line-height:1.2;white-space:normal;overflow-wrap:normal;max-width:100%}
+body.home20-preview .home20 .home20-assistant-name>small{font-size:9px;line-height:1.4}
+body .command148-hud small,#modal .recruit144 :is(p,small),body .v113-hand .play-card>p{font-family:var(--frontier-font-text)}
