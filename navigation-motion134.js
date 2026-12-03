@@ -5,14 +5,14 @@ window.FrontierNavigation134=(()=>{
  const reduced=()=>window.FrontierMotion?.reduced()||matchMedia('(prefers-reduced-motion:reduce)').matches;
  const content=()=>document.querySelector('#app .yard-stage,#app .screen-workspace-body')||document.getElementById('app')?.firstElementChild;
  function clear(){cancelAnimationFrame(frame);clearTimeout(frameFallback155);frameFallback155=0;frame=0;pending=null;entry=null;for(const a of running)a.cancel();running.clear()}
- function play(node,frames,duration=180){const a=node.animate(frames,{duration,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'});a.id='frontier-navigation134';running.add(a);a.finished.catch(()=>{}).finally(()=>running.delete(a));return a}
+ function play(node,frames,duration=300){const a=node.animate(frames,{duration,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'});a.id='frontier-navigation134';running.add(a);a.finished.catch(()=>{}).finally(()=>running.delete(a));return a}
  const original=go;
  function route(next,fromTap=false){
   const from=page;entry=null;const previous=window.FrontierMotion?.routerActive;if(window.FrontierMotion)FrontierMotion.routerActive=true;routing=true;const t=performance.now();let out;
   try{out=original(next)}finally{routing=false;if(window.FrontierMotion)FrontierMotion.routerActive=previous;metrics.lastRenderMs=performance.now()-t}
   for(const a of running)a.cancel();running.clear();
   const target=content();if(page===from||!target||reduced()||document.hidden)return out;
-  metrics.routes++;metrics.lastCaptureMs=0;const offset=dragOffset;dragOffset=0;const duration=180;
+  metrics.routes++;metrics.lastCaptureMs=0;const offset=dragOffset;dragOffset=0;const duration=300;
   entry={page:next,target,deadline:performance.now()+duration,animation:play(target,[{opacity:fromTap?0:.35,transform:'translate3d('+(offset?Math.sign(offset)*6:0)+'px,4px,0)'},{opacity:1,transform:'none'}],duration)};
   return out;
  }
@@ -23,7 +23,7 @@ window.FrontierNavigation134=(()=>{
   if(direct&&!reduced()&&!document.hidden){
    if(pending){pending.next=next;return}
    clear();pending={next};metrics.deferredTaps++;const source=content();if(source)play(source,[{opacity:1},{opacity:.05}],100);
-   const commit=()=>{cancelAnimationFrame(frame);clearTimeout(frameFallback155);frame=frameFallback155=0;const task=pending;pending=null;if(task)route(task.next,true)};frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(commit)});frameFallback155=setTimeout(commit,80);return;
+   const commit=()=>{cancelAnimationFrame(frame);clearTimeout(frameFallback155);frame=frameFallback155=0;const task=pending;pending=null;if(task)route(task.next,true)};frameFallback155=setTimeout(commit,100);return;
   }
   clear();return route(next);
  };
@@ -33,6 +33,29 @@ window.FrontierNavigation134=(()=>{
   const out=draw.apply(this,args);
   if(progress!=null&&entry===current){const target=content(),remaining=current.deadline-performance.now();if(target&&target!==current.target&&remaining>0){current.animation.cancel();current.target=target;current.animation=play(target,[{opacity:.35+.65*progress,transform:'translate3d(0,'+(4*(1-progress))+'px,0)'},{opacity:1,transform:'none'}],remaining)}}return out;
  };
+ // Actual reference frames: BV1Zx4y1R7xr 4.10–4.65s background dissolve,
+ // 12.40–13.00s options enter laterally; durations below are mobile adaptations.
+ const localAnimations=new Map();let sceneKey=null,sceneFrame=0,selectionFrame=0;
+ function localEnter(node,kind='panel'){
+  if(!node||reduced()||document.hidden||!node.isConnected)return;
+  for(const a of node.getAnimations())if(a.id==='frontier-enter78')a.cancel();
+  localAnimations.get(node)?.cancel();
+  const a=node.animate([{opacity:kind==='selection'?.55:.25,transform:kind==='selection'?'translateY(3px)':'translateY(10px)'},{opacity:1,transform:'none'}],{duration:kind==='selection'?220:320,easing:'cubic-bezier(.2,.7,.2,1)'});
+  a.id='frontier-context258';localAnimations.set(node,a);a.finished.catch(()=>{}).finally(()=>{if(localAnimations.get(node)===a)localAnimations.delete(node)});
+ }
+ function scene258(){const r=typeof R==='function'?R():null;return page==='run'?[r?.number||0,r?.expedition?.current||'',r?.result?'result':r?.battle?'battle':r?.reward?'reward':r?.event?.type||'map',r?.event?.id||'',r?.event?.searchScene?.active??''].join(':'):page;}
+ const priorRender258=render;render=function(...args){const before=sceneKey;const out=priorRender258.apply(this,args);const next=scene258();sceneKey=next;
+  if(before&&before.includes(':')&&before!==next&&page==='run'&&!R()?.battle){
+   cancelAnimationFrame(sceneFrame);sceneFrame=requestAnimationFrame(()=>{if(sceneKey===next){const panel=document.querySelector('.event135-panel'),existing=window.FrontierNodeEntry138?.info();if(!panel||!existing?.running&&!existing?.narrating)localEnter(panel||content())}});
+  }return out;
+ };
+ // Same-dialog body replacements and first-open detail panels get an entry; no input lock.
+ const priorModal258=modal;modal=function(...args){const out=priorModal258.apply(this,args);localEnter(document.querySelector('#modal .screen-simple-dialog')||document.querySelector('#modal'));return out;};
+ window.addEventListener('click',e=>{const button=e.target.closest?.('[data-atlas-difficulty],.atlas-pin,.atlas-record-toggle,.atlas-confirm,.atlas-back');if(!button)return;
+  cancelAnimationFrame(selectionFrame);selectionFrame=requestAnimationFrame(()=>{const host=document.querySelector('.atlas-detail');localEnter(button.matches('[data-atlas-difficulty]')?host?.querySelector('.atlas-actions'):host,'selection')});
+ },true);
+ const cleanup258=()=>{cancelAnimationFrame(sceneFrame);cancelAnimationFrame(selectionFrame);for(const a of localAnimations.values())a.cancel();localAnimations.clear()};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cleanup258()});addEventListener('pagehide',cleanup258);
  const style=document.createElement('style');style.textContent='#app{background-color:#10191e}.growth-portraits>.growth-portrait{content-visibility:auto;contain-intrinsic-size:auto 200px}.equipment142-grid>.equipment60-instance{content-visibility:auto;contain-intrinsic-size:auto 132px}';document.head.append(style);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()});addEventListener('pagehide',clear);
  return{clear,info:()=>({...metrics,animations:running.size,overlay:false,pending:pending?.next||null}),setDragOffset:value=>{dragOffset=Number(value)||0}};
