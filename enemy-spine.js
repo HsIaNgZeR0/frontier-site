@@ -6,7 +6,7 @@ window.FrontierEnemySpine=(()=>{
  const base='assets/enemy-spine/',failed=new Set(),live=new Set(),byKey=new Map();let raf=0,last=0;const cost={n:0,ms:0,created:0,reused:0};
  /* 播放程式庫（約 420KB）在第一次需要時才載入；載入前先用原本的圖片，載完再重繪一次。 */
  let loading=null;
- function ensure(){if(window.spine?.webgl)return true;if(!loading){loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/spine-webgl-3.8.js';s.onload=res;s.onerror=rej;document.head.append(s)}).then(()=>{if(typeof render==='function')render()}).catch(()=>{loading=null})}return false}
+ function ensure(){if(window.spine?.webgl)return true;if(!loading){loading=new Promise((res,rej)=>{/* 與幹員、收容場共用同一份程式庫；重複載入會讓貼圖判斷失準而整個空白。 */let s=document.querySelector('script[src*="spine-webgl-3.8"]');if(!s){s=document.createElement('script');s.src='vendor/spine-webgl-3.8.js';document.head.append(s)}s.addEventListener('load',res);s.addEventListener('error',rej)}).then(()=>{if(typeof render==='function')render()}).catch(()=>{loading=null})}return false}
  const ok=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches&&ensure();
  /* 組長／強化型（_2、_4…）沒有獨立素材時沿用基本型。 */
  const resolve=id=>{const I=window.FrontierEnemySpineIndex||{};if(I[id])return id;const base=String(id).replace(/_\d+$/,'');return I[base]?base:null};

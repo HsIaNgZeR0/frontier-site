@@ -6,7 +6,7 @@ window.FrontierCharSpine=(()=>{
  const base='assets/char-spine/',cache=new Map(),loaded=new Set(),active=[];let lastPos=null;let cv,gl,ctx,renderer,raf=0,last=0,loading=null;
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const key=(op,form)=>{const I=window.FrontierCharSpineIndex||{};return I[op+':'+form]||I[op]||null};
- function lib(){if(window.spine?.webgl)return Promise.resolve(true);if(!loading)loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/spine-webgl-3.8.js';s.onload=()=>res(true);s.onerror=rej;document.head.append(s)}).catch(()=>{loading=null;return false});return loading}
+ function lib(){if(window.spine?.webgl)return Promise.resolve(true);if(!loading)loading=new Promise((res,rej)=>{if(window.spine?.webgl)return res(true);let s=document.querySelector('script[src*="spine-webgl-3.8"]');if(!s){s=document.createElement('script');s.src='vendor/spine-webgl-3.8.js';document.head.append(s)}s.addEventListener('load',()=>res(true));s.addEventListener('error',rej)}).catch(()=>{loading=null;return false});return loading}
  function surface(){
   if(cv?.isConnected&&gl&&!gl.isContextLost())return true;
   cv=document.createElement('canvas');cv.className='csp-layer';cv.setAttribute('aria-hidden','true');
