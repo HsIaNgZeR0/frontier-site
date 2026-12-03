@@ -10,7 +10,7 @@
 
 /* limited176 限定尋訪 */
 .limited176-tabs{display:flex;gap:6px;margin:0 0 8px;overflow-x:auto;scrollbar-width:none}
-.limited176-tabs{justify-content:center}.limited176-tabs button{flex:0 0 auto;width:auto;min-width:0;white-space:nowrap;min-height:44px;padding:6px 14px;border:1px solid rgba(255,255,255,.18);background:rgba(20,22,26,.86);color:#cfd3da;font-weight:700;letter-spacing:.04em}
+.limited176-tabs{justify-content:flex-start}.limited176-tabs>:first-child{margin-left:auto}.limited176-tabs>:last-child{margin-right:auto}.limited176-tabs button{flex:0 0 auto;width:auto;min-width:0;white-space:nowrap;min-height:44px;padding:6px 14px;border:1px solid rgba(255,255,255,.18);background:rgba(20,22,26,.86);color:#cfd3da;font-weight:700;letter-spacing:.04em}
 .limited176-tabs button i{display:block;font-style:normal;font-size:10px;color:#ffcf4a;letter-spacing:.12em}
 .limited176-tabs button.active{background:#f4f4f4;color:#111;border-color:#f4f4f4}
 .limited176-tabs button.active i{color:#c8102e}
