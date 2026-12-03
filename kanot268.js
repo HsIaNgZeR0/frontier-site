@@ -16,7 +16,8 @@ globalThis.FrontierKanot268=(()=>{
  const mine=s=>s?.region75?.kind==='kanot268'?s.region75:null;
  const isKanot=e=>!!e?.kanot268;
  const others=s=>s.enemies.filter(e=>living(e)&&!isKanot(e));
- const hash=t=>{let h=2166136261;for(const c of String(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h};
+ /* FNV-1a 的最低位元只取決於字元奇偶，需再混合高位元，二選一與機率判定才不會固定。 */
+ const hash=t=>{let h=2166136261;for(const c of String(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;h=Math.imul(h,0xc2b2ae35)>>>0;h^=h>>>16;return h>>>0};
  const newUid=s=>{let n=(s.serial268||0)+1;while(s.enemies?.some(e=>e.uid==='e'+(20+n)||e.id==='e'+(20+n)))n++;s.serial268=n;return 'e'+(20+n);};
 
  /* 敵方情報依 PRTS 關卡頁；卡牌戰場最多同時 5 名，取各關代表單位。 */
@@ -27,6 +28,8 @@ globalThis.FrontierKanot268=(()=>{
    roster:[['enemy_1099_nbkght_2',false],['enemy_2043_smsbr',false],['enemy_2046_smwar',true],['enemy_1104_lfkght_3',true]],
    /* 原作：每個散華騎士團精銳有50%機率替換為騎士領蟄伏者（本作未收錄散華騎士團精銳，僅保留替換後的單位）。 */
    chance:['enemy_1181_napkgt_2',true,.5]}};
+ /* 傷害類型依 PRTS 各敵人頁「伤害类型」：深池焚燬者、「左手」泰特斯為法術，其餘為物理。 */
+ const ARTS=new Set(['enemy_1173_duspfr','enemy_1104_lfkght_3']);
  const stageFor=r=>(r?.expedition?.layer||0)>=3?'clause':'trial';
 
  /* 坎諾特的圖鑑資料（依 PRTS 坎諾特頁：生命100000、防禦4000、法抗80、移速0.4、重量5、領袖）。 */
@@ -46,9 +49,9 @@ globalThis.FrontierKanot268=(()=>{
   const list=st.roster.slice();if(st.chance&&hash(s.operatorBattleId+':kanot-swap')%100<st.chance[2]*100)list.push([st.chance[0],st.chance[1]]);
   const rows=list.filter(([id])=>U[id]),src=rows.map(([id])=>U[id].sourceStats||{hp:3000,atk:300,def:100,res:0}),sumHp=src.reduce((n,x)=>n+x.hp,0),avgAtk=src.reduce((n,x)=>n+x.atk,0)/Math.max(1,src.length);
   const out=[];rows.forEach(([id,elite],i)=>{const x=src[i],d=U[id],hp=Math.max(1,Math.round(total*x.hp/sumHp)),a=Math.max(1,Math.round(atk*Math.min(1.4,Math.max(.75,x.atk/avgAtk)))),
-   damageType=d.ranged&&x.res>0?'arts':'physical',e=enemyFrom(id,elite,{uid:newUid(s),hp,atk:a,def:def0+(d.archetype==='guard'?30:x.def>=500?20:x.def>300?10:0),res:Math.min(60,res0+Math.round(x.res/2)),damageType,tier,rulesVersion:rules});if(e)out.push(e);});
+   damageType=ARTS.has(id)?'arts':'physical',e=enemyFrom(id,elite,{uid:newUid(s),hp,atk:a,def:def0+(d.archetype==='guard'?30:x.def>=500?20:x.def>300?10:0),res:Math.min(60,res0+Math.round(x.res/2)),damageType,tier,rulesVersion:rules});if(e)out.push(e);});
   if(!out.length)return false;
-  const k={id:newUid(s),uid:'',species:ID,name:'坎諾特',icon:'◆',hp:1,max:1,atk:0,def:0,res:0,block:0,vuln:0,poison:0,captureTries:0,boss:false,elite:false,regionBoss:true,kanot268:true,noCapture:true,
+  const k={id:newUid(s),uid:'',species:ID,name:'坎諾特',icon:'◆',hp:1,max:1,atk:0,def:0,res:0,block:0,vuln:0,poison:0,captureTries:0,boss:false,elite:false,regionBoss:true,kanot268:true,noCapture:true,targetable:false,
    intent:'defend',damageType:'none',special:null,mechanicTier:tier,action:{kind:'defend',damageType:'none',breakable:false,breakWindow:false,breakRequired:0,breakProgress:0}};k.uid=k.id;
   s.enemies=[...out,k];s.kanot268={version:1,stage:key};
   s.region75={version:75,kind:'kanot268',region:r.expedition?.regionId,layer:r.expedition?.layer||0,bossUid:null,charge:0,openUntil:0,phase:1,pressure:0,wave:0,round:0,shield:3,debt:0,circuit:0,kanot:k.uid,casts:0};
@@ -66,6 +69,8 @@ globalThis.FrontierKanot268=(()=>{
  X.limitLoss=function(s,t,loss){if(mine(s)&&t?.undying268)return Math.min(loss,Math.max(0,t.hp-1));return baseLimit(s,t,loss);};
 
  /* ---------- 全員倒下時坎諾特離場（勝利） ---------- */
+ /* 沉睡期間無法被選為目標；醒來時恢復原本的可選狀態。 */
+ function wake(e){if(!e?.sleep268)return;if(e.sleep268.targetable===false)e.targetable=false;else delete e.targetable;delete e.sleep268;}
  function leave(s){const m=mine(s);if(!m||others(s).length)return;const k=s.enemies.find(isKanot);if(k&&k.hp>0){k.hp=0;k.mechanicRemoved=true;k.left268=true;m.left=true;}}
  const baseAfter=X.afterDamage;
  X.afterDamage=function(s,t,loss,type,a){baseAfter(s,t,loss,type,a);leave(s);};
@@ -74,7 +79,7 @@ globalThis.FrontierKanot268=(()=>{
  const baseBegin=X.begin;
  X.begin=function(s){const m=mine(s),fresh=m&&m.kanotRound!==s.turn;baseBegin(s);if(!fresh)return;m.kanotRound=s.turn;
   for(const e of s.enemies.filter(living)){
-   if(e.sleep268&&e.sleep268.from<s.turn)delete e.sleep268;
+   if(e.sleep268&&e.sleep268.from<s.turn)wake(e);
    if(e.undying268&&e.undying268.from<s.turn){if(!e.undying268.restored)e.atk=e.undying268.atk;delete e.undying268;}}
   const k=s.enemies.find(isKanot);if(!living(k))return;
   /* 原作技力0/25、每秒回復1、冷卻23秒；換算為第2回合起每兩回合施放一次。 */
@@ -83,7 +88,7 @@ globalThis.FrontierKanot268=(()=>{
   const sleep=hash(s.operatorBattleId+':spray:'+s.turn)%2===0;
   if(sleep){m.lastSpray={turn:s.turn,kind:'sleep'};
    /* 沉睡10秒＝本回合不行動，且直到下一個敵方階段前無敵；每秒恢復4%＝共恢復40%最大生命。 */
-   for(const e of pool){e.sleep268={from:s.turn};e.hp=Math.min(e.max,e.hp+Math.floor(e.max*.4));}}
+   for(const e of pool){e.sleep268={from:s.turn,targetable:e.targetable===false?false:true};e.targetable=false;e.hp=Math.min(e.max,e.hp+Math.floor(e.max*.4));}}
   else{const pick=pool.slice().sort((a,b)=>hash(s.operatorBattleId+':'+s.turn+':'+a.uid)-hash(s.operatorBattleId+':'+s.turn+':'+b.uid)).slice(0,2);m.lastSpray={turn:s.turn,kind:'undying',targets:pick.map(e=>e.uid)};
    /* 不死12秒＝本敵方階段與下一個我方回合；攻擊力＋100%，攻擊速度＋100＝本階段攻擊兩次。 */
    for(const e of pick){if(e.sleep268)continue;const base=e.undying268?.atk??e.atk;e.undying268={from:s.turn,atk:base};e.atk=base*2;}}};
@@ -100,6 +105,9 @@ globalThis.FrontierKanot268=(()=>{
 
  const baseRound=X.afterRound;
  X.afterRound=function(s){baseRound(s);if(mine(s))for(const e of s.enemies)if(e.undying268&&!e.undying268.restored){e.atk=e.undying268.atk;e.undying268.restored=true;}leave(s);};
+
+ /* 收容、持續傷害等不經過傷害結算的擊倒，也要在勝負判定前讓坎諾特離場。 */
+ if(typeof checkBattle==='function'){const baseCheck=checkBattle;checkBattle=function(...a){try{const b=R()?.battle;if(b?.kanot268)leave(b)}catch(e){}return baseCheck.apply(this,a)};}
 
  /* ---------- 說明 ---------- */
  const baseDetail=X.detail;

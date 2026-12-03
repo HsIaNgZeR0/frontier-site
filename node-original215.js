@@ -30,9 +30,9 @@ window.FrontierNodeOriginal215=(()=>{
  function bank(create=false){if(create)db.nodeBank215??={version:1,balance:0,highest:0};return db.nodeBank215||{version:1,balance:0,highest:0}}
  function shopLimit(r=R()){return active(r)?10+Number(bank().highest>=200)+Number(bank().highest>=500):10}
  function deposit(){const r=R(),s=r?.event?.originalShop215,b=bank(true);if(!active(r)||!s||r.fieldPoints<1||s.deposited>=s.cap||b.balance>=999||r.event.free215)return false;r.fieldPoints--;s.deposited++;b.balance++;b.highest=Math.max(b.highest,b.balance);save();render();return true}
- function withdraw(){const r=R(),s=r?.event?.originalShop215,b=bank(true),cost=(s?.withdrawn||0)+1;if(!active(r)||!s||b.highest<25||s.withdrawn>=12||b.balance<cost)return false;b.balance-=cost;s.withdrawn++;r.fieldPoints++;save();render();return true}
+ function withdraw(){const r=R(),s=r?.event?.originalShop215,b=bank(true),cost=(s?.withdrawn||0)+1;if(!active(r)||!s||r.event.free215||b.highest<25||s.withdrawn>=12||b.balance<cost)return false;b.balance-=cost;s.withdrawn++;r.fieldPoints++;save();render();return true}
  function freeShop(e){e.free215=true;for(const row of e.rows)row.price=0;if(e.curioMarket)e.curioMarket.cost=0;if(e.curioAlternative)e.curioAlternative.cost=0;return e}
- function refreshShop(){const r=R(),e=r?.event,s=e?.originalShop215;if(!active(r)||!s||s.refresh>=1||r.battle||r.result)return false;const next=shopPlan({id:e.node},1);next.originalShop215={...s,refresh:1};if(e.free215)freeShop(next);r.event=next;save();render();return true}
+ function refreshShop(){const r=R(),e=r?.event,s=e?.originalShop215;if(!active(r)||!s||s.refresh>=1||r.battle||r.result||e.free215)return false;const next=shopPlan({id:e.node},1);next.originalShop215={...s,refresh:1};if(e.free215)freeShop(next);r.event=next;save();render();return true}
  const oldRefresh=FrontierTalentsUI43.refresh;FrontierTalentsUI43.refresh=function(){return active()?refreshShop():oldRefresh()};
  function provoke(){const e=R()?.event,s=e?.originalShop215;if(!active()||!s||bank().highest<100||e.free215||R().merchantGone215)return false;s.provoke=Math.min(3,s.provoke+1);save();render();if(s.provoke>=3)angry();return true}
  /* 268：原作「連續點擊可激怒坎諾特」後二選一：「聽坎諾特的」無事發生；「“請”坎諾特“降價”」進入商店戰鬥。 */
