@@ -38,3 +38,5 @@
 .merchant154 .store-card:has(>.ending197-note)>.quantity154{top:20px!important}
 .merchant154 .store-card>.ending197-note{padding-bottom:2px!important}
 .merchant154 .store-card>.ending197-note~small:not(.quantity154){padding:0 8px 8px!important}
+/* claude294: 搜索房間容器類型標籤 */
+.search174-targets .room-box146-type{font-size:10px!important;line-height:1.2!important;padding:1px 4px!important}
