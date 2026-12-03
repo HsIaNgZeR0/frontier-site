@@ -15,8 +15,8 @@ window.FrontierMerchantStyle154=(()=>{
    small.textContent='×'+quantity;small.classList.add('quantity154');
    b.setAttribute('aria-label',card.querySelector(':scope>b')?.textContent+'：'+(sold?label:price+'源石錠，購買'));
    b.innerHTML='<span class="price-label154">'+(sold?label:'價格')+'</span><span class="price-value154">'+FrontierCurrencyIcons.html('ingot')+'<strong>'+price+'</strong></span>';
-   const row=R().event.rows?.find(x=>x.id===card.dataset.fieldProduct),base=row?.basePrice143??row?.price;
-   if(!sold&&base>Number(price.replaceAll(',','')))b.querySelector('.price-value154').insertAdjacentHTML('afterbegin','<del>'+base+'</del>');
+   const row=R().event.rows?.find(x=>x.id===card.dataset.fieldProduct),base=row?.basePrice143??row?.listPrice268,now=Number(price.replaceAll(',',''));
+   /* 本家：價格變動時，原價以同字級半透明數字加一道橫線劃掉，緊接在錠圖示之後、新價之前；降價與漲價都顯示。 */if(!sold&&Number.isFinite(base)&&base!==now){b.querySelector('.price-value154 strong').insertAdjacentHTML('beforebegin','<del aria-hidden="true">'+base+'</del>');b.setAttribute('aria-label',card.querySelector(':scope>b')?.textContent+'：原價'+base+'，現價'+now+'源石錠，'+(now>0?'購買':'免費取得'))}
    if(sold){const tag=document.createElement('span');tag.className='sold-tag154';tag.textContent=label;card.append(tag)}
   }
  }
@@ -33,7 +33,7 @@ window.FrontierMerchantStyle154=(()=>{
  .field-store.merchant154 .store-picture img{height:76px!important;width:76px!important;max-height:76px!important;max-width:76px!important;object-fit:contain}
  .field-store.merchant154 .store-card>.quantity154{position:absolute;left:8px;bottom:10px;z-index:2;color:#e6eee9;font-size:11px;pointer-events:none}
  .field-store.merchant154 .store-card>button{grid-row:3;grid-column:1;display:flex;align-items:center;justify-content:flex-end;gap:5px;min-height:46px;height:46px;margin:0;padding:2px 7px 3px 28px!important;background:linear-gradient(90deg,transparent,#096b52a6);border:0;border-radius:0;color:#f4f8f5;opacity:1}
- .price-label154{font-size:10px;align-self:flex-start;margin-top:2px}.price-value154{display:flex;align-items:center;gap:2px;white-space:nowrap}.price-value154 strong{font-size:25px;font-weight:500;line-height:1}.price-value154 .currency-icon{width:23px!important;height:23px!important;vertical-align:middle}.price-value154 del{font-size:12px;color:#c6cfca}
+ .price-label154{font-size:10px;align-self:flex-start;margin-top:2px}.price-value154{display:flex;align-items:center;gap:2px;white-space:nowrap}.price-value154 strong{font-size:25px;font-weight:500;line-height:1}.price-value154 .currency-icon{width:23px!important;height:23px!important;vertical-align:middle}.price-value154 del{position:relative;font-size:25px;font-weight:500;line-height:1;color:#e9efeb66;text-decoration:none;margin:0 3px 0 1px}.price-value154 del::after{content:'';position:absolute;left:-4px;right:-3px;top:50%;height:2px;margin-top:-1px;background:#eef3f0d9;border-radius:1px}
  .field-store.merchant154 .store-card.unaffordable154>button{background:linear-gradient(90deg,transparent,#5723239e);color:#a6aaa7}.unaffordable154 .price-value154{opacity:.75}
  .field-store.merchant154 .store-card.sold154{background:#101614}.sold154 .store-picture{opacity:.2;filter:grayscale(1)}.sold154>button{opacity:.45!important}.sold-tag154{position:absolute;left:0;right:0;top:74px;text-align:center;background:#29332be8;color:#c2c9c4;font-size:13px;line-height:28px;transform:rotate(-9deg);pointer-events:none}
  .merchant154 .store-leave{background:#333b38;border:0;border-radius:0;min-height:44px}.merchant154 .store-card:active:not(.sold154){filter:brightness(1.15)}
