@@ -657,7 +657,6 @@ body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand 
 body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card>p{-webkit-line-clamp:5!important;max-height:65px!important}
 
 /* Shared battle metrics: same formation, enemy slots and fan in both modes. */
-body.in-battle .screen-workspace-body .card-battle.v113-battle-board .team-panel:has(>:nth-child(3)){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px!important}
 body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand{margin-top:4px!important;min-height:0!important}
 body.in-battle #app .screen-workspace-body .card-battle.v113-battle-board .enemy-line{--enemy-slot-height:clamp(84px,calc(var(--screen-height,100dvh) * .17),152px)!important;height:calc(var(--enemy-slot-height) + 8px)!important;min-height:calc(var(--enemy-slot-height) + 8px)!important}
 body.in-battle #app .v113-hand-controls>.primary{min-height:44px!important}
