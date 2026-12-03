@@ -3,11 +3,14 @@ globalThis.FrontierEquipmentExplore139=(()=>{
  const hash=s=>FrontierEquipmentV139.hash(s),clone=x=>structuredClone(x);let defs={},rules={};
  function register(c,r){defs=Object.fromEntries(c.entries.map(d=>[d.id,d]));rules=r}
  function sources(s){const r=s.run;if(!r?.equipment139||r.result)return[];const out=[];for(const i of r.equipment?.items||[]){out.push({uid:i.uid,id:i.itemId,owner:i.owner});for(const m of r.equipment139.modules)if(m.installedOn===i.uid)out.push({uid:m.uid,id:m.id,owner:i.owner})}return out}
+ // 數值效果沿用核心格倍率；格數、次數、AP與選擇等機制保持原值。
+ const fixed269=new Set(['sidebags','reveal','preview','replaceChoice','freeDevice','refundDevice','noAlarm','refundAP','uses','apFirst','extraMaterial','survey']);
+ function moduleRule269(s,src,rule){const m=s.run?.equipment139?.modules?.find(m=>m.uid===src.uid),S=globalThis.FrontierEquipmentScale248;if(!m||!S)return rule;const frame=s.run.equipment?.items?.find(i=>i.uid===m.installedOn),d=defs[frame?.itemId];if(!d||fixed269.has(rule.op)||rule.on==='surveyScan')return rule;return S.rule(rule,S.moduleScale(m,d,s.run.equipment139.modules.filter(x=>x.installedOn===frame.uid),s.run))}
  // 255：詞條 on:'host' 強化所在裝備本體的規則（amp＝比例值提高；uses＝次數上限增加）。只作用於裝備本體，沒有對應效果時無作用。
  const FRACTION255=new Set(['captureChance','searchAlarm','environmentAlarm','environmentDamage','medicine','extractionTrade']);
- function host255(s,src,on){const mods=s.run?.equipment139?.modules||[];let amp=0,uses=0;if(mods.some(m=>m.uid===src.uid))return null;for(const m of mods)if(m.installedOn===src.uid)for(const q of rules[m.id]||[])if(q.on==='host'&&(q.target===on||q.target==='any')){if(q.op==='amp')amp+=q.value;else if(q.op==='uses')uses+=q.value}return amp||uses?{amp,uses}:null}
+ function host255(s,src,on){const mods=s.run?.equipment139?.modules||[];let amp=0,uses=0;if(mods.some(m=>m.uid===src.uid))return null;for(const m of mods)if(m.installedOn===src.uid)for(const raw of rules[m.id]||[]){const q=moduleRule269(s,{uid:m.uid},raw);if(q.on==='host'&&(q.target===on||q.target==='any')){if(q.op==='amp')amp+=q.value;else if(q.op==='uses')uses+=q.value}}return amp||uses?{amp,uses}:null}
  function boost255(rule,h,on){if(!h)return rule;const out={...rule};if(h.amp&&FRACTION255.has(on)&&typeof rule.value==='number'&&rule.value>0&&rule.value<1&&rule.op!=='flatReduction'){out.value=Math.round(rule.value*(1+h.amp)*1000)/1000;if(rule.runCap!=null)out.runCap=Math.round(rule.runCap*(1+h.amp))}if(h.uses&&rule.max)out.max=rule.max+h.uses;return out}
- function entries(s,on){return sources(s).flatMap(src=>{const h=host255(s,src,on);return(rules[src.id]||[]).flatMap((rule,index)=>rule.on===on?[{src,r:boost255(rule,h,on),index}]:[])})}
+ function entries(s,on){return sources(s).flatMap(src=>{const h=host255(s,src,on);return(rules[src.id]||[]).flatMap((rule,index)=>rule.on===on?[{src,r:boost255(moduleRule269(s,src,rule),h,on),index}]:[])})}
  const flags=s=>s.run.equipment139.flags;
  function key(s,x){return x.src.uid+':'+x.index+':'+(x.r.period==='battle'?(s.run.battle?.operatorBattleId||'field:'+s.run.depth):'run')}
  function available(s,x,ctx={}){return(!(x.r.period==='battle'&&!s.run.battle))&&(!x.r.max||(flags(s)[key(s,x)]?.count||0)<x.r.max)&&(!x.r.device||x.r.device.includes(ctx.device))&&(!x.r.tiers||x.r.on==='containerLoot'||x.r.tiers.includes(ctx.tier))}
