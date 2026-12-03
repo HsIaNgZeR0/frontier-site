@@ -99,10 +99,10 @@ window.FrontierContainers=(()=>{
   5:{material:50,collection:22,medicine:14,equipment:10,record:3.5,surveyTicket:.5},
   6:{material:42,collection:25,medicine:18,equipment:12,surveyTicket:.5}
  };
- const familyMaterial277=d=>/^mat_[a-z]+_t\d$/.test(d.id);
  // 隱藏價值只調整同類素材內機率；不把零售價或不可回收誤認為零價值。
  function materialWeight278(d){if(d.category!=='material')return 1;const base=({1:5,2:15,3:45,4:150,5:650,6:1800})[d.rarity]||1;const value=/^mastery_manual_/.test(d.id)?base*6:Math.max(base,Number(d.rv)||0);return Math.max(.05,Math.min(1,base/value))}
 
+ function weightedMaterial279(list){const total=list.reduce((n,d)=>n+materialWeight278(d),0);let roll=random()*total;for(const d of list){roll-=materialWeight278(d);if(roll<0)return d}return list.at(-1)}
  function valuePick277(choices,tier,kind,region){
   const select=list=>window.FrontierCollections?FrontierCollections.select(list):pick(list);
   // 低階軍械主題箱原本 93～96% 是裝備（藍色裝備 rv1500 約等於 10 個藍色素材），改為 40% 裝備、60% 素材。
@@ -112,8 +112,8 @@ window.FrontierContainers=(()=>{
   const table=valueShare277[tier];
   const groups={};for(const d of choices)if(d.category!=='researchSample')(groups[d.category]??=[]).push(d);
   // 素材依實際單件價值加權；廉價基建素材不再一律減半。
-  const weighted=list=>{const total=list.reduce((n,d)=>n+materialWeight278(d),0);let roll=random()*total;for(const d of list){roll-=materialWeight278(d);if(roll<0)return d}return list.at(-1)};
-  if(!table){const mats=groups.material;return mats&&Object.keys(groups).length===1?weighted(mats):select(choices)}
+  const weighted=weightedMaterial279;
+  if(!table)return tier<5?weighted(choices):select(choices);
   const keys=Object.keys(groups).filter(k=>table[k]>0);
   if(!keys.length)return select(choices);
   let roll=random()*keys.reduce((n,k)=>n+table[k],0),key=keys.at(-1);
@@ -128,7 +128,7 @@ window.FrontierContainers=(()=>{
   let d=valuePick277(choices,tier,kind,region);
   // Convert the former sample slots into materials to preserve collection odds.
   if(d?.category==='researchSample')d=null;
-  if(!d)d=tier===7?catalog.red_research_core:pick(Object.values(catalog).filter(x=>!x.dropDisabled141&&x.category==='material'&&x.rarity===tier));
+  if(!d)d=tier===7?catalog.red_research_core:weightedMaterial279(Object.values(catalog).filter(x=>!x.dropDisabled141&&!x.retired&&!x.retired139&&x.category==='material'&&x.rarity===tier));
   const itemId=window.FrontierEquipmentV139?.roll(catalog,d.id,'container:'+db.rng.seed+':'+db.rng.counter)||d.id;return {itemId,qty:d.category==='material'&&tier<=3?2+rnd(3):1};
  }
  function create(q,kind='industrial',origin={source:'container.exploration'},id='container_c'+q){
