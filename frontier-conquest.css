@@ -1,0 +1,179 @@
+/* 荒域征拓：六角地圖＋底部資訊卡＋面板。手機直向為主，觸控目標至少 44px。 */
+body.cq-mode{overflow:hidden}
+body.cq-mode>header{visibility:hidden}
+.cq{position:fixed;inset:0 0 64px 0;z-index:60;overflow:hidden;background:#0a1014;color:#e6eef2;touch-action:none;user-select:none;-webkit-user-select:none;font-size:13px}
+.cq-stage{position:absolute;inset:0}
+.cq-map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.cq-head{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 14px;background:linear-gradient(#0a1014 35%,rgba(10,16,20,0));pointer-events:none}
+.cq-head>*{pointer-events:auto}
+.cq-icon-btn{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid rgba(232,238,242,.3);background:rgba(16,24,30,.88);color:#e8eef2;border-radius:2px;font-size:16px}
+.cq-icon-btn svg{width:22px;height:22px}
+.cq-title{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.cq-title small{font-size:10px;letter-spacing:.16em;color:#7fa4b6}
+.cq-title b{font-size:18px;letter-spacing:.06em}
+.cq-stat{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;border-right:2px solid #4cc4e6;padding-right:8px;line-height:1.1}
+.cq-stat span{font-size:10px;color:#7fa4b6;letter-spacing:.12em}
+.cq-stat b{font-size:18px;font-variant-numeric:tabular-nums}
+.cq-stat b small{font-size:12px;color:#9fb6c2}
+/* 底部指令列 */
+.cq-bar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:rgba(127,164,182,.25);border-top:1px solid rgba(127,164,182,.35);padding-bottom:env(safe-area-inset-bottom,0px)}
+.cq-bar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 0;border:0;border-radius:0;background:#0f171c;color:#d4e1e8;font-size:11px}
+.cq-bar button svg{width:21px;height:21px}
+.cq-bar button i{position:absolute;top:6px;right:calc(50% - 18px);min-width:9px;height:9px;padding:0 3px;border-radius:9px;background:#f2c230;color:#14181c;font:700 9px/9px system-ui;font-style:normal}
+.cq-bar button i:not(:empty){height:15px;line-height:15px;min-width:15px;top:3px}
+.cq-bar button i[hidden]{display:none}
+/* 地塊資訊卡 */
+.cq-sheet{position:absolute;left:8px;right:8px;bottom:62px;z-index:7;max-height:46%;overflow:auto;padding:10px 12px 12px;background:rgba(13,20,25,.97);border:1px solid rgba(127,164,182,.5);border-top:3px solid #f2c230;box-shadow:0 -6px 20px rgba(0,0,0,.45);touch-action:pan-y;animation:cq-rise .16s ease-out}
+.cq-sheet[hidden]{display:none}
+.cq header{position:static;display:flex;align-items:center;justify-content:flex-start;gap:8px;width:auto;max-width:none;margin:0;padding:0;border:0;text-align:left;background:none}
+.cq i{margin:0;border-radius:0}
+.cq-sheet header>div{flex:1;min-width:0}
+.cq-sheet header small{display:block;color:#7fa4b6;font-size:11px}
+.cq-sheet header b{font-size:16px}
+.cq-sheet header em{font-style:normal;color:#f2c230;font-size:13px;margin-left:4px}
+.cq-sheet .cq-icon-btn{width:44px;height:44px;border-color:transparent;background:transparent}
+.cq-note{margin:8px 0 0;color:#93aab6;font-size:12px;line-height:1.55}
+.cq-res{display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px;background:#16232a}
+.cq-res img{width:44px;height:44px;object-fit:contain}
+.cq-res b{display:block;font-size:14px}
+.cq-res small{display:block;color:#93aab6;font-size:11px}
+.cq-rar-1{color:#b7bfc4}.cq-rar-2{color:#e6eaec}.cq-rar-3{color:#8fd19e}.cq-rar-4{color:#6fb6ea}.cq-rar-5{color:#d0dce8}.cq-rar-6{color:#f2cf76}
+.cq-def{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 10px;margin-top:8px}
+.cq-def span{color:#93aab6;font-size:11px}
+.cq-def b{font-size:18px;font-variant-numeric:tabular-nums;justify-self:end}
+.cq-def .cq-bar-meter{grid-column:1/-1}
+.cq-def small{grid-column:1/-1;color:#7f97a3;font-size:11px}
+.cq-bar-meter{display:block;height:6px;background:#243139;overflow:hidden}
+.cq-bar-meter i{display:block;height:100%;background:#8fd19e}
+.cq-bar-meter.is-red i{background:#e0645d}.cq-bar-meter.is-blue i{background:#4cc4e6}
+.cq-own{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:8px}
+.cq-own span{padding:1px 6px;background:#4cc4e6;color:#0b1418;font-weight:700;font-size:11px}
+.cq-own small{flex-basis:100%;color:#a9c0cb;font-size:11px}
+.cq-actions{display:flex;gap:6px;margin-top:10px}
+.cq-actions button{flex:1}
+.cq button{min-height:44px;font:inherit;color:#e6eef2;background:#1b2a32;border:1px solid #3b5562;border-radius:2px;padding:0 10px;cursor:pointer}
+.cq button:disabled{opacity:.42;cursor:default}
+.cq button.is-primary{background:#f2c230;border-color:#f2c230;color:#14181c;font-weight:700}
+.cq button.is-primary:disabled{background:#4a4636;border-color:#4a4636;color:#a9a48c}
+.cq button.is-danger{background:#3a1d1d;border-color:#8a3e3a;color:#ffb3ad}
+.cq .cq-wide{display:block;width:100%;margin-top:10px}
+.cq .cq-link{min-height:36px;background:none;border:0;color:#7fa4b6;text-decoration:underline;padding:0}
+/* 面板 */
+.cq-overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,7,9,.62);touch-action:pan-y}
+.cq-overlay[hidden]{display:none}
+.cq-panel{width:min(520px,100%);max-height:calc(100% - env(safe-area-inset-top,0px) - 40px);display:flex;flex-direction:column;background:#0f181d;border-top:3px solid #f2c230;box-shadow:0 -10px 30px rgba(0,0,0,.5);animation:cq-rise .18s ease-out}
+.cq-panel>header{padding:6px 6px 6px 14px;border-bottom:1px solid rgba(127,164,182,.25)}
+.cq-panel>header b{flex:1;font-size:16px;letter-spacing:.04em}
+.cq-panel>header .cq-icon-btn{border-color:transparent;background:transparent}
+.cq-panel-body{overflow:auto;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 14px);-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}
+.cq-panel h4{margin:14px 0 6px;font-size:13px;color:#f2c230;letter-spacing:.04em}
+.cq-panel p{margin:6px 0;line-height:1.6}
+@keyframes cq-rise{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+/* 分隊 */
+.cq-tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}
+.cq-tabs button{flex:none;min-width:76px;font-size:12px}
+.cq-tabs button[aria-selected="true"]{background:#4cc4e6;border-color:#4cc4e6;color:#0b1418;font-weight:700}
+.cq-squad-sum{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:8px 0;padding:8px 10px;background:#16232a}
+.cq-squad-sum small{display:block;color:#7fa4b6;font-size:10px;letter-spacing:.1em}
+.cq-squad-sum b{font-size:20px;font-variant-numeric:tabular-nums}
+.cq-squad-sum b small{display:inline;font-size:12px}
+.cq-comp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:11px;color:#c9d6dd}
+.cq-comp em{font-style:normal;padding:0 6px;background:#f2c230;color:#14181c;font-weight:700}
+.cq-pchip{display:inline-block;padding:0 5px;border:1px solid var(--pc);color:var(--pc);font-size:11px;line-height:16px;font-weight:700;white-space:nowrap}
+.cq-pips{display:inline-flex;align-items:center;gap:2px}
+.cq-pips i{width:6px;height:8px;background:#2b3a42;transform:skewX(-14deg)}
+.cq-pips i.on{background:#f2c230}
+.cq-pips b{margin-left:4px;font-size:11px;font-variant-numeric:tabular-nums;color:#f2c230}
+.cq-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cq-row small{color:#7f97a3;font-size:11px}
+.cq-slots{display:grid;gap:4px;margin:8px 0}
+.cq-slot-empty{display:grid;place-items:center;min-height:56px;border:1px dashed #3b5562;color:#5f7884;font-size:12px}
+.cq .cq-unit{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:56px;padding:4px 8px 4px 4px;text-align:left;background:#15222a;border-color:#2a3d47}
+.cq-unit img{width:44px;height:44px;object-fit:contain;background:#0c1418}
+.cq-unit-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cq-unit-main b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cq-unit-main>span{display:flex;align-items:center;gap:6px}
+.cq-rank{color:#e2b86a;font-size:10px}
+.cq-unit-pow{font:700 15px/1 Rajdhani,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#e6eef2}
+.cq-x{position:absolute;right:-1px;top:-1px;width:18px;height:18px;display:grid;place-items:center;background:#8a3e3a;color:#fff;font-weight:700}
+.cq-tag{position:absolute;right:46px;top:4px;padding:0 4px;font-size:10px;background:#2c4350;color:#a9c0cb}
+.cq-filters{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 6px}
+.cq-filters button{min-height:36px;padding:0 9px;font-size:12px}
+.cq-filters button[aria-pressed="true"]{border-color:var(--pc,#4cc4e6);color:var(--pc,#4cc4e6);background:#0f1a20;box-shadow:inset 0 -2px var(--pc,#4cc4e6)}
+.cq-filters [data-cq-sort]{margin-left:auto}
+.cq-roster{display:grid;gap:4px}
+@media(min-width:560px){.cq-roster,.cq-slots{grid-template-columns:1fr 1fr}}
+.cq-panel.is-wide{width:min(680px,100%)}
+/* 出擊 */
+.cq-attack-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;margin-top:8px;padding:8px;background:#15222a}
+.cq-attack-row b{font-size:14px}
+.cq-attack-row small{display:block;color:#93aab6;font-size:11px;margin:2px 0}
+.cq-attack-row button{min-width:72px}
+.cq-odds{text-align:center;line-height:1.05}
+.cq-odds b{font:700 20px Rajdhani,system-ui,sans-serif}
+.cq-odds small{display:block;font-size:10px;color:#7f97a3}
+.is-good{color:#8fd19e}.is-mid{color:#f2c230}.is-bad{color:#ef7a6f}
+/* 報告 */
+.cq-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;padding:10px;background:#16232a}
+.cq-vs b{display:block;font:700 24px Rajdhani,system-ui,sans-serif}
+.cq-vs small{color:#7fa4b6;font-size:10px;letter-spacing:.14em}
+.cq-vs span{color:#f2c230;font-weight:900;letter-spacing:.1em}
+.cq-report ol{margin:10px 0;padding:0;list-style:none;display:grid;gap:6px}
+.cq-report ol li{padding:6px 8px;border-left:2px solid #4cc4e6;background:#121d23;line-height:1.5;opacity:0;animation:cq-line .35s ease-out var(--d) forwards}
+.cq-banner{margin:8px 0;padding:8px;text-align:center;font-size:20px;font-weight:900;letter-spacing:.3em;opacity:0;animation:cq-line .4s ease-out var(--d) forwards}
+.is-win .cq-banner{background:#f2c230;color:#14181c}
+.is-lose .cq-banner{background:#3a1d1d;color:#ffb3ad}
+@keyframes cq-line{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cq-report li,.cq-banner{animation:none;opacity:1}.cq-panel,.cq-sheet{animation:none}}
+.cq-gains,.cq-cost{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}
+.cq-gains li,.cq-cost li{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:4px 8px;background:#15222a}
+.cq-gains img,.cq-cost img{width:28px;height:28px;object-fit:contain}
+.cq-gains b,.cq-cost b{font-variant-numeric:tabular-nums}
+.cq-cost li.is-short b{color:#ef7a6f}
+.cq .cq-gain-dot{width:16px;height:16px;justify-self:center;border-radius:50%;background:#c79bff}
+.cq .cq-gain-dot.is-lmd{background:radial-gradient(circle at 35% 35%,#fff2b8,#d1a438)}
+/* 前哨 */
+.cq-hq{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:10px;background:#16232a}
+.cq-hq-lv small{display:block;color:#7fa4b6;font-size:10px}
+.cq-hq-lv b{font:700 30px Rajdhani,system-ui,sans-serif;color:#f2c230}
+.cq-hq dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:12px}
+.cq-hq dt{color:#7fa4b6}.cq-hq dd{margin:0}
+/* 捕獲 */
+.cq-opp{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;margin-bottom:8px;padding:8px;background:#15222a}
+.cq-opp img{width:56px;height:56px;object-fit:contain;background:#0c1418}
+.cq-opp b{font-size:14px}
+.cq-opp small{display:block;color:#93aab6;font-size:11px;margin:2px 0 6px}
+.cq-devices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.cq .cq-devices button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:2px;font:700 12px Rajdhani,system-ui,sans-serif}
+.cq-devices small{font-size:10px;color:#93aab6}
+.cq-dev{width:14px;height:14px;border-radius:50%;border:2px solid currentColor}
+.cq-dev.is-white{color:#e6eaec}.cq-dev.is-green{color:#8fd19e}.cq-dev.is-blue{color:#6fb6ea}.cq-dev.is-silver{color:#d0dce8;background:#d0dce855}.cq-dev.is-gold{color:#f2cf76;background:#f2cf7655}
+.cq-variant{padding:0 4px;font-size:10px}
+.cq-variant.is-shiny{background:#ffd76a;color:#14181c}.cq-variant.is-color{background:#d59bff;color:#14181c}
+.cq-caught{text-align:center}
+.cq-caught img{width:120px;height:120px;object-fit:contain}
+.cq-caught b{display:block;font-size:18px}
+.cq-caught-traits{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:6px}
+/* 建設 */
+.cq-build{margin-bottom:10px;padding:8px 10px;background:#15222a}
+.cq-build header{display:flex;justify-content:space-between}
+.cq-build b{font-size:14px}
+.cq-build p{margin:4px 0;color:#a9c0cb;font-size:12px}
+.cq-build>button{width:100%}
+/* 日誌與說明 */
+.cq-log{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.cq-log li{padding:6px 8px;background:#15222a;line-height:1.5}
+.cq-log time{display:block;color:#7f97a3;font-size:10px}
+.cq-help{line-height:1.65}
+.cq-plist,.cq-klist{list-style:none;padding:0;margin:6px 0;display:grid;gap:6px}
+.cq-plist li{display:grid;grid-template-columns:auto auto 1fr;gap:6px;align-items:start;padding:6px;background:#15222a;font-size:12px}
+.cq-plist b{color:#e6eef2;white-space:nowrap}
+.cq-klist li{padding:6px 8px;background:#15222a;font-size:12px}
+.cq-klist b{color:#f2c230;margin-right:6px}
+/* 首頁入口 */
+.home20-pair.cq-home-row{grid-template-columns:1fr}
+.cq-home-tile svg{color:#f2c230}
+.cq-lmd{display:grid;place-items:center;width:28px;height:28px}.cq-lmd img{width:24px;height:24px;object-fit:contain}.cq-lmd .currency-icon{display:inline-grid}
+.cq [data-cq-auto]{white-space:nowrap}
+.cq .cq-bar button span{font-size:11px;line-height:1.2;white-space:nowrap;letter-spacing:.04em}
+.cq .cq-bar button{font-size:11px;min-width:0}
