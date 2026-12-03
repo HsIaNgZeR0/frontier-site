@@ -43,7 +43,7 @@ window.FrontierEncounters=(()=>{
  function itemView(kind,id){
   const item=definition(kind,id);
   const attr=kind==='curio'?'data-curio':'data-item-id';
-  return '<span '+attr+'="'+id+'">'+icon(kind,id)+'<b>'+item.name+'</b></span>';
+  return '<span '+attr+'="'+id+'">'+icon(kind,id)+'<b>'+item.name+'</b>'+(kind==='curio'?'':window.FrontierEquipmentUI139?.moduleShape?.(id)||'')+'</span>';
  }
  function exchange(kind,key){
   const r=R(),e=r?.event;
@@ -84,7 +84,7 @@ window.FrontierEncounters=(()=>{
   modal('失與得 · 選擇交換品','<p>交出一件，隨機取得同類未持有的品項。長按可查看效果。</p><div class="exchange-options"></div><p id="exchange-selected" aria-live="polite"></p>','<button id="exchange-submit" class="primary" disabled>確認交換</button><button onclick="closeModal()">取消</button>');
   const panel=document.querySelector('.exchange-options'),status=document.querySelector('#exchange-selected'),submit=document.querySelector('#exchange-submit');
   let selected=null;
-  for(const [kind,title] of [['curio','戰術收藏品'],['module','詞條／增幅模組']]){
+  for(const [kind,title] of [['curio','戰術收藏品'],['module','詞條']]){
    const group=document.createElement('section');
    group.innerHTML='<h3>'+title+'</h3><div class="exchange-item-grid"></div>';
    const grid=group.lastElementChild,items=eligible(kind);
