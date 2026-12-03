@@ -17,3 +17,5 @@
 .inventory-grid>.grid-object{position:relative!important;isolation:isolate}.inventory-grid .bag-item-quantity{position:absolute!important;display:flex!important;align-items:center;justify-content:center;right:1px!important;bottom:1px!important;left:auto!important;top:auto!important;z-index:20!important;width:auto!important;height:auto!important;min-width:14px;padding:1px 3px!important;font:700 12px/1.1 system-ui,sans-serif!important;color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;background:#07121ef0!important;pointer-events:none;transform:none!important;text-indent:0!important;visibility:visible!important}
 
 @media(max-height:720px){.bag-ux .bag-ux-pan{height:38dvh!important}.bag-ux .bag-ux-safe{max-height:29dvh!important}}
+
+/* claude281: 手機觸控熱區與倉庫捲軸 */.home20-footer{position:relative;z-index:2}.home20-footer button{position:relative}.home20-footer button::after{content:"";position:absolute;left:50%;bottom:0;width:max(100%,44px);height:44px;transform:translateX(-50%)}.storage162-pane{scrollbar-width:none!important}.storage162-pane::-webkit-scrollbar{display:none!important}
