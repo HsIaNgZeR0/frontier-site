@@ -24,7 +24,7 @@ globalThis.FrontierExplore255=(()=>{
  // 戰鬥開始：代價／詛咒（第一回合 AP、全隊或其他隊友失去最大生命比例；最低保留 1 HP）
  function battleStart(r){const b=r?.battle;if(!b||b.x255)return false;b.x255=1;let hit=false;for(const e of list(r,'battleStart255')){const q=e.r,owner=e.src.owner;
    if(q.op==='apFirst'){b.energy=Math.max(1,(b.energy||0)+q.value);hit=true}
-   else if(q.op==='teamHpPct'||q.op==='othersHpPct'){for(const a of r.team||[]){if(a.hp<=0||a.exited||q.op==='othersHpPct'&&a.id===owner)continue;a.hp=Math.max(1,a.hp-Math.ceil(a.max*q.value));hit=true}}}
+   else if(q.op==='teamHpPct'||q.op==='othersHpPct'||q.op==='selfHpPct'){for(const a of r.team||[]){if(a.hp<=0||a.exited||q.op==='othersHpPct'&&a.id===owner||q.op==='selfHpPct'&&a.id!==owner)continue;a.hp=Math.max(1,a.hp-Math.ceil(a.max*q.value));hit=true}}}
   return hit}
  // 257：殘響烙印＝「遠方的回聲」的結局線索本體。只能由行商購買結局線索取得，購入當下立刻裝上探索裝備並鎖定到本趟結束；不提供任何額外觸發條件。
  const KEY='CAND-FM-190';
