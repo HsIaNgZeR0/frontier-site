@@ -92,12 +92,37 @@ window.FrontierContainers=(()=>{
   }
   return choices;
  }
+ /* 277：隱藏價值。同稀有度的不同類別實際價值差很多（銀色裝備 rv5000、銀色收藏品 1800、銀色素材 650；定向券、房卡更不能用 rv 衡量），
+    舊版逐件平均抽，類別占比只取決於品項數（銀色裝備 85 件對素材 10 件），導致銀箱 37%、金箱 49% 是裝備、金色素材只剩 7%。
+    改成先依類別權重抽類別，再在類別內平均抽；權重約與「每件價值換算成同色素材」成反比。 */
+ const valueShare277={
+  5:{material:50,collection:22,medicine:14,equipment:10,record:3.5,surveyTicket:.5},
+  6:{material:42,collection:25,medicine:18,equipment:12,surveyTicket:.5}
+ };
+ const familyMaterial277=d=>/^mat_[a-z]+_t\d$/.test(d.id);
+ function valuePick277(choices,tier,kind,region){
+  const select=list=>window.FrontierCollections?FrontierCollections.select(list):pick(list);
+  // 低階軍械主題箱原本 93～96% 是裝備（藍色裝備 rv1500 約等於 10 個藍色素材），改為 40% 裝備、60% 素材。
+  if(tier<5&&kind==='armory'&&choices.length&&choices.every(d=>d.category==='equipment')&&random()<.6){
+   const mats=rewardPool(tier,'industrial',region);if(mats.length)choices=mats;
+  }
+  const table=valueShare277[tier];
+  const groups={};for(const d of choices)if(d.category!=='researchSample')(groups[d.category]??=[]).push(d);
+  // 素材類中的專精手冊、基建材料等特殊品項價值較高，在素材類內只占一般素材的一半權重。
+  const weighted=list=>{const total=list.reduce((n,d)=>n+(d.category==='material'&&!familyMaterial277(d)?.5:1),0);let roll=random()*total;for(const d of list){roll-=d.category==='material'&&!familyMaterial277(d)?.5:1;if(roll<0)return d}return list.at(-1)};
+  if(!table){const mats=groups.material;return mats&&Object.keys(groups).length===1?weighted(mats):select(choices)}
+  const keys=Object.keys(groups).filter(k=>table[k]>0);
+  if(!keys.length)return select(choices);
+  let roll=random()*keys.reduce((n,k)=>n+table[k],0),key=keys.at(-1);
+  for(const k of keys){roll-=table[k];if(roll<0){key=k;break}}
+  return key==='material'?weighted(groups.material):select(groups[key]);
+ }
  function reward(tier,kind,region,access=false,choices=rewardPool(tier,kind,region)){
   if(access){
    const itemId=window.FrontierSearchLocks174?.rollAccess(tier,choices.length,random);
    if(itemId)return {itemId,qty:1};
   }
-  let d=window.FrontierCollections?FrontierCollections.select(choices):pick(choices);
+  let d=valuePick277(choices,tier,kind,region);
   // Convert the former sample slots into materials to preserve collection odds.
   if(d?.category==='researchSample')d=null;
   if(!d)d=tier===7?catalog.red_research_core:pick(Object.values(catalog).filter(x=>!x.dropDisabled141&&x.category==='material'&&x.rarity===tier));

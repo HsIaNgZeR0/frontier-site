@@ -245,19 +245,20 @@ function validateTransition(before,next){
   if(def&&item.searchPoints604!=null&&(!Number.isInteger(item.searchPoints604)||item.searchPoints604<0||item.searchPoints604>maxPoints(item.itemId.slice(10))))throw Error('房卡／開鎖裝置剩餘點數不符。');
  }
 }
-const dLow=(d,id)=>(d.key||Object.hasOwn(tools,id))&&[3,4].includes(d.rarity);
 function rollAccess(tier, ordinaryCount, random){
  const candidates=Object.entries(catalog).filter(([,d])=>(d.key?Math.min(6,d.rarity+1):d.rarity)===tier);
  if(!candidates.length)return null;
  const weight=d=>d.key&&d.rarity===6?.5:1;
- let roll=random()*(ordinaryCount+candidates.reduce((sum,[,d])=>sum+weight(d),0));
+ // 277：房卡與開鎖裝置可反覆開啟房間，實際價值遠高於同色素材。舊版每張卡與每個普通品項各占一格，
+ // 藍箱主獎有 15～23% 是房卡或開鎖器；改成各階固定機率（仍只抽一次亂數），卡種之間維持原本權重。
+ const rate=({3:.04,4:.07,5:.015,6:.025})[tier]||0,draw=random();
+ if(draw>=rate)return null;
+ let roll=draw/rate*candidates.reduce((sum,[,d])=>sum+weight(d),0);
  for(const [id,d] of candidates){
   roll-=weight(d);
-  // Reserve 20% of green/blue card and lockpick intervals for ordinary loot.
-  // Keep the existing random draw and all higher-tier intervals unchanged.
-  if(roll<0)return (dLow(catalog[id],id)&&roll>=-weight(catalog[id])*.2)?null:'search174_'+id;
+  if(roll<0)return 'search174_'+id;
  }
- return null;
+ return 'search174_'+candidates.at(-1)[0];
 }
 const FrontierSearchLocks174={GOLD_POINTS,SILVER_VALUE,BLUE_VALUE,accessPoints,openCosts,bonusRatios,difficultyNames,usesPoints,maxPoints,pointsLeft,difficultyKey,openCost,weeklyPrice,accessBonusValue,greenPrices,greenPrice,yellowPrice,pointBase,accessKind,shopTierWeight,keycardWeight,shopPrice,pickKeycard,keycardStock,rollAccess,containerRule,keyRingLimit,register,validateTransition,keyFits,toolFits,breachPlan,keyUses,catalog,roomLock,tools};
 globalThis.FrontierSearchLocks174=FrontierSearchLocks174;

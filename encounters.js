@@ -3,7 +3,7 @@ window.FrontierEncounters=(()=>{
  const catalog=FrontierInventory.definitions;
  Object.assign(FrontierAdventure.events,{gift_choice:{id:'gift_choice',title:'得償所願',choice:'三份封存物資，只能帶走一份。'},gift_exchange:{id:'gift_exchange',title:'失與得',choice:'交出一件已持有的收藏品或詞條，隨機交換同類未持有品項。'}});
  function pool(tier){const region=R()?.expedition.regionId;return Object.values(catalog).filter(d=>!d.retired&&d.rarity===tier&&!relics.some(r=>r.id===d.id)&&['material','medicine','equipment','collection','record'].includes(d.category)&&(!d.collection_id||d.region===region))}
- function reward(tier){let rows=pool(tier);if(!rows.length)rows=pool(Math.max(1,tier-1));let d=pick(rows);if(window.FrontierTrail?.seenCollection(d.id)&&random()<.96){const mats=Object.values(catalog).filter(x=>!x.retired&&x.category==='material'&&x.rarity===Math.min(6,tier));if(mats.length)d=pick(mats)}return{itemId:d.id,qty:1}}
+ /* 277：舊版逐件平均抽，裝備品項多（銀色 85 件）而佔掉大半；改為先依隱藏價值抽類別再抽品項。 */const share277={material:45,medicine:20,collection:20,equipment:10,record:5};function reward(tier){let rows=pool(tier);if(!rows.length)rows=pool(Math.max(1,tier-1));const groups={};for(const x of rows)(groups[x.category]??=[]).push(x);const keys=Object.keys(groups);let roll=random()*keys.reduce((n,k)=>n+(share277[k]||1),0),key=keys.at(-1);for(const k of keys){roll-=share277[k]||1;if(roll<0){key=k;break}}let d=pick(groups[key]);if(window.FrontierTrail?.seenCollection(d.id)&&random()<.96){const mats=Object.values(catalog).filter(x=>!x.retired&&x.category==='material'&&x.rarity===Math.min(6,tier));if(mats.length)d=pick(mats)}return{itemId:d.id,qty:1}}
  const oldStart=startRun;startRun=function(){
   const before=R();oldStart();
   const r=R(),e=r?.expedition;if(r===before||!r?.tools||!e)return;

@@ -7,9 +7,9 @@ window.FrontierBlueprints=(()=>{
  const sizes={3:{w:1,h:1},4:{w:1,h:2},5:{w:2,h:2},6:{w:3,h:3}};
  /* 箱子規則：依封存箱主題決定能否開出藍圖與類別。醫療、生物（藥品／樣本）不出藍圖；廢棄盒（品質1）不出。 */
  const boxKinds={armory:['tactical'],industrial:['explore'],intelligence:['explore'],relic:['tactical','explore']};
- const boxChance={1:0,2:.04,3:.07,4:.10,5:.14};
+ /* 277：藍圖可無限製造同款裝備，箱內加送機率與首領掉率各下修約三成。 */const boxChance={1:0,2:.03,3:.05,4:.07,5:.10};
  const boxTier={2:[[3,1]],3:[[3,.7],[4,.3]],4:[[4,.6],[5,.35],[6,.05]],5:[[4,.3],[5,.55],[6,.15]]};
- const bossChance=.35,bossTier=[[3,.25],[4,.40],[5,.25],[6,.10]];
+ const bossChance=.25,bossTier=[[3,.25],[4,.40],[5,.25],[6,.10]];
  const bpId=eid=>'bp_'+eid,key=eid=>'blueprint.'+eid,recipeId=eid=>'recipe.bp.'+eid;
  const equipment=()=>Object.values(catalog).filter(d=>d.category==='equipment'&&['tactical','explore'].includes(d.equipmentKind)&&F.tiers[d.rarity]&&!d.retired&&!d.retired139&&!d.id.startsWith('AMY-'));
  /* 直造素材：鍛造為同階主材4＋低一階兩種各3（金階一種）＋龍門幣；藍圖取一半（向上取整）。主材固定用該裝備的養成素材系列。 */

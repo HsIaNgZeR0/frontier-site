@@ -35,7 +35,7 @@ window.FrontierSurveyV27=(()=>{
  const sync=FrontierGrid.sync;FrontierGrid.sync=function(...args){normalize();return sync(...args)};
  const saveBefore=save;save=function(...args){normalize();return saveBefore(...args)};
  const start=startRun;startRun=function(){const gray=!!globalThis.FrontierGrayLaunch156;if(!gray&&choice&&(!E.ensure(db).tickets[choice.key]||db.contracts?.mode==='simulation'&&db.contracts.selected?.length)){toast('請確認定向券數量；模擬行動請選不使用。');return}const before=R();start();if(R()&&R()!==before&&!R().result){R().surveyRules27=27;if(!gray&&choice)db=E.apply(db,{id:crypto.randomUUID(),seq:E.ensure(db).seq+1,at:Date.now(),type:'focus',run:R().number,key:choice.key,families:choice.families},c);normalize();save();render()}};
- function bonusTicket(item,key){const d=c.definitions[item.itemId];if(d?.balance?.forge141||d?.category!=='material'||![4,5,6].includes(d.rarity)||E.hash(key)%21!==0)return null;const color={4:'blue',5:'silver',6:'gold'}[d.rarity];return{itemId:'survey_focus_'+color,qty:1}}
+ function bonusTicket(item,key){const d=c.definitions[item.itemId];if(d?.balance?.forge141||d?.category!=='material'||![4,5,6].includes(d.rarity)||E.hash(key)%({4:30,5:40,6:50})[d.rarity]!==0)return null;/* 277：定向券可指定整批調查素材，價值遠高於單件素材；轉換率由 1/21 降為藍 1/30、銀 1/40、金 1/50。 */const color={4:'blue',5:'silver',6:'gold'}[d.rarity];return{itemId:'survey_focus_'+color,qty:1}}
  function prepareSealedDrop(box){
   const r=R(),sealed=box?.sealed;
   if(!r||r.result||r.contract?.mode==='simulation'||!sealed||sealed.surveyDrops27)return;
