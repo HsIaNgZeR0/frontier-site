@@ -183,7 +183,7 @@ window.FrontierBattleFX=(()=>{
  /* ── 行動點增加與抽牌：每次重繪後比對前後狀態，只對新增的部分播放 ── */
  /* 注意：本模組的 R 是隨機數函式，會遮住遊戲的全域 R()；用全域範圍取得遊戲狀態 */
  const gameRun=(()=>{let f;return()=>{try{f??=Function('return typeof R==="function"?R():null');return f()}catch(e){return null}}})();
- const watch={battle:null,ready:0,hand:new Set(),busy:false};
+ const watch={battle:null,turn:null,ready:0,hand:new Set(),busy:false};
  function scanBoard(){watch.busy=false;const run=gameRun(),b=run?.battle,board=document.querySelector('.v113-battle-board');
   if(!b||!board){watch.battle=null;return}
   const segs=[...board.querySelectorAll('.v113-ap-meter .v113-ap-segment')],ready=segs.filter(s=>s.classList.contains('ready')).length;
@@ -191,19 +191,25 @@ window.FrontierBattleFX=(()=>{
   const same=watch.battle===b.operatorBattleId;
   if(same&&!reduced()){
    /* 行動點條在同一回合會被重繪多次：等重繪穩定後，再依序號找當下的格子播放 */
-   if(ready>watch.ready){const from=watch.ready,to=ready;clearTimeout(watch.apTimer);watch.apTimer=setTimeout(()=>{const now=[...document.querySelectorAll('.v113-battle-board .v113-ap-meter .v113-ap-segment.ready')];now.slice(from,to).forEach((s,i)=>apPop(s,i))},140)}
+   if(ready>watch.ready){const from=watch.ready,to=ready,refill=watch.turn!==b.turn;clearTimeout(watch.apTimer);watch.apTimer=setTimeout(()=>{const now=[...document.querySelectorAll('.v113-battle-board .v113-ap-meter .v113-ap-segment.ready')],list=now.slice(from,to);if(refill)list.forEach((s,i)=>apPop(s,i));else apBonus(list)},140)}
    const freshIds=uids.filter(u=>u&&!watch.hand.has(u));if(freshIds.length){clearTimeout(watch.drawTimer);watch.drawTimer=setTimeout(()=>{const hand=gameRun()?.battle?.hand||[];const now=[...document.querySelectorAll('.v113-battle-board .v113-hand [data-hand-index]')].filter(c=>freshIds.includes(hand[+c.dataset.handIndex]?.uid||hand[+c.dataset.handIndex]?.id));now.forEach((c,i)=>drawIn(c,i))},140)}
   }
-  watch.battle=b.operatorBattleId;watch.ready=ready;watch.hand=new Set(uids.filter(Boolean))}
- function apPop(seg,i){seg.animate?.([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.6)',filter:'brightness(2.4) drop-shadow(0 0 6px #ffd86a)',offset:.35},{transform:'scale(1)',filter:'brightness(1)'}],{duration:480,delay:i*90,easing:'cubic-bezier(.2,1.4,.4,1)',composite:'add'});
-  if(!ensure())return;const r=seg.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;setTimeout(()=>{flash(x,y,22,'#ffd86a',{life:.25});for(let n=0;n<6;n++)spark(x,y,'#ffe08a',{speed:R(60,160),gravity:120,life:R(.25,.45),width:1.6})},i*90)}
+  watch.battle=b.operatorBattleId;watch.turn=b.turn;watch.ready=ready;watch.hand=new Set(uids.filter(Boolean))}
+ /* 265：回合開始補滿行動點＝低調版（縮小、降低亮度）；技能／支援額外回復＝華麗版（apBonus）。 */
+ function apPop(seg,i){seg.animate?.([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.22)',filter:'brightness(1.45) drop-shadow(0 0 3px #ffd86a)',offset:.35},{transform:'scale(1)',filter:'brightness(1)'}],{duration:420,delay:i*70,easing:'cubic-bezier(.2,1.3,.4,1)',composite:'add'});
+  if(!ensure())return;const r=seg.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;setTimeout(()=>{flash(x,y,12,'#ffd86a',{life:.2});for(let n=0;n<3;n++)spark(x,y,'#ffe08a',{speed:R(40,100),gravity:120,life:R(.2,.32),width:1.2})},i*70)}
+ function apBonus(list){if(!list.length)return;list.forEach((seg,i)=>seg.animate?.([{transform:'scale(.4) rotate(-30deg)',filter:'brightness(3) drop-shadow(0 0 10px #fff2a8)'},{transform:'scale(1.9) rotate(8deg)',filter:'brightness(2.6) drop-shadow(0 0 12px #ffd86a)',offset:.3},{transform:'scale(.92)',filter:'brightness(1.4)',offset:.6},{transform:'scale(1)',filter:'brightness(1)'}],{duration:760,delay:i*120,easing:'cubic-bezier(.2,1.4,.4,1)',composite:'add'}));
+  if(!ensure())return;const rs=list.map(s=>s.getBoundingClientRect()),l=Math.min(...rs.map(r=>r.left)),rr=Math.max(...rs.map(r=>r.right)),top=Math.min(...rs.map(r=>r.top)),bot=Math.max(...rs.map(r=>r.bottom)),cxm=(l+rr)/2,cym=(top+bot)/2;
+  flash(cxm,cym,Math.max(46,(rr-l)*.9),'#ffd86a',{life:.32});ring(cxm,cym,Math.max(54,(rr-l)*1.1),'#ffe08a',{width:4,life:.5});ring(cxm,cym,Math.max(34,(rr-l)*.7),'#ffffff',{width:2,life:.42,delay:.08});
+  rs.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2,d=i*.12;flash(x,y,28,'#fff2a8',{life:.28,delay:d});for(let n=0;n<12;n++)spark(x,y,n%3?'#ffd86a':'#ffffff',{speed:R(140,320),gravity:200,life:R(.32,.55),width:2,delay:d});for(let n=0;n<4;n++)mote(x+R(-10,10),y,'#ffe08a',{delay:d+R(0,.15)})});
+  number(cxm,top-6,'ap',list.length,{heavy:list.length>1})}
  function drawIn(card,i){card.animate?.([{transform:'translate(-140px,90px) rotate(-18deg) scale(.55)',opacity:0,filter:'brightness(2)'},{transform:'translate(0,-10px) rotate(2deg) scale(1.04)',opacity:1,filter:'brightness(1.5)',offset:.7},{transform:'translate(0,0) rotate(0) scale(1)',opacity:1,filter:'brightness(1)'}],{duration:420,delay:i*80,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards',composite:'add'});
   setTimeout(()=>{if(!ensure())return;const r=card.getBoundingClientRect();flash(r.left+r.width/2,r.top+r.height*.4,Math.max(40,r.width*.6),'#ffffff',{life:.22})},i*80+300)}
  new MutationObserver(()=>{if(watch.busy)return;watch.busy=true;setTimeout(scanBoard,30)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-label']});
  /* ── 傷害數字：本家風格粗斜體＋描邊，依傷害量放大 ── */
- const numColor={damage:'#ff4a3d',arts:'#4fb6ff',heal:'#6dff9c',shield:'#8fd4ff',absorbed:'#c9d6e4',buff:'#ffe07a',hurt:'#ff5a4a'};
+ const numColor={damage:'#ff4a3d',arts:'#4fb6ff',heal:'#6dff9c',shield:'#8fd4ff',absorbed:'#c9d6e4',buff:'#ffe07a',hurt:'#ff5a4a',ap:'#ffd86a'};
  function number(x,y,type,amount,o={}){const el=document.createElement('span');el.className='bfx-num';el.dataset.type=type;el.setAttribute('aria-hidden','true');
-  const big=o.ratio>=.25||o.heavy;el.textContent=type==='buff'?'增益':(type==='heal'||type==='shield'?'+':'')+amount;if(type==='absorbed')el.textContent='護盾 −'+amount;
+  const big=o.ratio>=.25||o.heavy;el.textContent=type==='buff'?'增益':type==='ap'?'行動點 +'+amount:(type==='heal'||type==='shield'?'+':'')+amount;if(type==='absorbed')el.textContent='護盾 −'+amount;
   el.style.cssText=`left:${x}px;top:${y}px;color:${numColor[type]||'#fff'};font-size:${big?34:type==='buff'?18:25}px`;document.body.append(el);
   const dx=o.dx||0;if(reduced()||!el.animate){setTimeout(()=>el.remove(),700);return el}
   el.animate([{transform:`translate(calc(-50% + ${dx}px),6px) scale(${big?2.1:1.6})`,opacity:0},{transform:`translate(calc(-50% + ${dx}px),-6px) scale(.92)`,opacity:1,offset:.14},{transform:`translate(calc(-50% + ${dx}px),-10px) scale(1)`,opacity:1,offset:.26},{transform:`translate(calc(-50% + ${dx*1.6}px),-22px) scale(1)`,opacity:1,offset:.7},{transform:`translate(calc(-50% + ${dx*2}px),-40px) scale(.9)`,opacity:0}],{duration:1150,delay:o.delay||0,easing:'cubic-bezier(.2,.8,.3,1)',fill:'both'}).onfinish=()=>el.remove();

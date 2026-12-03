@@ -485,6 +485,8 @@ window.FrontierOperatorUIV113=(()=>{
   const desc=Object.values(entries?.sourceEffects||{})[0]||G.tacticText(card)||cards[card]?.text||'';
   const healing=!info?.attack&&/治療|恢復.{0,14}(?:HP|生命)|回復.{0,14}(?:HP|生命)/.test(desc);
   const kind=override||(info?.attack||cards[card]?.kind==='attack'||cards[card]?.kind==='all'?'attack':healing?'heal':/護盾|格擋/.test(desc)?'shield':/抽.{0,5}牌|棄.{0,5}牌/.test(desc)?'draw':'support');
+  /* 265：v175 特效層已涵蓋攻擊／治療／護盾／抽牌，不再先播舊版小圖示 */
+  if(window.FrontierBattleFX&&kind!=='support')return;
   const battle=R()?.battle?.operatorBattleId;
   if(!battle)return;
   measure134(()=>{
@@ -548,6 +550,7 @@ window.FrontierOperatorUIV113=(()=>{
  let signatureOverlay=null;
  function signatureAnimation(actor,skill){
   if(!actor||!skill||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(window.FrontierCharSpine?.has(actor.operator,actor.form))return;/* 265：有 v175 即時演出的幹員不再先播舊版切入 */
   const unit=FrontierCapture.units[actor.id],appearance=window.FrontierAppearance80;
   if(!unit)return;
   const [,tint,angle]=operatorImpacts[actor.operator]||['hit','#ace6ff',0];
@@ -724,8 +727,10 @@ window.FrontierOperatorUIV113=(()=>{
    const main=list.find(j=>j.values.some(([t])=>t==='damage'))||list.find(j=>j.values.some(([t])=>t==='heal'||t==='shield'));
    if(CS&&main&&attack.operator&&CS.has(attack.operator,attack.form)){
     const ally=!main.values.some(([t])=>t==='damage');
-    const go=()=>Promise.race([CS.play(attack.operator,attack.form,main.rect,{kind:attack.signature?'skill':'attack',self:ally}),new Promise(r=>setTimeout(()=>r(0),700))]).then(ms=>setTimeout(fire,Math.max(0,Math.min(900,ms||0))));
-    if(attack.signature)setTimeout(go,950);else go();
+    /* 265：牌放下的瞬間就出手。骨架已快取時從出手前一刻開始播放，命中後立刻打擊；尚未載入完成則特效先行，不等下載。 */
+    const opts={kind:attack.signature?'skill':'attack',self:ally,snap:true};
+    if(CS.ready?.(attack.operator,attack.form)){CS.play(attack.operator,attack.form,main.rect,opts).then(ms=>setTimeout(fire,Math.max(0,Math.min(160,ms||0))));}
+    else{fire();CS.play(attack.operator,attack.form,main.rect,{...opts,late:true});}
     return;
    }
    fire();
