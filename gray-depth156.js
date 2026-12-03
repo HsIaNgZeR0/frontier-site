@@ -67,7 +67,7 @@ window.FrontierGrayDepth156 = (() => {
   };
   function eligible(id) {
     const d = data()[id];
-    if (!d || !FrontierCurioOriginal137.eligible(R(), id)) return false;
+    if (!d || d.ending || d.storyOnly || d.noExchange || d.negative || d.category==='negative' || !FrontierCurioEngine.implemented.has(id) || !FrontierCurioOriginal137.eligible(R(), id)) return false;
     if(d.category===5&&!d.hope144&&!d.ticket144)return false;
     return !/後續節點|下一.{0,3}節點|撤離|撤退|搜索|容器|行囊|背包|勘探|隱藏路|情報節點|商店折扣/.test(d.effect || '');
   }
@@ -162,7 +162,7 @@ window.FrontierGrayDepth156 = (() => {
   function shop(refresh) {
     const s=state(),rng=FrontierExpeditionRecruit144.random(R().recruitment144.seed+':shop:'+s.cleared+':'+refresh);
     const curios=Object.keys(data()).filter(id=>eligible(id)&&!R().curios.owned.some(x=>x.id===id));
-    const modules=Object.values(FrontierEquipmentRegistry139.E.defs).filter(d=>d.category==='runModule'&&Number(d.id.slice(-3))<91);
+    const modules=Object.values(FrontierEquipmentRegistry139.E.defs).filter(d=>d.category==='runModule'&&d.id!=='CAND-FM-190'&&!(globalThis.FrontierModuleExplore255?.(d.id)??(Number(d.id.slice(-3))>=91&&Number(d.id.slice(-3))<=100)));
     return Array.from({length:10},(_,i)=>{
       let kind=i<3?'ticket':i<7?'curio':'module';
       if(kind==='curio'&&!curios.length)kind='module';

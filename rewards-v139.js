@@ -63,6 +63,7 @@ window.FrontierRewards139=(()=>{
 
  const oldMerchant=FrontierTrading.fieldMerchant;
  FrontierTrading.fieldMerchant=function(node){
+  const refresh278=globalThis.FrontierNodeShopRefresh215??(R()?.event?.type==='fieldMerchant'?(R().event.talentRefresh43||0)+1:0);
   oldMerchant(node);
   const r=R(),e=r?.event;
   if(!r?.equipment139||e?.type!=='fieldMerchant'||e.rows.some(row=>row.type==='module'))return;
@@ -70,7 +71,7 @@ window.FrontierRewards139=(()=>{
   const pool=Object.values(E.defs).filter(d=>d.category==='runModule'&&d.id!=='CAND-FM-190');
   if(slot<0||!pool.length)return;
   const unowned=pool.filter(d=>!r.equipment139.modules.some(m=>m.id===d.id)),choices=unowned.length?unowned:pool;
-  const chosen=choices[E.hash([db.rng.seed,r.number,node.id,'module-stock'].join(':'))%choices.length];
+  const chosen=choices[E.hash([db.rng.seed,r.number,node.id,'module-stock',refresh278].join(':'))%choices.length];
   e.rows[slot]={id:e.rows[slot].id,type:'module',item:chosen.id,qty:1,price:18+12*chosen.occupancy};
   save();render();
  };

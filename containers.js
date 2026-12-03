@@ -100,6 +100,9 @@ window.FrontierContainers=(()=>{
   6:{material:42,collection:25,medicine:18,equipment:12,surveyTicket:.5}
  };
  const familyMaterial277=d=>/^mat_[a-z]+_t\d$/.test(d.id);
+ // 隱藏價值只調整同類素材內機率；不把零售價或不可回收誤認為零價值。
+ function materialWeight278(d){if(d.category!=='material')return 1;const base=({1:5,2:15,3:45,4:150,5:650,6:1800})[d.rarity]||1;const value=/^mastery_manual_/.test(d.id)?base*6:Math.max(base,Number(d.rv)||0);return Math.max(.05,Math.min(1,base/value))}
+
  function valuePick277(choices,tier,kind,region){
   const select=list=>window.FrontierCollections?FrontierCollections.select(list):pick(list);
   // 低階軍械主題箱原本 93～96% 是裝備（藍色裝備 rv1500 約等於 10 個藍色素材），改為 40% 裝備、60% 素材。
@@ -108,8 +111,8 @@ window.FrontierContainers=(()=>{
   }
   const table=valueShare277[tier];
   const groups={};for(const d of choices)if(d.category!=='researchSample')(groups[d.category]??=[]).push(d);
-  // 素材類中的專精手冊、基建材料等特殊品項價值較高，在素材類內只占一般素材的一半權重。
-  const weighted=list=>{const total=list.reduce((n,d)=>n+(d.category==='material'&&!familyMaterial277(d)?.5:1),0);let roll=random()*total;for(const d of list){roll-=d.category==='material'&&!familyMaterial277(d)?.5:1;if(roll<0)return d}return list.at(-1)};
+  // 素材依實際單件價值加權；廉價基建素材不再一律減半。
+  const weighted=list=>{const total=list.reduce((n,d)=>n+materialWeight278(d),0);let roll=random()*total;for(const d of list){roll-=materialWeight278(d);if(roll<0)return d}return list.at(-1)};
   if(!table){const mats=groups.material;return mats&&Object.keys(groups).length===1?weighted(mats):select(choices)}
   const keys=Object.keys(groups).filter(k=>table[k]>0);
   if(!keys.length)return select(choices);
@@ -818,5 +821,5 @@ window.FrontierContainers=(()=>{
  const oldValid=validSave;validSave=function(v){let copy=v;if(v.run?.event?.type==='sealedContainer')copy={...v,run:{...v.run,event:null}};if(!oldValid(copy))return false;const back=v.run?.boxReturn;if(back&&(back.version!==1||typeof back.uid!=='string'||v.run.event?.type!=='sealedContainer'||v.run.event.box?.uid!==back.uid||v.run.battle||v.run.reward||v.run.expedition?.current))return false;const boxes=[...(v.inventory?.items||[]),...(v.run?.itemCargo||[]),...(v.run?.grid?.groundItems||[]),...(v.run?.event?.box?[v.run.event.box]:[]),...(v.run?.secureGrid?.items||[]).filter(x=>x.kind==='equipment').map(x=>x.instance)].filter(x=>catalog[x.itemId]?.category==='container');return boxes.every(box=>{const s=box.sealed;return FrontierInventory.valid(box)&&s?.version===1&&(s.searchedInField===undefined||typeof s.searchedInField==='boolean')&&qualities[s.quality]&&Number.isInteger(s.tier)&&s.tier>=2&&s.tier<=7&&Array.isArray(s.contents)&&s.contents.length>=(s.search141Round?.mode==='surface'?1:s.equipmentRetired139===2?0:catalog[box.itemId].balance?.surveyEquipment?1:2)&&s.contents.length<=(box.itemId===grand?16:6)&&(!catalog[box.itemId].balance?.surveyEquipment||((s.contents.length===1||s.equipmentRetired139===2&&s.contents.length===0)&&s.tier===catalog[box.itemId].rarity&&s.contents.every(i=>catalog[i.itemId]?.category==='equipment'&&catalog[i.itemId].rarity===s.tier)))&&s.contents.every(i=>catalog[i.itemId]&&Number.isInteger(i.qty)&&i.qty>=1&&i.qty<=catalog[i.itemId].stack)&&Number.isInteger(s.revealed)&&s.revealed>=0&&s.revealed<=s.contents.length&&Array.isArray(s.claimed)&&s.claimed.length===s.contents.length&&s.claimed.every(x=>typeof x==='boolean')})};
  let touch=null;document.addEventListener('pointerdown',e=>{if(e.target.closest?.('#box-packet'))touch={id:e.pointerId,y:e.clientY}});document.addEventListener('pointerup',e=>{if(!touch||touch.id!==e.pointerId)return;const delta=touch.y-e.clientY;touch=null;if(delta>45)FrontierRuntime.perform('box-swipe',()=>FrontierContainers.reveal())});document.addEventListener('pointercancel',()=>touch=null);
  ensure();FrontierInventory.validateCatalog();
- return{legacyRoom141,legacyFocus141,accessRows141:accessItems,consumeAccess141:consumeAccess,qualities,searchSceneView,renderLoot,canCollectAccess,specialContainment,takeRitualSignal,faceSearchGuard,leaveSearchScene,unlockSearchCore,accessPrep,pickAccess,confirmAccess,prepareAccess,finishAccess,searchCount,focusSearch,showSearchDoor,openSearchDoor,chooseBreach,chooseSearchFamily,packSealedSearch,unsealCarried,inspectSearchTarget,prepareObject,beginSceneSearch,suspendSearchBox,returnToSearchScene,highRiskTier,highRiskDrop,ensure,day,week,quality,qualityLabel,reward,create,drop,grand,chooseCarried,carriedBoxes,carriedBox,returnToBag,openNode,openBase,openCarried,closeCarried,currentBox,reveal,take,takeAll,carry,leave,boxView,baseView,studyCore};
+ return{materialWeight278,legacyRoom141,legacyFocus141,accessRows141:accessItems,consumeAccess141:consumeAccess,qualities,searchSceneView,renderLoot,canCollectAccess,specialContainment,takeRitualSignal,faceSearchGuard,leaveSearchScene,unlockSearchCore,accessPrep,pickAccess,confirmAccess,prepareAccess,finishAccess,searchCount,focusSearch,showSearchDoor,openSearchDoor,chooseBreach,chooseSearchFamily,packSealedSearch,unsealCarried,inspectSearchTarget,prepareObject,beginSceneSearch,suspendSearchBox,returnToSearchScene,highRiskTier,highRiskDrop,ensure,day,week,quality,qualityLabel,reward,create,drop,grand,chooseCarried,carriedBoxes,carriedBox,returnToBag,openNode,openBase,openCarried,closeCarried,currentBox,reveal,take,takeAll,carry,leave,boxView,baseView,studyCore};
 })();
