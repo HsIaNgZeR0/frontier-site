@@ -1,4 +1,4 @@
-'use strict';
+'use strict';globalThis.FrontierKanotAsset268=true;
 /* 268：洗劫詭意行商的商店戰鬥與特殊敵人「坎諾特」（PRTS enemy_2036_syshop）。
    原作（集成戰略 #3「探索者的銀淞止境」）：
    - 最高投資額達100後可「試探性碰碰商品」，激怒坎諾特後選擇「“請”坎諾特“降價”」進入商店戰鬥；
