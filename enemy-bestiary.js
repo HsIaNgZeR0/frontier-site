@@ -4,6 +4,13 @@ window.FrontierBestiary=(()=>{
  const roles={common:'普通怪',elite:'菁英怪',boss:'首領',special:'特殊'};
  const ranks={normal:'普通',hard:'突襲',extreme:'險境',torment:'磨難'};
  let region='',role='common',viewed=null;
+ const EXTRA263=[
+  ...['enemy_1583_suizzh','enemy_1584_suiyzh','enemy_1585_suiwei'].map(id=>['yan','boss',id]),
+  ...['enemy_1211_msfsui','frontier75_yan_mirage','frontier75_yan_wangjing','enemy_10059_cjgfod','enemy_10060_cjbfod',
+   ...['1196_msfyin','1198_msfshu','1200_msfjin','1202_msfzhi','1204_msfhu','1206_msfpin','1208_msfji','1210_msfden'].flatMap(k=>['enemy_'+k,'enemy_'+k+'_2'])].map(id=>['yan','special',id])
+ ];
+ // 263：首領在戰鬥中召出的單位，歸到該首領所在地區（尼盧火是我方裝置、戰場裝置不算敵人，不列入）。
+ const SUMMONS263={enemy_1513_dekght:['enemy_1513_dekght_2'],enemy_1521_dslily:['frontier75_limb'],enemy_1552_mmamiy:['frontier75_portal'],enemy_1554_lrtsia:['frontier75_cage','frontier75_vortex'],enemy_2089_skzjkl:['frontier75_lotus'],enemy_1558_sgactr:['frontier75_crystal'],enemy_1531_bbrain:['frontier75_experiment'],enemy_1560_cnvlap:['frontier75_reveler'],enemy_2081_skztxs:['frontier75_afterimage']};
  function catalogue(state){
   const rows=[];
   for(const [area,spec] of Object.entries(regional.roster)){
@@ -11,6 +18,9 @@ window.FrontierBestiary=(()=>{
    for(const id of new Set(Object.values(spec.bosses).map(x=>x.id)))rows.push({area,tier:'boss',id});
   }
   rows.push({area:'columbia',tier:'special',id:tactics.fragment});
+  // 263：戰鬥中實際會出現、但不在地區名冊裡的部位／形態／召喚物（中立戰場裝置不列入）。
+  for(const [area,tier,id] of EXTRA263)if(FrontierCapture.units[id]&&!rows.some(x=>x.id===id))rows.push({area,tier,id});
+  for(const [area,spec] of Object.entries(regional.roster))for(const boss of new Set(Object.values(spec.bosses).map(x=>x.id)))for(const id of SUMMONS263[boss]||[])if(FrontierCapture.units[id]&&!rows.some(x=>x.id===id&&x.area===area))rows.push({area,tier:id==='enemy_1513_dekght_2'?'elite':'special',id});
   const tracked=new Set(rows.map(x=>x.id));
   const contained=new Set([...Object.keys(state.capture?.research||{}),...(state.capture?.instances||[]).map(x=>x.species),...Object.keys(state.world?.roster||{})]);
   for(const id of contained)if(!tracked.has(id)&&FrontierCapture.units[id]?.kind==='enemy'){
