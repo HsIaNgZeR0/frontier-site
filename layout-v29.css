@@ -40,3 +40,9 @@
 .merchant154 .store-card>.ending197-note~small:not(.quantity154){padding:0 8px 8px!important}
 /* claude294: 搜索房間容器類型標籤 */
 .search174-targets .room-box146-type{font-size:10px!important;line-height:1.2!important;padding:1px 4px!important}
+/* claude295: 招募分頁、歷史戰績欄名、成就貨幣名稱 */
+.recruit-banner-tabs button{font-size:10.5px!important}
+.history-columns span{font-size:10px!important}
+.achievements-metrics dt:has(>.currency-icon){display:flex;align-items:center;gap:6px}
+.achievements-metrics dt:has(>.currency-lmd)::after{content:"龍門幣"}
+.achievements-metrics dt:has(>.currency-synth)::after{content:"合成玉"}
