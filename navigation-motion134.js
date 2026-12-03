@@ -11,7 +11,7 @@ window.FrontierNavigation134=(()=>{
   const from=page;entry=null;const previous=window.FrontierMotion?.routerActive;if(window.FrontierMotion)FrontierMotion.routerActive=true;routing=true;const t=performance.now();let out;
   try{out=original(next)}finally{routing=false;if(window.FrontierMotion)FrontierMotion.routerActive=previous;metrics.lastRenderMs=performance.now()-t}
   for(const a of running)a.cancel();running.clear();
-  const target=content();if(page===from||!target||reduced()||document.hidden)return out;
+  const target=content();watchYard260();if(page===from||!target||reduced()||document.hidden)return out;
   metrics.routes++;metrics.lastCaptureMs=0;const offset=dragOffset;dragOffset=0;const duration=300;
   entry={page:next,target,deadline:performance.now()+duration,animation:play(target,[{opacity:fromTap?0:.35,transform:'translate3d('+(offset?Math.sign(offset)*6:0)+'px,4px,0)'},{opacity:1,transform:'none'}],duration)};
   return out;
@@ -50,13 +50,21 @@ window.FrontierNavigation134=(()=>{
   }return out;
  };
  // Same-dialog body replacements and first-open detail panels get an entry; no input lock.
- const priorModal258=modal;modal=function(...args){const wasOpen=!!document.querySelector('#modal')?.open,title=document.querySelector('#modal .screen-tool-head b')?.textContent;const out=priorModal258.apply(this,args);const host=document.querySelector('#modal .screen-simple-dialog')||document.querySelector('#modal');if(!wasOpen||title!==String(args[0]||''))localEnter(host);else{for(const a of host?.getAnimations()||[])if(a.id==='frontier-enter78'||a.id==='frontier-context258')a.cancel();}return out;};
+ let lastModalContext260=null;function modalContext260(){const forge=window.FrontierForgeUI141?.draft,tuning=document.querySelector('.tuning15-panel'),uid=tuning?.dataset.tuning15Uid,item=uid&&db.inventory?.items?.find(i=>i.uid===uid),t=item?.tuning15;return document.querySelector('.forge141-settings')?['forge',forge?.slot,forge?.tier,forge?.kind].join(':'):tuning?['tuning',uid,t?.upgrade_level,t?.upgrade_pending_choices?.level,t?.reforge_pending?.level,!!document.querySelector('.tuning15-choices')].join(':'):'';}
+ const priorModal258=modal;modal=function(...args){const beforeContext=lastModalContext260;const wasOpen=!!document.querySelector('#modal')?.open,title=document.querySelector('#modal .screen-tool-head b')?.textContent;const out=priorModal258.apply(this,args);const host=document.querySelector('#modal .screen-simple-dialog')||document.querySelector('#modal');const nextContext=modalContext260();lastModalContext260=nextContext;if(!wasOpen||title!==String(args[0]||''))localEnter(host);else if(beforeContext!==nextContext)localEnter(host?.querySelector('.tuning15-choices,.forge141-settings')||host,'selection');else{for(const a of host?.getAnimations()||[])if(a.id==='frontier-enter78'||a.id==='frontier-context258')a.cancel();}return out;};
  // BV1Mb4y1y7vU p2 36.8–37.1s: recruitment panel dissolves back to the hub.
  // Close immediately so focus and subsequent actions remain available; animate the revealed view only.
  const priorClose259=closeModal;closeModal=function(...args){const open=!!document.querySelector('#modal')?.open;const out=priorClose259.apply(this,args);if(open&&!document.querySelector('#modal')?.open)localEnter(content(),'return');return out;};
  window.addEventListener('click',e=>{const button=e.target.closest?.('[data-atlas-difficulty],.atlas-pin,.atlas-record-toggle,.atlas-confirm,.atlas-back');if(!button)return;
   cancelAnimationFrame(selectionFrame);selectionFrame=requestAnimationFrame(()=>{const host=document.querySelector('.atlas-detail');localEnter(button.matches('[data-atlas-difficulty]')?host?.querySelector('.atlas-actions'):host,'selection')});
  },true);
+ // Shared vocabulary adapted to yard overlays. Opacity only preserves aim() transform.
+ let yardWatch260=null,yardTools260=null,yardObserved260=null;
+ function fadeOverlay260(node){if(!node)return;for(const a of node.getAnimations())if(a.constructor.name==='CSSAnimation')a.cancel();localAnimations.get(node)?.cancel();if(reduced()||document.hidden)return;const a=node.animate([{opacity:.15},{opacity:1}],{duration:220,easing:'cubic-bezier(.2,.7,.2,1)'});a.id='frontier-adapt260';localAnimations.set(node,a);a.finished.catch(()=>{}).finally(()=>{if(localAnimations.get(node)===a)localAnimations.delete(node)});}
+ function watchYard260(){const layer=page==='yard'?document.querySelector('.yard-layer'):null;if(layer===yardObserved260)return;yardWatch260?.disconnect();yardTools260?.disconnect();yardObserved260=layer;if(!layer)return;
+  yardWatch260=new MutationObserver(records=>{for(const record of records)for(const n of record.addedNodes)if(n.nodeType===1&&n.matches('.yard-bubble'))fadeOverlay260(n)});yardWatch260.observe(layer,{childList:true});
+  const row=document.querySelector('.yard-feed-options');if(row){yardTools260=new MutationObserver(()=>{if(!row.hidden)fadeOverlay260(row)});yardTools260.observe(row,{attributes:true,attributeFilter:['hidden']});}
+ }
  const cleanup258=()=>{cancelAnimationFrame(sceneFrame);cancelAnimationFrame(selectionFrame);for(const a of localAnimations.values())a.cancel();localAnimations.clear()};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cleanup258()});addEventListener('pagehide',cleanup258);
  const style=document.createElement('style');style.textContent='#app{background-color:#10191e}.growth-portraits>.growth-portrait{content-visibility:auto;contain-intrinsic-size:auto 200px}.equipment142-grid>.equipment60-instance{content-visibility:auto;contain-intrinsic-size:auto 132px}';document.head.append(style);
