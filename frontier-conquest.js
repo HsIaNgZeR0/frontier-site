@@ -133,7 +133,7 @@ window.FrontierConquest=(()=>{
  function ensure(){if(!db.conquest)db.conquest=blank();prune(db.conquest);return db.conquest}
  function instances(){return(db.capture?.instances||[]).filter(i=>window.FrontierCapture?.units[i.species]?.kind==='enemy')}
  function instanceMap(){return new Map(instances().map(i=>[i.uid,i]))}
- function prune(s){const live=instanceMap(),seen=new Set();for(const q of s.squads)q.members=q.members.filter(uid=>live.has(uid)&&!seen.has(uid)&&seen.add(uid));for(const q of s.squads)if(q.station&&!s.owned[q.station])q.station=null;
+ function prune(s){if(s.hurt)for(const[uid,u]of Object.entries(s.hurt))if(!(u>now()))delete s.hurt[uid];const live=instanceMap(),seen=new Set();for(const q of s.squads)q.members=q.members.filter(uid=>live.has(uid)&&!seen.has(uid)&&seen.add(uid));for(const q of s.squads)if(q.station&&!s.owned[q.station])q.station=null;
   for(const[id,d]of Object.entries(s.dmg||{})){const low=Array.isArray(d?.hp)?Math.min(...d.hp,1):1-(d?.v||0);if(s.owned[id]||!d||low+Math.max(0,now()-d.at)/HOUR*RECOVER>=1)delete s.dmg[id]}}
  function logLine(s,text){s.log.unshift({at:now(),text});if(s.log.length>LOG_MAX)s.log.length=LOG_MAX}
  const busyOf=i=>String(i.assignment||'').startsWith('expedition:')?'遠征支援中':null;
@@ -156,13 +156,15 @@ window.FrontierConquest=(()=>{
  function regen(){return 12*(1+.2*depots())*(1+regionControl().buff.regen)}
  function stamina(q){return Math.min(STA_MAX,q.st+Math.max(0,now()-q.stAt)/HOUR*regen())}
  function settle(q){q.st=stamina(q);q.stAt=now()}
+ const HURT_MS=90*60000,MORALE=.2;
+ const hurtLeft=uid=>{const u=state()?.hurt?.[uid];return u?Math.max(0,u-now()):0};
  function squadInfo(q){
-  const live=instanceMap(),members=q.members.map(uid=>live.get(uid)).filter(Boolean),count=EMPTY_COUNT(),empty=SIZE-members.length;
-  for(const i of members)count[traitsOf(i).personality]++;
-  const balanced=members.length===5&&Object.values(count).every(Boolean);
-  const units=members.map(i=>{const u={uid:i.uid,species:i.species,name:unitName(i),...unitStats(i,empty)};if(balanced)u.atk=Math.round(u.atk*(1+FULL_SET));return u});
+  const live=instanceMap(),members=q.members.map(uid=>live.get(uid)).filter(Boolean),active=members.filter(i=>!hurtLeft(i.uid)),count=EMPTY_COUNT(),empty=SIZE-active.length;
+  for(const i of active)count[traitsOf(i).personality]++;
+  const balanced=active.length===5&&Object.values(count).every(Boolean);
+  const units=active.map(i=>{const u={uid:i.uid,species:i.species,name:unitName(i),...unitStats(i,empty)};if(balanced)u.atk=Math.round(u.atk*(1+FULL_SET));if(q.morale)u.atk=Math.round(u.atk*(1+MORALE));return u});
   const sum=k=>units.reduce((a,u)=>a+u[k],0);
-  return{members,count,balanced,empty,units,hp:sum('hp'),atk:sum('atk'),def:sum('def'),stamina:stamina(q)};
+  return{members,active,hurt:members.length-active.length,count,balanced,empty,units,hp:sum('hp'),atk:sum('atk'),def:sum('def'),stamina:stamina(q),morale:!!q.morale};
  }
  /* 守軍：每格依 seed 固定編成與物種；等級越高越強，地形提高生命與防禦 */
  const ARCH={
@@ -251,6 +253,7 @@ window.FrontierConquest=(()=>{
  }
  function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
  /* 佔領率：以固定種子模擬 40 次（同一隊伍與守軍狀態結果不跳動） */
+ function raidOdds(info,t,tac='none'){if(!info.units.length)return 0;const foes=raidFoes(t),units=withTactic(info.units,tac),mod=modOf(t),rnd=mulberry(hash('raid|'+t.id+'|'+tac+'|'+units.map(u=>u.uid+u.atk+u.hp).join()));let w=0;for(let k=0;k<40;k++)if(simulate(units,foes,rnd,{tactic:tac,mod}).win)w++;return w/40}
  function odds(info,t,tac='none'){if(!info.units.length)return 0;const foes=garrisonNow(t),units=withTactic(info.units,tac),mod=modOf(t),rnd=mulberry(hash(t.id+'|'+tac+'|'+units.map(u=>u.uid+u.atk+u.hp).join()+'|'+foes.map(f=>f.hp).join()));let w=0;for(let k=0;k<40;k++)if(simulate(units,foes,rnd,{tactic:tac,mod}).win)w++;return w/40}
  function cost(t){return t.level<=3?15:t.level<=6?20:t.level<=9?25:30}
  function capacity(){const s=state();if(!s)return HQ[0].cap;let c=HQ[s.hq-1].cap;for(const[id,o]of Object.entries(s.owned)){if(o.b==='outpost')c+=2;if(o.b==='fortress')c+=4;if(tileOf(id)?.kind==='stronghold')c+=3}return c}
@@ -287,9 +290,13 @@ window.FrontierConquest=(()=>{
   if(t.kind==='resource')return{[matId(t.family,t.tier)]:MAT_RATE[t.tier]*(o?.b==='extractor'?1.6:1)*stationBoost(t.id)};
   return{lmd:3*t.level};
  }
- function pendingOf(id){
+ const RAID_GAP=6*HOUR,RAID_LEN=12*HOUR,DEFEND_COST=10;
+ const raidOn=(s,id)=>!!s?.raid&&s.raid.tile===id&&s.raid.until>now()&&!!s.owned[id];
+ /* 遭反撲的地塊產出凍結在反撲開始的時刻 */
+ function pendingOf(id,endAt){
   const s=state(),o=s?.owned[id],t=tileOf(id);if(!o||!t)return{};
-  const h=Math.min(YIELD_CAP,Math.max(0,now()-o.c)/HOUR),out={};
+  const end=endAt??(raidOn(s,id)?Math.max(o.c,s.raid.at):now());
+  const h=Math.min(YIELD_CAP,Math.max(0,end-o.c)/HOUR),out={};
   for(const[k,v]of Object.entries(rateOf(t,o)))out[k]=v*h+(o.carry?.[k]||0);
   return out;
  }
@@ -320,15 +327,21 @@ window.FrontierConquest=(()=>{
    if(s.squads.indexOf(q)>=HQ[s.hq-1].squads)throw Error('此分隊尚未解鎖。');
    if(q.station)throw Error('分隊駐紮中，請先撤回。');
    const info=squadInfo(q);if(!info.members.length)throw Error('分隊沒有成員。');
-   if(info.members.some(busyOf))throw Error('有成員正在遠征支援。');
-   const how=reach(t);if(!how)throw Error('只能攻擊與領地相鄰的地塊。');
-   if(ownedCount()>=capacity())throw Error('領地已達上限，請升級收容前哨、建設前哨站／堡壘或放棄地塊。');
-   const c=cost(t),st=stamina(q);if(st<c)throw Error('分隊體力不足（需要 '+c+'）。');
-   if(!TACTICS[tac])tac='none';const mod=modOf(t),units=withTactic(info.units,tac),foes=garrisonNow(t),res=simulate(units,foes,roll,{tactic:tac,mod}),win=res.win;
-   q.st=st-c;q.stAt=now();
-   for(const i of info.members)s.vet[i.uid]=(s.vet[i.uid]||0)+(win?3:1);
-   const gains=[],opps=[];let bounty=false,remain=0;
-   if(win){
+   if(!info.active.length)throw Error('分隊成員全數負傷，請等待恢復或使用飼料治療。');
+   if(info.active.some(busyOf))throw Error('有成員正在遠征支援。');
+   const defend=raidOn(s,t.id),how=defend?'defend':reach(t);if(!how)throw Error('只能攻擊與領地相鄰的地塊。');
+   if(!defend&&ownedCount()>=capacity())throw Error('領地已達上限，請升級收容前哨、建設前哨站／堡壘或放棄地塊。');
+   const c=defend?DEFEND_COST:cost(t),st=stamina(q);if(st<c)throw Error('分隊體力不足（需要 '+c+'）。');
+   if(!TACTICS[tac])tac='none';const mod=modOf(t),units=withTactic(info.units,tac),foes=defend?raidFoes(t):garrisonNow(t),res=simulate(units,foes,roll,{tactic:tac,mod}),win=res.win;
+   q.st=st-c;q.stAt=now();const morale=!!q.morale;q.morale=false;
+   for(const i of info.active)s.vet[i.uid]=(s.vet[i.uid]||0)+(win?3:1);
+   const hurt=[];s.hurt??={};units.forEach((u,k)=>{if(res.A[k]<=0){s.hurt[u.uid]=now()+HURT_MS;hurt.push(u.name)}});
+   const gains=[],opps=[];let bounty=false,remain=0,choice=null;
+   if(win&&defend){
+    const o=s.owned[t.id];o.carry=pendingOf(t.id);o.c=now();s.raid=null;s.stats.defends=(s.stats.defends||0)+1;
+    grant(gains,'lmd',300*t.level);grant(gains,matId(FAMILIES[hash(s.seed+'|def|'+t.id+'|'+s.stats.defends)%FAMILIES.length],clamp(Math.ceil(t.level/2),1,5)),2);if(roll()<.3)grant(gains,'feed_green',2);
+    logLine(s,q.name+' 擊退反撲：'+KIND[t.kind]+' Lv'+t.level);
+   }else if(win){
     s.owned[t.id]={since:now(),c:now(),carry:{},b:null,lureAt:now()};delete s.dmg[t.id];s.stats.wins++;s.stats.tiles=Math.max(s.stats.tiles||1,ownedCount());
     s.stats.maxLv=Math.max(s.stats.maxLv||0,t.level);if(t.kind==='stronghold')s.stats.strongholds=(s.stats.strongholds||0)+1;
     if(s.bounty?.tile===t.id&&!s.bounty.done){bounty=true;s.bounty.done=true;s.stats.bounties=(s.stats.bounties||0)+1;grant(gains,'lmd',500*t.level);grant(gains,matId(FAMILIES[hash(s.bounty.day+t.id)%FAMILIES.length],clamp(Math.ceil(t.level/2),1,5)),3);if(roll()<.35)grant(gains,'device_'+(t.level>=7?'blue':t.level>=4?'green':'white'),1)}
@@ -342,13 +355,18 @@ window.FrontierConquest=(()=>{
     if(t.kind==='stronghold'){grant(gains,'lmd',5000);grant(gains,'device_gold',1);grant(gains,matId(FAMILIES[Math.floor(roll()*FAMILIES.length)],5),2)}
     if(t.kind==='capture'&&t.species)opps.push(makeOpp(s,t,t.species,0,.03,.015));
     else if(roll()<.04){const pool=speciesPool(t.region,t.level);opps.push(makeOpp(s,t,pool[Math.floor(roll()*pool.length)],0,.01,.005,true))}
+    if(!s.choice&&(t.kind==='relic'||t.kind==='stronghold'||roll()<.25))choice=s.choice=makeChoice(s,t,q);
     logLine(s,q.name+' 佔領 '+t.regionName+' '+KIND[t.kind]+' Lv'+t.level+(bounty?'（懸賞達成）':''));
+   }else if(defend){
+    s.stats.losses++;logLine(s,q.name+' 迎擊失利：'+KIND[t.kind]+' Lv'+t.level+' 仍遭反撲');
    }else{
     s.dmg[t.id]={hp:res.D.map((h,k)=>+(h/foes[k].max).toFixed(4)),at:now()};s.stats.losses++;
     remain=Math.round(res.D.reduce((a,h)=>a+h,0)/foes.reduce((a,f)=>a+f.max,0)*100);
     logLine(s,q.name+' 攻勢受挫：'+KIND[t.kind]+' Lv'+t.level+'（守軍剩 '+remain+'%）');
    }
+   if(!win&&defend)remain=Math.round(res.D.reduce((a,h)=>a+h,0)/foes.reduce((a,f)=>a+f.max,0)*100);
    const perks=[];
+   if(morale)perks.push('士氣高昂：攻擊 +'+Math.round(MORALE*100)+'%');
    if(res.perk.chase)perks.push('嗜戰追擊 ×'+res.perk.chase);
    if(res.perk.taunt)perks.push('護群嘲諷：承受 '+res.perk.taunt+' 次攻擊');
    if(res.perk.pierce)perks.push('狡黠破綻 ×'+res.perk.pierce);
@@ -358,9 +376,39 @@ window.FrontierConquest=(()=>{
    if(res.perk.reflect)perks.push('荊棘反彈：承受 '+res.perk.reflect.toLocaleString()+' 傷害');
    if(res.perk.regen)perks.push('守軍再生：回復 '+res.perk.regen.toLocaleString()+' 生命');
    if(tac!=='none')perks.unshift('戰術「'+TACTICS[tac].name+'」');
-   lastBattle={tile:t.id,squad:q.id,win,how,gains,opps:opps.map(o=>o.id),cost:c,remain,perks,bounty,allies:units,foes,res,tactic:tac,mod};
+   lastBattle={tile:t.id,squad:q.id,win,how,gains,opps:opps.map(o=>o.id),cost:c,remain,perks,bounty,allies:units,foes,res,tactic:tac,mod,hurt,choice:!!choice,defend};
   });
  }
+ /* 反撲部隊：該地原守軍（滿編）＋ 1 名額外兵力 */
+ function raidFoes(t){const g=garrisonFull(t).map(u=>({...u,max:u.hp}));const x=g[0];return x?[...g,{...x,cmd:false,lead:false}]:g}
+ /* ---------- 戰地補給：勝利後三選一 ---------- */
+ const CHOICES={
+  stamina:{name:'急行補給',desc:'本分隊體力 +35'},
+  heal:{name:'野戰醫療',desc:'全部負傷成員立即恢復'},
+  lmd:{name:'戰利物資',desc:'龍門幣 ×{lmd}'},
+  mats:{name:'物資箱',desc:'{mat} ×3'},
+  scout:{name:'前哨偵察',desc:'揭露此地周圍 3 格'},
+  morale:{name:'乘勝追擊',desc:'本分隊下一場戰鬥攻擊 +20%'}
+ };
+ function makeChoice(s,t,q){
+  const keys=Object.keys(CHOICES).filter(k=>k!=='heal'||Object.keys(s.hurt||{}).length),pick=[];let h=hash(s.seed+'|ch|'+t.id+'|'+now());
+  while(pick.length<3&&keys.length){const k=keys.splice(h%keys.length,1)[0];pick.push(k);h=hash(h+'|'+k)}
+  return{tile:t.id,squad:q.id,level:t.level,fam:FAMILIES[h%FAMILIES.length],opts:pick,at:now()};
+ }
+ function choiceText(c,k){const d=CHOICES[k];return d.desc.replace('{lmd}',(150*c.level).toLocaleString()).replace('{mat}',matName(matId(c.fam,clamp(Math.ceil(c.level/2),1,5))))}
+ let lastChoice=null;
+ function choose(k){return act('choose',s=>{
+  const c=s.choice;if(!c||!c.opts.includes(k))throw Error('沒有待選的補給。');const gains=[],q=s.squads.find(x=>x.id===c.squad);
+  if(k==='stamina'&&q){settle(q);q.st=Math.min(STA_MAX,q.st+35)}
+  if(k==='heal')s.hurt={};
+  if(k==='lmd')grant(gains,'lmd',150*c.level);
+  if(k==='mats')grant(gains,matId(c.fam,clamp(Math.ceil(c.level/2),1,5)),3);
+  if(k==='scout'&&!s.scouted.includes(c.tile)){s.scouted.push(c.tile);if(s.scouted.length>30)s.scouted.shift()}
+  if(k==='morale'&&q)q.morale=true;
+  s.choice=null;lastChoice={k,gains};logLine(s,'戰地補給：'+CHOICES[k].name);
+ })}
+ /* 用 1 份基礎飼料立即治好一名負傷成員 */
+ function treat(uid){return act('treat',s=>{if(!(s.hurt?.[uid]>now()))return false;const f=db.capture?.feed||{};if(!(f.green>0))throw Error('沒有基礎飼料。');f.green--;delete s.hurt[uid]})}
  function makeOpp(s,t,species,curious,shiny,color,wander){
   const r=roll(),variant=r<shiny?'shiny':r<shiny+color?'color':null;
   const o={id:'opp:'+now().toString(36)+':'+Math.floor(roll()*1e6).toString(36),tile:t.id,species,variant,curious,tries:0,at:now(),wander:!!wander,region:t.region};
@@ -488,6 +536,16 @@ window.FrontierConquest=(()=>{
   const list=[...map().values()].filter(t=>rev.has(t.id)&&!s.owned[t.id]&&!TERRAIN[t.terrain].block&&t.kind!=='stronghold'&&reach(t,null)&&t.level<=top+1).sort((a,b)=>b.level-a.level||(a.id<b.id?-1:1));
   if(!list.length)return null;const best=list.filter(t=>t.level>=list[0].level-1);return best[hash(s.seed+'|'+dayKey()+'|'+own)%best.length].id;
  }
+ /* 反撲：至少 6 格領地後，每 6 小時有一格邊境地塊遭到反撲（持續 12 小時，不會失去地塊） */
+ function borderTiles(s){return Object.keys(s.owned).map(tileOf).filter(t=>t&&t.kind!=='hq'&&neighbors(t).some(n=>!s.owned[n.id]&&!TERRAIN[n.terrain].block))}
+ function raidStale(s){if(!s)return false;if(s.raid&&!(s.raid.until>now()&&s.owned[s.raid.tile]))return true;return!s.raid&&ownedCount()>=6&&now()-(s.raidAt||s.createdAt||0)>=RAID_GAP&&borderTiles(s).length>0}
+ function refreshRaid(){return act('raid',s=>{
+  if(!raidStale(s))return false;
+  if(s.raid){const o=s.owned[s.raid.tile];if(o){o.carry=pendingOf(s.raid.tile,Math.max(o.c,s.raid.at));o.c=now();logLine(s,'反撲結束：'+KIND[tileOf(s.raid.tile).kind]+' Lv'+tileOf(s.raid.tile).level+' 期間產出流失')}s.raid=null;s.raidAt=now();return}
+  const list=borderTiles(s).sort((a,b)=>b.level-a.level||(a.id<b.id?-1:1)),top=list.filter(x=>x.level>=list[0].level-2),tt=top[hash(s.seed+'|raid|'+Math.floor(now()/RAID_GAP))%top.length];
+  const o=s.owned[tt.id];o.carry=pendingOf(tt.id);o.c=now();
+  s.raid={tile:tt.id,at:now(),until:now()+RAID_LEN};s.raidAt=now();logLine(s,'敵勢反撲：'+tt.regionName+' '+KIND[tt.kind]+' Lv'+tt.level+'遭到襲擊');
+ })}
  function bountyStale(s){return!!s&&(s.bounty?.day!==dayKey()||(!s.bounty.done&&s.bounty.tile&&s.owned[s.bounty.tile]))}
  function refreshBounty(){return act('bounty',s=>{if(!bountyStale(s))return false;s.bounty={day:dayKey(),tile:pickBounty(s),done:false}})}
 
@@ -510,13 +568,13 @@ window.FrontierConquest=(()=>{
  function view(){
   return '<section class="cq" aria-label="荒域征拓"><div class="cq-stage"><canvas class="cq-map" aria-label="荒域地圖：點選地塊查看"></canvas></div>'
   +'<div class="cq-head"><button class="cq-icon-btn" data-cq-back aria-label="返回主頁">'+icon.back+'</button><div class="cq-title"><small>DOMAIN CONQUEST</small><b>荒域征拓</b></div><div class="cq-stat" data-cq-stat></div></div>'
-  +'<div class="cq-float"><button class="cq-chip" data-cq-bounty hidden></button><button class="cq-icon-btn" data-cq-panel="help" aria-label="作戰說明">'+icon.info+'</button><button class="cq-icon-btn cq-locate" data-cq-locate aria-label="回到收容前哨">'+icon.locate+'</button></div>'
+  +'<div class="cq-float"><button class="cq-chip is-raid" data-cq-raid hidden>反撲！</button><button class="cq-chip is-choice" data-cq-panel="choice" hidden>補給待選</button><button class="cq-chip" data-cq-bounty hidden></button><button class="cq-icon-btn" data-cq-panel="help" aria-label="作戰說明">'+icon.info+'</button><button class="cq-icon-btn cq-locate" data-cq-locate aria-label="回到收容前哨">'+icon.locate+'</button></div>'
   +'<div class="cq-sheet" data-cq-sheet hidden></div>'
   +'<nav class="cq-bar" aria-label="征拓指令"><button data-cq-panel="squads">'+icon.squad+'<span>分隊</span></button><button data-cq-collect>'+icon.collect+'<span>收取</span><i data-cq-badge="collect" hidden></i></button><button data-cq-panel="hq">'+icon.hq+'<span>前哨</span></button><button data-cq-panel="opps">'+icon.capture+'<span>捕獲</span><i data-cq-badge="opps" hidden></i></button><button data-cq-panel="goals">'+icon.goal+'<span>任務</span><i data-cq-badge="goals" hidden></i></button><button data-cq-panel="log">'+icon.log+'<span>日誌</span></button></nav>'
   +'<div class="cq-overlay" data-cq-overlay hidden></div></section>';
  }
  function ensureCss(){if(document.querySelector('link[data-cq-css]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='frontier-conquest.css?v='+CSS_V;l.dataset.cqCss='';document.head.append(l)}
- const CSS_V='cq6';
+ const CSS_V='cq7';
  function mount(){
   root=document.querySelector('.cq');if(!root)return;
   const navTop=document.querySelector('#nav')?.getBoundingClientRect().top;if(navTop>0&&navTop<innerHeight)root.style.bottom=(innerHeight-navTop)+'px';
@@ -550,6 +608,7 @@ window.FrontierConquest=(()=>{
    else if(z>.55){c.fillStyle='rgba(150,175,190,.25)';c.font='600 13px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('?',p.x,p.y)}
    const dmg=!own&&seen?damage(t.id):0;if(dmg>0){c.strokeStyle='#ef6a6a';c.lineWidth=3;c.beginPath();c.arc(p.x,p.y,HEX*.62,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-dmg));c.stroke()}
    if(seen&&!own&&s.bounty?.tile===t.id&&!s.bounty.done){c.save();c.shadowColor='#f2c230';c.shadowBlur=12;c.strokeStyle='#f2c230';c.lineWidth=2.5;hexPath(c,p.x,p.y,HEX-2);c.stroke();c.restore();c.fillStyle='#f2c230';c.beginPath();c.arc(p.x+15,p.y-15,7,0,7);c.fill();c.fillStyle='#14181c';c.font='700 9px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('懸',p.x+15,p.y-14.5)}
+   if(own&&raidOn(s,t.id)){c.save();c.strokeStyle='#ff5a52';c.lineWidth=3;c.setLineDash([4,3]);hexPath(c,p.x,p.y,HEX-2.5);c.stroke();c.restore();c.fillStyle='#ff5a52';c.beginPath();c.arc(p.x+15,p.y-15,7,0,7);c.fill();c.fillStyle='#fff';c.font='800 10px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('!',p.x+15,p.y-14.5)}
    if(sel===t.id){c.strokeStyle='#fff';c.lineWidth=3;hexPath(c,p.x,p.y,HEX-1.5);c.stroke()}
   }
   /* 駐紮分隊旗標 */
@@ -598,9 +657,11 @@ window.FrontierConquest=(()=>{
   const bt=root.querySelector('[data-cq-bounty]'),bo=s.bounty,bTile=bo?.tile&&tileOf(bo.tile);
   bt.hidden=!bo||bo.day!==dayKey()||(!bo.done&&!bTile);
   bt.classList.toggle('is-done',!!bo?.done);bt.innerHTML=bo?.done?'今日懸賞 ✓':bTile?'今日懸賞 · Lv'+bTile.level:'';
+  const rc=root.querySelector('[data-cq-raid]');rc.hidden=!raidOn(s,s.raid?.tile);root.querySelector('[data-cq-panel="choice"]').hidden=!s.choice;
+  if(raidStale(s)&&!raiding){raiding=true;refreshRaid().finally(()=>{raiding=false;if(root?.isConnected){refreshHud();dirty=true;schedule();if(sel)sheet()}})}
   if(bountyStale(s)&&!refreshing){refreshing=true;refreshBounty().finally(()=>{refreshing=false;if(root?.isConnected){refreshHud();dirty=true;schedule()}})}
  }
- let refreshing=false;
+ let refreshing=false,raiding=false;
  function lureReady(s){let n=0;for(const[id,o]of Object.entries(s.owned)){if(o.b!=='lure')continue;const have=s.opps.filter(x=>x.tile===id&&!x.wander).length;n+=Math.max(0,Math.min(2,Math.floor((now()-(o.lureAt||now()))/(8*HOUR)))-have)}return n}
  function focus(id){const t=tileOf(id);if(!t)return;const p=px(t);cam.x=p.x;cam.y=p.y;limit();select(id)}
  function bar(v,cls=''){return '<span class="cq-bar-meter '+cls+'"><i style="width:'+clamp(v*100,0,100).toFixed(1)+'%"></i></span>'}
@@ -623,6 +684,7 @@ window.FrontierConquest=(()=>{
     const p=pendingOf(t.id),list=Object.entries(p).filter(([,v])=>v>=.01);
     h+='<div class="cq-own"><span>已佔領</span>'+(own.b?'<b>'+buildBadge(BUILD[own.b],'is-sm')+BUILD[own.b].name+'</b>':'')+(list.length?'<small>待收取：'+list.map(([k,v])=>esc(k==='lmd'?'龍門幣':matName(k))+' '+(Math.floor(v*10)/10)).join('、')+'</small>':'')+'</div>';
     const station=s.squads.find(q=>q.station===t.id);if(station)h+='<p class="cq-note">'+esc(station.name)+' 駐紮中：產量 ×'+stationBoost(t.id).toFixed(2)+'</p>';
+    if(raidOn(s,t.id))h+='<div class="cq-raid-box"><b>遭到敵勢反撲</b><span>產出已凍結（剩 '+fmtLeft(s.raid.until-now())+'）。擊退後恢復產出並取得獎勵；放著不管則期間產出流失，不會失去地塊。</span><button class="is-primary" data-cq-attack="'+t.id+'">迎擊（體力 '+DEFEND_COST+'）</button></div>';
     h+='<div class="cq-actions">'+(t.kind!=='hq'?'<button data-cq-build="'+t.id+'">'+(own.b?'設施':'建設')+'</button>':'<button data-cq-panel="hq">前哨升級</button>')+(t.kind==='resource'?'<button data-cq-station="'+t.id+'">駐紮</button>':'')+(t.kind!=='hq'?'<button class="is-danger" data-cq-abandon="'+t.id+'">放棄</button>':'')+'</div>';
    }else{
     const how=reachAny(t);
@@ -632,6 +694,7 @@ window.FrontierConquest=(()=>{
   }
   el.innerHTML=h;el.hidden=false;
  }
+ function fmtLeft(ms){const m=Math.max(1,Math.ceil(ms/60000));return m>=60?Math.floor(m/60)+' 小時'+(m%60?' '+m%60+' 分':''):m+' 分'}
  function fmtRate(v){return v>=1?v.toFixed(1):v>=.1?v.toFixed(2):v.toFixed(3)}
  /* ----- 面板 ----- */
  function overlay(title,body,wide){const o=root.querySelector('[data-cq-overlay]'),same=!o.hidden&&o.querySelector('[role=dialog]')?.getAttribute('aria-label')===title,top=same?o.querySelector('.cq-panel-body')?.scrollTop||0:0;o.innerHTML='<div class="cq-panel'+(wide?' is-wide':'')+'" role="dialog" aria-label="'+esc(title)+'"><header><b>'+esc(title)+'</b><button class="cq-icon-btn" data-cq-close aria-label="關閉">✕</button></header><div class="cq-panel-body">'+body+'</div></div>';o.hidden=false;if(top)o.querySelector('.cq-panel-body').scrollTop=top}
@@ -657,6 +720,7 @@ window.FrontierConquest=(()=>{
   if(name==='hq')return hqPanel(s,refresh);
   if(name==='opps')return oppsPanel(s);
   if(name==='goals')return goalsPanel(s);
+  if(name==='choice'){const c=s.choice;return overlay('戰地補給',c?'<p class="cq-note">勝利後取得的補給，選一項立即生效。</p>'+choiceHtml(c):'<p class="cq-note">目前沒有待選的補給。</p>')}
   if(name==='log')return overlay('作戰日誌',s.log.length?'<ol class="cq-log">'+s.log.map(l=>'<li><time>'+new Date(l.at).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+'</time>'+esc(l.text)+'</li>').join('')+'</ol>':'<p class="cq-note">尚無紀錄。</p>');
   if(name==='help')return overlay('荒域征拓 · 作戰說明',helpHtml(),true);
  }
@@ -665,8 +729,8 @@ window.FrontierConquest=(()=>{
   const info=squadInfo(q),used=new Map();s.squads.forEach(x=>x.members.forEach(uid=>used.set(uid,x)));
   const tabs='<div class="cq-tabs" role="tablist">'+s.squads.map((x,k)=>'<button role="tab" aria-selected="'+(k===ui.squad)+'" data-cq-squad-tab="'+k+'" '+(k>=unlocked?'disabled':'')+'>'+(k>=unlocked?'🔒 ':'')+esc(x.name)+'</button>').join('')+'</div>';
   const comp=PERSONALITIES.filter(p=>info.count[p.id]).map(p=>pchip(p.id)+'×'+info.count[p.id]).join(' ')||'<small>未編成</small>';
-  const summary='<div class="cq-squad-sum"><div><small>生命／攻擊／防禦</small><b class="cq-sum3">'+info.hp.toLocaleString()+'<span>/</span>'+info.atk.toLocaleString()+'<span>/</span>'+info.def.toLocaleString()+'</b></div><div><small>體力</small><b>'+Math.floor(info.stamina)+'<small>/100</small></b>'+bar(info.stamina/STA_MAX,'is-blue')+'</div><div class="cq-comp">'+comp+(info.balanced?'<em>五性俱全 攻擊 +10%</em>':'')+(q.station?'<em>駐紮中</em>':'')+'</div></div>';
-  const live=instanceMap(),sl=ui.slotSel!=null&&ui.slotSel<q.members.length?ui.slotSel:null,slots='<div class="cq-slots">'+Array.from({length:SIZE},(_,k)=>{const i=live.get(q.members[k]);return i?unitCard(i,'data-cq-slotsel="'+k+'" aria-pressed="'+(sl===k)+'" aria-label="第 '+(k+1)+' 位 '+esc(unitName(i))+'：點選調整站位"','<span class="cq-pos'+(k===0?' is-front':'')+'">'+(k===0?'前排':k+1)+'</span>')+(sl===k?'<div class="cq-slot-act"><button data-cq-move="-1" '+(k===0?'disabled':'')+'>前移</button><button data-cq-move="1" '+(k>=q.members.length-1?'disabled':'')+'>後移</button><button class="is-danger" data-cq-slot="'+k+'">移出</button></div>':''):'<div class="cq-slot-empty">空位</div>'}).join('')+'</div>';
+  const summary='<div class="cq-squad-sum"><div><small>生命／攻擊／防禦</small><b class="cq-sum3">'+info.hp.toLocaleString()+'<span>/</span>'+info.atk.toLocaleString()+'<span>/</span>'+info.def.toLocaleString()+'</b></div><div><small>體力</small><b>'+Math.floor(info.stamina)+'<small>/100</small></b>'+bar(info.stamina/STA_MAX,'is-blue')+'</div><div class="cq-comp">'+comp+(info.balanced?'<em>五性俱全 攻擊 +10%</em>':'')+(info.hurt?'<em class="cq-hurt-t">負傷 '+info.hurt+' 名</em>':'')+(info.morale?'<em class="cq-morale-t">士氣 +20%</em>':'')+(q.station?'<em>駐紮中</em>':'')+'</div></div>';
+  const live=instanceMap(),sl=ui.slotSel!=null&&ui.slotSel<q.members.length?ui.slotSel:null,slots='<div class="cq-slots">'+Array.from({length:SIZE},(_,k)=>{const i=live.get(q.members[k]);const hl=i&&hurtLeft(i.uid);return i?unitCard(i,(hl?'data-hurt ':'')+'data-cq-slotsel="'+k+'" aria-pressed="'+(sl===k)+'" aria-label="第 '+(k+1)+' 位 '+esc(unitName(i))+'：點選調整站位"','<span class="cq-pos'+(k===0?' is-front':'')+'">'+(k===0?'前排':k+1)+'</span>'+(hl?'<span class="cq-hurt">負傷 '+fmtLeft(hl)+'</span>':''))+(hl&&sl===k?'<button class="cq-wide cq-treat" data-cq-treat="'+i.uid+'" '+((db.capture?.feed?.green||0)>0?'':'disabled')+'>用 1 份基礎飼料立即治療（持有 '+(db.capture?.feed?.green||0)+'）</button>':'')+(sl===k?'<div class="cq-slot-act"><button data-cq-move="-1" '+(k===0?'disabled':'')+'>前移</button><button data-cq-move="1" '+(k>=q.members.length-1?'disabled':'')+'>後移</button><button class="is-danger" data-cq-slot="'+k+'">移出</button></div>':''):'<div class="cq-slot-empty">空位</div>'}).join('')+'</div>';
   const filters='<div class="cq-filters"><button data-cq-filter="all" aria-pressed="'+(ui.filter==='all')+'">全部</button>'+PERSONALITIES.map(p=>'<button data-cq-filter="'+p.id+'" aria-pressed="'+(ui.filter===p.id)+'" style="--pc:'+p.color+'">'+p.name+'</button>').join('')+'<button data-cq-sort aria-label="排序">'+(ui.sort==='total'?'依種族值':'依名稱')+'</button></div>';
   let pool=instances().filter(i=>!q.members.includes(i.uid)&&(ui.filter==='all'||traitsOf(i).personality===ui.filter));
   if(ui.sort==='total'){const pw=new Map(pool.map(i=>[i.uid,unitPower(i)]));pool.sort((a,b)=>pw.get(b.uid)-pw.get(a.uid))}else pool.sort((a,b)=>unitName(a).localeCompare(unitName(b),'zh-Hant'));
@@ -694,12 +758,12 @@ window.FrontierConquest=(()=>{
  }
  function attackPanel(tileId){
   preloadSpine();ui.attackTile=tileId;if(!TACTICS[ui.tactic])ui.tactic='none';
-  const s=state(),t=tileOf(tileId),unlocked=HQ[s.hq-1].squads,c=cost(t),tac=ui.tactic;
+  const s=state(),t=tileOf(tileId),unlocked=HQ[s.hq-1].squads,defend=raidOn(s,t.id),c=defend?DEFEND_COST:cost(t),tac=ui.tactic;
   const tactics='<h4 class="cq-sub">戰術</h4><div class="cq-tactics">'+Object.entries(TACTICS).map(([k,x])=>'<button data-cq-tactic="'+k+'" aria-pressed="'+(k===tac)+'">'+x.name+'</button>').join('')+'</div><p class="cq-note">'+TACTICS[tac].desc+'</p>',gh=garrisonHtml(t,false),gi=gh.indexOf('<ul class="cq-foes">'),gTop=gh.slice(0,gi),gRest=gh.slice(gi);
-  const rows=s.squads.slice(0,unlocked).map(q=>{const info=squadInfo(q),how=reach(t),ok=how&&info.members.length&&!q.station&&info.stamina>=c&&!info.members.some(busyOf),p=info.members.length?odds(info,t,tac):0;
-   const why=!info.members.length?'未編成':q.station?'駐紮中':!how?'距離過遠':info.stamina<c?'體力不足':info.members.some(busyOf)?'成員支援中':'';
-   return '<article class="cq-attack-row"><div><b>'+esc(q.name)+'</b><small>生命 '+info.hp.toLocaleString()+' · 攻擊 '+info.atk.toLocaleString()+' · 體力 '+Math.floor(info.stamina)+'（消耗 '+c+'）</small><span class="cq-comp">'+PERSONALITIES.filter(p=>info.count[p.id]).map(p=>pchip(p.id)+'×'+info.count[p.id]).join(' ')+'</span></div><div class="cq-odds"><b class="'+(p>=.8?'is-good':p>=.4?'is-mid':'is-bad')+'">'+(info.members.length?Math.round(p*100)+'%':'—')+'</b><small>佔領率</small></div><button class="is-primary" data-cq-go="'+t.id+'" data-cq-squad="'+q.id+'" '+(ok?'':'disabled')+'>'+(why||'出擊')+'</button></article>'}).join('');
-  overlay('出擊 · '+KIND[t.kind]+' Lv'+t.level,gTop+tactics+rows+'<h4 class="cq-sub">守軍編成</h4>'+gRest+'<p class="cq-note">回合制自動戰鬥，最多 '+ROUNDS+' 回合。分隊第 1 位站前排，最先承受攻擊（護群會主動擋在前面）。傷害與主模式相同：攻擊 − 防禦，最低為攻擊的 5%。未能全滅時守軍保留剩餘生命，可多隊輪番進攻；我方成員不會死亡或流失。</p>',true);
+  const rows=s.squads.slice(0,unlocked).map(q=>{const info=squadInfo(q),how=defend?'defend':reach(t),ok=how&&info.active.length&&!q.station&&info.stamina>=c&&!info.active.some(busyOf),p=info.active.length?(defend?raidOdds(info,t,tac):odds(info,t,tac)):0;
+   const why=!info.members.length?'未編成':!info.active.length?'全員負傷':q.station?'駐紮中':!how?'距離過遠':info.stamina<c?'體力不足':info.active.some(busyOf)?'成員支援中':'';
+   return '<article class="cq-attack-row"><div><b>'+esc(q.name)+'</b><small>生命 '+info.hp.toLocaleString()+' · 攻擊 '+info.atk.toLocaleString()+' · 體力 '+Math.floor(info.stamina)+'（消耗 '+c+'）'+(info.hurt?' · <em class="cq-hurt-t">負傷 '+info.hurt+'</em>':'')+(info.morale?' · <em class="cq-morale-t">士氣 +20%</em>':'')+'</small><span class="cq-comp">'+PERSONALITIES.filter(p=>info.count[p.id]).map(p=>pchip(p.id)+'×'+info.count[p.id]).join(' ')+'</span></div><div class="cq-odds"><b class="'+(p>=.8?'is-good':p>=.4?'is-mid':'is-bad')+'">'+(info.members.length?Math.round(p*100)+'%':'—')+'</b><small>佔領率</small></div><button class="is-primary" data-cq-go="'+t.id+'" data-cq-squad="'+q.id+'" '+(ok?'':'disabled')+'>'+(why||'出擊')+'</button></article>'}).join('');
+  overlay((defend?'迎擊反撲 · ':'出擊 · ')+KIND[t.kind]+' Lv'+t.level,(defend?'<p class="cq-note cq-raid-note">反撲部隊：此地原守軍滿編再加 1 名。擊退後恢復產出並取得獎勵。</p>':'')+gTop+tactics+rows+'<h4 class="cq-sub">守軍編成</h4>'+gRest+'<p class="cq-note">回合制自動戰鬥，最多 '+ROUNDS+' 回合。分隊第 1 位站前排，最先承受攻擊（護群會主動擋在前面）。傷害與主模式相同：攻擊 − 防禦，最低為攻擊的 5%。未能全滅時守軍保留剩餘生命，可多隊輪番進攻；我方成員不會死亡或流失。</p>',true);
  }
  /* ----- 戰鬥動畫：直接播放敵人 Spine 模型的攻擊動作；沒有模型時用立繪與位移 ----- */
  let battleRun=null;
@@ -738,7 +802,7 @@ window.FrontierConquest=(()=>{
    b.allies.forEach((u,k)=>setHp('a'+k,b.res.A[k]));b.foes.forEach((u,k)=>setHp('d'+k,b.res.D[k]));
    el.querySelector('[data-round]').textContent='共 '+b.res.rounds+' 回合';
    const box=el.querySelector('.cq-result');box.hidden=false;box.className='cq-result '+(b.win?'is-win':'is-lose');
-   box.innerHTML='<b>'+(b.win?'佔領成功':'攻勢受挫')+'</b><button class="is-primary" data-cq-result>查看戰果</button>';
+   box.innerHTML='<b>'+(b.defend?(b.win?'擊退反撲':'迎擊失利'):b.win?'佔領成功':'攻勢受挫')+'</b><button class="is-primary" data-cq-result>查看戰果</button>';
    el.querySelector('footer').hidden=true;
   }
   (async()=>{await later(null,500/sp());for(const g of groups){if(stopped)return;el.querySelector('[data-round]').textContent='第 '+(g.r+1)+' 回合';
@@ -746,13 +810,16 @@ window.FrontierConquest=(()=>{
    if(!stopped)finish()})();
   battleRun={el,stop(){stopped=true;for(const id of timers)clearTimeout(id);el.remove();battleRun=null},finish};
  }
+ function choiceHtml(c){return '<div class="cq-choice"><h4>戰地補給 · 三選一</h4>'+c.opts.map(k=>'<button data-cq-choose="'+k+'"><b>'+CHOICES[k].name+'</b><span>'+esc(choiceText(c,k))+'</span></button>').join('')+'</div>'}
  function reportPanel(){
   const r=lastBattle;if(!r)return;battleRun?.stop();const t=tileOf(r.tile),alive=r.res.A.filter(h=>h>0).length;
-  let h='<div class="cq-report '+(r.win?'is-win':'is-lose')+'"><div class="cq-banner">'+(r.win?'佔領成功':'攻勢受挫')+'</div>'
+  let h='<div class="cq-report '+(r.win?'is-win':'is-lose')+'"><div class="cq-banner">'+(r.defend?(r.win?'擊退反撲':'迎擊失利'):r.win?'佔領成功':'攻勢受挫')+'</div>'
    +'<div class="cq-vs"><div><small>回合</small><b>'+r.res.rounds+'</b></div><span>·</span><div><small>我方存活</small><b>'+alive+'/'+r.allies.length+'</b></div><span>·</span><div><small>守軍殘存</small><b>'+(r.win?0:r.remain)+'%</b></div></div>';
   if(r.perks?.length)h+='<ul class="cq-perks">'+r.perks.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>';
+  if(r.hurt?.length)h+='<p class="cq-note cq-hurt-note">負傷休養 90 分鐘：'+r.hurt.map(esc).join('、')+'</p>';
+  if(r.choice&&state()?.choice)h+=choiceHtml(state().choice);
   if(r.win){if(r.bounty)h+='<p class="cq-note cq-bounty-note">今日懸賞達成！</p>';h+=gainsHtml(r.gains);if(r.opps.length)h+='<button class="cq-wide is-primary" data-cq-panel="opps">出現捕獲機會 →</button>'}
-  else h+='<p class="cq-note">守軍保留剩餘生命（每小時回復 25%），可換其他分隊接力進攻。體力消耗 '+r.cost+'。</p>';
+  else h+=r.defend?'<p class="cq-note">反撲仍在持續，可換其他分隊再次迎擊。</p>':'<p class="cq-note">守軍保留剩餘生命（每小時回復 25%），可換其他分隊接力進攻。體力消耗 '+r.cost+'。</p>';
   h+='<button class="cq-wide" data-cq-replay>重播戰鬥</button>';
   overlay('作戰報告 · '+KIND[t.kind]+' Lv'+t.level,h+'</div>');
  }
@@ -775,6 +842,8 @@ window.FrontierConquest=(()=>{
   +'<h4>站位</h4><p>分隊第 1 位站<b>前排</b>：守軍總是攻擊最前方的存活成員（隊中有護群時改打護群）。在分隊編成點選成員可前移／後移。</p>'
   +'<h4>戰術（出擊時選一種）</h4><ul class="cq-klist">'+Object.values(TACTICS).map(x=>'<li><b>'+x.name+'</b>'+x.desc+'</li>').join('')+'</ul>'
   +'<h4>守軍詞綴</h4><p>Lv3 以上的地塊約半數帶有一個詞綴（敵方據點必定有），地圖上以地塊左下的彩色圓點標示。詞綴地塊首次佔領額外 +50% 龍門幣。</p><ul class="cq-klist">'+Object.values(MODS).map(x=>'<li><b style="color:'+x.color+'">'+x.name+'</b>'+x.desc+'——'+x.tip+'。</li>').join('')+'</ul>'
+  +'<h4>負傷與補給</h4><p>戰鬥中倒下的成員會<b>負傷 90 分鐘</b>，期間不參戰（分隊以剩餘成員出擊，孤傲因此變強）；在分隊編成點選負傷成員，可用 1 份基礎飼料立即治療。勝利後有機會獲得<b>戰地補給</b>（遺跡與據點必定），從三個選項中挑一個：體力、治療、龍門幣、材料、偵察或下一戰士氣 +20%。</p>'
+  +'<h4>敵勢反撲</h4><p>領地達 6 格後，每 6 小時會有一格邊境地塊遭到反撲（地圖紅色「!」）。反撲期間該地產出凍結；派分隊<b>迎擊</b>（體力 '+DEFEND_COST+'，對手為該地原守軍滿編再加 1 名），獲勝可恢復產出並取得獎勵。12 小時內未擊退則期間產出流失，但不會失去地塊。</p>'
   +'<h4>地區制霸</h4><p>同一地區佔領 '+CONTROL+' 格即制霸，全分隊獲得該區加成（攻擊、生命、防禦或體力恢復），可疊加。領地上限有限，要在「往外擴張」與「把一區占滿」之間取捨。</p>'
   +'<h4>地塊</h4><ul class="cq-klist"><li><b>資源點</b>持續產出材料，等級越高稀有度越高（綠→藍→銀→金），★為富礦。</li><li><b>稀有捕獲點</b>佔領後可用收容裝置捕獲該地物種，閃光／色違機率高於遠征。</li><li><b>遺跡</b>一次性獎勵。</li><li><b>敵方據點</b>位於六個角落的 ★10 地塊。</li><li><b>山嶺</b>不可通行；灰色「?」為未偵察區域。</li></ul>'
   +'<h4>體力與守軍</h4><p>每隊體力上限 100、每小時恢復 12；出擊依地塊等級消耗 15／20／25／30。未能佔領時守軍保留剩餘生命，每小時回復 25%，可多隊輪番進攻。</p>'
@@ -784,7 +853,7 @@ window.FrontierConquest=(()=>{
  /* ----- 事件 ----- */
  async function run(p,after){const ok=await p;if(!root?.isConnected)return ok;refreshHud();revealCache=null;dirty=true;schedule();if(sel)sheet();if(ok&&after)after();return ok}
  function onClick(e){
-  const el=e.target.closest?.('[data-cq-back],[data-cq-panel],[data-cq-close],[data-cq-close-sheet],[data-cq-collect],[data-cq-attack],[data-cq-go],[data-cq-squad-tab],[data-cq-slot],[data-cq-add],[data-cq-filter],[data-cq-sort],[data-cq-auto],[data-cq-hq],[data-cq-capture],[data-cq-release],[data-cq-build],[data-cq-do-build],[data-cq-demolish],[data-cq-abandon],[data-cq-station],[data-cq-set-station],[data-cq-unstation],[data-cq-open],[data-cq-claim],[data-cq-locate],[data-cq-bounty],[data-cq-replay],[data-cq-skip],[data-cq-speed],[data-cq-result],[data-cq-slotsel],[data-cq-move],[data-cq-tactic]');
+  const el=e.target.closest?.('[data-cq-back],[data-cq-panel],[data-cq-close],[data-cq-close-sheet],[data-cq-collect],[data-cq-attack],[data-cq-go],[data-cq-squad-tab],[data-cq-slot],[data-cq-add],[data-cq-filter],[data-cq-sort],[data-cq-auto],[data-cq-hq],[data-cq-capture],[data-cq-release],[data-cq-build],[data-cq-do-build],[data-cq-demolish],[data-cq-abandon],[data-cq-station],[data-cq-set-station],[data-cq-unstation],[data-cq-open],[data-cq-claim],[data-cq-locate],[data-cq-bounty],[data-cq-replay],[data-cq-skip],[data-cq-speed],[data-cq-result],[data-cq-raid],[data-cq-choose],[data-cq-treat],[data-cq-slotsel],[data-cq-move],[data-cq-tactic]');
   if(!el)return;const d=el.dataset;
   if('cqOpen'in d){e.preventDefault();openPage();return}
   if(!root?.isConnected||!root.contains(el))return;
@@ -811,6 +880,9 @@ window.FrontierConquest=(()=>{
   if(d.cqAuto){run(autoFill(d.cqAuto),()=>panel('squads'));return}
   if(d.cqClaim){el.disabled=true;run(claimGoal(d.cqClaim),()=>{panel('goals');if(lastClaim?.length)toast('已領取任務獎勵。')});return}
   if('cqLocate'in d){focus('0,0');return}
+  if('cqRaid'in d){const r=state()?.raid;if(r?.tile)focus(r.tile);return}
+  if(d.cqChoose){el.disabled=true;run(choose(d.cqChoose),()=>{const c=lastChoice;closeOverlay();toast('戰地補給：'+CHOICES[c.k].name+(c.gains.length?'，已入帳。':'。'));if(c.k==='scout'){revealCache=null;dirty=true;schedule()}});return}
+  if(d.cqTreat){el.disabled=true;run(treat(d.cqTreat),()=>{panel('squads');toast('已治療。')});return}
   if('cqBounty'in d){const b=state()?.bounty;if(b?.tile)focus(b.tile);return}
   if('cqHq'in d){run(upgradeHq(),()=>{panel('hq');toast('收容前哨已升級。')});return}
   if(d.cqCapture){el.disabled=true;run(tryCapture(d.cqCapture,d.cqDevice),()=>{const r=lastCapture;if(r?.ok){const u=FrontierCapture.units[r.species];overlay('收容成功','<div class="cq-caught"><img src="assets/'+u.image+'.png" alt=""><b>'+esc(u.name)+(r.variant?' · '+FrontierVariants.label(r.variant):'')+'</b><p>已送往收容管理場，可立即編入分隊。</p>'+(()=>{const i=instanceMap().get(r.uid);if(!i)return'';const t=traitsOf(i);return '<div class="cq-caught-traits">'+pchip(t.personality)+pips(t.total)+'</div>'})()+'</div><button class="cq-wide" data-cq-panel="opps">返回捕獲機會</button>')}else{toast(r?.fled?'個體掙脫並逃離了。':'收容失敗，還剩 1 次機會。');panel('opps')}});return}
@@ -852,7 +924,10 @@ window.FrontierConquest=(()=>{
   const seen=new Set();for(const q of c.squads){if(!Array.isArray(q.members)||q.members.length>SIZE)return false;for(const uid of q.members){if(typeof uid!=='string'||seen.has(uid))return false;seen.add(uid)}if(!(q.st>=0&&q.st<=STA_MAX))return false}
   if(c.goals!==undefined&&(typeof c.goals!=='object'||c.goals===null||Array.isArray(c.goals)))return false;
   if(c.bounty!==undefined&&(typeof c.bounty!=='object'||c.bounty===null||typeof c.bounty.day!=='string'||(c.bounty.tile!==null&&typeof c.bounty.tile!=='string')))return false;
+  if(c.hurt!==undefined&&(typeof c.hurt!=='object'||c.hurt===null||Array.isArray(c.hurt)))return false;
+  if(c.raid!=null&&(typeof c.raid!=='object'||typeof c.raid.tile!=='string'||!Number.isFinite(c.raid.until)))return false;
+  if(c.choice!=null&&(typeof c.choice!=='object'||!Array.isArray(c.choice.opts)))return false;
   return Array.isArray(c.opps)&&c.opps.length<=OPP_MAX&&Array.isArray(c.log)&&Array.isArray(c.scouted);
  };
- return{TACTICS,MODS,modOf,regionControl,withTactic,moveMember,GOALS,claimGoal,refreshBounty,aptitude,PERSONALITIES,traitsOf,unitPower,squadInfo,unitStats,garrisonNow,simulate,odds,battle:()=>lastBattle,capacity,map,tileOf,reach,revealed,pendingOf,state,ensure,attack,tryCapture,collectAll,build,abandon,upgradeHq,setMember,autoFill,station,openPage,HQ,BUILD,TERRAIN};
+ return{CHOICES,choose,treat,refreshRaid,raidOn,raidFoes,hurtLeft,TACTICS,MODS,modOf,regionControl,withTactic,moveMember,GOALS,claimGoal,refreshBounty,aptitude,PERSONALITIES,traitsOf,unitPower,squadInfo,unitStats,garrisonNow,simulate,odds,battle:()=>lastBattle,capacity,map,tileOf,reach,revealed,pendingOf,state,ensure,attack,tryCapture,collectAll,build,abandon,upgradeHq,setMember,autoFill,station,openPage,HQ,BUILD,TERRAIN};
 })();
