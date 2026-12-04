@@ -1,0 +1,14 @@
+.individual285{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0;color:#edf3f4;font-family:FrontierSans148,sans-serif;text-align:left;clear:both}
+.individual285>div{min-width:0;padding:9px;border:1px solid #627e8b66;background:#14262eb3}
+.individual285 small{display:block;font-size:12px!important;line-height:1.4;color:#a6bfca;letter-spacing:.04em}
+.individual285 b{display:block;font-size:16px!important;line-height:1.4;color:#fff;white-space:normal}
+.individual285 p{margin:5px 0 0!important;font-size:12px!important;line-height:1.5;overflow-wrap:anywhere;font-weight:400}
+.individual285-race>b{font-family:FrontierBender284,FrontierSans148,sans-serif}
+.individual285-race em{font-size:12px;font-style:normal;font-weight:400;color:#a6bfca}
+.individual285-meter{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:4px}
+.individual285-meter i{display:block;height:5px;background:#4e657155}
+.individual285-meter .is-on{background:#a0cedd}
+.individual285 .individual285-rare{border-color:#d6b46d88}
+.individual285-rare .individual285-meter .is-on{background:#e2c37e}
+.yard-bubble{max-height:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain}
+.yard-bubble .individual285{margin-bottom:6px}

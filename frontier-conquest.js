@@ -12,16 +12,18 @@ window.FrontierConquest=(()=>{
  const now=()=>Date.now();
 
  /* ---------- 性格與總族值（轉接層） ----------
-    正式資料由收容個體設計模組提供（window.FrontierEnemyTemperament.of(i) 或個體欄位）。
+    正式資料優先讀取 individual285；FORMAL_ROLES 僅銜接既有征拓定位，不改戰鬥公式。
+    舊版外部個體欄位僅供相容。
     尚未提供時，以 uid＋物種雜湊決定固定的暫行值：不寫入存檔、同一個體永遠相同、正式資料上線即自動改用。 */
  const PERSONALITIES=[
-  {id:'brave',name:'勇猛',role:'突擊',color:'#ef7f5f',short:'猛',desc:'每名成員使分隊戰力 +8%。'},
-  {id:'steadfast',name:'堅毅',role:'守備',color:'#78b4e0',short:'毅',desc:'每名成員使出擊體力消耗 −2；攻勢受挫時對守軍的削減 +15%。'},
-  {id:'agile',name:'機敏',role:'偵察',color:'#93d37a',short:'敏',desc:'每名成員縮小戰果浮動；1 名以上勝利後偵察周圍 3 格；2 名以上可越過一格發動突襲。'},
-  {id:'greedy',name:'貪婪',role:'掠奪',color:'#f2c230',short:'貪',desc:'每名成員使佔領與遺跡戰利品 +15%；駐紮資源點時產量 +20%。'},
-  {id:'curious',name:'好奇',role:'捕獲',color:'#c79bff',short:'奇',desc:'每名成員使捕獲成功率 +5%，戰後遭遇流浪個體的機率 +2%。'}
+  {id:'brave',name:'嗜戰',role:'突擊',color:'#ef7f5f',short:'戰',desc:'每名成員使分隊戰力 +8%。'},
+  {id:'steadfast',name:'護群',role:'守備',color:'#78b4e0',short:'護',desc:'每名成員使出擊體力消耗 −2；攻勢受挫時對守軍的削減 +15%。'},
+  {id:'agile',name:'狡黠',role:'偵察',color:'#93d37a',short:'黠',desc:'每名成員縮小戰果浮動；1 名以上勝利後偵察周圍 3 格；2 名以上可越過一格發動突襲。'},
+  {id:'greedy',name:'貪食',role:'掠奪',color:'#f2c230',short:'貪',desc:'每名成員使佔領與遺跡戰利品 +15%；駐紮資源點時產量 +20%。'},
+  {id:'curious',name:'孤傲',role:'威懾',color:'#c79bff',short:'傲',desc:'每名成員使捕獲成功率 +5%，戰後遭遇流浪個體的機率 +2%。'}
  ];
  const P_BY_ID=Object.fromEntries(PERSONALITIES.map(p=>[p.id,p]));
+ const FORMAL_ROLES={bloodthirsty:'brave',protective:'steadfast',cunning:'agile',gluttonous:'greedy',proud:'curious'};
  const P_ALIAS={};for(const p of PERSONALITIES){P_ALIAS[p.id]=p.id;P_ALIAS[p.name]=p.id}
  const TOTAL_TABLE=[1,2,2,3,3,3,4,4,4,4,5,5,5,5,5,6,6,6,6,6,7,7,7,7,8,8,8,9,9,10];
  function hash(s){let h=2166136261;s=String(s);for(let k=0;k<s.length;k++){h^=s.charCodeAt(k);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0}
@@ -34,6 +36,8 @@ window.FrontierConquest=(()=>{
   return PERSONALITIES[hash(s)%5].id; /* 名稱不同的正式性格：固定對應到五種定位之一 */
  }
  function traitsOf(i){
+  const E=window.FrontierEnemyProfiles285,profile=i.individual285;
+  if(E?.valid(profile))return{personality:FORMAL_ROLES[profile.personality],total:profile.raceValue,official:true};
   let ext=null;try{ext=window.FrontierEnemyTemperament?.of?.(i)||null}catch{}
   let p=normPersonality(ext?.personality??ext?.temperament??i.personality??i.temperament??i.nature);
   let t=Number(ext?.total??ext?.value??i.total??i.racialTotal??i.tribeTotal??i.tribeValue??i.speciesValue);
@@ -444,8 +448,8 @@ window.FrontierConquest=(()=>{
   if(!t){el.hidden=true;el.innerHTML='';return}
   const seen=revealed().has(t.id),own=s.owned[t.id],ter=TERRAIN[t.terrain];
   let h='<header><div><small>'+esc(t.regionName)+' · '+ter.name+'</small><b>'+(seen?KIND[t.kind]:'未偵察區域')+(t.level&&!ter.block?' <em>Lv'+(seen?t.level:'?')+'</em>':'')+'</b></div><button class="cq-icon-btn" data-cq-close-sheet aria-label="關閉">✕</button></header>';
-  if(ter.block){h+='<p class="cq-note">山嶺無法通行。可由堡壘或機敏分隊的突襲越過。</p>'}
-  else if(!seen){h+='<p class="cq-note">尚未偵察。佔領周邊地塊或派出含「機敏」成員的分隊取勝後可揭露。</p>'}
+  if(ter.block){h+='<p class="cq-note">山嶺無法通行。可由堡壘或狡黠分隊的突襲越過。</p>'}
+  else if(!seen){h+='<p class="cq-note">尚未偵察。佔領周邊地塊或派出含「狡黠」成員的分隊取勝後可揭露。</p>'}
   else{
    if(t.kind==='resource'){const id=matId(t.family,t.tier),r=rateOf(t,own)[id];h+='<div class="cq-res"><img src="'+matIcon(id)+'" alt=""><div><b class="cq-rar-'+t.tier+'">'+esc(matName(id))+(t.rich?' · 富礦':'')+'</b><small>產量 '+fmtRate(r)+'／小時'+(own?.b==='extractor'?'（採集站 ×1.6）':'')+'</small></div></div>'}
    if(t.kind==='capture'&&t.species){const u=FrontierCapture.units[t.species];h+='<div class="cq-res"><img src="assets/'+u.image+'.png" alt=""><div><b>'+esc(u.name)+'</b><small>佔領後獲得捕獲機會；閃光 3%／色違 1.5%</small></div></div>'}
@@ -460,7 +464,7 @@ window.FrontierConquest=(()=>{
    }else{
     const full=defFull(t),cur=defNow(t),how=reachAny(t);
     h+='<div class="cq-def"><span>守軍戰力</span><b>'+cur.toLocaleString()+'</b>'+bar(cur/full,'is-red')+'<small>'+(cur<full?'受削減，每小時恢復 50%':'完整')+'</small></div>';
-    h+='<div class="cq-actions"><button class="is-primary" data-cq-attack="'+t.id+'" '+(how?'':'disabled')+'>出擊</button></div>'+(how?'':'<p class="cq-note">只能攻擊與領地相鄰的地塊（或堡壘 2 格內／機敏突襲）。</p>');
+    h+='<div class="cq-actions"><button class="is-primary" data-cq-attack="'+t.id+'" '+(how?'':'disabled')+'>出擊</button></div>'+(how?'':'<p class="cq-note">只能攻擊與領地相鄰的地塊（或堡壘 2 格內／狡黠突襲）。</p>');
    }
   }
   el.innerHTML=h;el.hidden=false;
@@ -506,7 +510,7 @@ window.FrontierConquest=(()=>{
  }
  function oppsPanel(s){
   const c=FrontierContainment.ensure();
-  const body=s.opps.length?s.opps.map(o=>{const u=FrontierCapture.units[o.species],t=tileOf(o.tile);return '<article class="cq-opp"><img src="assets/'+u.image+'.png" alt=""><div><b>'+esc(u.name)+(o.variant?' <span class="cq-variant is-'+o.variant+'">'+FrontierVariants.label(o.variant)+'</span>':'')+'</b><small>'+esc(t?.regionName||'')+' · '+(o.wander?'流浪個體':'捕獲點')+' · 剩 '+(2-o.tries)+' 次'+(o.curious?' · 好奇 +'+o.curious*5+'%':'')+'</small><div class="cq-devices">'+Object.entries(FrontierContainment.devices).map(([key,d])=>{const p=captureChance(o,key);return '<button data-cq-capture="'+o.id+'" data-cq-device="'+key+'" '+(!(c.devices[key]>0)||p<=0?'disabled':'')+'><span class="cq-dev is-'+key+'"></span>'+(p>0?Math.round(p*100)+'%':'—')+'<small>×'+(c.devices[key]||0)+'</small></button>'}).join('')+'</div><button class="cq-link" data-cq-release="'+o.id+'">放走</button></div></article>'}).join(''):'<p class="cq-note">目前沒有捕獲機會。佔領稀有捕獲點、建設收容誘捕器，或在戰後遭遇流浪個體時會出現。</p>';
+  const body=s.opps.length?s.opps.map(o=>{const u=FrontierCapture.units[o.species],t=tileOf(o.tile);return '<article class="cq-opp"><img src="assets/'+u.image+'.png" alt=""><div><b>'+esc(u.name)+(o.variant?' <span class="cq-variant is-'+o.variant+'">'+FrontierVariants.label(o.variant)+'</span>':'')+'</b><small>'+esc(t?.regionName||'')+' · '+(o.wander?'流浪個體':'捕獲點')+' · 剩 '+(2-o.tries)+' 次'+(o.curious?' · 孤傲 +'+o.curious*5+'%':'')+'</small><div class="cq-devices">'+Object.entries(FrontierContainment.devices).map(([key,d])=>{const p=captureChance(o,key);return '<button data-cq-capture="'+o.id+'" data-cq-device="'+key+'" '+(!(c.devices[key]>0)||p<=0?'disabled':'')+'><span class="cq-dev is-'+key+'"></span>'+(p>0?Math.round(p*100)+'%':'—')+'<small>×'+(c.devices[key]||0)+'</small></button>'}).join('')+'</div><button class="cq-link" data-cq-release="'+o.id+'">放走</button></div></article>'}).join(''):'<p class="cq-note">目前沒有捕獲機會。佔領稀有捕獲點、建設收容誘捕器，或在戰後遭遇流浪個體時會出現。</p>';
   overlay('捕獲機會',body+'<p class="cq-note">使用基建製造的五階收容裝置（白／綠／藍／銀／金）。閃光／色違需藍階以上；精英個體成功率 −12%。</p>',true);
  }
  function attackPanel(tileId){
@@ -514,7 +518,7 @@ window.FrontierConquest=(()=>{
   const rows=s.squads.slice(0,unlocked).map(q=>{const info=squadInfo(q),how=reach(t,info),c=cost(t,info),ok=how&&info.members.length&&!q.station&&info.stamina>=c&&!info.members.some(busyOf),p=winChance(info.power,D,info.spread);
    const why=!info.members.length?'未編成':q.station?'駐紮中':!how?'距離過遠':info.stamina<c?'體力不足':info.members.some(busyOf)?'成員支援中':'';
    return '<article class="cq-attack-row"><div><b>'+esc(q.name)+'</b><small>戰力 '+info.power.toLocaleString()+' · 體力 '+Math.floor(info.stamina)+'（消耗 '+c+'）'+(how==='raid'?' · 突襲':'')+'</small><span class="cq-comp">'+PERSONALITIES.filter(p=>info.count[p.id]).map(p=>pchip(p.id)+'×'+info.count[p.id]).join(' ')+'</span></div><div class="cq-odds"><b class="'+(p>=.8?'is-good':p>=.4?'is-mid':'is-bad')+'">'+(info.members.length?Math.round(p*100)+'%':'—')+'</b><small>佔領率</small></div><button class="is-primary" data-cq-go="'+t.id+'" data-cq-squad="'+q.id+'" '+(ok?'':'disabled')+'>'+(why||'出擊')+'</button></article>'}).join('');
-  overlay('出擊 · '+KIND[t.kind]+' Lv'+t.level,'<div class="cq-def"><span>守軍戰力</span><b>'+D.toLocaleString()+'</b>'+bar(D/full,'is-red')+'<small>'+TERRAIN[t.terrain].name+' 守備 ×'+TERRAIN[t.terrain].def+'</small></div>'+rows+'<p class="cq-note">未能佔領時仍會削減守軍（約為造成傷害的 55%，堅毅成員再提高），守軍每小時恢復 50%。分隊不會損失成員。</p>');
+  overlay('出擊 · '+KIND[t.kind]+' Lv'+t.level,'<div class="cq-def"><span>守軍戰力</span><b>'+D.toLocaleString()+'</b>'+bar(D/full,'is-red')+'<small>'+TERRAIN[t.terrain].name+' 守備 ×'+TERRAIN[t.terrain].def+'</small></div>'+rows+'<p class="cq-note">未能佔領時仍會削減守軍（約為造成傷害的 55%，護群成員再提高），守軍每小時恢復 50%。分隊不會損失成員。</p>');
  }
  function reportPanel(){
   const r=lastReport;if(!r)return;const t=tileOf(r.tile),s=state(),q=s.squads.find(x=>x.id===r.squad),live=instanceMap();
@@ -526,7 +530,7 @@ window.FrontierConquest=(()=>{
    r.win?'突破：守軍潰散，'+esc(q?.name||'分隊')+' 控制地塊（本次輸出 '+r.dealt+' ≥ 守軍 '+r.defense+'）':'僵持：守軍「'+esc(pick('c'))+'」穩住防線（本次輸出 '+r.dealt+' ＜ 守軍 '+r.defense+'），分隊撤回'
   ];
   let h='<div class="cq-report '+(r.win?'is-win':'is-lose')+'"><div class="cq-vs"><div><small>我方</small><b>'+r.power.toLocaleString()+'</b></div><span>VS</span><div><small>守軍</small><b>'+r.defense.toLocaleString()+'</b></div></div><ol>'+lines.map((l,k)=>'<li style="--d:'+(k*.45)+'s">'+l+'</li>').join('')+'</ol><div class="cq-banner" style="--d:1.4s">'+(r.win?'佔領成功':'攻勢受挫')+'</div>';
-  if(r.win){h+=gainsHtml(r.gains);if(r.scouted)h+='<p class="cq-note">機敏成員完成偵察，周圍 3 格已揭露。</p>';if(r.opps.length)h+='<button class="cq-wide is-primary" data-cq-panel="opps">出現捕獲機會 →</button>'}
+  if(r.win){h+=gainsHtml(r.gains);if(r.scouted)h+='<p class="cq-note">狡黠成員完成偵察，周圍 3 格已揭露。</p>';if(r.opps.length)h+='<button class="cq-wide is-primary" data-cq-panel="opps">出現捕獲機會 →</button>'}
   else h+='<p class="cq-note">守軍剩餘 '+r.remain+'%。體力消耗 '+r.cost+'。</p>';
   overlay('作戰報告',h+'</div>');
  }
@@ -538,7 +542,7 @@ window.FrontierConquest=(()=>{
  }
  function stationPanel(tileId){
   const s=state(),unlocked=HQ[s.hq-1].squads;
-  overlay('駐紮資源點','<p class="cq-note">駐紮分隊無法出擊，但每名成員使此地產量 +10%，貪婪成員再 +20%。</p>'+s.squads.slice(0,unlocked).map(q=>{const info=squadInfo(q),here=q.station===tileId;return '<article class="cq-attack-row"><div><b>'+esc(q.name)+'</b><small>'+info.members.length+' 人 · 貪婪 '+info.count.greedy+(q.station&&!here?' · 駐紮他處':'')+'</small></div><button '+(here?'data-cq-unstation="'+q.id+'"':'class="is-primary" data-cq-set-station="'+tileId+'" data-cq-squad="'+q.id+'"')+' '+(!info.members.length?'disabled':'')+'>'+(here?'撤回':'駐紮')+'</button></article>'}).join(''));
+  overlay('駐紮資源點','<p class="cq-note">駐紮分隊無法出擊，但每名成員使此地產量 +10%，貪食成員再 +20%。</p>'+s.squads.slice(0,unlocked).map(q=>{const info=squadInfo(q),here=q.station===tileId;return '<article class="cq-attack-row"><div><b>'+esc(q.name)+'</b><small>'+info.members.length+' 人 · 貪食 '+info.count.greedy+(q.station&&!here?' · 駐紮他處':'')+'</small></div><button '+(here?'data-cq-unstation="'+q.id+'"':'class="is-primary" data-cq-set-station="'+tileId+'" data-cq-squad="'+q.id+'"')+' '+(!info.members.length?'disabled':'')+'>'+(here?'撤回':'駐紮')+'</button></article>'}).join(''));
  }
  function helpHtml(){
   return '<div class="cq-help"><p>以收容個體組成分隊，從中央的<b>收容前哨</b>向外擴張。只能攻擊與領地<b>相鄰</b>的地塊；越往外圍等級越高，地區也從切爾諾伯格一路延伸到大炎。</p>'
