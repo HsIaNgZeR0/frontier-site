@@ -141,9 +141,7 @@ window.FrontierConquest=(()=>{
    if(d&&!d.where(t)){refund+=d.cost.build||0;o.b=null}}
   s.res.build+=refund;logLine(s,'地圖擴建：荒域擴大為 15 圈，13 個地區重新劃分'+(lost?'，'+lost+' 格因地形改變而失去':'')+(refund?'，不再適用的建設退還建材 '+refund:''));
  }
- function claimHistory(s){if(!s.claims287){s.claims287={};for(const[id,o]of Object.entries(s.owned))if(id!=='0,0')s.claims287[id]={at:o.since||s.createdAt,kind:tileOf(id)?.kind||'normal'}}return s.claims287}
- const distinctHolds=s=>Object.keys(s.claims287||{}).filter(id=>tileOf(id)?.kind==='stronghold').length;
- function ensure(){if(!db.conquest)db.conquest=blank();const s=db.conquest;if(!s.res)s.res={food:800,build:400,at:now()};s.fac??={};s.troops??={};linkOf(s);if(s.hurt)delete s.hurt;if(s.mapV!==2)migrateMap(s);claimHistory(s);prune(s);return s}
+ function ensure(){if(!db.conquest)db.conquest=blank();const s=db.conquest;if(!s.res)s.res={food:800,build:400,at:now()};s.fac??={};s.troops??={};linkOf(s);if(s.hurt)delete s.hurt;if(s.mapV!==2)migrateMap(s);prune(s);return s}
  function instances(){return(db.capture?.instances||[]).filter(i=>window.FrontierCapture?.units[i.species]?.kind==='enemy')}
  function instanceMap(){return new Map(instances().map(i=>[i.uid,i]))}
  function prune(s){const live=instanceMap(),seen=new Set();if(s.troops)for(const uid of Object.keys(s.troops))if(!live.has(uid))delete s.troops[uid];for(const q of s.squads)q.members=q.members.filter(uid=>live.has(uid)&&!seen.has(uid)&&seen.add(uid));for(const q of s.squads)if(q.station&&!s.owned[q.station])q.station=null;
@@ -269,7 +267,7 @@ window.FrontierConquest=(()=>{
  const REGION_BUFF=[{k:'atk',v:.05,label:'攻擊 +5%'},{k:'hp',v:.06,label:'生命 +6%'},{k:'def',v:.08,label:'防禦 +8%'},{k:'food',v:.1,label:'糧草產量 +10%'}],CONTROL=5;
  /* 前線網路：佔領格數＋該區建設數決定等級；等級越高，羅德島遠征該地區時獲得的支援越多 */
  const FRONT=[{name:'未立足',en:'—'},{name:'立足',en:'FOOTHOLD'},{name:'前線據點',en:'OUTPOST',pct:.25,b:1},{name:'區域網路',en:'NETWORK',pct:.5,b:3}];
- const FRONT_FX=['','分隊加成・前線補給線','「不期而遇」可聯絡前線據點 ×1','開局源石錠 +10、勘探點數 +1・聯絡前線據點 ×2（附戰術補給）'];
+ const FRONT_FX=['','分隊加成・前線補給線','危急時可在「不期而遇」求援 ×1（傷員後送／環境處理）','危急求援 ×2、費用較低；此區有駐紮分隊時可調派掩護'];
  let passCache=null;
  function passCount(){const seed=state()?.seed??0;if(passCache?.seed===seed)return passCache.v;const v={};for(const t of map().values())if(t.kind!=='hq'&&!TERRAIN[t.terrain].block)v[t.region]=(v[t.region]||0)+1;passCache={seed,v};return v}
  function frontNext(x){return x.tier>=3?'已達最高等級':x.tier===2?'區域網路：佔領 '+x.n+'/'+x.need[3]+'、建設 '+x.b+'/'+FRONT[3].b:x.tier===1?'前線據點：佔領 '+x.n+'/'+x.need[2]+'、建設 '+x.b+'/'+FRONT[2].b:'立足：佔領 '+x.n+'/'+CONTROL}
@@ -417,27 +415,26 @@ window.FrontierConquest=(()=>{
    s.res.food-=c;const morale=!!q.morale;q.morale=false;
    for(const i of info.active)s.vet[i.uid]=(s.vet[i.uid]||0)+(win?3:1);
    const hurt=[];let lost=0;s.troops??={};units.forEach((u,k)=>{const before=Math.round(u.hp/u.max*u.base),v=Math.max(0,Math.round(res.A[k]/u.max*u.base));lost+=Math.max(0,before-v);if(v>=u.base)delete s.troops[u.uid];else s.troops[u.uid]=v;if(v<=0)hurt.push(u.name)});
-   const gains=[],opps=[],loot={food:0,build:0},addRes=(fd,bd)=>{s.res.food+=fd;s.res.build+=bd;loot.food+=fd;loot.build+=bd};let bounty=false,remain=0,choice=null,first=false;
+   const gains=[],opps=[],loot={food:0,build:0},addRes=(fd,bd)=>{s.res.food+=fd;s.res.build+=bd;loot.food+=fd;loot.build+=bd};let bounty=false,remain=0,choice=null;
    if(win&&defend){
     const o=s.owned[t.id];o.carry=pendingOf(t.id);o.c=now();s.raid=null;s.stats.defends=(s.stats.defends||0)+1;addRes(40*t.level,20*t.level);
     grant(gains,'lmd',300*t.level);grant(gains,matId(FAMILIES[hash(s.seed+'|def|'+t.id+'|'+s.stats.defends)%FAMILIES.length],clamp(Math.ceil(t.level/2),1,5)),2);if(roll()<.3)grant(gains,'feed_green',2);
     logLine(s,q.name+' 擊退反撲：'+KIND[t.kind]+' Lv'+t.level);
    }else if(win){
-    const claims=claimHistory(s);first=!Object.hasOwn(claims,t.id);if(first)claims[t.id]={at:now(),kind:t.kind};
     s.owned[t.id]={since:now(),c:now(),carry:{},b:null,lureAt:now()};delete s.dmg[t.id];s.stats.wins++;s.stats.tiles=Math.max(s.stats.tiles||1,ownedCount());
-    s.stats.maxLv=Math.max(s.stats.maxLv||0,t.level);if(t.kind==='stronghold')s.stats.strongholds=distinctHolds(s);
+    s.stats.maxLv=Math.max(s.stats.maxLv||0,t.level);if(t.kind==='stronghold')s.stats.strongholds=(s.stats.strongholds||0)+1;
     if(s.bounty?.tile===t.id&&!s.bounty.done){bounty=true;s.bounty.done=true;s.stats.bounties=(s.stats.bounties||0)+1;grant(gains,'lmd',500*t.level);grant(gains,matId(FAMILIES[hash(s.bounty.day+t.id)%FAMILIES.length],clamp(Math.ceil(t.level/2),1,5)),3);if(roll()<.35)grant(gains,'device_'+(t.level>=7?'blue':t.level>=4?'green':'white'),1)}
-    if(first){grant(gains,'lmd',40*t.level);if(mod)grant(gains,'lmd',20*t.level)}addRes(20*t.level*(t.kind==='stronghold'?5:1),10*t.level*(t.kind==='stronghold'?5:1)*(t.kind==='relic'?3:1));
-    if(first&&t.kind==='resource')grant(gains,matId(t.family,t.tier),Math.max(1,Math.round(MAT_RATE[t.tier]*3)));
-    if(first&&t.kind==='relic'){
+    grant(gains,'lmd',40*t.level);if(mod)grant(gains,'lmd',20*t.level);addRes(20*t.level*(t.kind==='stronghold'?5:1),10*t.level*(t.kind==='stronghold'?5:1)*(t.kind==='relic'?3:1));
+    if(t.kind==='resource')grant(gains,matId(t.family,t.tier),Math.max(1,Math.round(MAT_RATE[t.tier]*3)));
+    if(t.kind==='relic'){
      grant(gains,'lmd',300*t.level);
      const tier=clamp(Math.ceil(t.level/2),1,5),fam=FAMILIES[Math.floor(roll()*FAMILIES.length)];grant(gains,matId(fam,tier),Math.max(1,6-tier));
      if(roll()<.45)grant(gains,'device_'+(t.level>=7?'blue':t.level>=4?'green':'white'),1);else grant(gains,'feed_'+(t.level>=7?'silver':t.level>=4?'blue':'green'),2);
     }
-    if(first&&t.kind==='stronghold'){grant(gains,'lmd',5000);grant(gains,'device_gold',1);grant(gains,matId(FAMILIES[Math.floor(roll()*FAMILIES.length)],5),2)}
-    if(first&&t.kind==='capture'&&t.species)opps.push(makeOpp(s,t,t.species,0,.03,.015));
+    if(t.kind==='stronghold'){grant(gains,'lmd',5000);grant(gains,'device_gold',1);grant(gains,matId(FAMILIES[Math.floor(roll()*FAMILIES.length)],5),2)}
+    if(t.kind==='capture'&&t.species)opps.push(makeOpp(s,t,t.species,0,.03,.015));
     else if(roll()<.04){const pool=speciesPool(t.region,t.level);opps.push(makeOpp(s,t,pool[Math.floor(roll()*pool.length)],0,.01,.005,true))}
-    if(!s.choice&&(first&&(t.kind==='relic'||t.kind==='stronghold')||roll()<.25))choice=s.choice=makeChoice(s,t,q);
+    if(!s.choice&&(t.kind==='relic'||t.kind==='stronghold'||roll()<.25))choice=s.choice=makeChoice(s,t,q);
     logLine(s,q.name+' 佔領 '+t.regionName+' '+KIND[t.kind]+' Lv'+t.level+(bounty?'（懸賞達成）':''));
    }else if(defend){
     s.stats.losses++;logLine(s,q.name+' 迎擊失利：'+KIND[t.kind]+' Lv'+t.level+' 仍遭反撲');
@@ -458,7 +455,7 @@ window.FrontierConquest=(()=>{
    if(res.perk.reflect)perks.push('荊棘反彈：承受 '+res.perk.reflect.toLocaleString()+' 傷害');
    if(res.perk.regen)perks.push('守軍再生：回復 '+res.perk.regen.toLocaleString()+' 生命');
    if(tac!=='none')perks.unshift('戰術「'+TACTICS[tac].name+'」');
-   lastBattle={tile:t.id,squad:q.id,win,how,first,gains,opps:opps.map(o=>o.id),cost:c,remain,perks,bounty,allies:units,foes,res,tactic:tac,mod,hurt,choice:!!choice,defend,lost,loot,recruitCost:Math.ceil(lost*recruitRate())};
+   lastBattle={tile:t.id,squad:q.id,win,how,gains,opps:opps.map(o=>o.id),cost:c,remain,perks,bounty,allies:units,foes,res,tactic:tac,mod,hurt,choice:!!choice,defend,lost,loot,recruitCost:Math.ceil(lost*recruitRate())};
   });
  }
  /* 反撲部隊：該地原守軍（滿編）＋ 1 名額外兵力 */
@@ -540,24 +537,23 @@ window.FrontierConquest=(()=>{
    if(gains.length)logLine(s,'收取領地產出');
   });
  }
- function settleTribute(id){const o=state()?.owned[id];if(o){o.carry=pendingOf(id);o.c=now()}}
  function build(tileId,type){
   return act('build',s=>{
    const t=tileOf(tileId),o=s.owned[tileId],d=BUILD[type];if(!t||!o||!d)throw Error('無法在此建設。');
    if(o.b)throw Error('此地塊已有建築。');if(!d.where(t))throw Error('此地塊不能建設'+d.name+'。');
    if(d.hq&&s.hq<d.hq)throw Error('需要收容前哨 Lv'+d.hq+'。');
    if(d.max&&Object.values(s.owned).filter(x=>x.b===type).length>=d.max)throw Error(d.name+'已達上限。');
-   spend(s,d.cost);settleTribute(tileId);o.b=type;if(type==='lure')o.lureAt=now();logLine(s,'建設 '+d.name);
+   spend(s,d.cost);o.b=type;if(type==='lure')o.lureAt=now();logLine(s,'建設 '+d.name);
   });
  }
- function demolish(tileId){return act('demolish',s=>{const o=s.owned[tileId];if(!o?.b)return false;if(capacityAfter(s,tileId)<ownedCount())throw Error('拆除後領地會超過上限，請先放棄其他地塊。');settleTribute(tileId);o.b=null})}
+ function demolish(tileId){return act('demolish',s=>{const o=s.owned[tileId];if(!o?.b)return false;if(capacityAfter(s,tileId)<ownedCount())throw Error('拆除後領地會超過上限，請先放棄其他地塊。');o.b=null})}
  function capacityAfter(s,tileId){const b=s.owned[tileId].b;return capacity()-(b==='outpost'?2:b==='fortress'?4:0)}
  function abandon(tileId){return act('abandon',s=>{const t=tileOf(tileId);if(!s.owned[tileId]||t.kind==='hq')throw Error('收容前哨不可放棄。');delete s.owned[tileId];for(const q of s.squads)if(q.station===tileId)q.station=null;logLine(s,'放棄 '+KIND[t.kind]+' Lv'+t.level)})}
  function upgradeHq(){return act('hq',s=>{const next=HQ[s.hq];if(!next)throw Error('已達最高等級。');spend(s,next.cost);s.hq++;logLine(s,'收容前哨升級至 Lv'+s.hq)})}
  function setMember(squadId,slot,uid){
   return act('squad',s=>{
    const q=s.squads.find(x=>x.id===squadId);if(!q)return false;
-   for(const x of s.squads){settle(x);if(x.station)settleTribute(x.station)}
+   for(const x of s.squads)settle(x);
    if(uid){for(const x of s.squads)x.members=x.members.filter(m=>m!==uid);const i=instanceMap().get(uid);if(!i)throw Error('找不到此個體。');if(busyOf(i))throw Error('此個體正在遠征支援。');if(slot>=q.members.length)q.members.push(uid);else q.members[slot]=uid;q.members=q.members.slice(0,SIZE)}
    else q.members.splice(slot,1);
   });
@@ -565,7 +561,7 @@ window.FrontierConquest=(()=>{
  function autoFill(squadId){
   return act('squad-auto',s=>{
    const q=s.squads.find(x=>x.id===squadId);if(!q)return false;
-   settle(q);if(q.station)settleTribute(q.station);
+   settle(q);
    const used=new Set(s.squads.flatMap(x=>x.members)),pool=instances().filter(i=>!used.has(i.uid)&&!busyOf(i));
    const have=new Set(q.members.map(uid=>traitsOf(instanceMap().get(uid)).personality));
    const pw=new Map(pool.map(i=>[i.uid,unitPower(i)]));pool.sort((a,b)=>pw.get(b.uid)-pw.get(a.uid));
@@ -579,8 +575,9 @@ window.FrontierConquest=(()=>{
    if(!tileId){const old=q.station&&s.owned[q.station];if(old){old.carry=pendingOf(q.station);old.c=now()}q.station=null;return}
    const t=tileOf(tileId);if(!s.owned[tileId]||t.kind!=='resource')throw Error('只能駐紮在已佔領的資源點。');
    if(!q.members.length)throw Error('分隊沒有成員。');
-   for(const id of new Set([q.station,tileId].filter(Boolean)))settleTribute(id);
    for(const x of s.squads)if(x.station===tileId)x.station=null;
+   /* 先結算舊倍率，避免新駐紮倍率回溯套用 */
+   const o=s.owned[tileId],p=pendingOf(tileId);o.carry=p;o.c=now();
    q.station=tileId;
   });
  }
@@ -599,7 +596,7 @@ window.FrontierConquest=(()=>{
   {id:'region5',name:'跨越邊界',desc:'領地橫跨 5 個地區',need:5,val:regionCount,reward:[['lmd',10000],['feed_silver',2]]},
   {id:'bounty5',name:'懸賞獵手',desc:'完成 5 次每日懸賞',need:5,val:s=>s.stats.bounties||0,reward:[['device_silver',1]]},
   {id:'lv9',name:'荒域盡頭',desc:'佔領 Lv9 地塊',need:9,val:s=>s.stats.maxLv||0,reward:[['device_silver',1],['mat_ketone_t5',2]]},
-  {id:'stronghold1',name:'攻陷據點',desc:'攻下 1 座敵方據點',need:1,val:distinctHolds,reward:[['lmd',20000],['device_gold',1]]},
+  {id:'stronghold1',name:'攻陷據點',desc:'攻下 1 座敵方據點',need:1,val:s=>s.stats.strongholds||0,reward:[['lmd',20000],['device_gold',1]]},
   {id:'capture15',name:'收容名錄',desc:'在征拓中收容 15 個個體',need:15,val:s=>s.stats.captures,reward:[['device_silver',2]]},
   {id:'wins100',name:'百戰',desc:'累計佔領 100 次',need:100,val:s=>s.stats.wins,reward:[['lmd',30000],['mat_gel_t5',2]]},
   {id:'tiles45',name:'荒域霸主',desc:'領地達到 45 格',need:45,val:s=>ownedCount(),reward:[['lmd',40000],['device_gold',1]]},
@@ -845,7 +842,7 @@ window.FrontierConquest=(()=>{
   x+='<h4>前線補給線</h4><p class="cq-note">每個立足地區每天送回羅德島：作戰紀錄（中級）×2、白階收容裝置 ×1；每座敵方據點每天再加高級作戰紀錄 ×1。按「收取」領取，最多累積 3 天。</p>';
   x+='<div class="cq-line"><div><small>立足地區</small><b>'+c+'</b></div><div><small>敵方據點</small><b>'+h+'</b></div><div><small>待送達</small><b>'+(c||h?days+' 天':'—')+'</b></div></div>';
   if(c||h){const g=[];for(const[id,n]of LINE)if(c)g.push({id,qty:n*c});for(const[id,n]of LINE_HOLD)if(h)g.push({id,qty:n*h});x+='<p class="cq-note">每日內容：</p>'+gainsHtml(g)}
-  {const fl=regionControl().list.filter(g=>g.tier>=1);x+='<h4>前線網路 → 遠征</h4><p class="cq-note">地區經營到「前線據點」以上，羅德島遠征該地區時：「不期而遇」事件多出「聯絡前線據點」選項；「區域網路」另有開局源石錠。等級條件見「內政」。</p>'+(fl.length?frontList(fl):'<p class="cq-note">尚無立足地區。</p>')}
+  {const fl=regionControl().list.filter(g=>g.tier>=1);x+='<h4>前線網路 → 遠征</h4><p class="cq-note">地區經營到「前線據點」以上，羅德島遠征該地區遇到危急情況（傷員、環境惡化）時，可在「不期而遇」事件向據點求援，費用從征拓糧草／建材扣除；「區域網路」次數更多、更便宜，還能調派駐紮分隊掩護。不是每局固定加成。</p>'+(fl.length?frontList(fl):'<p class="cq-note">尚無立足地區。</p>')}
   x+='<button class="cq-wide" data-cq-panel="log">作戰日誌</button>';
   overlay('羅德島聯動',x,true);
  }
@@ -870,7 +867,7 @@ window.FrontierConquest=(()=>{
   if(next){h+='<h4>升級至 Lv'+(s.hq+1)+'：領地上限 '+next.cap+'、分隊 '+next.squads+'、設施上限 Lv'+(s.hq+1)*2+'</h4>'+resCostHtml(next.cost)+(next.cost.build>cap||next.cost.food>cap?'<p class="cq-note cq-hurt-note">所需資源超過儲存上限，請先升級糧倉。</p>':'')+'<button class="cq-wide is-primary" data-cq-hq '+(affordNow(next.cost)?'':'disabled')+'>升級收容前哨</button>'}
   else h+='<p class="cq-note">收容前哨已達最高等級。</p>';
   h+='<h4>內政設施</h4><div class="cq-facs">'+Object.entries(FAC).map(([k,d])=>{const lv=facLv(s,k),c=facCost(lv),full=lv>=facMax(s);return '<article class="cq-build"><header>'+buildBadge(d)+'<b>'+d.name+' Lv'+lv+'</b><small>上限 Lv'+facMax(s)+'</small></header><p>'+d.desc+'</p>'+(full?'<p class="cq-note">已達目前上限，提升收容前哨後可再升級。</p>':resCostHtml(c))+'<button class="is-primary" data-cq-fac="'+k+'" '+(full||!affordNow(c)?'disabled':'')+'>'+(full?'已達上限':'升級')+'</button></article>'}).join('')+'</div>';
-  const rc=regionControl();h+='<h4>前線網路</h4><p class="cq-note">同一地區佔領 '+CONTROL+' 格為<b>立足</b>：全分隊獲得該區加成並開通前線補給線。再佔領該區約 1/4 可通行地塊並建設 1 座，升級<b>前線據點</b>；佔領約一半並建設 3 座，升級<b>區域網路</b>——羅德島遠征該地區時會得到支援。</p>'+frontList(rc.list);
+  const rc=regionControl();h+='<h4>前線網路</h4><p class="cq-note">同一地區佔領 '+CONTROL+' 格為<b>立足</b>：全分隊獲得該區加成並開通前線補給線。再佔領該區約 1/4 可通行地塊並建設 1 座，升級<b>前線據點</b>；佔領約一半並建設 3 座，升級<b>區域網路</b>——羅德島遠征該地區遇到危急情況時可向據點求援。</p>'+frontList(rc.list);
   overlay('內政',h,true);
  }
  function oppsPanel(s){
@@ -947,7 +944,7 @@ window.FrontierConquest=(()=>{
   h+='<p class="cq-note cq-econ-note">損失兵力 '+fmtN(r.lost||0)+(r.lost?'（徵兵約需糧草 '+fmtN(r.recruitCost)+'）':'')+(r.loot&&(r.loot.food||r.loot.build)?'<br>繳獲：糧草 +'+fmtN(r.loot.food)+'、建材 +'+fmtN(r.loot.build):'')+'</p>';
   if(r.hurt?.length)h+='<p class="cq-note cq-hurt-note">兵力歸零（徵兵後才能再戰）：'+r.hurt.map(esc).join('、')+'</p>';
   if(r.choice&&state()?.choice)h+=choiceHtml(state().choice);
-  if(r.win){if(!r.defend&&r.first===false)h+='<p class="cq-note">此地的首次佔領獎勵已領取；本次保留征拓物資繳獲與符合條件的懸賞。</p>';if(r.bounty)h+='<p class="cq-note cq-bounty-note">今日懸賞達成！</p>';h+=gainsHtml(r.gains);if(r.opps.length)h+='<button class="cq-wide is-primary" data-cq-panel="opps">出現捕獲機會 →</button>'}
+  if(r.win){if(r.bounty)h+='<p class="cq-note cq-bounty-note">今日懸賞達成！</p>';h+=gainsHtml(r.gains);if(r.opps.length)h+='<button class="cq-wide is-primary" data-cq-panel="opps">出現捕獲機會 →</button>'}
   else h+=r.defend?'<p class="cq-note">反撲仍在持續，可換其他分隊再次迎擊。</p>':'<p class="cq-note">守軍保留剩餘生命（每小時回復 25%），可換其他分隊接力進攻。糧草消耗 '+r.cost+'。</p>';
   h+='<button class="cq-wide" data-cq-replay>重播戰鬥</button>';
   overlay('作戰報告 · '+KIND[t.kind]+' Lv'+t.level,h+'</div>');
@@ -975,7 +972,7 @@ window.FrontierConquest=(()=>{
   +'<h4>守軍詞綴</h4><p>Lv3 以上的地塊約半數帶有一個詞綴（敵方據點必定有），地圖上以地塊左下的彩色圓點標示。詞綴地塊首次佔領額外 +50% 龍門幣。</p><ul class="cq-klist">'+Object.values(MODS).map(x=>'<li><b style="color:'+x.color+'">'+x.name+'</b>'+x.desc+'——'+x.tip+'。</li>').join('')+'</ul>'
   +'<h4>戰地補給</h4><p>勝利後有機會（遺跡與據點必定）從三個選項中挑一個：糧草、建材、補滿兵員、龍門幣、材料、偵察或下一戰士氣 +20%。</p>'
   +'<h4>敵勢反撲</h4><p>領地達 6 格後，每 6 小時會有一格邊境地塊遭到反撲（地圖紅色「!」）。反撲期間該地的糧草、建材與上繳全部暫停；派分隊<b>迎擊</b>（糧草＝等級 ×8，對手為該地原守軍滿編再加 1 名），獲勝可恢復產出並取得獎勵。12 小時內未擊退則期間產出流失，但不會失去地塊。</p>'
-  +'<h4>前線網路</h4><p>荒域分為 13 個地區：收容前哨周圍是切爾諾伯格，內圈與外圈各 6 區，地圖上以白線分界。每區依佔領格數與建設數分三級：</p><ul class="cq-klist"><li><b>立足</b>佔領 '+CONTROL+' 格：全分隊獲得該區加成（攻擊、生命、防禦或糧草產量，可疊加），並開通前線補給線。</li><li><b>前線據點</b>佔領約 1/4 可通行地塊＋建設 1 座：羅德島遠征該地區時，「不期而遇」事件多一個選項「聯絡前線據點」（每局 1 次）：存活幹員恢復 15% 生命、源石錠 +8。</li><li><b>區域網路</b>佔領約一半＋建設 3 座：遠征該地區開局源石錠 +10、勘探點數 +1，聯絡前線據點每局 2 次，每次源石錠 +12 並附戰術補給。</li><li>聯絡前線據點時，若該地區環境負擔需要處理，會一併緩解。</li></ul><p>領地上限有限，要在「每區都立足」與「把一區經營成網路」之間取捨；想常跑哪個地區的遠征，就把那一區經營起來。</p>'
+  +'<h4>前線網路</h4><p>荒域分為 13 個地區：收容前哨周圍是切爾諾伯格，內圈與外圈各 6 區，地圖上以白線分界。每區依佔領格數與建設數分三級：</p><ul class="cq-klist"><li><b>立足</b>佔領 '+CONTROL+' 格：全分隊獲得該區加成（攻擊、生命、防禦或糧草產量，可疊加），並開通前線補給線。</li><li><b>前線據點</b>佔領約 1/4 可通行地塊＋建設 1 座：羅德島遠征該地區遇到危急情況時，可在「不期而遇」事件向據點求援（每局 1 次）。</li><li><b>區域網路</b>佔領約一半＋建設 3 座：求援每局 2 次、費用較低，並多一種求援方式。</li></ul><p><b>前線求援不是固定加成</b>：只有符合情況時才會出現，選了就放棄該事件原本的選項，費用從征拓的糧草／建材扣除。</p><ul class="cq-klist"><li><b>傷員後送</b>有幹員生命低於 50%：存活幹員恢復 25%（網路 35%）最大生命；糧草 200（網路 120）。</li><li><b>據點工兵處理環境</b>地區環境負擔已需要處理：緩解一次；建材 150（網路 90）。</li><li><b>調派駐紮分隊</b>區域網路，且有征拓分隊駐紮在該區：下一場戰鬥全隊開場護盾；糧草 100，該分隊結束駐紮。</li></ul><p>領地上限有限，要在「每區都立足」與「把常跑的地區經營成網路」之間取捨；征拓存下的糧草建材，也就是遠征時的後備。</p>'
   +'<h4>地塊</h4><ul class="cq-klist"><li><b>資源點</b>持續產出材料，等級越高稀有度越高（綠→藍→銀→金），★為富礦。</li><li><b>稀有捕獲點</b>佔領後可用收容裝置捕獲該地物種，閃光／色違機率高於遠征。</li><li><b>遺跡</b>一次性獎勵。</li><li><b>敵方據點</b>位於六個角落的 ★10 地塊。</li><li><b>山嶺</b>不可通行；灰色「?」為未偵察區域。</li></ul>'
   +'<h4>消耗戰</h4><p>未能佔領時守軍保留剩餘生命，每小時回復 25%，可多隊輪番進攻。</p>'
   +'<h4>上繳主模式</h4><p>一般地塊產出龍門幣、資源點產出主模式材料，最多累積 24 小時，按「收取」領取。領地滿了可放棄低級地塊，把位置留給高級地。</p>'
@@ -1066,25 +1063,39 @@ window.FrontierConquest=(()=>{
   if(c.choice!=null&&(typeof c.choice!=='object'||!Array.isArray(c.choice.opts)))return false;
   return Array.isArray(c.opps)&&c.opps.length<=OPP_MAX&&Array.isArray(c.log)&&Array.isArray(c.scouted);
  };
- /* ---------- 前線網路 → 羅德島遠征 ----------
-    開局時記下該地區的前線網路等級（局中不再變動）：據點＝事件多一個「聯絡前線據點」選項；網路＝次數 2、開局源石錠。模擬作戰不適用。 */
- function frontline(region){const s=state();if(!s)return{tier:0,uses:0,start:0};const x=regionControl().list.find(g=>g.id===region);const tier=x?.tier||0;return{tier,name:FRONT[tier].name,uses:[0,0,1,2][tier],start:tier>=3?10:0}}
- function frontBar(){const r=typeof R==='function'?R():null,f=r?.cqFront,h=document.querySelector('#app .ui-route-summary');document.querySelectorAll('#app .cq-front-run').forEach(x=>x.remove());if(!f||!h||r.result||r.expedition?.regionId!==f.region)return;const d=document.createElement('div');d.className='cq-front-run';d.style.cssText='margin:0 0 6px;padding:3px 8px;border-left:3px solid '+(f.tier>=3?'#ffd000':'#0098dc')+';background:rgba(0,0,0,.35);font-size:12px;line-height:1.5;color:#cfd8dc';d.textContent='前線網路「'+FRONT[f.tier].name+'」・聯絡前線據點 '+(f.uses-f.used)+'/'+f.uses;h.insertAdjacentElement('afterend',d)}
+ /* ---------- 前線網路 → 羅德島遠征（v10：情境支援） ----------
+    不給每局固定加成。遠征「前線據點」以上的地區時，只有遇到特定情況，「不期而遇」事件才會多出對應的支援選項；
+    選了支援就放棄該事件原本的選項，並用征拓的糧草／建材或駐紮分隊支付。次數：據點每局 1、網路每局 2（開局鎖定）。模擬作戰不適用。 */
+ function frontline(region){const s=state();if(!s)return{tier:0,uses:0};const x=regionControl().list.find(g=>g.id===region);const tier=x?.tier||0;return{tier,name:FRONT[tier].name,uses:[0,0,1,2][tier]}}
+ const AID={
+  medevac:{name:'傷員後送',need:'有幹員生命低於 50%',cost:t=>({food:t>=3?120:200}),text:t=>'據點派車接走重傷員：存活幹員恢復 '+(t>=3?35:25)+'% 最大生命'},
+  relief:{name:'據點工兵處理環境',need:'地區環境負擔已需要處理',cost:t=>({build:t>=3?90:150}),text:()=>'工兵到場清理：緩解地區環境負擔'},
+  garrison:{name:'調派駐紮分隊',need:'區域網路，且此區有征拓分隊駐紮',cost:()=>({food:100}),text:q=>'「'+q.name+'」離開駐地前來掩護：下一場戰鬥全隊開場護盾（便攜路障）；該分隊結束駐紮'}
+ };
+ function frontBar(){const r=typeof R==='function'?R():null,f=r?.cqFront,h=document.querySelector('#app .ui-route-summary');document.querySelectorAll('#app .cq-front-run').forEach(x=>x.remove());if(!f||!h||r.result||r.expedition?.regionId!==f.region)return;const d=document.createElement('div');d.className='cq-front-run';d.style.cssText='margin:0 0 6px;padding:3px 8px;border-left:3px solid '+(f.tier>=3?'#ffd000':'#0098dc')+';background:rgba(0,0,0,.35);font-size:12px;line-height:1.5;color:#cfd8dc';d.textContent='前線網路「'+FRONT[f.tier].name+'」・危急支援 '+(f.uses-f.used)+'/'+f.uses;h.insertAdjacentElement('afterend',d)}
  if(typeof render==='function'){const old=render;render=function(){const out=old.apply(this,arguments);try{frontBar()}catch(_){}return out}}
- const aidPts=f=>f.tier>=3?12:8;
- function aidOk(r){const e=r?.event,f=r?.cqFront,A=window.FrontierAdventure;if(r?.grayDepth156||r?.recruitment144?.snapshot?.grayDepth156||!f||f.region!==r.expedition?.regionId||!A||f.used>=f.uses||!e||e.type!=='frontierEvent'||e.claimed||r.battle||r.result||['gift_choice','gift_exchange'].includes(e.id))return false;return !!(A.events?.[e.id]||A.regionalCatalog?.[r.expedition?.regionId]?.some(x=>x.id===e.id))}
- function frontAid(){
-  const r=typeof R==='function'?R():null;if(!aidOk(r))return;const e=r.event,f=r.cqFront;f.used++;
-  for(const a of r.team||[])if(a.hp>0){const v=Math.ceil(a.max*.15);a.hp=Math.min(a.max,a.hp+(window.FrontierEnvironment?.healing?FrontierEnvironment.healing(v):v))}
-  const pts=aidPts(f);r.fieldPoints=(r.fieldPoints||0)+pts;let txt='聯絡前線據點：存活幹員恢復 15% 生命、源石錠 +'+pts;
-  if(window.FrontierEnvironment?.needsRelief?.()){try{FrontierEnvironment.treat();txt+='、緩解地區環境'}catch(_){}}
-  if(f.tier>=3){const id='med_aid_t3';r.field.materials[id]=(r.field.materials[id]||0)+1;txt+='、'+(window.FrontierInventory?.definitions?.[id]?.name||'戰術補給')+' ×1'}
-  e.claimed=true;try{FrontierAdventure.note(e.id,txt,{choice:'cqFront'})}catch(_){}try{FrontierGrid.sync();FrontierCombat.sync()}catch(_){}
+ function aidOk(r){const e=r?.event,f=r?.cqFront,A=window.FrontierAdventure;if(r?.grayDepth156||r?.recruitment144?.snapshot?.grayDepth156||!f||!A||!state()||f.used>=f.uses||!e||e.type!=='frontierEvent'||e.claimed||r.battle||r.result||r.expedition?.regionId!==f.region||['gift_choice','gift_exchange'].includes(e.id))return false;return !!(A.events?.[e.id]||A.regionalCatalog?.[r.expedition?.regionId]?.some(x=>x.id===e.id))}
+ const costText=c=>[c.food?'糧草 '+c.food:'',c.build?'建材 '+c.build:''].filter(Boolean).join('、');
+ function aidList(r){
+  if(!aidOk(r))return[];const f=r.cqFront,s=state(),out=[],have=resNow(s);
+  if((r.team||[]).some(a=>a.hp>0&&a.hp<a.max*.5))out.push({id:'medevac'});
+  try{if(window.FrontierEnvironment?.needsRelief?.())out.push({id:'relief'})}catch(_){}
+  if(f.tier>=3){const q=s.squads.find(q=>q.station&&q.members.length&&tileOf(q.station)?.region===f.region),st=FrontierAdventure.story?.();if(q&&st&&!st.relics?.includes('barricade'))out.push({id:'garrison',q})}
+  return out.map(x=>{const c=AID[x.id].cost(f.tier);return{...x,cost:c,afford:have.food>=(c.food||0)&&have.build>=(c.build||0),text:x.id==='garrison'?AID.garrison.text(x.q):AID[x.id].text(f.tier)}});
+ }
+ function frontAid(id){
+  const r=typeof R==='function'?R():null,x=aidList(r).find(a=>a.id===id);if(!x)return;if(!x.afford){toast('征拓的'+costText(x.cost)+'不足。');return}
+  const s=state(),e=r.event,f=r.cqFront;settleRes(s);spend(s,x.cost);f.used++;
+  if(id==='medevac'){const p=f.tier>=3?.35:.25;for(const a of r.team||[])if(a.hp>0){const v=Math.ceil(a.max*p);a.hp=Math.min(a.max,a.hp+(window.FrontierEnvironment?.healing?FrontierEnvironment.healing(v):v))}}
+  else if(id==='relief')FrontierEnvironment.treat();
+  else if(id==='garrison'){FrontierAdventure.giveRelic('barricade');x.q.station=null;logLine(s,x.q.name+' 離開駐地，支援羅德島遠征')}
+  const txt='前線網路・'+AID[id].name+'：'+x.text.split('：').slice(-1)[0]+'（征拓 '+costText(x.cost)+'）';
+  e.claimed=true;try{FrontierAdventure.note(e.id,txt,{choice:'cqFront:'+id})}catch(_){}try{FrontierGrid.sync();FrontierCombat.sync()}catch(_){}
   toast('PRTS｜'+txt);completeNode();
  }
- function prepNote(region){if(!state())return'';const f=frontline(region),g=regions().find(x=>x.id===region);if(f.tier<2)return '荒域征拓・'+esc(g?.name||'')+'：前線網路「'+f.name+'」，經營到前線據點後遠征可獲得接應。';return '荒域征拓・'+esc(g?.name||'')+'：前線網路「'+f.name+'」——事件可聯絡前線據點 ×'+f.uses+(f.start?'，開局源石錠 +'+f.start+'、勘探點數 +1':'')+'。'}
- if(typeof startRun==='function'){const old=startRun;startRun=function(){const before=typeof R==='function'?R():null;const out=old.apply(this,arguments);try{const r=R();if(r&&r!==before&&!globalThis.FrontierGrayLaunch156&&!r.grayDepth156&&!r.recruitment144?.snapshot?.grayDepth156&&r.expedition&&!r.cqFront&&r.contract?.mode!=='simulation'){const f=frontline(r.expedition.regionId);if(f.tier>=2){r.cqFront={region:r.expedition.regionId,tier:f.tier,uses:f.uses,used:0};let extra='';if(f.start){r.fieldPoints=(r.fieldPoints||0)+f.start;extra='源石錠 +'+f.start;try{if(r.survey16&&window.FrontierSurvey16?.gain?.(1,'前線網路測繪','cqFront:'+r.number))extra+='、勘探點數 +1'}catch(_){}}save();render();toast('荒域征拓｜前線網路「'+f.name+'」支援本次遠征'+(extra?'：'+extra:''))}}}catch(err){console.warn('conquest frontline',err)}return out}}
- if(typeof eventView==='function'){const old=eventView;eventView=function(){const out=old.apply(this,arguments);try{const r=R();if(aidOk(r)&&!document.querySelector('#app .cq-front-aid')){const leave=document.querySelector('#app [onclick="FrontierAdventure.chooseRegional(\'leave\')"],#app [onclick="FrontierAdventure.select(false)"]');if(leave){const f=r.cqFront,b=document.createElement('button');b.className='cq-front-aid';b.style.cssText='border-left:3px solid #0098dc';b.setAttribute('onclick','FrontierConquest.frontAid()');b.innerHTML='<b>聯絡前線據點</b><small>荒域征拓「'+FRONT[f.tier].name+'」接應：存活幹員恢復 15% 生命、源石錠 +'+aidPts(f)+(f.tier>=3?'、戰術補給 ×1':'')+(window.FrontierEnvironment?.needsRelief?.()?'，並緩解地區環境':'')+'（本局剩 '+(f.uses-f.used)+' 次）</small>';leave.before(b)}}}catch(err){console.warn('conquest aid',err)}return out}}
+ function prepNote(region){if(!state())return'';const f=frontline(region),g=regions().find(x=>x.id===region);const head='荒域征拓・'+esc(g?.name||'')+'：前線網路「'+f.name+'」';if(f.tier<2)return head+'。經營到前線據點後，遠征遇到危急情況時可向據點求援。';return head+'——傷員危急或環境惡化時，「不期而遇」事件可求援 ×'+f.uses+(f.tier>=3?'；此區有駐紮分隊時還能調派掩護':'')+'，費用由征拓糧草／建材支付。'}
+ if(typeof startRun==='function'){const old=startRun;startRun=function(){const before=typeof R==='function'?R():null;const out=old.apply(this,arguments);try{const r=R();if(r&&r!==before&&!globalThis.FrontierGrayLaunch156&&!r.grayDepth156&&!r.recruitment144?.snapshot?.grayDepth156&&r.expedition&&!r.cqFront&&r.contract?.mode!=='simulation'){const f=frontline(r.expedition.regionId);if(f.tier>=2){r.cqFront={region:r.expedition.regionId,tier:f.tier,uses:f.uses,used:0};save();render()}}}catch(err){console.warn('conquest frontline',err)}return out}}
+ if(typeof eventView==='function'){const old=eventView;eventView=function(){const out=old.apply(this,arguments);try{const r=R(),list=aidList(r);if(list.length&&!document.querySelector('#app .cq-front-aid')){const leave=document.querySelector('#app [onclick="FrontierAdventure.chooseRegional(\'leave\')"],#app [onclick="FrontierAdventure.select(false)"]');if(leave){const f=r.cqFront,have=resNow(state());for(const x of list){const b=document.createElement('button');b.className='cq-front-aid';b.style.cssText='border-left:3px solid '+(f.tier>=3?'#ffd000':'#0098dc');if(!x.afford)b.disabled=true;b.setAttribute('onclick',"FrontierConquest.frontAid('"+x.id+"')");b.innerHTML='<b>前線求援：'+AID[x.id].name+'</b><small>'+esc(x.text)+'。支付征拓'+costText(x.cost)+'（現有 糧草 '+fmtN(have.food)+'、建材 '+fmtN(have.build)+'）；放棄本事件其他選項，本局剩 '+(f.uses-f.used)+' 次</small>';leave.before(b)}}}}catch(err){console.warn('conquest aid',err)}return out}}
  function prepMount(){const sel=document.querySelector('#exp-region');if(!sel||!state())return;const name=document.querySelector('.atlas-copy h3')?.textContent?.trim(),region=regions().find(g=>g.name===name)?.id||sel.value;let p=document.querySelector('.cq-front-prep');if(!p){p=document.createElement('p');p.className='tiny cq-front-prep';p.style.cssText='border-left:3px solid #0098dc;padding:2px 0 2px 8px;margin:6px 0;font-size:12px;line-height:1.5;color:#cfd8dc'}const anchor=document.querySelector('.atlas-copy')||sel;if(p.previousElementSibling!==anchor)anchor.insertAdjacentElement('afterend',p);p.innerHTML=prepNote(region)}
  if(typeof prepare==='function'){const old=prepare;prepare=function(){const out=old.apply(this,arguments);try{prepMount()}catch(err){console.warn('conquest prep',err)}setTimeout(()=>{try{prepMount()}catch(_){}},0);return out}}
  if(window.FrontierRegionAtlas?.focus){const old=FrontierRegionAtlas.focus;FrontierRegionAtlas.focus=function(){const out=old.apply(this,arguments);try{prepMount()}catch(err){console.warn('conquest prep',err)}return out}}
