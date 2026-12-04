@@ -182,7 +182,8 @@ window.FrontierConquest=(()=>{
  function buyFood(){return act('buyfood',s=>{const L=linkOf(s),d=dayKey();if(L.buy.day!==d)L.buy={day:d,n:0};if(L.buy.n>=BUY.max)throw Error('今日採購次數已用完。');if((db.wallet.lmd||0)<BUY.lmd)throw Error('龍門幣不足。');db.wallet.lmd-=BUY.lmd;s.res.food+=BUY.food;L.buy.n++})}
  const ctrlCount=()=>regionControl().list.slice(1).filter(x=>x.n>=CONTROL).length;
  const holdCount=s=>Object.keys(s.owned).filter(id=>tileOf(id)?.kind==='stronghold').length;
- function lineDays(s){const L=linkOf(s);return Math.min(3,Math.floor(Math.max(0,now()-L.line)/(24*HOUR)))}
+ function lineEntries(s){const L=linkOf(s),day=24*HOUR,entries=[],lines=L.lines||{};const starts={};for(const g of regionControl().list){const owned=Object.entries(s.owned).filter(([id])=>{const t=tileOf(id);return t&&t.kind!=='hq'&&t.region===g.id}).map(([,o])=>o.since||s.createdAt).sort((a,b)=>a-b);if(owned.length>=CONTROL)starts['region:'+g.id]={at:owned[CONTROL-1],items:LINE}}for(const[id,o]of Object.entries(s.owned))if(tileOf(id)?.kind==='stronghold')starts['hold:'+id]={at:o.since||s.createdAt,items:LINE_HOLD};for(const[key,v]of Object.entries(starts)){const start=Math.max(v.at,lines[key]??L.line),elapsed=Math.max(0,now()-start);entries.push({key,items:v.items,days:Math.min(3,Math.floor(elapsed/day)),next:now()-elapsed%day})}return entries}
+ function lineDays(s){return Math.max(0,...lineEntries(s).map(x=>x.days))}
  /* ---------- 征拓經濟：糧草與建材只在本模式流通，形成「地 → 資源 → 兵力／建設 → 更高級的地」循環 ---------- */
  const FAC={
   granary:{name:'糧倉',icon:'power',color:'#8fd19e',desc:'糧草與建材儲存上限各 +1500。'},
@@ -197,7 +198,8 @@ window.FrontierConquest=(()=>{
  const storeCap=s=>STORE_BASE+STORE_STEP*facLv(s,'granary');
  function yieldOf(t,o){const L=t.level||1;if(t.kind==='hq')return{food:40,build:30};if(t.kind==='stronghold')return{food:80,build:50};if(t.kind==='resource')return{food:2*L,build:12*L*(o?.b==='extractor'?1.6:1)};return{food:8*L,build:3*L}}
  function resRate(s=state()){let food=0,build=0;if(!s)return{food,build};for(const[id,o]of Object.entries(s.owned)){if(raidOn(s,id))continue;const t=tileOf(id);if(!t)continue;const y=yieldOf(t,o);food+=y.food;build+=y.build}return{food:food*(1+.15*facLv(s,'farm')+regionControl().buff.food),build:build*(1+.15*facLv(s,'workshop'))}}
- function resNow(s=state()){if(!s?.res)return{food:0,build:0};const h=Math.max(0,now()-s.res.at)/HOUR,r=resRate(s),cap=storeCap(s),grow=(v,x)=>v>=cap?v:Math.min(cap,v+x*h);return{food:grow(s.res.food,r.food),build:grow(s.res.build,r.build)}}
+ function productiveMs(s,id,start,end){const r=s.raid;return Math.max(0,end-start-(r&&r.tile===id?Math.max(0,Math.min(end,r.until)-Math.max(start,r.at)):0))}
+ function resNow(s=state()){if(!s?.res)return{food:0,build:0};let food=0,build=0;for(const[id,o]of Object.entries(s.owned)){const t=tileOf(id);if(!t)continue;const h=productiveMs(s,id,s.res.at,now())/HOUR,y=yieldOf(t,o);food+=y.food*h;build+=y.build*h}food*=1+.15*facLv(s,'farm')+regionControl().buff.food;build*=1+.15*facLv(s,'workshop');const cap=storeCap(s),grow=(v,x)=>v>=cap?v:Math.min(cap,v+x);return{food:grow(s.res.food,food),build:grow(s.res.build,build)}}
  function settleRes(s){if(!s?.res)return;const v=resNow(s);s.res={food:v.food,build:v.build,at:now()}}
  const affordNow=c=>{const v=resNow();return v.food>=(c.food||0)&&v.build>=(c.build||0)};
  function spend(s,c){if(s.res.food<(c.food||0)||s.res.build<(c.build||0))throw Error('糧草或建材不足。');s.res.food-=c.food||0;s.res.build-=c.build||0}
@@ -353,8 +355,8 @@ window.FrontierConquest=(()=>{
  /* 遭反撲的地塊產出凍結在反撲開始的時刻 */
  function pendingOf(id,endAt){
   const s=state(),o=s?.owned[id],t=tileOf(id);if(!o||!t)return{};
-  const end=endAt??(raidOn(s,id)?Math.max(o.c,s.raid.at):now());
-  const h=Math.min(YIELD_CAP,Math.max(0,end-o.c)/HOUR),out={};
+  const end=endAt??now();
+  const h=productiveMs(s,id,Math.max(o.c,end-YIELD_CAP*HOUR),end)/HOUR,out={};
   for(const[k,v]of Object.entries(rateOf(t,o)))out[k]=v*h+(o.carry?.[k]||0);
   return out;
  }
@@ -512,7 +514,7 @@ window.FrontierConquest=(()=>{
     o.c=now();
     if(o.b==='lure'){const t=tileOf(id);const n=Math.min(2,Math.floor((now()-(o.lureAt||now()))/(8*HOUR)));const have=s.opps.filter(x=>x.tile===id&&!x.wander).length;for(let k=0;k<Math.min(n,2-have);k++)s.opps.push({id:'opp:'+now().toString(36)+':'+k+':'+Math.floor(roll()*1e6).toString(36),tile:id,species:t.species,variant:null,curious:0,tries:0,at:now(),region:t.region});if(n>0)o.lureAt=(o.lureAt||now())+n*8*HOUR;if(now()-o.lureAt>16*HOUR)o.lureAt=now()-16*HOUR;while(s.opps.length>OPP_MAX)s.opps.shift()}
    }
-   {const L=linkOf(s),days=lineDays(s),c=ctrlCount(),h=holdCount(s);if(days>0&&(c||h)){for(const[id,n]of LINE)grant(gains,id,n*c*days);for(const[id,n]of LINE_HOLD)grant(gains,id,n*h*days);L.line+=days*24*HOUR}else if(!c&&!h)L.line=now()}
+   {const L=linkOf(s);L.lines??={};for(const e of lineEntries(s))if(e.days>0){for(const[id,n]of e.items)grant(gains,id,n*e.days);L.lines[e.key]=e.next}}
    lastCollect=gains;
    if(gains.length)logLine(s,'收取領地產出');
   });
@@ -603,7 +605,7 @@ window.FrontierConquest=(()=>{
  function raidStale(s){if(!s)return false;if(s.raid&&!(s.raid.until>now()&&s.owned[s.raid.tile]))return true;return!s.raid&&ownedCount()>=6&&now()-(s.raidAt||s.createdAt||0)>=RAID_GAP&&borderTiles(s).length>0}
  function refreshRaid(){return act('raid',s=>{
   if(!raidStale(s))return false;
-  if(s.raid){const o=s.owned[s.raid.tile];if(o){o.carry=pendingOf(s.raid.tile,Math.max(o.c,s.raid.at));o.c=now();logLine(s,'反撲結束：'+KIND[tileOf(s.raid.tile).kind]+' Lv'+tileOf(s.raid.tile).level+' 期間產出流失')}s.raid=null;s.raidAt=now();return}
+  if(s.raid){const o=s.owned[s.raid.tile];if(o){o.carry=pendingOf(s.raid.tile);o.c=now();logLine(s,'反撲結束：'+KIND[tileOf(s.raid.tile).kind]+' Lv'+tileOf(s.raid.tile).level+' 期間產出流失')}s.raid=null;s.raidAt=now();return}
   const list=borderTiles(s).sort((a,b)=>b.level-a.level||(a.id<b.id?-1:1)),top=list.filter(x=>x.level>=list[0].level-2),tt=top[hash(s.seed+'|raid|'+Math.floor(now()/RAID_GAP))%top.length];
   const o=s.owned[tt.id];o.carry=pendingOf(tt.id);o.c=now();
   s.raid={tile:tt.id,at:now(),until:now()+RAID_LEN};s.raidAt=now();logLine(s,'敵勢反撲：'+tt.regionName+' '+KIND[tt.kind]+' Lv'+tt.level+'遭到襲擊');
