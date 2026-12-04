@@ -197,3 +197,62 @@ body.cq-mode>header{visibility:hidden}
 .cq-goal .cq-gains{grid-column:1/-1;margin:0}
 .cq-goal>button{grid-row:1;grid-column:2;min-height:44px;min-width:72px}
 .cq-goal-tag{grid-row:1;grid-column:2;font-size:12px;color:#8fd19e}
+
+/* v3：三圍數值、守軍、本家基建圖示、戰鬥動畫 */
+.cq-stats{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font:600 11px/1.15 Rajdhani,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#e6eef2;white-space:nowrap}
+.cq .cq-stats small{display:inline;font:400 10px system-ui,sans-serif;color:#7f97a3;margin:0 3px 0 0}
+.cq-foes{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.cq-foes li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 8px 4px 4px;background:#15222a}
+.cq-foes img{width:40px;height:40px;object-fit:contain;background:#0c1418}
+.cq-foes li>span{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.cq-foes li>span b{max-width:100%;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cq-foes li>span .cq-stats{flex-direction:row;gap:8px}
+.cq-foes em{font:700 12px Rajdhani,system-ui,sans-serif;color:#ff9b93;font-style:normal}
+.cq-sum3{font-size:15px!important;white-space:nowrap}.cq-sum3 span{color:#56707d;margin:0 3px;font-weight:400}
+.cq-plist small{display:block;color:#7f97a3;font-size:11px;margin-top:2px}
+.cq-bicon{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;background:var(--bc);border:1px solid rgba(0,0,0,.5);vertical-align:middle}
+.cq-bicon img{width:22px;height:22px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
+.cq-bicon.is-sm{width:20px;height:20px;margin-right:6px}.cq-bicon.is-sm img{width:14px;height:14px}
+.cq .cq-build header{justify-content:flex-start;align-items:center;gap:8px}.cq-build header small{margin-left:auto}
+.cq-build-head{display:flex;gap:10px;align-items:center}
+.cq-battle{position:absolute;inset:0;z-index:30;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(ellipse at 50% 55%,#24323a 0,#0b1115 70%);animation:cq-rise .2s ease-out}
+.cq .cq-battle header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;border-bottom:1px solid rgba(127,164,182,.3)}
+.cq-battle header small{display:block;color:#7fa4b6;font-size:11px}.cq-battle header b{font-size:16px}
+.cq-round{font:700 14px Rajdhani,system-ui,sans-serif;letter-spacing:.08em;color:#f2c230;white-space:nowrap}
+.cq-arena{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;min-height:0;overflow:hidden;background:linear-gradient(90deg,rgba(76,196,230,.06),transparent 45%,transparent 55%,rgba(224,100,93,.07))}
+.cq-side{display:flex;flex-direction:column;justify-content:space-evenly;gap:2px;min-height:0}
+.cq-fighter{position:relative;display:grid;grid-template-columns:minmax(56px,92px) minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:8px;min-height:0;transition:opacity .4s,filter .4s}
+.cq-fighter.is-d{grid-template-columns:minmax(0,1fr) minmax(56px,92px)}
+.cq-fig{position:relative;grid-row:1/3;aspect-ratio:1;width:100%;max-height:96px}
+.cq-fighter.is-d .cq-fig{grid-column:2}
+.cq-fighter.is-a .cq-fig{transform:scaleX(-1)}
+.cq-battle .cq-fig canvas,.cq-battle .cq-fig img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;transform:none!important;object-fit:contain;background:none!important;animation:none!important}
+.cq-battle .cq-fig[data-spine] img{display:none}
+.cq-fhp{grid-row:2;height:5px;background:#243139;overflow:hidden}
+.cq-fhp i{display:block;height:100%;background:#4cc4e6;transition:width .3s}
+.is-d .cq-fhp{grid-column:1}.is-d .cq-fhp i{background:#e0645d;margin-left:auto}
+.cq-fighter small{grid-row:1;align-self:end;font-size:11px;line-height:1.2;color:#cfe0e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.is-d small{grid-column:1;text-align:right}
+.cq-fighter small em{font-style:normal;color:var(--pc);margin-right:4px;font-weight:700}
+.cq-fighter.is-down{opacity:.28;filter:grayscale(1)}
+.cq-fighter.is-a.is-atk .cq-fig{animation:cq-lunge-a .38s ease-out}
+.cq-fighter.is-d.is-atk .cq-fig{animation:cq-lunge-d .38s ease-out}
+.cq-fighter.is-hit .cq-fig{animation:cq-hit .3s ease-out}
+@keyframes cq-lunge-a{40%{transform:scaleX(-1) translateX(-16px)}}
+@keyframes cq-lunge-d{40%{transform:translateX(-16px)}}
+@keyframes cq-hit{0%{filter:brightness(2.4) saturate(.3)}30%{translate:3px 0}60%{translate:-3px 0}100%{filter:none;translate:0}}
+.cq-fighter.is-a.is-hit .cq-fig{animation-name:cq-hit}
+.cq-pop{position:absolute;top:-2px;left:50%;z-index:2;transform:translateX(-50%);font:800 16px/1 Rajdhani,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);pointer-events:none;white-space:nowrap;animation:cq-pop 1.05s ease-out forwards}
+.cq-pop.is-out{color:#ffe28a}.cq-pop.is-in{color:#ff8f86}.cq-pop.is-pierce{color:#b6f29a}.cq-pop.is-heal{color:#7cf0a8;top:14px}
+.cq-pop.is-tag{top:22px;font:700 10px system-ui,sans-serif;padding:1px 5px;background:#78b4e0;color:#0c1418;text-shadow:none}.cq-pop.is-tag.is-green{background:#93d37a}
+@keyframes cq-pop{0%{opacity:0;translate:0 6px}15%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -26px}}
+.cq .cq-battle footer{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 8px)}
+.cq-battle footer button{min-width:64px;min-height:44px}
+.cq-result{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(rgba(11,17,21,0),rgba(11,17,21,.96) 35%);animation:cq-rise .25s ease-out}
+.cq-result b{font-size:24px;font-weight:900;letter-spacing:.3em;padding:6px 20px}
+.cq-result.is-win b{background:#f2c230;color:#14181c}.cq-result.is-lose b{background:#3a1d1d;color:#ffb3ad}
+.cq-result button{min-width:160px;min-height:44px}
+.cq-result[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.cq-fighter .cq-fig,.cq-pop{animation:none!important}}
+
+.cq .cq-slots .cq-unit{padding-right:26px}
