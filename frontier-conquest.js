@@ -296,7 +296,7 @@ window.FrontierConquest=(()=>{
  }
  /* 受挫後守軍各自保留剩餘生命，每小時回復最大生命的 25% */
  function hpLeft(id,n){const d=state()?.dmg[id];if(!d)return Array(n).fill(1);const h=Math.max(0,now()-d.at)/HOUR*RECOVER,base=Array.isArray(d.hp)?d.hp:Array(n).fill(1-(d.v||0));return Array.from({length:n},(_,k)=>clamp((base[k]??1)+h,0,1))}
- function garrisonNow(t){const g=garrisonFull(t),f=hpLeft(t.id,g.length),intel=t.kind!=='stronghold'&&intelLeft(t.region)>0;return g.map((u,k)=>{const mx=intel?Math.round(u.hp*(1-INTEL_HP)):u.hp;return{...u,atk:intel?Math.round(u.atk*(1-INTEL_ATK)):u.atk,max:mx,hp:Math.max(0,Math.round(mx*f[k]))}})}
+ function garrisonNow(t){const g=garrisonFull(t),f=hpLeft(t.id,g.length),intel=t.kind!=='stronghold'&&intelLeft(t.region)>0;const result=g.map((u,k)=>{const mx=intel?Math.round(u.hp*(1-INTEL_HP)):u.hp;return{...u,atk:intel?Math.round(u.atk*(1-INTEL_ATK)):u.atk,max:mx,hp:Math.max(0,Math.round(mx*f[k]))}});return window.FrontierConquestOps288?.adjust(t,result)||result}
  function garrisonRatio(t){const g=garrisonNow(t),max=g.reduce((a,u)=>a+u.max,0);return max?g.reduce((a,u)=>a+u.hp,0)/max:1}
  function damage(id){const t=tileOf(id);return t&&state()?.dmg[id]?1-garrisonRatio(t):0}
  /* 回合制自動戰鬥：我方依序攻擊最前方的守軍，之後守軍反擊。12 回合內未全滅守軍即撤退。 */
@@ -413,7 +413,7 @@ window.FrontierConquest=(()=>{
    const defend=raidOn(s,t.id),how=defend?'defend':reach(t);if(!how)throw Error('只能攻擊與領地相鄰的地塊。');
    if(!defend&&ownedCount()>=capacity())throw Error('領地已達上限，請升級收容前哨、建設前哨站／堡壘或放棄地塊。');
    const c=defend?defendCost(t):cost(t);if(s.res.food<c)throw Error('糧草不足（需要 '+c+'）。');
-   if(!TACTICS[tac])tac='none';const mod=modOf(t),units=withTactic(info.units,tac),foes=defend?raidFoes(t):garrisonNow(t),res=simulate(units,foes,roll,{tactic:tac,mod}),win=res.win;
+   if(!TACTICS[tac])tac='none';const mod=modOf(t),units=withTactic(info.units,tac),foes=defend?raidFoes(t):garrisonNow(t),res=simulate(units,foes,roll,{tactic:tac,mod}),win=res.win;window.FrontierConquestOps288?.consume(s,t,defend,win);
    s.res.food-=c;const morale=!!q.morale;q.morale=false;
    for(const i of info.active)s.vet[i.uid]=(s.vet[i.uid]||0)+(win?3:1);
    const hurt=[];let lost=0;s.troops??={};units.forEach((u,k)=>{const before=Math.round(u.hp/u.max*u.base),v=Math.max(0,Math.round(res.A[k]/u.max*u.base));lost+=Math.max(0,before-v);if(v>=u.base)delete s.troops[u.uid];else s.troops[u.uid]=v;if(v<=0)hurt.push(u.name)});
@@ -715,6 +715,7 @@ window.FrontierConquest=(()=>{
  function regionCenters(){const seed=state()?.seed??0;if(cenCache?.seed===seed)return cenCache.v;const acc={};for(const t of map().values()){if(t.kind==='hq')continue;const p=px(t),a=acc[t.region]??={x:0,y:0,n:0};a.x+=p.x;a.y+=p.y;a.n++}
   const v=regions().map((g,k)=>{const a=acc[g.id];if(!a)return null;let x=a.x/a.n,y=a.y/a.n;if(!k)y-=HEX*2.6;return{id:g.id,name:g.name,x,y}}).filter(Boolean);cenCache={seed,v};return v}
  function glyph(c,t,p,s,z){
+  if(window.FrontierConquestOps288?.marked(t)){c.save();hexPath(c,p.x,p.y,HEX*.87);c.strokeStyle='#ffd000';c.lineWidth=1.7/z;c.stroke();c.restore()}
   const own=s.owned[t.id];c.textAlign='center';c.textBaseline='middle';
   if(t.kind==='hq'){const im=img('assets/rhodes-logo.png');if(im)c.drawImage(im,p.x-15,p.y-15,30,30);c.fillStyle='#fff';c.font='700 8px system-ui,sans-serif';c.fillText('Lv'+s.hq,p.x,p.y+20);return}
   if(t.kind==='resource'){
@@ -797,7 +798,7 @@ window.FrontierConquest=(()=>{
     h+='<div class="cq-actions">'+(t.kind!=='hq'?'<button data-cq-build="'+t.id+'">'+(own.b?'設施':'建設')+'</button>':'<button data-cq-panel="hq">前哨升級</button>')+(t.kind==='resource'?'<button data-cq-station="'+t.id+'">駐紮</button>':'')+(t.kind!=='hq'?'<button class="is-danger" data-cq-abandon="'+t.id+'">放棄</button>':'')+'</div>';
    }else{
     const how=reachAny(t),full=!!how&&ownedCount()>=capacity();
-    h+=garrisonHtml(t,true);
+    h+=window.FrontierConquestOps288?.targetHTML(t,seen,own)||'';h+=garrisonHtml(t,true);
     h+='<div class="cq-actions"><button class="is-primary" data-cq-attack="'+t.id+'" '+(how&&!full?'':'disabled')+'>'+(full?'領地已滿 '+ownedCount()+'/'+capacity():'出擊')+'</button></div>'+(!how?'<p class="cq-note">只能攻擊與領地相鄰的地塊（或堡壘 2 格內）。</p>':full?'<p class="cq-note cq-warn-note">領地已達上限：升級收容前哨、建設前哨站／堡壘，或放棄低級地塊後再出擊。</p>':'');
    }
   }
@@ -840,6 +841,7 @@ window.FrontierConquest=(()=>{
   const ico=k=>'<img class="cq-rimg" src="assets/conquest/res-'+k+'.webp" alt="">';
   let x='<div class="cq-loop"><div class="cq-loop-node"><small>RHODES ISLAND</small><b>羅德島</b><span>遠征・基建</span></div><div class="cq-loop-arrows"><p><i>▶</i>後勤補給・前線情報・加固建材</p><p><i>◀</i>前線接應・作戰紀錄・收容裝置</p></div><div class="cq-loop-node is-cq"><small>DOMAIN CONQUEST</small><b>荒域征拓</b><span>領地・分隊</span></div></div>';
   x+='<p class="cq-note">遠征捕獲的敵人是征拓的兵源；征拓打下的地區又會產出幹員升級用的作戰紀錄和捕獲用的收容裝置，讓下一次遠征更順。</p>';
+  x+=window.FrontierConquestOps288?.boardHTML()||'';
   x+='<h4>遠征回饋</h4><p class="cq-note">每完成一次遠征（模擬作戰除外），下次開啟征拓時送達<b>後勤補給</b>：糧草 300、建材 150，困難 ×1.4、極危 ×1.8、全探索 ×1.5；撤離失敗只有 30%。成功時同時帶回該地區的<b>前線情報</b> 48 小時：該區守軍生命 −20%、攻擊 −10%（敵方據點除外）。</p>';
   x+=L.recent.length?'<ul class="cq-link-list">'+L.recent.map(r=>'<li><b>#'+r.n+' '+esc(r.name)+'</b><span class="'+(r.ok?'is-ok':'is-bad')+'">'+(r.ok?(r.full?'全探索':'成功'):'失敗')+'</span><em>'+ico('food')+'+'+fmtN(r.food)+' '+ico('build')+'+'+fmtN(r.build)+'</em></li>').join('')+'</ul>':'<p class="cq-note">尚無紀錄。完成一次遠征後，補給會在下次開啟征拓時送達。</p>';
   const intel=Object.entries(L.intel).filter(([,u])=>u>now());
@@ -1106,5 +1108,5 @@ window.FrontierConquest=(()=>{
  function prepMount(){const sel=document.querySelector('#exp-region');if(!sel||!state())return;const name=document.querySelector('.atlas-copy h3')?.textContent?.trim(),region=regions().find(g=>g.name===name)?.id||sel.value;let p=document.querySelector('.cq-front-prep');if(!p){p=document.createElement('p');p.className='tiny cq-front-prep';p.style.cssText='border-left:3px solid #0098dc;padding:2px 0 2px 8px;margin:6px 0;font-size:12px;line-height:1.5;color:#cfd8dc'}const anchor=document.querySelector('.atlas-copy')||sel;if(p.previousElementSibling!==anchor)anchor.insertAdjacentElement('afterend',p);p.innerHTML=prepNote(region)}
  if(typeof prepare==='function'){const old=prepare;prepare=function(){const out=old.apply(this,arguments);try{prepMount()}catch(err){console.warn('conquest prep',err)}setTimeout(()=>{try{prepMount()}catch(_){}},0);return out}}
  if(window.FrontierRegionAtlas?.focus){const old=FrontierRegionAtlas.focus;FrontierRegionAtlas.focus=function(){const out=old.apply(this,arguments);try{prepMount()}catch(err){console.warn('conquest prep',err)}return out}}
- return{frontline,frontAid,raidRows,pendingRaids,intelLeft,transfer,buyFood,lineDays,ctrlCount,CHOICES,choose,recruit,upgradeFac,resNow,resRate,storeCap,FAC,troopsOf,yieldOf,refreshRaid,raidOn,raidFoes,TACTICS,MODS,modOf,regionControl,withTactic,moveMember,GOALS,claimGoal,refreshBounty,aptitude,PERSONALITIES,traitsOf,unitPower,squadInfo,unitStats,garrisonNow,simulate,odds,battle:()=>lastBattle,capacity,map,tileOf,reach,revealed,pendingOf,state,ensure,attack,tryCapture,collectAll,build,abandon,upgradeHq,setMember,autoFill,station,openPage,HQ,BUILD,TERRAIN};
+ return{focus,refreshOps(){if(root?.isConnected){refreshHud();if(sel)sheet();if(ui.panel==='link')panel('link',true);dirty=true;schedule()}},frontline,frontAid,raidRows,pendingRaids,intelLeft,transfer,buyFood,lineDays,ctrlCount,CHOICES,choose,recruit,upgradeFac,resNow,resRate,storeCap,FAC,troopsOf,yieldOf,refreshRaid,raidOn,raidFoes,TACTICS,MODS,modOf,regionControl,withTactic,moveMember,GOALS,claimGoal,refreshBounty,aptitude,PERSONALITIES,traitsOf,unitPower,squadInfo,unitStats,garrisonNow,simulate,odds,battle:()=>lastBattle,capacity,map,tileOf,reach,revealed,pendingOf,state,ensure,attack,tryCapture,collectAll,build,abandon,upgradeHq,setMember,autoFill,station,openPage,HQ,BUILD,TERRAIN};
 })();
