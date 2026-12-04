@@ -37,13 +37,13 @@ window.FrontierConquest=(()=>{
 
  /* ---------- 地圖 ---------- */
  const TERRAIN={
-  plain:{name:'荒原',color:'#46554a',def:1},
-  dune:{name:'沙丘',color:'#77684a',def:1.05},
-  forest:{name:'密林',color:'#2e5240',def:1.1},
-  ruins:{name:'城市廢墟',color:'#525963',def:1.12},
-  snow:{name:'凍原',color:'#7a8b97',def:1.08},
-  crystal:{name:'源石結晶區',color:'#3e3d68',def:1.18},
-  mountain:{name:'險峻山嶺',color:'#24272a',def:0,block:true}
+  plain:{name:'荒原',color:'#3b403c',def:1},
+  dune:{name:'沙丘',color:'#544d3e',def:1.05},
+  forest:{name:'密林',color:'#2b3631',def:1.1},
+  ruins:{name:'城市廢墟',color:'#3c3f44',def:1.12},
+  snow:{name:'凍原',color:'#5a6167',def:1.08},
+  crystal:{name:'源石結晶區',color:'#38334d',def:1.18},
+  mountain:{name:'險峻山嶺',color:'#1b1b1b',def:0,block:true}
  };
  const KIND={hq:'收容前哨',normal:'一般地塊',resource:'資源點',capture:'稀有捕獲點',relic:'遺跡',stronghold:'敵方據點'};
  const FAMILIES=['rock','iron','device','sugar','polyester','ketone','manganese','grindstone','rma','gel'];
@@ -130,7 +130,7 @@ window.FrontierConquest=(()=>{
    squads:SQUAD_NAMES.map((name,k)=>({id:'s'+(k+1),name,members:[],st:STA_MAX,stAt:t,station:null})),
    vet:{},scouted:[],opps:[],log:[],stats:{wins:0,losses:0,captures:0,tiles:1}};
  }
- function ensure(){if(!db.conquest)db.conquest=blank();const s=db.conquest;if(!s.res)s.res={food:800,build:400,at:now()};s.fac??={};s.troops??={};if(s.hurt)delete s.hurt;prune(s);return s}
+ function ensure(){if(!db.conquest)db.conquest=blank();const s=db.conquest;if(!s.res)s.res={food:800,build:400,at:now()};s.fac??={};s.troops??={};linkOf(s);if(s.hurt)delete s.hurt;prune(s);return s}
  function instances(){return(db.capture?.instances||[]).filter(i=>window.FrontierCapture?.units[i.species]?.kind==='enemy')}
  function instanceMap(){return new Map(instances().map(i=>[i.uid,i]))}
  function prune(s){const live=instanceMap(),seen=new Set();if(s.troops)for(const uid of Object.keys(s.troops))if(!live.has(uid))delete s.troops[uid];for(const q of s.squads)q.members=q.members.filter(uid=>live.has(uid)&&!seen.has(uid)&&seen.add(uid));for(const q of s.squads)if(q.station&&!s.owned[q.station])q.station=null;
@@ -154,6 +154,35 @@ window.FrontierConquest=(()=>{
  const unitPower=i=>{const s=unitStats(i);return Math.round(s.hp/5+s.atk+s.def)}; /* 只用於排序 */
  function depots(){const s=state();return Math.min(3,Object.values(s?.owned||{}).filter(o=>o.b==='depot').length)}
  function settle(){}
+ /* ---------- 羅德島聯動：遠征 → 補給與情報；基建 → 建材；征拓 → 作戰紀錄與收容裝置 ---------- */
+ const LINK_DIFF={normal:1,hard:1.4,extreme:1.8},INTEL_MS=48*HOUR,INTEL_HP=.2,INTEL_ATK=.1;
+ const TRANSFER=[['base_carbon',20],['base_carbon_stick',60],['base_carbon_pack',180],['base_reinforce_1',100],['base_reinforce_2',300],['base_reinforce_3',900]];
+ const BUY={lmd:1000,food:150,max:5};
+ const LINE=[['record_mid',2],['device_white',1]],LINE_HOLD=[['record_high',1]];
+ function raidRows(){const rows=[...(db.statistics?.raids||[])],r=db.run;if(r?.result&&r.number&&!rows.some(x=>x.number===r.number))rows.push({number:r.number,result:r.result,region:r.expedition?.regionId,difficulty:r.expedition?.difficulty,fullClear:!!r.expedition?.fullClear,contractMode:r.contract?.mode});return rows}
+ function linkOf(s){if(!s.link)s.link={seen:raidRows().reduce((m,r)=>Math.max(m,+r.number||0),0),intel:{},recent:[],buy:{day:'',n:0},line:now()};return s.link}
+ const pendingRaids=s=>{const seen=s?.link?.seen;return seen==null?[]:raidRows().filter(r=>+r.number>seen&&r.contractMode!=='simulation')};
+ const intelLeft=region=>{const u=state()?.link?.intel?.[region];return u>now()?u-now():0};
+ let lastSync=null;
+ function syncRaids(s){
+  const L=linkOf(s),rows=pendingRaids(s);if(!rows.length)return 0;const out={food:0,build:0,intel:[],n:0};
+  for(const r of rows.sort((a,b)=>a.number-b.number)){
+   const ok=r.result==='extract'||r.result==='win',m=(LINK_DIFF[r.difficulty]||1)*(r.fullClear?1.5:1)*(ok?1:.3),fd=Math.round(300*m),bd=Math.round(150*m);
+   s.res.food+=fd;s.res.build+=bd;out.food+=fd;out.build+=bd;out.n++;
+   const g=regions().find(x=>x.id===r.region);if(ok&&g){L.intel[g.id]=now()+INTEL_MS;if(!out.intel.includes(g.name))out.intel.push(g.name)}
+   L.recent.unshift({n:+r.number,name:g?.name||'邊境',ok,full:!!r.fullClear,food:fd,build:bd,at:now()});
+   L.seen=Math.max(L.seen,+r.number);
+  }
+  L.recent.length=Math.min(L.recent.length,6);for(const[k,u]of Object.entries(L.intel))if(!(u>now()))delete L.intel[k];
+  logLine(s,'遠征補給抵達：糧草 +'+out.food+'、建材 +'+out.build+(out.intel.length?'；前線情報：'+out.intel.join('、'):''));
+  lastSync=out;return out.n;
+ }
+ function transfer(id,all){return act('transfer',s=>{const v=TRANSFER.find(x=>x[0]===id)?.[1];if(!v)return false;const have=Math.floor(db.progress.materials?.[id]||0),n=all?have:Math.min(1,have);if(n<=0)throw Error('倉庫沒有這項基建物資。');db.progress.materials[id]=have-n;s.res.build+=v*n;lastTransfer=v*n;logLine(s,'基建調撥：'+matName(id)+' ×'+n+' → 建材 +'+v*n)})}
+ let lastTransfer=0;
+ function buyFood(){return act('buyfood',s=>{const L=linkOf(s),d=dayKey();if(L.buy.day!==d)L.buy={day:d,n:0};if(L.buy.n>=BUY.max)throw Error('今日採購次數已用完。');if((db.wallet.lmd||0)<BUY.lmd)throw Error('龍門幣不足。');db.wallet.lmd-=BUY.lmd;s.res.food+=BUY.food;L.buy.n++})}
+ const ctrlCount=()=>regionControl().list.slice(1).filter(x=>x.n>=CONTROL).length;
+ const holdCount=s=>Object.keys(s.owned).filter(id=>tileOf(id)?.kind==='stronghold').length;
+ function lineDays(s){const L=linkOf(s);return Math.min(3,Math.floor(Math.max(0,now()-L.line)/(24*HOUR)))}
  /* ---------- 征拓經濟：糧草與建材只在本模式流通，形成「地 → 資源 → 兵力／建設 → 更高級的地」循環 ---------- */
  const FAC={
   granary:{name:'糧倉',icon:'power',color:'#8fd19e',desc:'糧草與建材儲存上限各 +1500。'},
@@ -173,7 +202,7 @@ window.FrontierConquest=(()=>{
  const affordNow=c=>{const v=resNow();return v.food>=(c.food||0)&&v.build>=(c.build||0)};
  function spend(s,c){if(s.res.food<(c.food||0)||s.res.build<(c.build||0))throw Error('糧草或建材不足。');s.res.food-=c.food||0;s.res.build-=c.build||0}
  const fmtN=v=>Math.floor(v||0).toLocaleString();
- function resCostHtml(c){const v=resNow();return '<ul class="cq-cost">'+(c.build?'<li class="'+(v.build>=c.build?'':'is-short')+'"><span class="cq-rico is-build">材</span><span>建材</span><b>'+fmtN(v.build)+' / '+fmtN(c.build)+'</b></li>':'')+(c.food?'<li class="'+(v.food>=c.food?'':'is-short')+'"><span class="cq-rico is-food">糧</span><span>糧草</span><b>'+fmtN(v.food)+' / '+fmtN(c.food)+'</b></li>':'')+'</ul>'}
+ function resCostHtml(c){const v=resNow();return '<ul class="cq-cost">'+(c.build?'<li class="'+(v.build>=c.build?'':'is-short')+'"><img class="cq-rico" src="assets/conquest/res-build.webp" alt=""><span>建材</span><b>'+fmtN(v.build)+' / '+fmtN(c.build)+'</b></li>':'')+(c.food?'<li class="'+(v.food>=c.food?'':'is-short')+'"><img class="cq-rico" src="assets/conquest/res-food.webp" alt=""><span>糧草</span><b>'+fmtN(v.food)+' / '+fmtN(c.food)+'</b></li>':'')+'</ul>'}
  const recruitRate=()=>RECRUIT*(1-.1*depots());
  const troopsOf=(uid,max)=>{const v=state()?.troops?.[uid];return v==null?max:clamp(v,0,max)};
  let lastRecruit=0;
@@ -245,7 +274,7 @@ window.FrontierConquest=(()=>{
  }
  /* 受挫後守軍各自保留剩餘生命，每小時回復最大生命的 25% */
  function hpLeft(id,n){const d=state()?.dmg[id];if(!d)return Array(n).fill(1);const h=Math.max(0,now()-d.at)/HOUR*RECOVER,base=Array.isArray(d.hp)?d.hp:Array(n).fill(1-(d.v||0));return Array.from({length:n},(_,k)=>clamp((base[k]??1)+h,0,1))}
- function garrisonNow(t){const g=garrisonFull(t),f=hpLeft(t.id,g.length);return g.map((u,k)=>({...u,max:u.hp,hp:Math.max(0,Math.round(u.hp*f[k]))}))}
+ function garrisonNow(t){const g=garrisonFull(t),f=hpLeft(t.id,g.length),intel=t.kind!=='stronghold'&&intelLeft(t.region)>0;return g.map((u,k)=>{const mx=intel?Math.round(u.hp*(1-INTEL_HP)):u.hp;return{...u,atk:intel?Math.round(u.atk*(1-INTEL_ATK)):u.atk,max:mx,hp:Math.max(0,Math.round(mx*f[k]))}})}
  function garrisonRatio(t){const g=garrisonNow(t),max=g.reduce((a,u)=>a+u.max,0);return max?g.reduce((a,u)=>a+u.hp,0)/max:1}
  function damage(id){const t=tileOf(id);return t&&state()?.dmg[id]?1-garrisonRatio(t):0}
  /* 回合制自動戰鬥：我方依序攻擊最前方的守軍，之後守軍反擊。12 回合內未全滅守軍即撤退。 */
@@ -335,6 +364,7 @@ window.FrontierConquest=(()=>{
   if(id==='lmd'){db.wallet.lmd=(db.wallet.lmd||0)+n}
   else if(id.startsWith('device_')){const c=window.FrontierContainment?.ensure();if(c)c.devices[id.slice(7)]=(c.devices[id.slice(7)]||0)+n}
   else if(id.startsWith('feed_')){db.capture.feed??={};db.capture.feed[id.slice(5)]=(db.capture.feed[id.slice(5)]||0)+n}
+  else if(id.startsWith('record_')){db.progress.records??={};db.progress.records[id]=(db.progress.records[id]||0)+n}
   else{db.progress.materials[id]=(db.progress.materials[id]||0)+n}
   const g=gains.find(x=>x.id===id);if(g)g.qty+=n;else gains.push({id,qty:n});
  }
@@ -349,7 +379,7 @@ window.FrontierConquest=(()=>{
 
  /* ---------- 動作（全部經由 FrontierRuntime.perform 寫入存檔） ---------- */
  let lastBattle=null;
- function act(label,fn){return FrontierRuntime.perform('conquest:'+label,()=>{const s=ensure();settleRes(s);const r=fn(s);return r===false?false:true})}
+ function act(label,fn){return FrontierRuntime.perform('conquest:'+label,()=>{const s=ensure();settleRes(s);syncRaids(s);const r=fn(s);return r===false?false:true})}
  function attack(tileId,squadId,tac='none'){
   return act('attack',s=>{
    const t=tileOf(tileId),q=s.squads.find(x=>x.id===squadId);if(!t||!q)throw Error('找不到地塊或分隊。');
@@ -482,6 +512,7 @@ window.FrontierConquest=(()=>{
     o.c=now();
     if(o.b==='lure'){const t=tileOf(id);const n=Math.min(2,Math.floor((now()-(o.lureAt||now()))/(8*HOUR)));const have=s.opps.filter(x=>x.tile===id&&!x.wander).length;for(let k=0;k<Math.min(n,2-have);k++)s.opps.push({id:'opp:'+now().toString(36)+':'+k+':'+Math.floor(roll()*1e6).toString(36),tile:id,species:t.species,variant:null,curious:0,tries:0,at:now(),region:t.region});if(n>0)o.lureAt=(o.lureAt||now())+n*8*HOUR;if(now()-o.lureAt>16*HOUR)o.lureAt=now()-16*HOUR;while(s.opps.length>OPP_MAX)s.opps.shift()}
    }
+   {const L=linkOf(s),days=lineDays(s),c=ctrlCount(),h=holdCount(s);if(days>0&&(c||h)){for(const[id,n]of LINE)grant(gains,id,n*c*days);for(const[id,n]of LINE_HOLD)grant(gains,id,n*h*days);L.line+=days*24*HOUR}else if(!c&&!h)L.line=now()}
    lastCollect=gains;
    if(gains.length)logLine(s,'收取領地產出');
   });
@@ -594,6 +625,7 @@ window.FrontierConquest=(()=>{
   log:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg>',
   goal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/></svg>',
   locate:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14.3-3.5M20 15a8 8 0 0 1-14.3 3.5"/><path d="M18.8 2.5v3.6h-3.6M5.2 21.5v-3.6h3.6"/><circle cx="12" cy="12" r="2.2"/></svg>',
   map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 3.5l4 2.3v4.6L7 12.7 3 10.4V5.8zM17 3.5l4 2.3v4.6l-4 2.3-4-2.3V5.8zM12 12.2l4 2.3v4.6l-4 2.3-4-2.3v-4.6z"/></svg>'
  };
  function view(){
@@ -601,18 +633,18 @@ window.FrontierConquest=(()=>{
   +'<div class="cq-head"><button class="cq-icon-btn" data-cq-back aria-label="返回主頁">'+icon.back+'</button><div class="cq-title"><small data-cq-res>DOMAIN CONQUEST</small><b>荒域征拓</b></div><div class="cq-stat" data-cq-stat></div></div>'
   +'<div class="cq-float"><button class="cq-chip is-raid" data-cq-raid hidden>反撲！</button><button class="cq-chip is-choice" data-cq-panel="choice" hidden>補給待選</button><button class="cq-chip" data-cq-bounty hidden></button><button class="cq-icon-btn" data-cq-panel="help" aria-label="作戰說明">'+icon.info+'</button><button class="cq-icon-btn cq-locate" data-cq-locate aria-label="回到收容前哨">'+icon.locate+'</button></div>'
   +'<div class="cq-sheet" data-cq-sheet hidden></div>'
-  +'<nav class="cq-bar" aria-label="征拓指令"><button data-cq-panel="squads">'+icon.squad+'<span>分隊</span></button><button data-cq-collect>'+icon.collect+'<span>收取</span><i data-cq-badge="collect" hidden></i></button><button data-cq-panel="hq">'+icon.hq+'<span>內政</span></button><button data-cq-panel="opps">'+icon.capture+'<span>捕獲</span><i data-cq-badge="opps" hidden></i></button><button data-cq-panel="goals">'+icon.goal+'<span>任務</span><i data-cq-badge="goals" hidden></i></button><button data-cq-panel="log">'+icon.log+'<span>日誌</span></button></nav>'
+  +'<nav class="cq-bar" aria-label="征拓指令"><button data-cq-panel="squads">'+icon.squad+'<span>分隊</span></button><button data-cq-collect>'+icon.collect+'<span>收取</span><i data-cq-badge="collect" hidden></i></button><button data-cq-panel="hq">'+icon.hq+'<span>內政</span></button><button data-cq-panel="opps">'+icon.capture+'<span>捕獲</span><i data-cq-badge="opps" hidden></i></button><button data-cq-panel="goals">'+icon.goal+'<span>任務</span><i data-cq-badge="goals" hidden></i></button><button data-cq-panel="link">'+icon.link+'<span>羅德島</span><i data-cq-badge="link" hidden></i></button></nav>'
   +'<div class="cq-overlay" data-cq-overlay hidden></div></section>';
  }
  function ensureCss(){if(document.querySelector('link[data-cq-css]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='frontier-conquest.css?v='+CSS_V;l.dataset.cqCss='';document.head.append(l)}
- const CSS_V='cq8';
+ const CSS_V='cq9';
  function mount(){
   root=document.querySelector('.cq');if(!root)return;
   const navTop=document.querySelector('#nav')?.getBoundingClientRect().top;if(navTop>0&&navTop<innerHeight)root.style.bottom=(innerHeight-navTop)+'px';
   canvas=root.querySelector('.cq-map');
   const h=tileOf(sel||'0,0')||tileOf('0,0');const p=px(h);cam={x:p.x,y:p.y,z:cam.z||1};
   bindCanvas();refreshHud();dirty=true;schedule();
-  clearInterval(ticker);ticker=setInterval(()=>{if(!root?.isConnected){clearInterval(ticker);return}refreshHud();if(sel)sheet();if(ui.panel==='squads'||ui.panel==='hq')panel(ui.panel,true)},30000);
+  clearInterval(ticker);ticker=setInterval(()=>{if(!root?.isConnected){clearInterval(ticker);return}refreshHud();if(sel)sheet();if(ui.panel==='squads'||ui.panel==='hq'||ui.panel==='link')panel(ui.panel,true)},30000);
  }
  const px=t=>({x:HEX*SQ3*(t.q+t.r/2),y:HEX*1.5*t.r});
  function fromPx(x,y){const q=(SQ3/3*x-y/3)/HEX,r=(2/3*y)/HEX;let rx=Math.round(q),rz=Math.round(r),ry=Math.round(-q-r);const dx=Math.abs(rx-q),dz=Math.abs(rz-r),dy=Math.abs(ry+q+r);if(dx>dy&&dx>dz)rx=-ry-rz;else if(dz>dy)rz=-rx-ry;return idOf(rx,rz)}
@@ -622,28 +654,33 @@ window.FrontierConquest=(()=>{
   if(!canvas?.isConnected)return;const s=state();if(!s)return;
   const dpr=Math.min(2,devicePixelRatio||1),W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;
   if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}
-  const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#0a1014';c.fillRect(0,0,W,H);
-  const z=cam.z,ox=W/2-cam.x*z,oy=H/2-cam.y*z,rev=revealed(),size=HEX*z,attackable=attackSet(rev);
+  const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#0f0f0f';c.fillRect(0,0,W,H);
+  const z=cam.z,ox=W/2-cam.x*z,oy=H/2-cam.y*z,rev=revealed(),size=HEX*z,attackable=attackSet(rev);c.strokeStyle='rgba(255,255,255,.035)';c.lineWidth=1;c.beginPath();for(let x=(ox%40+40)%40;x<W;x+=40){c.moveTo(x,0);c.lineTo(x,H)}for(let y=(oy%40+40)%40;y<H;y+=40){c.moveTo(0,y);c.lineTo(W,y)}c.stroke();
   c.save();c.translate(ox,oy);c.scale(z,z);
   /* 背景網格氛圍 */
   for(const t of map().values()){
    const p=px(t),sx=ox+p.x*z,sy=oy+p.y*z;if(sx<-size*2||sx>W+size*2||sy<-size*2||sy>H+size*2)continue;
    const seen=rev.has(t.id),own=!!s.owned[t.id],ter=TERRAIN[t.terrain];
    hexPath(c,p.x,p.y,HEX-1.2);
-   c.fillStyle=seen?ter.color:'#151c21';c.fill();
+   c.fillStyle=seen?ter.color:'#181818';c.fill();
    if(!seen){c.fillStyle='rgba(255,255,255,.03)';c.fill()}
    if(seen&&t.terrain==='mountain'){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.moveTo(p.x-14,p.y+9);c.lineTo(p.x-4,p.y-9);c.lineTo(p.x+3,p.y+1);c.lineTo(p.x+8,p.y-5);c.lineTo(p.x+15,p.y+9);c.closePath();c.fill()}
-   if(own){hexPath(c,p.x,p.y,HEX-1.2);c.fillStyle='rgba(76,196,230,.28)';c.fill();c.strokeStyle='#4cc4e6';c.lineWidth=2;hexPath(c,p.x,p.y,HEX-3);c.stroke()}
-   else if(attackable.has(t.id)){c.save();c.setLineDash([5,4]);c.strokeStyle='rgba(242,194,48,.85)';c.lineWidth=1.6;hexPath(c,p.x,p.y,HEX-3);c.stroke();c.restore()}
+   if(own){hexPath(c,p.x,p.y,HEX-1.2);c.fillStyle='rgba(0,152,220,.26)';c.fill();c.strokeStyle='#0098dc';c.lineWidth=2;hexPath(c,p.x,p.y,HEX-3);c.stroke()}
+   else if(attackable.has(t.id)){c.save();c.setLineDash([5,4]);c.strokeStyle='rgba(255,210,0,.85)';c.lineWidth=1.6;hexPath(c,p.x,p.y,HEX-3);c.stroke();c.restore()}
    if(seen)glyph(c,t,p,s,z);
-   else if(z>.55){c.fillStyle='rgba(150,175,190,.25)';c.font='600 13px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('?',p.x,p.y)}
+   else if(z>.55){c.fillStyle='rgba(255,255,255,.18)';c.font='700 13px FrontierBender284,Bender,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('?',p.x,p.y)}
    const dmg=!own&&seen?damage(t.id):0;if(dmg>0){c.strokeStyle='#ef6a6a';c.lineWidth=3;c.beginPath();c.arc(p.x,p.y,HEX*.62,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-dmg));c.stroke()}
    if(seen&&!own&&s.bounty?.tile===t.id&&!s.bounty.done){c.save();c.shadowColor='#f2c230';c.shadowBlur=12;c.strokeStyle='#f2c230';c.lineWidth=2.5;hexPath(c,p.x,p.y,HEX-2);c.stroke();c.restore();c.fillStyle='#f2c230';c.beginPath();c.arc(p.x+15,p.y-15,7,0,7);c.fill();c.fillStyle='#14181c';c.font='700 9px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('懸',p.x+15,p.y-14.5)}
    if(own&&raidOn(s,t.id)){c.save();c.strokeStyle='#ff5a52';c.lineWidth=3;c.setLineDash([4,3]);hexPath(c,p.x,p.y,HEX-2.5);c.stroke();c.restore();c.fillStyle='#ff5a52';c.beginPath();c.arc(p.x+15,p.y-15,7,0,7);c.fill();c.fillStyle='#fff';c.font='800 10px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('!',p.x+15,p.y-14.5)}
    if(sel===t.id){c.strokeStyle='#fff';c.lineWidth=3;hexPath(c,p.x,p.y,HEX-1.5);c.stroke()}
   }
+  /* 地區分界線 */
+  c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1.6;c.beginPath();
+  for(const t of map().values()){if(!rev.has(t.id))continue;const p=px(t),sx=ox+p.x*z,sy=oy+p.y*z;if(sx<-size*2||sx>W+size*2||sy<-size*2||sy>H+size*2)continue;const[q,r]=t.id.split(',').map(Number);
+   for(const[dq,dr]of DIRS){const n=tileOf((q+dq)+','+(r+dr));if(!n||n.region===t.region||!rev.has(n.id)||n.id<t.id)continue;const pn=px(n),mx=(p.x+pn.x)/2,my=(p.y+pn.y)/2,dx=pn.x-p.x,dy=pn.y-p.y,L=Math.hypot(dx,dy)||1,hx=-dy/L*HEX/2,hy=dx/L*HEX/2;c.moveTo(mx-hx,my-hy);c.lineTo(mx+hx,my+hy)}}
+  c.stroke();
   /* 駐紮分隊旗標 */
-  for(const q of s.squads){if(!q.station)continue;const t=tileOf(q.station);if(!t)continue;const p=px(t);c.fillStyle='#4cc4e6';c.beginPath();c.moveTo(p.x+9,p.y-20);c.lineTo(p.x+9,p.y-8);c.stroke();c.fillRect(p.x+9,p.y-21,9,6)}
+  for(const q of s.squads){if(!q.station)continue;const t=tileOf(q.station);if(!t)continue;const p=px(t);c.fillStyle='#0098dc';c.beginPath();c.moveTo(p.x+9,p.y-20);c.lineTo(p.x+9,p.y-8);c.stroke();c.fillRect(p.x+9,p.y-21,9,6)}
   c.restore();
  }
  function glyph(c,t,p,s,z){
@@ -662,8 +699,9 @@ window.FrontierConquest=(()=>{
    c.fillStyle='#d4544f';c.beginPath();for(let k=0;k<10;k++){const a=Math.PI/5*k-Math.PI/2,r=k%2?6:14;c.lineTo(p.x+r*Math.cos(a),p.y-2+r*Math.sin(a))}c.closePath();c.fill();
   }
   if(own?.b){const d=BUILD[own.b],im=img(buildIcon(d));c.fillStyle=d.color;c.fillRect(p.x-22,p.y-23,16,16);c.strokeStyle='#14181c';c.lineWidth=1;c.strokeRect(p.x-22,p.y-23,16,16);if(im)c.drawImage(im,p.x-20.5,p.y-21.5,13,13)}
+  if(!own&&t.kind!=='hq'&&t.kind!=='stronghold'&&z>.45&&intelLeft(t.region)){c.fillStyle='#0098dc';c.beginPath();c.moveTo(p.x+22,p.y+5);c.lineTo(p.x+22,p.y+16);c.lineTo(p.x+11,p.y+16);c.closePath();c.fill()}
   const md=!own&&modOf(t);if(md&&z>.45){c.fillStyle=MODS[md].color;c.beginPath();c.arc(p.x-15,p.y+12,4.5,0,7);c.fill();c.strokeStyle='#14181c';c.lineWidth=1;c.stroke()}
-  if(t.level&&!TERRAIN[t.terrain].block&&z>.45){c.fillStyle=t.level>=10?'#ff8d86':'rgba(235,242,246,.85)';c.font='700 9px system-ui,sans-serif';c.fillText((t.level>=10?'★':'Lv')+t.level,p.x,p.y+18)}
+  if(t.level&&!TERRAIN[t.terrain].block&&z>.45){c.fillStyle=t.level>=10?'#ff8d86':'rgba(235,242,246,.85)';c.font='700 10px FrontierBender284,Bender,system-ui,sans-serif';c.fillText((t.level>=10?'★':'LV.')+t.level,p.x,p.y+18)}
  }
  function bindCanvas(){
   const to=(e)=>{const r=canvas.getBoundingClientRect();return{x:cam.x+(e.clientX-r.left-r.width/2)/cam.z,y:cam.y+(e.clientY-r.top-r.height/2)/cam.z}};
@@ -681,7 +719,7 @@ window.FrontierConquest=(()=>{
  function select(id){sel=id;dirty=true;schedule();sheet()}
  function refreshHud(){
   if(!root?.isConnected)return;const s=state();if(!s)return;
-  {const v=resNow(s),cap=storeCap(s);root.querySelector('[data-cq-res]').innerHTML='<span class="cq-r is-food'+(v.food>=cap?' is-full':'')+'">糧 '+fmtN(v.food)+'</span><span class="cq-r is-build'+(v.build>=cap?' is-full':'')+'">材 '+fmtN(v.build)+'</span>'}
+  {const v=resNow(s),cap=storeCap(s);root.querySelector('[data-cq-res]').innerHTML='<span class="cq-r is-food'+(v.food>=cap?' is-full':'')+'" title="糧草"><img src="assets/conquest/res-food.webp" alt="糧草">'+fmtN(v.food)+'</span><span class="cq-r is-build'+(v.build>=cap?' is-full':'')+'" title="建材"><img src="assets/conquest/res-build.webp" alt="建材">'+fmtN(v.build)+'</span>'}
   root.querySelector('[data-cq-stat]').innerHTML='<span>領地</span><b>'+ownedCount()+'<small>/'+capacity()+'</small></b>';
   const tot=pendingTotal(),has=Object.values(tot).some(v=>v>=1)||lureReady(s)>0;const b=root.querySelector('[data-cq-badge="collect"]');b.hidden=!has;
   const o=root.querySelector('[data-cq-badge="opps"]');o.hidden=!s.opps.length;o.textContent=s.opps.length||'';
@@ -691,9 +729,11 @@ window.FrontierConquest=(()=>{
   bt.classList.toggle('is-done',!!bo?.done);bt.innerHTML=bo?.done?'今日懸賞 ✓':bTile?'今日懸賞 · Lv'+bTile.level:'';
   const rc=root.querySelector('[data-cq-raid]');rc.hidden=!raidOn(s,s.raid?.tile);root.querySelector('[data-cq-panel="choice"]').hidden=!s.choice;
   if(raidStale(s)&&!raiding){raiding=true;refreshRaid().finally(()=>{raiding=false;if(root?.isConnected){refreshHud();dirty=true;schedule();if(sel)sheet()}})}
+  {const lb=root.querySelector('[data-cq-badge="link"]');if(lb)lb.hidden=!(lineDays(s)>0&&(ctrlCount()||holdCount(s)))}
+  if(pendingRaids(s).length&&!syncing){syncing=true;act('link',()=>true).then(ok=>{syncing=false;if(ok&&lastSync&&root?.isConnected){const x=lastSync;lastSync=null;refreshHud();revealCache=null;dirty=true;schedule();if(sel)sheet();toast('遠征補給抵達：糧草 +'+fmtN(x.food)+'、建材 +'+fmtN(x.build)+(x.intel.length?'；取得 '+x.intel.join('、')+' 前線情報':''))}})}
   if(bountyStale(s)&&!refreshing){refreshing=true;refreshBounty().finally(()=>{refreshing=false;if(root?.isConnected){refreshHud();dirty=true;schedule()}})}
  }
- let refreshing=false,raiding=false;
+ let refreshing=false,raiding=false,syncing=false;
  function lureReady(s){let n=0;for(const[id,o]of Object.entries(s.owned)){if(o.b!=='lure')continue;const have=s.opps.filter(x=>x.tile===id&&!x.wander).length;n+=Math.max(0,Math.min(2,Math.floor((now()-(o.lureAt||now()))/(8*HOUR)))-have)}return n}
  function focus(id){const t=tileOf(id);if(!t)return;const p=px(t);cam.x=p.x;cam.y=p.y;limit();select(id)}
  function bar(v,cls=''){return '<span class="cq-bar-meter '+cls+'"><i style="width:'+clamp(v*100,0,100).toFixed(1)+'%"></i></span>'}
@@ -706,6 +746,7 @@ window.FrontierConquest=(()=>{
   else if(!seen){h+='<p class="cq-note">尚未偵察。佔領周邊地塊後會揭露 2 格內的區域。</p>'}
   else{
    {const rc=regionControl().list.find(x=>x.id===t.region);if(rc&&t.kind!=='hq')h+='<p class="cq-note cq-ctrl-note">地區制霸 '+Math.min(rc.n,CONTROL)+'/'+CONTROL+'：'+rc.buff.label+(rc.n>=CONTROL?'（生效中）':'')+'</p>'}
+   {const il=intelLeft(t.region);if(il&&!own&&t.kind!=='stronghold')h+='<p class="cq-note cq-intel-note">前線情報（遠征帶回）：守軍生命 −20%、攻擊 −10%，剩 '+fmtLeft(il)+'</p>'}
    {const y=yieldOf(t,own);h+='<p class="cq-note cq-yield">'+(own?'每小時產出':'佔領後每小時產出')+'：糧草 +'+fmtN(y.food)+'、建材 +'+fmtN(y.build)+(own&&raidOn(s,t.id)?'（反撲中暫停）':'')+'</p>'}
    if(t.kind==='resource'){const id=matId(t.family,t.tier),r=rateOf(t,own)[id];h+='<div class="cq-res"><img src="'+matIcon(id)+'" alt=""><div><b class="cq-rar-'+t.tier+'">'+esc(matName(id))+(t.rich?' · 富礦':'')+'</b><small>產量 '+fmtRate(r)+'／小時'+(own?.b==='extractor'?'（採集站 ×1.6）':'')+'</small></div></div>'}
    if(t.kind==='capture'&&t.species){const u=FrontierCapture.units[t.species];h+='<div class="cq-res"><img src="assets/'+u.image+'.png" alt=""><div><b>'+esc(u.name)+'</b><small>佔領後獲得捕獲機會；閃光 3%／色違 1.5%</small></div></div>'}
@@ -730,7 +771,8 @@ window.FrontierConquest=(()=>{
  function fmtLeft(ms){const m=Math.max(1,Math.ceil(ms/60000));return m>=60?Math.floor(m/60)+' 小時'+(m%60?' '+m%60+' 分':''):m+' 分'}
  function fmtRate(v){return v>=1?v.toFixed(1):v>=.1?v.toFixed(2):v.toFixed(3)}
  /* ----- 面板 ----- */
- function overlay(title,body,wide){const o=root.querySelector('[data-cq-overlay]'),same=!o.hidden&&o.querySelector('[role=dialog]')?.getAttribute('aria-label')===title,top=same?o.querySelector('.cq-panel-body')?.scrollTop||0:0;o.innerHTML='<div class="cq-panel'+(wide?' is-wide':'')+'" role="dialog" aria-label="'+esc(title)+'"><header><b>'+esc(title)+'</b><button class="cq-icon-btn" data-cq-close aria-label="關閉">✕</button></header><div class="cq-panel-body">'+body+'</div></div>';o.hidden=false;if(top)o.querySelector('.cq-panel-body').scrollTop=top}
+ function overlay(title,body,wide){const o=root.querySelector('[data-cq-overlay]'),same=!o.hidden&&o.querySelector('[role=dialog]')?.getAttribute('aria-label')===title,top=same?o.querySelector('.cq-panel-body')?.scrollTop||0:0;o.innerHTML='<div class="cq-panel'+(wide?' is-wide':'')+'" role="dialog" aria-label="'+esc(title)+'"><header><b><small>'+enTitle(title)+'</small>'+esc(title)+'</b><button class="cq-icon-btn" data-cq-close aria-label="關閉">✕</button></header><div class="cq-panel-body">'+body+'</div></div>';o.hidden=false;if(top)o.querySelector('.cq-panel-body').scrollTop=top}
+ function enTitle(x){const m=[['出擊','DEPLOY'],['迎擊','DEFENSE'],['分隊','SQUAD'],['內政','LOGISTICS'],['羅德島','RHODES ISLAND'],['捕獲','CAPTURE'],['收容','CONTAINMENT'],['任務','MISSIONS'],['日誌','OPERATION LOG'],['補給','SUPPLY'],['收取','COLLECT'],['說明','BRIEFING'],['戰報','REPORT'],['建設','CONSTRUCT'],['設施','CONSTRUCT'],['駐紮','STATION'],['放棄','ABANDON']].find(([k])=>x.includes(k));return m?m[1]:'DOMAIN CONQUEST'}
  function closeOverlay(){ui.panel=null;const o=root?.querySelector('[data-cq-overlay]');if(o){o.hidden=true;o.innerHTML=''}}
  function unitName(i){const u=FrontierCapture.units[i.species];return(i.nickname||u.name)+(window.FrontierVariants?.suffix(FrontierVariants.of(i))||'')}
  function pchip(pid){const p=P_BY_ID[pid];return '<span class="cq-pchip" style="--pc:'+p.color+'">'+p.name+'</span>'}
@@ -754,8 +796,26 @@ window.FrontierConquest=(()=>{
   if(name==='opps')return oppsPanel(s);
   if(name==='goals')return goalsPanel(s);
   if(name==='choice'){const c=s.choice;return overlay('戰地補給',c?'<p class="cq-note">勝利後取得的補給，選一項立即生效。</p>'+choiceHtml(c):'<p class="cq-note">目前沒有待選的補給。</p>')}
+  if(name==='link')return linkPanel(s);
   if(name==='log')return overlay('作戰日誌',s.log.length?'<ol class="cq-log">'+s.log.map(l=>'<li><time>'+new Date(l.at).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+'</time>'+esc(l.text)+'</li>').join('')+'</ol>':'<p class="cq-note">尚無紀錄。</p>');
   if(name==='help')return overlay('荒域征拓 · 作戰說明',helpHtml(),true);
+ }
+ function linkPanel(s){
+  const L=s.link||{recent:[],intel:{},buy:{day:'',n:0}},bought=L.buy.day===dayKey()?L.buy.n:0,c=ctrlCount(),h=holdCount(s),days=lineDays(s);
+  const ico=k=>'<img class="cq-rimg" src="assets/conquest/res-'+k+'.webp" alt="">';
+  let x='<div class="cq-loop"><div class="cq-loop-node"><small>RHODES ISLAND</small><b>羅德島</b><span>遠征・基建</span></div><div class="cq-loop-arrows"><p><i>▶</i>後勤補給・前線情報・加固建材</p><p><i>◀</i>作戰紀錄・收容裝置・上繳</p></div><div class="cq-loop-node is-cq"><small>DOMAIN CONQUEST</small><b>荒域征拓</b><span>領地・分隊</span></div></div>';
+  x+='<p class="cq-note">遠征捕獲的敵人是征拓的兵源；征拓打下的地區又會產出幹員升級用的作戰紀錄和捕獲用的收容裝置，讓下一次遠征更順。</p>';
+  x+='<h4>遠征回饋</h4><p class="cq-note">每完成一次遠征（模擬作戰除外），下次開啟征拓時送達<b>後勤補給</b>：糧草 300、建材 150，困難 ×1.4、極危 ×1.8、全探索 ×1.5；撤離失敗只有 30%。成功時同時帶回該地區的<b>前線情報</b> 48 小時：該區守軍生命 −20%、攻擊 −10%（敵方據點除外）。</p>';
+  x+=L.recent.length?'<ul class="cq-link-list">'+L.recent.map(r=>'<li><b>#'+r.n+' '+esc(r.name)+'</b><span class="'+(r.ok?'is-ok':'is-bad')+'">'+(r.ok?(r.full?'全探索':'成功'):'失敗')+'</span><em>'+ico('food')+'+'+fmtN(r.food)+' '+ico('build')+'+'+fmtN(r.build)+'</em></li>').join('')+'</ul>':'<p class="cq-note">尚無紀錄。完成一次遠征後，補給會在下次開啟征拓時送達。</p>';
+  const intel=Object.entries(L.intel).filter(([,u])=>u>now());
+  if(intel.length)x+='<ul class="cq-ctrl">'+intel.map(([id,u])=>'<li class="is-on is-intel"><b>'+esc(regions().find(g=>g.id===id)?.name||id)+'</b><span>前線情報</span><em>'+fmtLeft(u-now())+'</em></li>').join('')+'</ul>';
+  x+='<h4>基建調撥</h4><p class="cq-note">把基建加工站做出的碳系物資與加固建材運到前線，換成征拓建材（可超過儲存上限）。</p><div class="cq-xfer">'+TRANSFER.map(([id,v])=>{const have=Math.floor(db.progress.materials?.[id]||0);return '<article><img src="'+matIcon(id)+'" alt="" loading="lazy"><div><b>'+esc(matName(id))+'</b><small>持有 '+have+' · 每個 '+ico('build')+v+'</small></div><button data-cq-transfer="'+id+'" '+(have?'':'disabled')+'>調撥 1</button><button class="is-primary" data-cq-transfer="'+id+'" data-cq-all '+(have?'':'disabled')+'>全部</button></article>'}).join('')+'</div>';
+  x+='<h4>龍門幣採購</h4><div class="cq-xfer"><article>'+lmdIcon()+'<div><b>採購糧草</b><small>'+BUY.lmd.toLocaleString()+' 龍門幣 → '+ico('food')+BUY.food+'（今日 '+bought+'/'+BUY.max+'）</small></div><button class="is-primary cq-span2" data-cq-buyfood '+(bought<BUY.max&&(db.wallet.lmd||0)>=BUY.lmd?'':'disabled')+'>採購</button></article></div>';
+  x+='<h4>前線補給線</h4><p class="cq-note">每個制霸地區每天送回羅德島：作戰紀錄（中級）×2、白階收容裝置 ×1；每座敵方據點每天再加高級作戰紀錄 ×1。按「收取」領取，最多累積 3 天。</p>';
+  x+='<div class="cq-line"><div><small>制霸地區</small><b>'+c+'</b></div><div><small>敵方據點</small><b>'+h+'</b></div><div><small>待送達</small><b>'+(c||h?days+' 天':'—')+'</b></div></div>';
+  if(c||h){const g=[];for(const[id,n]of LINE)if(c)g.push({id,qty:n*c});for(const[id,n]of LINE_HOLD)if(h)g.push({id,qty:n*h});x+='<p class="cq-note">每日內容：</p>'+gainsHtml(g)}
+  x+='<button class="cq-wide" data-cq-panel="log">作戰日誌</button>';
+  overlay('羅德島聯動',x,true);
  }
  function recruitBtn(q,info){if(!info.missing)return'';const need=Math.ceil(info.missing*recruitRate()),have=resNow().food;return '<button class="cq-wide is-primary cq-recruit" data-cq-recruit="'+q.id+'" '+(have<recruitRate()?'disabled':'')+'>徵兵：補回 '+fmtN(info.missing)+' 兵力（糧草 '+fmtN(need)+(have<need?'，目前只夠補 '+Math.floor(have/need*100)+'%':'')+'）</button>'}
  function squadsPanel(s){
@@ -773,7 +833,7 @@ window.FrontierConquest=(()=>{
  }
  function hqPanel(s){
   const cur=HQ[s.hq-1],next=HQ[s.hq],v=resNow(s),r=resRate(s),cap=storeCap(s);
-  let h='<div class="cq-econ"><div><small>糧草</small><b>'+fmtN(v.food)+'<small>/'+fmtN(cap)+'</small></b>'+bar(v.food/cap,'is-gold')+'<small>+'+fmtN(r.food)+'／小時</small></div><div><small>建材</small><b>'+fmtN(v.build)+'<small>/'+fmtN(cap)+'</small></b>'+bar(v.build/cap,'is-blue')+'<small>+'+fmtN(r.build)+'／小時</small></div></div>';
+  let h='<div class="cq-econ"><div><img class="cq-econ-ico" src="assets/conquest/res-food.webp" alt=""><small>糧草</small><b>'+fmtN(v.food)+'<small>/'+fmtN(cap)+'</small></b>'+bar(v.food/cap,'is-gold')+'<small>+'+fmtN(r.food)+'／小時</small></div><div><img class="cq-econ-ico" src="assets/conquest/res-build.webp" alt=""><small>建材</small><b>'+fmtN(v.build)+'<small>/'+fmtN(cap)+'</small></b>'+bar(v.build/cap,'is-blue')+'<small>+'+fmtN(r.build)+'／小時</small></div></div>';
   h+='<div class="cq-hq"><div class="cq-hq-lv"><small>收容前哨</small><b>Lv'+s.hq+'</b></div><dl><dt>領地上限</dt><dd>'+capacity()+'（基礎 '+cur.cap+'）</dd><dt>可用分隊</dt><dd>'+cur.squads+'</dd><dt>設施上限</dt><dd>Lv'+facMax(s)+'</dd><dt>戰績</dt><dd>'+s.stats.wins+' 勝 '+s.stats.losses+' 挫 · 捕獲 '+s.stats.captures+'</dd></dl></div>';
   if(next){h+='<h4>升級至 Lv'+(s.hq+1)+'：領地上限 '+next.cap+'、分隊 '+next.squads+'、設施上限 Lv'+(s.hq+1)*2+'</h4>'+resCostHtml(next.cost)+(next.cost.build>cap||next.cost.food>cap?'<p class="cq-note cq-hurt-note">所需資源超過儲存上限，請先升級糧倉。</p>':'')+'<button class="cq-wide is-primary" data-cq-hq '+(affordNow(next.cost)?'':'disabled')+'>升級收容前哨</button>'}
   else h+='<p class="cq-note">收容前哨已達最高等級。</p>';
@@ -873,6 +933,7 @@ window.FrontierConquest=(()=>{
  function helpHtml(){
   return '<div class="cq-help"><p>以收容個體組成分隊，從中央的<b>收容前哨</b>向外擴張。只能攻擊與領地<b>相鄰</b>的地塊；越往外圍等級越高，地區也從切爾諾伯格一路延伸到大炎。</p>'
   +'<h4>核心循環</h4><p><b>佔地 → 產出糧草與建材 → 徵兵、建設 → 打更高級的地</b>。征拓的資源只在本模式流通；龍門幣與主模式材料是帶回羅德島的「上繳」。</p><ul class="cq-klist"><li><b>產出</b>：每塊領地每小時自動產出糧草與建材（一般地塊偏糧草、資源點偏建材，等級越高越多），存進糧倉，上限 '+STORE_BASE+'，糧倉每級 +'+STORE_STEP+'。</li><li><b>出征</b>：消耗糧草，地塊等級 ×10（據點 150）；勝利會繳獲糧草與建材。</li><li><b>兵力</b>：生命就是兵力。戰鬥中損失的生命就是損失的兵力；兵力越少攻擊越低（最低 50%），歸零就不能出戰。用糧草<b>徵兵</b>補回（每兵 0.05 糧草，補給站每座 −10%）。</li><li><b>內政</b>：用建材與糧草升級收容前哨（領地上限、分隊數、設施上限）、糧倉、屯田、工坊、兵營（兵力上限 +8%/級）。</li><li><b>領地設施</b>：用建材在地塊上建造前哨站、堡壘、採集站、收容誘捕器、補給站。</li></ul>'
+  +'<h4>與羅德島的循環</h4><ul class="cq-klist"><li><b>遠征 → 征拓</b>：遠征捕獲的敵人是分隊兵源；每次完成遠征都會送來後勤補給（糧草、建材），成功時再帶回該地區 48 小時的前線情報（守軍生命 −20%、攻擊 −10%）。想打哪一區，就先去那一區遠征。</li><li><b>基建 → 征拓</b>：加工站做的碳、碳素、加固建材可以調撥成征拓建材；龍門幣每天可採購 5 次糧草。</li><li><b>征拓 → 羅德島</b>：每個制霸地區每天送回中級作戰紀錄 ×2 與白階收容裝置 ×1，每座敵方據點再送高級作戰紀錄 ×1；一般地塊與資源點持續上繳龍門幣和材料。作戰紀錄讓幹員變強，收容裝置讓遠征捕獲更多敵人。</li></ul>'
   +'<h4>戰鬥：生命 × 攻擊 × 防禦</h4><p>每個個體只有<b>生命、攻擊、防禦</b>三項數值，來自「性格」與「種族值」，與主模式技能、原作數值、稀有度無關——喜歡哪隻就帶哪隻。基礎 1000／200／80，乘上性格配比、資質基準（種族值 1 為 100%，每點 +5%）、征戰階級（每階 +6%）、好感（最多 +20%）與收容前哨（每級 +5%）。</p>'
   +'<p>出擊後自動進行回合制戰鬥：我方依序攻擊最前方的守軍，之後守軍反擊。傷害與主模式物理傷害相同：<b>攻擊 − 防禦，最低為攻擊的 5%</b>。15 回合內全滅守軍即佔領；否則撤退，守軍保留剩餘生命。</p>'
   +'<ul class="cq-plist">'+PERSONALITIES.map(p=>'<li>'+pchip(p.id)+'<b>'+p.role+'</b><span>'+p.desc+'<small>生命 ×'+p.stat.hp+' · 攻擊 ×'+p.stat.atk+' · 防禦 ×'+p.stat.def+'</small></span></li>').join('')+'</ul>'
@@ -891,7 +952,7 @@ window.FrontierConquest=(()=>{
  /* ----- 事件 ----- */
  async function run(p,after){const ok=await p;if(!root?.isConnected)return ok;refreshHud();revealCache=null;dirty=true;schedule();if(sel)sheet();if(ok&&after)after();return ok}
  function onClick(e){
-  const el=e.target.closest?.('[data-cq-back],[data-cq-panel],[data-cq-close],[data-cq-close-sheet],[data-cq-collect],[data-cq-attack],[data-cq-go],[data-cq-squad-tab],[data-cq-slot],[data-cq-add],[data-cq-filter],[data-cq-sort],[data-cq-auto],[data-cq-hq],[data-cq-capture],[data-cq-release],[data-cq-build],[data-cq-do-build],[data-cq-demolish],[data-cq-abandon],[data-cq-station],[data-cq-set-station],[data-cq-unstation],[data-cq-open],[data-cq-claim],[data-cq-locate],[data-cq-bounty],[data-cq-replay],[data-cq-skip],[data-cq-speed],[data-cq-result],[data-cq-raid],[data-cq-choose],[data-cq-recruit],[data-cq-fac],[data-cq-slotsel],[data-cq-move],[data-cq-tactic]');
+  const el=e.target.closest?.('[data-cq-back],[data-cq-panel],[data-cq-close],[data-cq-close-sheet],[data-cq-collect],[data-cq-attack],[data-cq-go],[data-cq-squad-tab],[data-cq-slot],[data-cq-add],[data-cq-filter],[data-cq-sort],[data-cq-auto],[data-cq-hq],[data-cq-capture],[data-cq-release],[data-cq-build],[data-cq-do-build],[data-cq-demolish],[data-cq-abandon],[data-cq-station],[data-cq-set-station],[data-cq-unstation],[data-cq-open],[data-cq-claim],[data-cq-locate],[data-cq-bounty],[data-cq-replay],[data-cq-skip],[data-cq-speed],[data-cq-result],[data-cq-raid],[data-cq-choose],[data-cq-recruit],[data-cq-fac],[data-cq-transfer],[data-cq-buyfood],[data-cq-slotsel],[data-cq-move],[data-cq-tactic]');
   if(!el)return;const d=el.dataset;
   if('cqOpen'in d){e.preventDefault();openPage();return}
   if(!root?.isConnected||!root.contains(el))return;
@@ -921,6 +982,8 @@ window.FrontierConquest=(()=>{
   if('cqRaid'in d){const r=state()?.raid;if(r?.tile)focus(r.tile);return}
   if(d.cqChoose){el.disabled=true;run(choose(d.cqChoose),()=>{const c=lastChoice;closeOverlay();toast('戰地補給：'+CHOICES[c.k].name+(c.gains.length?'，已入帳。':'。'));if(c.k==='scout'){revealCache=null;dirty=true;schedule()}});return}
   if(d.cqRecruit){el.disabled=true;run(recruit(d.cqRecruit),()=>{toast('徵兵完成：兵力 +'+fmtN(lastRecruit)+'。');if(ui.panel==='attack')attackPanel(ui.attackTile);else panel('squads')});return}
+  if(d.cqTransfer){el.disabled=true;run(transfer(d.cqTransfer,'cqAll'in d),()=>{panel('link');toast('調撥完成：建材 +'+fmtN(lastTransfer)+'。')});return}
+  if('cqBuyfood'in d){el.disabled=true;run(buyFood(),()=>{panel('link');toast('採購完成：糧草 +'+BUY.food+'。')});return}
   if(d.cqFac){el.disabled=true;const k=d.cqFac;run(upgradeFac(k),()=>{panel('hq');toast(FAC[k].name+'已升級。')});return}
   if('cqBounty'in d){const b=state()?.bounty;if(b?.tile)focus(b.tile);return}
   if('cqHq'in d){run(upgradeHq(),()=>{panel('hq');toast('收容前哨已升級。')});return}
@@ -965,10 +1028,11 @@ window.FrontierConquest=(()=>{
   if(c.bounty!==undefined&&(typeof c.bounty!=='object'||c.bounty===null||typeof c.bounty.day!=='string'||(c.bounty.tile!==null&&typeof c.bounty.tile!=='string')))return false;
   if(c.res!==undefined&&(typeof c.res!=='object'||c.res===null||!Number.isFinite(c.res.food)||!Number.isFinite(c.res.build)||c.res.food<0||c.res.build<0))return false;
   if(c.troops!==undefined&&(typeof c.troops!=='object'||c.troops===null||Array.isArray(c.troops)))return false;
+  if(c.link!==undefined&&(typeof c.link!=='object'||c.link===null||!Number.isFinite(c.link.seen)||typeof c.link.intel!=='object'||!Array.isArray(c.link.recent)))return false;
   if(c.fac!==undefined&&(typeof c.fac!=='object'||c.fac===null||Array.isArray(c.fac)))return false;
   if(c.raid!=null&&(typeof c.raid!=='object'||typeof c.raid.tile!=='string'||!Number.isFinite(c.raid.until)))return false;
   if(c.choice!=null&&(typeof c.choice!=='object'||!Array.isArray(c.choice.opts)))return false;
   return Array.isArray(c.opps)&&c.opps.length<=OPP_MAX&&Array.isArray(c.log)&&Array.isArray(c.scouted);
  };
- return{CHOICES,choose,recruit,upgradeFac,resNow,resRate,storeCap,FAC,troopsOf,yieldOf,refreshRaid,raidOn,raidFoes,TACTICS,MODS,modOf,regionControl,withTactic,moveMember,GOALS,claimGoal,refreshBounty,aptitude,PERSONALITIES,traitsOf,unitPower,squadInfo,unitStats,garrisonNow,simulate,odds,battle:()=>lastBattle,capacity,map,tileOf,reach,revealed,pendingOf,state,ensure,attack,tryCapture,collectAll,build,abandon,upgradeHq,setMember,autoFill,station,openPage,HQ,BUILD,TERRAIN};
+ return{raidRows,pendingRaids,intelLeft,transfer,buyFood,lineDays,ctrlCount,CHOICES,choose,recruit,upgradeFac,resNow,resRate,storeCap,FAC,troopsOf,yieldOf,refreshRaid,raidOn,raidFoes,TACTICS,MODS,modOf,regionControl,withTactic,moveMember,GOALS,claimGoal,refreshBounty,aptitude,PERSONALITIES,traitsOf,unitPower,squadInfo,unitStats,garrisonNow,simulate,odds,battle:()=>lastBattle,capacity,map,tileOf,reach,revealed,pendingOf,state,ensure,attack,tryCapture,collectAll,build,abandon,upgradeHq,setMember,autoFill,station,openPage,HQ,BUILD,TERRAIN};
 })();
