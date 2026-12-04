@@ -301,3 +301,18 @@ body.cq-mode>header{visibility:hidden}
 .cq .cq-choice button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;padding:8px 10px;text-align:left;border-color:#3f7a5a;background:#122a1e}
 .cq-choice button b{font-size:14px;color:#aaf5c8}
 .cq-choice button span{font-size:12px;color:#c9d6dc}
+/* v6 征拓經濟 */
+.cq-title small[data-cq-res]{display:flex;gap:8px;letter-spacing:0;font-size:12px;font-weight:700}
+.cq-r{font-variant-numeric:tabular-nums}.cq-r.is-food{color:#f2c230}.cq-r.is-build{color:#7cc4ee}.cq-r.is-full{text-decoration:underline}
+.cq-econ{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.cq-econ>div{padding:8px 10px;background:#16232a;min-width:0}
+.cq-econ small{display:block;color:#7fa4b6;font-size:10px;letter-spacing:.08em}
+.cq-econ b{font-size:18px;font-variant-numeric:tabular-nums}.cq-econ b small{display:inline;font-size:11px}
+.cq-rico{display:inline-grid;place-items:center;width:28px;height:28px;font:700 13px/1 system-ui,sans-serif;color:#10181d;border-radius:50%}
+.cq-rico.is-food{background:#f2c230}.cq-rico.is-build{background:#7cc4ee}
+.cq-hurt.is-part{background:#3d6a85}
+.cq .cq-recruit-link{display:block;min-height:44px;text-align:left}
+.cq-recruit{margin:4px 0 8px}
+.cq-econ-note{color:#d9c48a}
+.cq-yield{color:#d9c48a}
+@media (max-width:360px){.cq-econ b{font-size:16px}.cq-title small[data-cq-res]{gap:6px;font-size:11px}}
