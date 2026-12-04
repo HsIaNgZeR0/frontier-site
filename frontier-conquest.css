@@ -383,3 +383,15 @@ img.cq-rico{width:28px;height:28px;object-fit:contain;border-radius:0;background
 .cq-intel-note{color:#5fc3f0}
 .cq-ctrl li.is-intel{border-left-color:#0098dc}
 @media (max-width:360px){.cq-loop{grid-template-columns:1fr 1fr}.cq-loop-arrows{grid-column:1/-1;grid-row:2}.cq-xfer b{font-size:12px}}
+/* v8 前線網路 */
+.cq-front{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px}
+.cq-front li{display:grid;gap:2px;padding:8px 10px;background:#1b1b1b;border-left:3px solid #3a3a3a;min-width:0}
+.cq-front li>div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+.cq-front li b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cq-front li i{width:auto;height:auto;line-height:1.5;white-space:nowrap;margin:0;font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;background:#2c2c2c;color:#aaa;flex:none}
+.cq-front li span{font-size:12px;color:#bbb}
+.cq-front li em{font-style:normal;font-size:12px;color:#7fc8ef}
+.cq-front li small{font-size:11px;color:#8a8a8a}
+.cq-front li.is-t1{border-left-color:#d8d8d8}.cq-front li.is-t1 i{background:#d8d8d8;color:#111}
+.cq-front li.is-t2{border-left-color:#0098dc}.cq-front li.is-t2 i{background:#0098dc;color:#fff}
+.cq-front li.is-t3{border-left-color:#ffd000}.cq-front li.is-t3 i{background:#ffd000;color:#111}
