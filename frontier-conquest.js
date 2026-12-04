@@ -661,7 +661,7 @@ window.FrontierConquest=(()=>{
   +'<div class="cq-overlay" data-cq-overlay hidden></div></section>';
  }
  function ensureCss(){if(document.querySelector('link[data-cq-css]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='frontier-conquest.css?v='+CSS_V;l.dataset.cqCss='';document.head.append(l)}
- const CSS_V='cq11';
+ const CSS_V='codex294compact';
  function mount(){
   root=document.querySelector('.cq');if(!root)return;
   const navTop=document.querySelector('#nav')?.getBoundingClientRect().top;if(navTop>0&&navTop<innerHeight)root.style.bottom=(innerHeight-navTop)+'px';
@@ -837,23 +837,29 @@ window.FrontierConquest=(()=>{
   if(name==='log')return overlay('作戰日誌',s.log.length?'<ol class="cq-log">'+s.log.map(l=>'<li><time>'+new Date(l.at).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+'</time>'+esc(l.text)+'</li>').join('')+'</ol>':'<p class="cq-note">尚無紀錄。</p>');
   if(name==='help')return overlay('荒域征拓 · 作戰說明',helpHtml(),true);
  }
+ const linkOpen294=new Set();
+ document.addEventListener('toggle',e=>{const n=e.target;if(n.matches?.('.cq-link-section294')&&n.isConnected){if(n.open)linkOpen294.add(n.dataset.cqLink294);else linkOpen294.delete(n.dataset.cqLink294)}},true);
+ const linkSection294=(id,title,note)=>'<details class="cq-link-section294" data-cq-link294="'+id+'"'+(linkOpen294.has(id)?' open':'')+'><summary><span>'+esc(title)+'</span><small>'+esc(note)+'</small></summary><div class="cq-link-content294">';
+ function lineCargo294(s){const sum={};for(const e of lineEntries(s))for(const[id,n]of e.items)sum[id]=(sum[id]||0)+n*e.days;return Object.entries(sum).filter(([,qty])=>qty>0).map(([id,qty])=>({id,qty}))}
  function linkPanel(s){
+  for(const n of document.querySelectorAll('.cq-link-section294')){if(n.open)linkOpen294.add(n.dataset.cqLink294);else linkOpen294.delete(n.dataset.cqLink294)}
   const L=s.link||{recent:[],intel:{},buy:{day:'',n:0}},bought=L.buy.day===dayKey()?L.buy.n:0,c=ctrlCount(),h=holdCount(s),days=lineDays(s);
+  const ready294=lineCargo294(s),readyCount294=ready294.reduce((n,x)=>n+x.qty,0);
   const ico=k=>'<img class="cq-rimg" src="assets/conquest/res-'+k+'.webp" alt="">';
-  let x='<div class="cq-loop"><div class="cq-loop-node"><small>RHODES ISLAND</small><b>羅德島</b><span>遠征・基建</span></div><div class="cq-loop-arrows"><p><i>▶</i>後勤補給・前線情報・加固建材</p><p><i>◀</i>前線接應・作戰紀錄・收容裝置</p></div><div class="cq-loop-node is-cq"><small>DOMAIN CONQUEST</small><b>荒域征拓</b><span>領地・分隊</span></div></div>';
-  x+='<p class="cq-note">遠征捕獲的敵人是征拓的兵源；征拓打下的地區又會產出幹員升級用的作戰紀錄和捕獲用的收容裝置，讓下一次遠征更順。</p>';
+  let x='';
   x+=window.FrontierConquestOps288?.boardHTML()||'';
-  x+='<h4>遠征回饋</h4><p class="cq-note">每完成一次主模式遠征（灰域與模擬作戰除外），下次開啟征拓時送達<b>後勤補給</b>：糧草 300、建材 150，普通 ×1、突襲 ×1.4、險境 ×1.8、磨難 ×2.2、全探索 ×1.5；撤離失敗只有 30%。成功時同時帶回該地區的<b>前線情報</b> 48 小時：該區守軍生命 −20%、攻擊 −10%（敵方據點除外）。</p>';
+  x+=linkSection294('logistics','遠征後勤','近期 '+L.recent.length+' 次')+'<p class="cq-note">每完成一次主模式遠征（灰域與模擬作戰除外），下次開啟征拓時送達<b>後勤補給</b>：糧草 300、建材 150，普通 ×1、突襲 ×1.4、險境 ×1.8、磨難 ×2.2、全探索 ×1.5；撤離失敗只有 30%。成功時同時帶回該地區的<b>前線情報</b> 48 小時：該區守軍生命 −20%、攻擊 −10%（敵方據點除外）。</p>';
   x+=L.recent.length?'<ul class="cq-link-list">'+L.recent.map(r=>'<li><b>#'+r.n+' '+esc(r.name)+'</b><span class="'+(r.ok?'is-ok':'is-bad')+'">'+(r.ok?(r.full?'全探索':'成功'):'失敗')+'</span><em>'+ico('food')+'+'+fmtN(r.food)+' '+ico('build')+'+'+fmtN(r.build)+'</em></li>').join('')+'</ul>':'<p class="cq-note">尚無紀錄。完成一次遠征後，補給會在下次開啟征拓時送達。</p>';
   const intel=Object.entries(L.intel).filter(([,u])=>u>now());
   if(intel.length)x+='<ul class="cq-ctrl">'+intel.map(([id,u])=>'<li class="is-on is-intel"><b>'+esc(regions().find(g=>g.id===id)?.name||id)+'</b><span>前線情報</span><em>'+fmtLeft(u-now())+'</em></li>').join('')+'</ul>';
-  x+='<h4>基建調撥</h4><p class="cq-note">把基建加工站做出的碳系物資與加固建材運到前線，換成征拓建材（可超過儲存上限）。</p><div class="cq-xfer">'+TRANSFER.map(([id,v])=>{const have=Math.floor(db.progress.materials?.[id]||0);return '<article><img src="'+matIcon(id)+'" alt="" loading="lazy"><div><b>'+esc(matName(id))+'</b><small>持有 '+have+' · 每個 '+ico('build')+v+'</small></div><button data-cq-transfer="'+id+'" '+(have?'':'disabled')+'>調撥 1</button><button class="is-primary" data-cq-transfer="'+id+'" data-cq-all '+(have?'':'disabled')+'>全部</button></article>'}).join('')+'</div>';
+  x+='</div></details>'+linkSection294('supply','調撥與採購','今日採購 '+bought+'/'+BUY.max)+'<h4>基建調撥</h4><p class="cq-note">把基建加工站做出的碳系物資與加固建材運到前線，換成征拓建材（可超過儲存上限）。</p><div class="cq-xfer">'+TRANSFER.map(([id,v])=>{const have=Math.floor(db.progress.materials?.[id]||0);return '<article><img src="'+matIcon(id)+'" alt="" loading="lazy"><div><b>'+esc(matName(id))+'</b><small>持有 '+have+' · 每個 '+ico('build')+v+'</small></div><button data-cq-transfer="'+id+'" '+(have?'':'disabled')+'>調撥 1</button><button class="is-primary" data-cq-transfer="'+id+'" data-cq-all '+(have?'':'disabled')+'>全部</button></article>'}).join('')+'</div>';
   x+='<h4>龍門幣採購</h4><div class="cq-xfer"><article>'+lmdIcon()+'<div><b>採購糧草</b><small>'+BUY.lmd.toLocaleString()+' 龍門幣 → '+ico('food')+BUY.food+'（今日 '+bought+'/'+BUY.max+'）</small></div><button class="is-primary cq-span2" data-cq-buyfood '+(bought<BUY.max&&(db.wallet.lmd||0)>=BUY.lmd?'':'disabled')+'>採購</button></article></div>';
-  x+='<h4>前線補給線</h4><p class="cq-note">每個立足地區每天送回羅德島：作戰紀錄（中級）×2、白階收容裝置 ×1；每座敵方據點每天再加高級作戰紀錄 ×1。按「收取」領取，最多累積 3 天。</p>';
-  x+='<div class="cq-line"><div><small>立足地區</small><b>'+c+'</b></div><div><small>敵方據點</small><b>'+h+'</b></div><div><small>待送達</small><b>'+(c||h?days+' 天':'—')+'</b></div></div>';
-  if(c||h){const g=[];for(const[id,n]of LINE)if(c)g.push({id,qty:n*c});for(const[id,n]of LINE_HOLD)if(h)g.push({id,qty:n*h});x+='<p class="cq-note">每日內容：</p>'+gainsHtml(g)}
-  {const fl=regionControl().list.filter(g=>g.tier>=1);x+='<h4>前線網路 → 遠征</h4><p class="cq-note">地區經營到「前線據點」以上，羅德島遠征該地區遇到危急情況（傷員、環境惡化）時，可在「不期而遇」事件向據點求援，費用從征拓糧草／建材扣除；「區域網路」次數更多、更便宜，還能調派駐紮分隊掩護。不是每局固定加成。</p>'+(fl.length?frontList(fl):'<p class="cq-note">尚無立足地區。</p>')}
-  x+='<button class="cq-wide" data-cq-panel="log">作戰日誌</button>';
+  x+='</div></details>'+linkSection294('line','前線補給線',readyCount294?'可領 '+fmtN(readyCount294)+' 件':'尚無可領')+'<p class="cq-note">每個立足地區每天送回羅德島：作戰紀錄（中級）×2、白階收容裝置 ×1；每座敵方據點每天再加高級作戰紀錄 ×1。按「收取」領取，最多累積 3 天。</p>';
+  x+='<div class="cq-line"><div><small>立足地區</small><b>'+c+'</b></div><div><small>敵方據點</small><b>'+h+'</b></div><div><small>最長累積</small><b>'+(c||h?days+' 天':'—')+'</b></div></div>';
+  if(c||h)x+=ready294.length?'<p class="cq-note">目前可領：</p>'+gainsHtml(ready294):'<p class="cq-note">尚未累積完整一天，之後再來領取。</p>';
+  x+='</div></details>';
+  {const fl=regionControl().list.filter(g=>g.tier>=1);x+=linkSection294('network','前線網路','立足 '+fl.length+' 區')+'<p class="cq-note">地區經營到「前線據點」以上，羅德島遠征該地區遇到危急情況（傷員、環境惡化）時，可在「不期而遇」事件向據點求援，費用從征拓糧草／建材扣除；「區域網路」次數更多、更便宜，還能調派駐紮分隊掩護。不是每局固定加成。</p>'+(fl.length?frontList(fl):'<p class="cq-note">尚無立足地區。</p>')}
+  x+='</div></details><button class="cq-wide" data-cq-panel="log">作戰日誌</button>';
   overlay('羅德島聯動',x,true);
  }
  function recruitBtn(q,info){if(!info.missing)return'';const need=Math.ceil(info.missing*recruitRate()),have=resNow().food;return '<button class="cq-wide is-primary cq-recruit" data-cq-recruit="'+q.id+'" '+(have<recruitRate()?'disabled':'')+'>徵兵：補回 '+fmtN(info.missing)+' 兵力（糧草 '+fmtN(need)+(have<need?'，目前只夠補 '+Math.floor(have/need*100)+'%':'')+'）</button>'}

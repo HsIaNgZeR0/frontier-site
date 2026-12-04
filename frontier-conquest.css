@@ -406,3 +406,6 @@ img.cq-rico{width:28px;height:28px;object-fit:contain;border-radius:0;background
 .cq-arena{background:linear-gradient(90deg,rgba(0,152,220,.14),transparent 42%,transparent 58%,rgba(224,100,93,.12))}
 .cq-fighter small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}
 .cq-fhp{height:6px;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+
+/* Compact linked systems: actionable summaries first, rules on demand. */
+.cq-link-section294{margin:10px 0;border:1px solid #4e565b;background:#202020;min-width:0}.cq-link-section294>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 10px;box-sizing:border-box;cursor:pointer;font-size:13px;line-height:1.5}.cq-link-section294>summary::-webkit-details-marker{display:none}.cq-link-section294>summary:before{content:"＋";color:#ffd000;flex:none}.cq-link-section294[open]>summary:before{content:"−"}.cq-link-section294>summary>span{flex:1;min-width:0}.cq-link-section294>summary>small{flex:none;color:#c5d4dc;font-size:11px;white-space:nowrap}.cq-link-content294{padding:0 10px 10px;min-width:0;overflow-wrap:anywhere}.cq-link-content294>.cq-note:first-child{margin-top:2px}
