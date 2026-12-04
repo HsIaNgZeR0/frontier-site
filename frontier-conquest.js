@@ -168,11 +168,12 @@ window.FrontierConquest=(()=>{
  function depots(){const s=state();return Math.min(3,Object.values(s?.owned||{}).filter(o=>o.b==='depot').length)}
  function settle(){}
  /* ---------- 羅德島聯動：遠征 → 補給與情報；基建 → 建材；征拓 → 作戰紀錄與收容裝置 ---------- */
- const LINK_DIFF={normal:1,hard:1.4,extreme:1.8},INTEL_MS=48*HOUR,INTEL_HP=.2,INTEL_ATK=.1;
+ const LINK_DIFF={normal:1,hard:1.4,extreme:1.8,torment:2.2},INTEL_MS=48*HOUR,INTEL_HP=.2,INTEL_ATK=.1;
  const TRANSFER=[['base_carbon',20],['base_carbon_stick',60],['base_carbon_pack',180],['base_reinforce_1',100],['base_reinforce_2',300],['base_reinforce_3',900]];
  const BUY={lmd:1000,food:150,max:5};
  const LINE=[['record_mid',2],['device_white',1]],LINE_HOLD=[['record_high',1]];
- function raidRows(){const rows=[...(db.statistics?.raids||[])],r=db.run;if(r?.result&&r.number&&!rows.some(x=>x.number===r.number))rows.push({number:r.number,result:r.result,region:r.expedition?.regionId,difficulty:r.expedition?.difficulty,fullClear:!!r.expedition?.fullClear,contractMode:r.contract?.mode});return rows}
+ const mainRaid293=r=>r&&!r.grayDepth156&&!r.expedition?.grayDepth156&&!r.recruitment144?.snapshot?.grayDepth156&&r.contractMode!=='simulation'&&r.contract?.mode!=='simulation';
+ function raidRows(){const rows=(db.statistics?.raids||[]).filter(mainRaid293);for(const r of [db.run,db.grayDepth156?.mainRun])if(mainRaid293(r)&&r.result&&r.number&&!rows.some(x=>x.number===r.number))rows.push({number:r.number,result:r.result,region:r.expedition?.regionId,difficulty:r.expedition?.difficulty,fullClear:!!r.expedition?.fullClear,contractMode:r.contract?.mode});return rows}
  function linkOf(s){if(!s.link)s.link={seen:raidRows().reduce((m,r)=>Math.max(m,+r.number||0),0),intel:{},recent:[],buy:{day:'',n:0},line:now()};return s.link}
  const pendingRaids=s=>{const seen=s?.link?.seen;return seen==null?[]:raidRows().filter(r=>+r.number>seen&&r.contractMode!=='simulation')};
  const intelLeft=region=>{const u=state()?.link?.intel?.[region];return u>now()?u-now():0};
@@ -842,7 +843,7 @@ window.FrontierConquest=(()=>{
   let x='<div class="cq-loop"><div class="cq-loop-node"><small>RHODES ISLAND</small><b>羅德島</b><span>遠征・基建</span></div><div class="cq-loop-arrows"><p><i>▶</i>後勤補給・前線情報・加固建材</p><p><i>◀</i>前線接應・作戰紀錄・收容裝置</p></div><div class="cq-loop-node is-cq"><small>DOMAIN CONQUEST</small><b>荒域征拓</b><span>領地・分隊</span></div></div>';
   x+='<p class="cq-note">遠征捕獲的敵人是征拓的兵源；征拓打下的地區又會產出幹員升級用的作戰紀錄和捕獲用的收容裝置，讓下一次遠征更順。</p>';
   x+=window.FrontierConquestOps288?.boardHTML()||'';
-  x+='<h4>遠征回饋</h4><p class="cq-note">每完成一次遠征（模擬作戰除外），下次開啟征拓時送達<b>後勤補給</b>：糧草 300、建材 150，困難 ×1.4、極危 ×1.8、全探索 ×1.5；撤離失敗只有 30%。成功時同時帶回該地區的<b>前線情報</b> 48 小時：該區守軍生命 −20%、攻擊 −10%（敵方據點除外）。</p>';
+  x+='<h4>遠征回饋</h4><p class="cq-note">每完成一次主模式遠征（灰域與模擬作戰除外），下次開啟征拓時送達<b>後勤補給</b>：糧草 300、建材 150，普通 ×1、突襲 ×1.4、險境 ×1.8、磨難 ×2.2、全探索 ×1.5；撤離失敗只有 30%。成功時同時帶回該地區的<b>前線情報</b> 48 小時：該區守軍生命 −20%、攻擊 −10%（敵方據點除外）。</p>';
   x+=L.recent.length?'<ul class="cq-link-list">'+L.recent.map(r=>'<li><b>#'+r.n+' '+esc(r.name)+'</b><span class="'+(r.ok?'is-ok':'is-bad')+'">'+(r.ok?(r.full?'全探索':'成功'):'失敗')+'</span><em>'+ico('food')+'+'+fmtN(r.food)+' '+ico('build')+'+'+fmtN(r.build)+'</em></li>').join('')+'</ul>':'<p class="cq-note">尚無紀錄。完成一次遠征後，補給會在下次開啟征拓時送達。</p>';
   const intel=Object.entries(L.intel).filter(([,u])=>u>now());
   if(intel.length)x+='<ul class="cq-ctrl">'+intel.map(([id,u])=>'<li class="is-on is-intel"><b>'+esc(regions().find(g=>g.id===id)?.name||id)+'</b><span>前線情報</span><em>'+fmtLeft(u-now())+'</em></li>').join('')+'</ul>';
@@ -971,7 +972,7 @@ window.FrontierConquest=(()=>{
  function helpHtml(){
   return '<div class="cq-help"><p>以收容個體組成分隊，從中央的<b>收容前哨</b>向外擴張。只能攻擊與領地<b>相鄰</b>的地塊；越往外圍等級越高，地區也從切爾諾伯格一路延伸到大炎。</p>'
   +'<h4>核心循環</h4><p><b>佔地 → 產出糧草與建材 → 徵兵、建設 → 打更高級的地</b>。征拓的資源只在本模式流通；龍門幣與主模式材料是帶回羅德島的「上繳」。</p><ul class="cq-klist"><li><b>產出</b>：每塊領地每小時自動產出糧草與建材（一般地塊偏糧草、資源點偏建材，等級越高越多），存進糧倉，上限 '+STORE_BASE+'，糧倉每級 +'+STORE_STEP+'。</li><li><b>出征</b>：消耗糧草，地塊等級 ×10（據點 150）；勝利會繳獲糧草與建材。</li><li><b>兵力</b>：生命就是兵力。戰鬥中損失的生命就是損失的兵力；兵力越少攻擊越低（最低 50%），歸零就不能出戰。用糧草<b>徵兵</b>補回（每兵 0.05 糧草，補給站每座 −10%）。</li><li><b>內政</b>：用建材與糧草升級收容前哨（領地上限、分隊數、設施上限）、糧倉、屯田、工坊、兵營（兵力上限 +8%/級）。</li><li><b>領地設施</b>：用建材在地塊上建造前哨站、堡壘、採集站、收容誘捕器、補給站。</li></ul>'
-  +'<h4>與羅德島的循環</h4><ul class="cq-klist"><li><b>遠征 → 征拓</b>：遠征捕獲的敵人是分隊兵源；每次完成遠征都會送來後勤補給（糧草、建材），成功時再帶回該地區 48 小時的前線情報（守軍生命 −20%、攻擊 −10%）。想打哪一區，就先去那一區遠征。</li><li><b>基建 → 征拓</b>：加工站做的碳、碳素、加固建材可以調撥成征拓建材；龍門幣每天可採購 5 次糧草。</li><li><b>征拓 → 羅德島</b>：每個立足地區每天送回中級作戰紀錄 ×2 與白階收容裝置 ×1，每座敵方據點再送高級作戰紀錄 ×1；一般地塊與資源點持續上繳龍門幣和材料。作戰紀錄讓幹員變強，收容裝置讓遠征捕獲更多敵人。</li></ul>'
+  +'<h4>與羅德島的循環</h4><ul class="cq-klist"><li><b>遠征 → 征拓</b>：遠征捕獲的敵人是分隊兵源；每次完成主模式遠征（灰域與模擬作戰除外）都會送來後勤補給（糧草、建材），成功時再帶回該地區 48 小時的前線情報（守軍生命 −20%、攻擊 −10%）。想打哪一區，就先去那一區遠征。</li><li><b>基建 → 征拓</b>：加工站做的碳、碳素、加固建材可以調撥成征拓建材；龍門幣每天可採購 5 次糧草。</li><li><b>征拓 → 羅德島</b>：每個立足地區每天送回中級作戰紀錄 ×2 與白階收容裝置 ×1，每座敵方據點再送高級作戰紀錄 ×1；一般地塊與資源點持續上繳龍門幣和材料。作戰紀錄讓幹員變強，收容裝置讓遠征捕獲更多敵人。</li></ul>'
   +'<h4>戰鬥：生命 × 攻擊 × 防禦</h4><p>每個個體只有<b>生命、攻擊、防禦</b>三項數值，來自「性格」與「種族值」，與主模式技能、原作數值、稀有度無關——喜歡哪隻就帶哪隻。基礎 1000／200／80，乘上性格配比、資質基準（種族值 1 為 100%，每點 +5%）、征戰階級（每階 +6%）、好感（最多 +20%）與收容前哨（每級 +5%）。</p>'
   +'<p>出擊後自動進行回合制戰鬥：我方依序攻擊最前方的守軍，之後守軍反擊。傷害與主模式物理傷害相同：<b>攻擊 − 防禦，最低為攻擊的 5%</b>。15 回合內全滅守軍即佔領；否則撤退，守軍保留剩餘生命。</p>'
   +'<ul class="cq-plist">'+PERSONALITIES.map(p=>'<li>'+pchip(p.id)+'<b>'+p.role+'</b><span>'+p.desc+'<small>生命 ×'+p.stat.hp+' · 攻擊 ×'+p.stat.atk+' · 防禦 ×'+p.stat.def+'</small></span></li>').join('')+'</ul>'
