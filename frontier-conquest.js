@@ -54,7 +54,12 @@ window.FrontierConquest=(()=>{
  const dist=(a,b)=>(Math.abs(a.q-b.q)+Math.abs(a.r-b.r)+Math.abs(a.q+a.r-b.q-b.r))/2;
  let mapCache=null;
  function regions(){return window.FrontierExpedition?.regions||[{id:'chernobog',name:'切爾諾伯格廢墟',index:1}]}
+ const poolCache=new Map();
  function speciesPool(regionId,level){
+  const key=regionId+'|'+(level<5?0:1);if(poolCache.has(key))return poolCache.get(key);
+  const res=speciesPoolRaw(regionId,level);if(res.length)poolCache.set(key,res);return res;
+ }
+ function speciesPoolRaw(regionId,level){
   const units=window.FrontierCapture?.units||{},pools=window.FrontierEnemyData?.pools||{};
   let pool=(pools[regionId]||[]).filter(id=>units[id]?.kind==='enemy'&&!units[id].boss);
   if(!pool.length)pool=Object.keys(units).filter(id=>units[id]?.kind==='enemy'&&!units[id].boss);
@@ -128,7 +133,8 @@ window.FrontierConquest=(()=>{
  function ensure(){if(!db.conquest)db.conquest=blank();prune(db.conquest);return db.conquest}
  function instances(){return(db.capture?.instances||[]).filter(i=>window.FrontierCapture?.units[i.species]?.kind==='enemy')}
  function instanceMap(){return new Map(instances().map(i=>[i.uid,i]))}
- function prune(s){const live=instanceMap(),seen=new Set();for(const q of s.squads)q.members=q.members.filter(uid=>live.has(uid)&&!seen.has(uid)&&seen.add(uid));for(const q of s.squads)if(q.station&&!s.owned[q.station])q.station=null}
+ function prune(s){const live=instanceMap(),seen=new Set();for(const q of s.squads)q.members=q.members.filter(uid=>live.has(uid)&&!seen.has(uid)&&seen.add(uid));for(const q of s.squads)if(q.station&&!s.owned[q.station])q.station=null;
+  for(const[id,d]of Object.entries(s.dmg||{})){const low=Array.isArray(d?.hp)?Math.min(...d.hp,1):1-(d?.v||0);if(s.owned[id]||!d||low+Math.max(0,now()-d.at)/HOUR*RECOVER>=1)delete s.dmg[id]}}
  function logLine(s,text){s.log.unshift({at:now(),text});if(s.log.length>LOG_MAX)s.log.length=LOG_MAX}
  const busyOf=i=>String(i.assignment||'').startsWith('expedition:')?'遠征支援中':null;
 
@@ -165,7 +171,12 @@ window.FrontierConquest=(()=>{
   brute:{name:'強攻守軍',n:-1,hp:1.35,atk:1.5,def:.8,tip:'攻擊力很高——護群會吸引火力，貪食能邊打邊回復。'}
  };
  function archOf(t){if(t.kind==='stronghold')return'balanced';const k=hash((state()?.seed||0)+'|arch|'+t.id)%10;return k<4?'balanced':k<6?'armored':k<8?'swarm':'brute'}
+ const garrisonCache=new Map();
  function garrisonFull(t){
+  const gk=(state()?.seed||0)+'|'+t.id;if(garrisonCache.has(gk))return garrisonCache.get(gk);
+  const res=garrisonBuild(t);if(res.every(u=>u.species))garrisonCache.set(gk,res);return res;
+ }
+ function garrisonBuild(t){
   const a=ARCH[archOf(t)],L=t.level,ter=TERRAIN[t.terrain].def||1,n=Math.max(2,(L<=3?3:L<=6?4:L<=9?5:6)+a.n),s=1+.3*Math.pow(Math.max(0,L-1),1.15),pool=speciesPool(t.region,L),seed=state()?.seed||0;
   return Array.from({length:n},(_,k)=>{const lead=t.kind==='stronghold'&&k===0,m=lead?1.6:1;return{species:pool[hash(seed+'|g|'+t.id+'|'+k)%pool.length],hp:Math.round(520*s*a.hp*ter*m),atk:Math.round(110*s*a.atk*m),def:Math.round((20+26*(L-1))*a.def*ter),lead}});
  }
@@ -211,6 +222,13 @@ window.FrontierConquest=(()=>{
   return null;
  }
  const reachAny=t=>reach(t);
+ let attackCache=null;
+ function attackSet(rev){
+  const s=state(),key=Object.entries(s.owned).map(([id,o])=>id+(o.b==='fortress'?'F':'')).join('|')+'#'+rev.size;
+  if(attackCache?.key===key)return attackCache.set;
+  const set=new Set();for(const t of map().values())if(rev.has(t.id)&&!s.owned[t.id]&&reach(t))set.add(t.id);
+  attackCache={key,set};return set;
+ }
  /* ---------- 產出 ---------- */
  const matId=(f,tier)=>'mat_'+f+'_t'+tier;
  const matName=id=>window.FrontierInventory?.definitions[id]?.name||id;
@@ -365,7 +383,7 @@ window.FrontierConquest=(()=>{
    settle(q);
    const used=new Set(s.squads.flatMap(x=>x.members)),pool=instances().filter(i=>!used.has(i.uid)&&!busyOf(i));
    const have=new Set(q.members.map(uid=>traitsOf(instanceMap().get(uid)).personality));
-   pool.sort((a,b)=>unitPower(b)-unitPower(a));
+   const pw=new Map(pool.map(i=>[i.uid,unitPower(i)]));pool.sort((a,b)=>pw.get(b.uid)-pw.get(a.uid));
    while(q.members.length<SIZE&&pool.length){let k=pool.findIndex(i=>!have.has(traitsOf(i).personality));if(k<0)k=0;const i=pool.splice(k,1)[0];have.add(traitsOf(i).personality);q.members.push(i.uid)}
   });
  }
@@ -422,7 +440,7 @@ window.FrontierConquest=(()=>{
  function refreshBounty(){return act('bounty',s=>{if(!bountyStale(s))return false;s.bounty={day:dayKey(),tile:pickBounty(s),done:false}})}
 
  /* ---------- 介面 ---------- */
- let root=null,canvas=null,cam={x:0,y:0,z:1},sel=null,dirty=true,raf=0,ui={panel:null,squad:0,filter:'all',sort:'total'},pointers=new Map(),gesture=null,ticker=0;
+ let root=null,canvas=null,cam={x:0,y:0,z:1},sel=null,dirty=true,raf=0,ui={panel:null,squad:0,filter:'all',sort:'total',speed:(()=>{try{return+localStorage.getItem('cq-speed')===2?2:1}catch{return 1}})()},pointers=new Map(),gesture=null,ticker=0;
  const imgs=new Map();
  function img(src){let im=imgs.get(src);if(!im){im=new Image();im.onload=()=>{dirty=true;schedule()};im.src=src;imgs.set(src,im)}return im.complete&&im.naturalWidth?im:null}
  const icon={
@@ -464,8 +482,7 @@ window.FrontierConquest=(()=>{
   const dpr=Math.min(2,devicePixelRatio||1),W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;
   if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}
   const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#0a1014';c.fillRect(0,0,W,H);
-  const z=cam.z,ox=W/2-cam.x*z,oy=H/2-cam.y*z,rev=revealed(),size=HEX*z,attackable=new Set();
-  for(const t of map().values())if(rev.has(t.id)&&!s.owned[t.id]&&reachAny(t))attackable.add(t.id);
+  const z=cam.z,ox=W/2-cam.x*z,oy=H/2-cam.y*z,rev=revealed(),size=HEX*z,attackable=attackSet(rev);
   c.save();c.translate(ox,oy);c.scale(z,z);
   /* 背景網格氛圍 */
   for(const t of map().values()){
@@ -522,7 +539,7 @@ window.FrontierConquest=(()=>{
  function refreshHud(){
   if(!root?.isConnected)return;const s=state();if(!s)return;
   root.querySelector('[data-cq-stat]').innerHTML='<span>領地</span><b>'+ownedCount()+'<small>/'+capacity()+'</small></b>';
-  const tot=pendingTotal(),has=Object.values(tot).some(v=>v>=1);const b=root.querySelector('[data-cq-badge="collect"]');b.hidden=!has;
+  const tot=pendingTotal(),has=Object.values(tot).some(v=>v>=1)||lureReady(s)>0;const b=root.querySelector('[data-cq-badge="collect"]');b.hidden=!has;
   const o=root.querySelector('[data-cq-badge="opps"]');o.hidden=!s.opps.length;o.textContent=s.opps.length||'';
   const gc=claimable(s),g=root.querySelector('[data-cq-badge="goals"]');g.hidden=!gc;g.textContent=gc||'';
   const bt=root.querySelector('[data-cq-bounty]'),bo=s.bounty,bTile=bo?.tile&&tileOf(bo.tile);
@@ -531,6 +548,7 @@ window.FrontierConquest=(()=>{
   if(bountyStale(s)&&!refreshing){refreshing=true;refreshBounty().finally(()=>{refreshing=false;if(root?.isConnected){refreshHud();dirty=true;schedule()}})}
  }
  let refreshing=false;
+ function lureReady(s){let n=0;for(const[id,o]of Object.entries(s.owned)){if(o.b!=='lure')continue;const have=s.opps.filter(x=>x.tile===id&&!x.wander).length;n+=Math.max(0,Math.min(2,Math.floor((now()-(o.lureAt||now()))/(8*HOUR)))-have)}return n}
  function focus(id){const t=tileOf(id);if(!t)return;const p=px(t);cam.x=p.x;cam.y=p.y;limit();select(id)}
  function bar(v,cls=''){return '<span class="cq-bar-meter '+cls+'"><i style="width:'+clamp(v*100,0,100).toFixed(1)+'%"></i></span>'}
  function sheet(){
@@ -538,8 +556,8 @@ window.FrontierConquest=(()=>{
   if(!t){el.hidden=true;el.innerHTML='';return}
   const seen=revealed().has(t.id),own=s.owned[t.id],ter=TERRAIN[t.terrain];
   let h='<header><div><small>'+esc(t.regionName)+' · '+ter.name+'</small><b>'+(seen?KIND[t.kind]:'未偵察區域')+(t.level&&!ter.block?' <em>Lv'+(seen?t.level:'?')+'</em>':'')+'</b></div><button class="cq-icon-btn" data-cq-close-sheet aria-label="關閉">✕</button></header>';
-  if(ter.block){h+='<p class="cq-note">山嶺無法通行。可由堡壘或狡黠分隊的突襲越過。</p>'}
-  else if(!seen){h+='<p class="cq-note">尚未偵察。佔領周邊地塊或派出含「狡黠」成員的分隊取勝後可揭露。</p>'}
+  if(ter.block){h+='<p class="cq-note">山嶺無法通行。堡壘可攻擊 2 格內的地塊，能越過山嶺。</p>'}
+  else if(!seen){h+='<p class="cq-note">尚未偵察。佔領周邊地塊後會揭露 2 格內的區域。</p>'}
   else{
    if(t.kind==='resource'){const id=matId(t.family,t.tier),r=rateOf(t,own)[id];h+='<div class="cq-res"><img src="'+matIcon(id)+'" alt=""><div><b class="cq-rar-'+t.tier+'">'+esc(matName(id))+(t.rich?' · 富礦':'')+'</b><small>產量 '+fmtRate(r)+'／小時'+(own?.b==='extractor'?'（採集站 ×1.6）':'')+'</small></div></div>'}
    if(t.kind==='capture'&&t.species){const u=FrontierCapture.units[t.species];h+='<div class="cq-res"><img src="assets/'+u.image+'.png" alt=""><div><b>'+esc(u.name)+'</b><small>佔領後獲得捕獲機會；閃光 3%／色違 1.5%</small></div></div>'}
@@ -562,7 +580,7 @@ window.FrontierConquest=(()=>{
  }
  function fmtRate(v){return v>=1?v.toFixed(1):v>=.1?v.toFixed(2):v.toFixed(3)}
  /* ----- 面板 ----- */
- function overlay(title,body,wide){const o=root.querySelector('[data-cq-overlay]');o.innerHTML='<div class="cq-panel'+(wide?' is-wide':'')+'" role="dialog" aria-label="'+esc(title)+'"><header><b>'+esc(title)+'</b><button class="cq-icon-btn" data-cq-close aria-label="關閉">✕</button></header><div class="cq-panel-body">'+body+'</div></div>';o.hidden=false}
+ function overlay(title,body,wide){const o=root.querySelector('[data-cq-overlay]'),same=!o.hidden&&o.querySelector('[role=dialog]')?.getAttribute('aria-label')===title,top=same?o.querySelector('.cq-panel-body')?.scrollTop||0:0;o.innerHTML='<div class="cq-panel'+(wide?' is-wide':'')+'" role="dialog" aria-label="'+esc(title)+'"><header><b>'+esc(title)+'</b><button class="cq-icon-btn" data-cq-close aria-label="關閉">✕</button></header><div class="cq-panel-body">'+body+'</div></div>';o.hidden=false;if(top)o.querySelector('.cq-panel-body').scrollTop=top}
  function closeOverlay(){ui.panel=null;const o=root?.querySelector('[data-cq-overlay]');if(o){o.hidden=true;o.innerHTML=''}}
  function unitName(i){const u=FrontierCapture.units[i.species];return(i.nickname||u.name)+(window.FrontierVariants?.suffix(FrontierVariants.of(i))||'')}
  function pchip(pid){const p=P_BY_ID[pid];return '<span class="cq-pchip" style="--pc:'+p.color+'">'+p.name+'</span>'}
@@ -596,7 +614,7 @@ window.FrontierConquest=(()=>{
   const live=instanceMap(),slots='<div class="cq-slots">'+Array.from({length:SIZE},(_,k)=>{const i=live.get(q.members[k]);return i?unitCard(i,'data-cq-slot="'+k+'" aria-label="移出 '+esc(unitName(i))+'"','<span class="cq-x" aria-hidden="true">−</span>'):'<div class="cq-slot-empty">空位</div>'}).join('')+'</div>';
   const filters='<div class="cq-filters"><button data-cq-filter="all" aria-pressed="'+(ui.filter==='all')+'">全部</button>'+PERSONALITIES.map(p=>'<button data-cq-filter="'+p.id+'" aria-pressed="'+(ui.filter===p.id)+'" style="--pc:'+p.color+'">'+p.name+'</button>').join('')+'<button data-cq-sort aria-label="排序">'+(ui.sort==='total'?'依種族值':'依名稱')+'</button></div>';
   let pool=instances().filter(i=>!q.members.includes(i.uid)&&(ui.filter==='all'||traitsOf(i).personality===ui.filter));
-  pool.sort(ui.sort==='total'?(a,b)=>unitPower(b)-unitPower(a):(a,b)=>unitName(a).localeCompare(unitName(b),'zh-Hant'));
+  if(ui.sort==='total'){const pw=new Map(pool.map(i=>[i.uid,unitPower(i)]));pool.sort((a,b)=>pw.get(b.uid)-pw.get(a.uid))}else pool.sort((a,b)=>unitName(a).localeCompare(unitName(b),'zh-Hant'));
   const roster=pool.length?'<div class="cq-roster">'+pool.map(i=>{const other=used.get(i.uid),busy=busyOf(i);return unitCard(i,'data-cq-add="'+i.uid+'" '+(busy||q.station?'disabled':''),other||busy?'<span class="cq-tag">'+esc(busy||other.name)+'</span>':'')}).join('')+'</div>':'<p class="cq-note">'+(instances().length?'沒有符合條件的個體。':'尚無收容個體。於遠征中收容敵人，或在稀有捕獲點捕獲。')+'</p>';
   overlay('分隊編成',tabs+summary+'<div class="cq-row"><small>點成員可移出；點下方個體加入（已在其他分隊者會轉移）</small><button data-cq-auto="'+q.id+'" '+(q.members.length>=SIZE||q.station?'disabled':'')+'>自動補滿</button></div>'+slots+filters+roster,true);
  }
@@ -609,7 +627,7 @@ window.FrontierConquest=(()=>{
  }
  function oppsPanel(s){
   const c=FrontierContainment.ensure();
-  const body=s.opps.length?s.opps.map(o=>{const u=FrontierCapture.units[o.species],t=tileOf(o.tile);return '<article class="cq-opp"><img src="assets/'+u.image+'.png" alt=""><div><b>'+esc(u.name)+(o.variant?' <span class="cq-variant is-'+o.variant+'">'+FrontierVariants.label(o.variant)+'</span>':'')+'</b><small>'+esc(t?.regionName||'')+' · '+(o.wander?'流浪個體':'捕獲點')+' · 剩 '+(2-o.tries)+' 次'+(o.curious?' · 狡黠 +'+o.curious*5+'%':'')+'</small><div class="cq-devices">'+Object.entries(FrontierContainment.devices).map(([key,d])=>{const p=captureChance(o,key);return '<button data-cq-capture="'+o.id+'" data-cq-device="'+key+'" '+(!(c.devices[key]>0)||p<=0?'disabled':'')+'><span class="cq-dev is-'+key+'"></span>'+(p>0?Math.round(p*100)+'%':'—')+'<small>×'+(c.devices[key]||0)+'</small></button>'}).join('')+'</div><button class="cq-link" data-cq-release="'+o.id+'">放走</button></div></article>'}).join(''):'<p class="cq-note">目前沒有捕獲機會。佔領稀有捕獲點、建設收容誘捕器，或在戰後遭遇流浪個體時會出現。</p>';
+  const body=(s.opps.length?s.opps.map(o=>{const u=FrontierCapture.units[o.species],t=tileOf(o.tile);return '<article class="cq-opp"><img src="assets/'+u.image+'.png" alt=""><div><b>'+esc(u.name)+(o.variant?' <span class="cq-variant is-'+o.variant+'">'+FrontierVariants.label(o.variant)+'</span>':'')+'</b><small>'+esc(t?.regionName||'')+' · '+(o.wander?'流浪個體':'捕獲點')+' · 剩 '+(2-o.tries)+' 次'+'</small><div class="cq-devices">'+Object.entries(FrontierContainment.devices).map(([key,d])=>{const p=captureChance(o,key);return '<button data-cq-capture="'+o.id+'" data-cq-device="'+key+'" '+(!(c.devices[key]>0)||p<=0?'disabled':'')+'><span class="cq-dev is-'+key+'"></span>'+(p>0?Math.round(p*100)+'%':'—')+'<small>×'+(c.devices[key]||0)+'</small></button>'}).join('')+'</div><button class="cq-link" data-cq-release="'+o.id+'">放走</button></div></article>'}).join(''):'<p class="cq-note">目前沒有捕獲機會。佔領稀有捕獲點、建設收容誘捕器，或在戰後遭遇流浪個體時會出現。</p>')+(lureReady(s)?'<p class="cq-note cq-bounty-note">收容誘捕器有 '+lureReady(s)+' 次捕獲機會待領取：按「收取」即可加入。</p>':'');
   overlay('捕獲機會',body+'<p class="cq-note">使用基建製造的五階收容裝置（白／綠／藍／銀／金）。閃光／色違需藍階以上；精英個體成功率 −12%。</p>',true);
  }
  function goalsPanel(s){
@@ -717,7 +735,7 @@ window.FrontierConquest=(()=>{
   if(d.cqGo){el.disabled=true;run(attack(d.cqGo,d.cqSquad),()=>{closeOverlay();playBattle()});return}
   if('cqReplay'in d){closeOverlay();playBattle();return}
   if('cqSkip'in d){battleRun?.finish();return}
-  if('cqSpeed'in d){ui.speed=ui.speed===2?1:2;el.textContent=ui.speed===2?'2×':'1×';return}
+  if('cqSpeed'in d){ui.speed=ui.speed===2?1:2;try{localStorage.setItem('cq-speed',ui.speed)}catch{}el.textContent=ui.speed===2?'2×':'1×';return}
   if('cqResult'in d){reportPanel();return}
   if(d.cqSquadTab){ui.squad=+d.cqSquadTab;panel('squads');return}
   const q=state()?.squads[ui.squad];
@@ -741,7 +759,7 @@ window.FrontierConquest=(()=>{
   if(d.cqUnstation){run(station(d.cqUnstation,null),()=>{closeOverlay()});return}
  }
  document.addEventListener('click',onClick);
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root?.isConnected){if(ui.panel||!root.querySelector('[data-cq-overlay]').hidden)closeOverlay();else if(sel)select(null)}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root?.isConnected){if(battleRun?.el.isConnected&&battleRun.el.querySelector('.cq-result').hidden){battleRun.finish();return}if(ui.panel||!root.querySelector('[data-cq-overlay]').hidden)closeOverlay();else if(sel)select(null)}});
  addEventListener('resize',()=>{if(root?.isConnected){dirty=true;schedule()}});
  async function openPage(){
   ensureCss();
