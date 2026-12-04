@@ -214,7 +214,7 @@ window.FrontierAdventure=(()=>{
   const controls=regionalOptions(d,r).map(option=>'<button '+(option.disabled||r.fieldPoints<option.cost?'disabled ':'')+'onclick="FrontierAdventure.chooseRegional(\''+option.id+'\')"><b>'+option.name+'</b><small>'+escapeEvent(option.text)+'</small></button>').join('');
   $('#app').innerHTML=runHeader()+'<section class="panel event-panel regional-encounter121"><small>不期而遇</small><h2>'+escapeEvent(d.title)+'</h2><p>'+escapeEvent(d.body)+(/[。！？]$/.test(d.body)?'':'。')+'</p><div>'+controls+'<button onclick="FrontierAdventure.chooseRegional(\'leave\')">啟程離開</button></div></section>'+bagHtml();
  }
- const relics={thermal_core:{id:'thermal_core',name:'穩定熱源核心',text:'本局寒冷累積每兩次減免一次，開啟雪境隱藏結局線索。'},relay_key:{id:'relay_key',name:'中繼站通行訊標',text:'本局完成中繼修復後，可從第四層安全節點特殊撤離。'},barricade:{id:'barricade',name:'便攜路障',text:'下一場全隊開場各3盾，使用後耗盡。'}};
+ const relics={thermal_core:{id:'thermal_core',name:'穩定熱源核心',text:'本局寒冷累積每兩次減免一次，開啟雪境隱藏結局線索。'},relay_key:{id:'relay_key',name:'中繼站通行訊標',text:'本局完成中繼修復後，可從第四層安全節點特殊撤離。'},barricade:{id:'barricade',name:'便攜路障',text:'下一場全隊開場各30護盾，使用後耗盡。'}};
  cards.story_burden={name:'殘響負擔',owner:'common',cost:1,kind:'draw',draw:0,exhaust:true,text:'沒有正面效果。消耗。'};
  const thresholds=[0,6,18,36,60,90];
  function ensure(){db.exploration??={version:1,regions:{},discoveries:{},endings:{},relicArchive:{}};for(const r of FrontierExpedition.regions)db.exploration.regions[r.id]??={exp:0,level:0};return db.exploration}
