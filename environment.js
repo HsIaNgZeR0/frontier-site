@@ -68,7 +68,7 @@ window.FrontierEnvironment=(()=>{
   if(!plan.delta||next===s.value)return;
   const draining=s.region==='sargon'?plan.delta<0:plan.delta>0&&['chernobog','siesta','kjerag'].includes(s.region);
   if(s.region==='kjerag'&&draining&&s.actions%4===0&&r.story?.relics?.includes('thermal_core'))return;
-  if(draining&&r.staminaWard){r.staminaWard=0;adjust(0,'耐力補給抵銷行軍消耗');return}
+  if(draining&&r.staminaWard){r.staminaWard=0;adjust(next-s.value-Math.sign(plan.delta),'行軍應變包減少1點消耗');return}
   adjust(plan.delta,node.type==='camp'?'營地環境緩解':node.searchAction?'開箱搜尋':'路線環境變化');
  }
  function rules(s=current()){return s&&(s.rulesVersion>=3?regionalRules[s.region]:definitions[s.region].counter)||'';}
@@ -76,7 +76,7 @@ window.FrontierEnvironment=(()=>{
   const s=r?.environment;
   return s?.rulesVersion>=3&&s.region===r.expedition?.regionId&&((s.region==='sami'&&s.value>=4)||(s.region==='sargon'&&!s.value))?1:0;
  }
- function enterBase(node){const s=current();if(!s)return;s.actions++;const r=R(),d=definitions[s.region];if(window.FrontierExplorer?.mitigation(s.region))return;if(bagSize()/capacity()>(window.FrontierExplorer?.has(13)? .935:.85)){if(r.weightWard)r.weightWard--;else r.alarm++;}if(s.rulesVersion>=3){travel(node,s,r);return}if(['kjerag','siesta','chernobog'].includes(s.region)&&s.actions%2===0){const insulated=s.region==='kjerag'&&R().story?.relics?.includes('thermal_core')&&Math.floor(s.actions/2)%2===0;if(!insulated){if(r.staminaWard){r.staminaWard=0;adjust(0,'耐力補給抵銷暴露')}else adjust(1,'環境暴露')}}if(s.region==='sami'&&(node.hidden||node.type==='elite'||s.actions%2===0))adjust(node.type==='elite'?2:1,'異常接觸');if(s.region==='sargon'&&s.actions%3===0){if(r.staminaWard){r.staminaWard=0;adjust(0,'耐力補給節水')}else adjust(-1,'沙海行軍')}if(s.region==='iberia')s.value=Math.floor(s.actions/2)%4;const combat=['battle','elite','boss','ambush'].includes(node.type);
+ function enterBase(node){const s=current();if(!s)return;s.actions++;const r=R(),d=definitions[s.region];if(window.FrontierExplorer?.mitigation(s.region))return;if(bagSize()/capacity()>(window.FrontierExplorer?.has(13)? .935:.85)){if(r.weightWard)r.weightWard--;else r.alarm++;}if(s.rulesVersion>=3){travel(node,s,r);if(s.region==='sargon'&&s.value===0&&r.fatigueConvert){r.fatigueConvert=0;FrontierCombat.heal(20);FrontierMedicine.scout(2)}return}if(['kjerag','siesta','chernobog'].includes(s.region)&&s.actions%2===0){const insulated=s.region==='kjerag'&&R().story?.relics?.includes('thermal_core')&&Math.floor(s.actions/2)%2===0;if(!insulated){if(r.staminaWard){r.staminaWard=0;adjust(0,'耐力補給抵銷暴露')}else adjust(1,'環境暴露')}}if(s.region==='sami'&&(node.hidden||node.type==='elite'||s.actions%2===0))adjust(node.type==='elite'?2:1,'異常接觸');if(s.region==='sargon'&&s.actions%3===0){if(r.staminaWard){r.staminaWard=0;adjust(0,'耐力補給節水')}else adjust(-1,'沙海行軍')}if(s.region==='iberia')s.value=Math.floor(s.actions/2)%4;const combat=['battle','elite','boss','ambush'].includes(node.type);
  if(s.region==='columbia'&&(combat||node.type==='container'))adjust(1,'機械干擾');
  if(s.region==='lungmen'&&combat)adjust(1,'公開交戰');
  if(s.region==='kazimierz'&&combat)adjust(1,'賽事轉播');
@@ -228,7 +228,7 @@ window.FrontierEnvironment=(()=>{
  const oldStats=cardStats;cardStats=function(c){const d=oldStats(c);if(c.environmentCost)d.cost+=c.environmentCost;return d};
  const oldTurn=endTurn;endTurn=function(){const b=R()?.battle;if(b){turn();for(const pile of ['hand','draw','discard','exhaust'])for(const c of b[pile])delete c.environmentCost}return oldTurn()};
  const oldCheck=checkBattle;checkBattle=function(){const r=R(),b=r?.battle,s=current();if(b&&s&&r.hp>0&&b.enemies.every(e=>e.hp<=0)&&!b.envReward){b.envReward=true;if(s.region==='kazimierz'&&s.value>=3)r.fieldPoints+=s.rulesVersion>=3?(s.value>=5?12:8):5;if(s.region==='victoria'&&s.front>0)r.field.materials.mat_iron_t1=(r.field.materials.mat_iron_t1||0)+2}return oldCheck()};
- const oldUse=FrontierMedicine.use;FrontierMedicine.use=function(id,target){const before=R()?.field.materials[id]||0;oldUse(id,target);if(current()&&(R()?.field.materials[id]||0)<before){const family=FrontierInventory.definitions[id]?.family;if(family==='cold'&&current().region==='kjerag'||family==='fire'&&current().region==='siesta'||family==='purify'&&['sami','chernobog','columbia'].includes(current().region))adjust(-2,'環境使用補給');save();render()}};
+ const oldUse=FrontierMedicine.use;FrontierMedicine.use=function(id,target){const r=R(),before=FrontierGrid.carriedCount(id,r);oldUse(id,target);if(current()&&R()===r&&FrontierGrid.carriedCount(id,r)<before){const family=FrontierInventory.definitions[id]?.family;if(family==='cold'&&current().region==='kjerag'||family==='fire'&&current().region==='siesta'||family==='purify'&&['sami','chernobog','columbia'].includes(current().region))adjust(-2,'環境使用補給');save();render()}};
  const oldPrepare=prepare;prepare=function(){oldPrepare();const select=document.querySelector('#exp-region');if(select){const panel=document.createElement('section');panel.className='panel';panel.id='environment-forecast';panel.innerHTML=forecast(select.value);select.after(panel);select.addEventListener('change',()=>{panel.innerHTML=forecast(select.value)})}};
  function marketPrice(price,s=current()){
   if(s?.region!=='siracusa')return price;
