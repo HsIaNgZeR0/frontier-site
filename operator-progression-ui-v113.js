@@ -32,7 +32,7 @@ window.FrontierOperatorProgressionV113=(()=>{
    talents.append(el('b',talent.name));
    const groups=new Map();
    for(const [tier,data]of Object.entries(talent.stages)){
-    const text=talent.name==='堅守開路'&&tier==='E1'?'每回合首次打出芬的專屬牌後，HP 最低的隊友獲得 4 點護盾。':data.sourceText;
+    const text=talent.name==='堅守開路'&&tier==='E1'?'每回合首次打出芬的專屬牌後，HP 最低的隊友獲得 40 點護盾。':data.sourceText;
     if(!groups.has(text))groups.set(text,[]);
     groups.get(text).push(tier);
    }
