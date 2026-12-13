@@ -1,7 +1,7 @@
 'use strict';
 globalThis.FrontierOperatorStatusDictionaryV31=(()=>{
  // The status owner declares dispellability. Do not equate every counter with a debuff.
- const definitions={bleed:{name:'流血',cleanse:true},poison:{name:'中毒',cleanse:true},burn:{name:'灼燒',cleanse:true},slow:{name:'遲滯',cleanse:true},bind:{name:'束縛',cleanse:true},silence:{name:'沉默',cleanse:true},weightless:{name:'失重',cleanse:true},mentalDamage:{name:'精神損傷',cleanse:false},surtrEmbers:{name:'餘燼',cleanse:false}};
+ const definitions={bleed:{name:'流血',cleanse:true},poison:{name:'中毒',cleanse:true},burn:{name:'灼燒',cleanse:true},slow:{name:'遲滯',cleanse:true},bind:{name:'束縛',cleanse:true},stun:{name:'暈眩',cleanse:true},silence:{name:'沉默',cleanse:true},weightless:{name:'失重',cleanse:true},mentalDamage:{name:'精神損傷',cleanse:false},surtrEmbers:{name:'餘燼',cleanse:false}};
  const allyDetails={
   poison:'每層在結束出牌時造成 10 點傷害，結算後減少 1 層。',
   bleed:'每層在結束出牌時造成 10 點傷害，結算後減少 1 層。',
@@ -16,7 +16,7 @@ globalThis.FrontierOperatorStatusDictionaryV31=(()=>{
   wound:'傷口可由指定補給或淨化解除。',
   blind:'致盲可由淨化解除。'
  };
- function cleanse(state,actor,target,layers){if(!Number.isSafeInteger(layers)||layers<0)throw Error('Invalid cleanse count');let removed=0;const statuses=target.statuses||[];for(const status of statuses){if(removed>=layers)break;const d=definitions[status.id];if(status.dispellable===false||!d?.cleanse||!Number.isSafeInteger(status.stacks)||status.stacks<=0)continue;const n=Math.min(status.stacks,layers-removed);status.stacks-=n;removed+=n;}target.statuses=statuses.filter(s=>s.stacks>0);for(const id of ['poison','bleed','burn','cold','freeze','neural','weak','silence','corrosion','fear','wound','blind']){const value=target.status?.[id];if(removed>=layers)break;const timed=id==='freeze'&&(target.drug?.freezeSkillLockedUntil??-1)>=state.turn;const weaken=id==='weak'&&target.regionalAttackWeaken;const count=Number.isSafeInteger(value)&&value>0?value:timed||weaken?1:0;if(!count)continue;const n=Math.min(count,layers-removed);if(value>0)target.status[id]-=n;removed+=n;if(id==='freeze'&&!target.status?.[id]&&target.drug)delete target.drug.freezeSkillLockedUntil;if(weaken&&!target.status?.[id])delete target.regionalAttackWeaken;if(!target.status?.[id]&&target.regionalAilments)delete target.regionalAilments[id];}globalThis.FrontierMedicine?.syncAilmentSources?.(target);state.events??=[];if(removed)state.events.push({type:'cleanse',source:actor.uid,target:target.uid,layers:removed});return removed}
+ function cleanse(state,actor,target,layers){if(!Number.isSafeInteger(layers)||layers<0)throw Error('Invalid cleanse count');let removed=0;const statuses=target.statuses||[],controlBefore=new Set(statuses.filter(x=>['bind','stun'].includes(x.id)&&x.stacks>0).map(x=>x.id));for(const status of statuses){if(removed>=layers)break;const d=definitions[status.id];if(status.dispellable===false||!d?.cleanse||!Number.isSafeInteger(status.stacks)||status.stacks<=0)continue;const n=Math.min(status.stacks,layers-removed);status.stacks-=n;removed+=n;}target.statuses=statuses.filter(s=>s.stacks>0);for(const id of controlBefore)if(!target.statuses.some(x=>x.id===id&&x.stacks>0)){delete target[id==='stun'?'skipNextOrdinaryAction':'skipNextControllableAction'];if(id==='stun')delete target.skipSource;if(target.controlKind139===id){delete target.controlKind139;delete target.controlDuration139}}for(const id of ['poison','bleed','burn','cold','freeze','neural','weak','silence','corrosion','fear','wound','blind']){const value=target.status?.[id];if(removed>=layers)break;const timed=id==='freeze'&&(target.drug?.freezeSkillLockedUntil??-1)>=state.turn;const weaken=id==='weak'&&target.regionalAttackWeaken;const count=Number.isSafeInteger(value)&&value>0?value:timed||weaken?1:0;if(!count)continue;const n=Math.min(count,layers-removed);if(value>0)target.status[id]-=n;removed+=n;if(id==='freeze'&&!target.status?.[id]&&target.drug)delete target.drug.freezeSkillLockedUntil;if(weaken&&!target.status?.[id])delete target.regionalAttackWeaken;if(!target.status?.[id]&&target.regionalAilments)delete target.regionalAilments[id];}globalThis.FrontierMedicine?.syncAilmentSources?.(target);state.events??=[];if(removed)state.events.push({type:'cleanse',source:actor.uid,target:target.uid,layers:removed});return removed}
  function entangleThreshold(t){return t.boss||t.elite?5:3}
  function breakStatus(target){
   if(!target.special||target.special.solved||!target.action?.breakWindow)return false;
@@ -53,6 +53,7 @@ globalThis.FrontierOperatorStatusDictionaryV31=(()=>{
    target.def=(target.def||0)+target.armorReductions.reduce((sum,layer)=>sum+(layer.applied||0),0);
    target.armorReductions=[];
   }
+  if(converted.has('bind')||converted.has('stun')){delete target.controlDuration139;delete target.controlKind139}
   if(converted.has('suppression'))delete target.nextSuppressibleDamageReduction;
   for(const kind of converted)breakStatus(target);
  }

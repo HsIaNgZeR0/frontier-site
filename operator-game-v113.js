@@ -204,8 +204,8 @@ window.FrontierOperatorGameV113=(()=>{
    const bind=enemy.skipNextControllableAction&&(!due||!enemy.boss&&!enemy.elite);
    const stun=enemy.skipNextOrdinaryAction&&!due;
    if(bind||stun){
-    if(bind){delete enemy.skipNextControllableAction;enemy.statuses=(enemy.statuses||[]).filter(status=>status.id!=='bind')}
-    if(stun){delete enemy.skipNextOrdinaryAction;delete enemy.skipSource}
+    if(bind)B.consumeControl(enemy,'bind',s.turn)
+    if(stun)B.consumeControl(enemy,'stun',s.turn)
     if(due&&!enemy.special.solved){FrontierOperatorStatusDictionaryV31.breakStatus(enemy);if(enemy.action.breakProgress>=enemy.action.breakRequired)bound(s,()=>FrontierBreaks.solve(enemy,'points'),preview);}
     if(bind&&due&&!enemy.boss&&!enemy.elite){bound(s,()=>FrontierBreaks.solve(enemy,'bind'),preview);continue;}
     if(!due)continue;
