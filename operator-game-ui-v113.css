@@ -663,3 +663,6 @@ body.in-battle #app .v113-hand-controls>.primary{min-height:44px!important}
 @media(max-height:650px){
  body.in-battle #app .screen-workspace-body .card-battle.v113-battle-board:has(.team-panel>:nth-child(5)) .enemy-line{--enemy-slot-height:72px!important}
 }
+
+/* 302: both right-hand tools fit inside the enemy lane, never over formation HP. */
+body.in-battle.v132-tools-active #app .screen-workspace-body .card-battle.v113-battle-board .enemy-line{height:max(calc(var(--enemy-slot-height) + 8px),108px)!important;min-height:max(calc(var(--enemy-slot-height) + 8px),108px)!important}
