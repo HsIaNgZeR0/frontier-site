@@ -2201,6 +2201,7 @@ var spine;
 			request.send();
 		};
 		AssetManager.prototype.downloadBinary = function (url, success, error) {
+			// arraybuffer responses cannot expose responseText, including download errors.
 			var request = new XMLHttpRequest();
 			if (this.rawDataUris[url])
 				url = this.rawDataUris[url];
@@ -2211,11 +2212,11 @@ var spine;
 					success(new Uint8Array(request.response));
 				}
 				else {
-					error(request.status, request.responseText);
+					error(request.status, request.statusText || "Binary request failed");
 				}
 			};
 			request.onerror = function () {
-				error(request.status, request.responseText);
+				error(request.status, request.statusText || "Binary request failed");
 			};
 			request.send();
 		};
