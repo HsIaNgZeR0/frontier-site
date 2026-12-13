@@ -159,10 +159,11 @@ window.FrontierRegionalEnemies=(()=>{
   enemy.regionalWardSpent=true;
   return Math.max(0,raw-trait.mitigate);
  }
+ function willRevive(enemy){return !!traits[enemy.regionalTrait]?.revive&&!enemy.regionalRevived&&!enemy.captured;}
  function afterDamage(enemy,battle,hpLoss){
   if(hpLoss<=0)return;
   const trait=traits[enemy.regionalTrait];
-  if(enemy.hp<=0&&trait?.revive&&!enemy.regionalRevived&&!enemy.captured){
+  if(enemy.hp<=0&&willRevive(enemy)){
    enemy.hp=Math.max(1,Math.ceil(enemy.max*trait.revive));enemy.regionalRevived=true;
   }
   if(enemy.hp<=0&&!enemy.regionalDefeatCounted){
@@ -228,5 +229,5 @@ window.FrontierRegionalEnemies=(()=>{
   if(!trait)return extra;
   return (extra?extra+'\n':'')+trait.title+'：'+trait.text+(enemy.regionalPhase||enemy.regionalWardSpent||enemy.regionalAlert||enemy.regionalOpened||enemy.regionalRevived?'（已觸發）':'');
  }
- return {roster,traits,profile,select,setup,phase,special,afterHit,corrosion,refill,target,detail,beforeDamage,afterDamage,action,ordinaryIntent,healBeforeAction,prepareAction};
+ return {willRevive,roster,traits,profile,select,setup,phase,special,afterHit,corrosion,refill,target,detail,beforeDamage,afterDamage,action,ordinaryIntent,healBeforeAction,prepareAction};
 })();
