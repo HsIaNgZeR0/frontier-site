@@ -80,7 +80,7 @@ window.FrontierExpedition=(()=>{
  function advance(){const e=current();if(!e?.atExit||e.layer>=e.layers.length-1)return;e.atExit=false;e.layer++;e.row=0;e.lastLane=1;R().step=e.layer;render()}
  const oldComplete=completeNode;completeNode=function(){const e=current(),r=R();if(!e)return oldComplete();if(!e.current||r.result)return;r.event=null;r.reward=null;r.battle=null;selected=null;e.visited.push(e.current);r.history.push({source:e.current,at:Date.now()});e.current=null;e.row++;r.depth++;if(r.skipMoveAlarm)r.skipMoveAlarm=0;else r.alarm++;r.intel++;if(!r.recruitment144?.snapshot.nodeRules215)r.fieldPoints+=3;FrontierCombat.sync();if(e.row>=e.layers[e.layer].rows.length){e.completedLayers.push(e.layer+1);if(e.mode==='scout'){endRun('extract');return}if(e.mode==='highrisk'){e.atExit=true;save();render();return}if(e.layer>=4){const path=window.FrontierEndings?.nextExtension(r,e.layer);if(path){if(e.layer===4)e.fifthEnding=FrontierEndings.bossPath(r,4);FrontierEndings.sixthLayer(e,path);e.layer++;e.row=0;e.lastLane=1;r.step=e.layer;FrontierAdventure.note('extension_open','第'+(e.layer+1)+'層已開啟，隊伍與物資延續；下一首領：'+FrontierEndings.finalBoss(e.layer));save();render();return}}if(e.layer>=4){e.fullClear=true;r.step=e.layer+1;endRun('win');return}if(e.rulesVersion>=14?e.layer===2:[1,2,3].includes(e.layer))e.atExit=true;else{e.layer++;e.row=0;e.lastLane=1;r.step=e.layer}}save();render()};
  function evacuationCost(r){
-  if(r.expedition.mode!=='highrisk')return 0;
+  if(r.expedition.mode!=='highrisk')return globalThis.FrontierAlert310?.evac(r)||0;
   const alert=r.alert||0;
   return alert>=90?18:alert>=75?12:alert>=50?6:0;
  }

@@ -217,7 +217,7 @@ window.FrontierContainers=(()=>{
   run.alertLedger??=[];
   if(run.alertLedger.some(x=>x.key===key))return false;
   const before=run.alert??(run.expedition.mode==='highrisk'?20:0);
-  run.alert=Math.min(100,Math.max(0,before+amount));
+  run.alert=Math.min(100,Math.max(0,before+(globalThis.FrontierAlert310?.scale(run,amount)??amount)));
   run.alertLedger.push({key,before,after:run.alert,reason});
   return true;
  }
@@ -417,9 +417,9 @@ window.FrontierContainers=(()=>{
  function doorActions(scene){
   if(!scene.lock)return '<button class="primary" onclick="FrontierContainers.openSearchDoor()">解除隔離門</button>';
   const run=R(),items=accessItems(run),out=[],keys=doorOpeners(scene),need=doorNeeds(scene),toolRoom=noKeyRoom(scene);
-  for(const row of keys)out.push(doorOption(row,'用'+locks.catalog[row.id].name+'打開','預計消耗 '+row.cost+' 點（剩 '+row.uses+' 點）'+(locks.tools[row.id]?.alert?' · 警戒 +'+locks.tools[row.id].alert:''),'代價：只扣點數；容器全數保全，但不額外給物資。門後容器仍可能需要開鎖裝置。',"FrontierContainers.openSearchDoor(&quot;access&quot;,"+esc(JSON.stringify(row.item.uid))+")"));
+  for(const row of keys)out.push(doorOption(row,'用'+locks.catalog[row.id].name+'打開','預計消耗 '+row.cost+' 點（剩 '+row.uses+' 點）'+(locks.tools[row.id]?.alert?' · 警戒 +'+(globalThis.FrontierAlert310?.preview(R(),locks.tools[row.id].alert)??locks.tools[row.id].alert):''),'代價：只扣點數；容器全數保全，但不額外給物資。門後容器仍可能需要開鎖裝置。',"FrontierContainers.openSearchDoor(&quot;access&quot;,"+esc(JSON.stringify(row.item.uid))+")"));
   if(!keys.length)out.push('<p class="search605-miss">未攜帶可開此門的'+(toolRoom?'開鎖裝置':'房卡')+'。需要：'+need.map(id=>'<img src="assets/search174/'+id+'.png" alt="" title="'+esc(locks.catalog[id].name)+'">'+esc(locks.catalog[id].name)).join('、')+'</p>');
-  const info={B1:['爆破藥包','消耗 1 件 · 警戒 +25（本局第二次 +40，並引來追兵）','代價：炸毀較稀有的容器，房內只留 1～2 箱；每局最多爆破 2 次、每層 1 次。'],B2:['定向切割炸藥','消耗 1 件 · 警戒 +18（本局第二次 +30，並引來追兵）','代價：自選 1 區容器犧牲，40% 再波及 1 區；每局限用 1 次、與爆破藥包共用每層 1 次。']};
+  const info={B1:['爆破藥包','消耗 1 件 · 警戒 +'+(globalThis.FrontierAlert310?.preview(R(),25)??25)+'（本局第二次 +'+(globalThis.FrontierAlert310?.preview(R(),40)??40)+'，並引來追兵）','代價：炸毀較稀有的容器，房內只留 1～2 箱；每局最多爆破 2 次、每層 1 次。'],B2:['定向切割炸藥','消耗 1 件 · 警戒 +'+(globalThis.FrontierAlert310?.preview(R(),18)??18)+'（本局第二次 +'+(globalThis.FrontierAlert310?.preview(R(),30)??30)+'，並引來追兵）','代價：自選 1 區容器犧牲，40% 再波及 1 區；每局限用 1 次、與爆破藥包共用每層 1 次。']};
   for(const id of ['B1','B2']){
    const row=items.find(r=>r.id===id&&r.uses>0),d=locks.catalog[id];
    let why='';if(!row)why='（未攜帶）';else if(!(id==='B1'?scene.lock.breachable:scene.lock.precisionBreachable))why='（此門無法爆破）';else if(!locks.breachPlan({...breachParams(scene,run,row,id==='B2'?scene.targets[0].box.uid:null),roll:0})&&!(id==='B2'&&scene.targets.some(t=>locks.breachPlan({...breachParams(scene,run,row,t.box.uid),roll:0})))){const led=run.breachLedger174||[];why=led.length>=2?'（本局爆破額度已用完）':id==='B2'&&led.some(e=>e.device==='B2')?'（定向切割每局限用 1 次）':led.some(e=>e.sector===run.expedition.layer)?'（本層已爆破過，下一層才能再用）':scene.lock.required?'（此門只能用權限開啟）':scene.targets.length<2?'（房內容器太少，無法爆破）':'（目前無法爆破）'}
@@ -427,7 +427,7 @@ window.FrontierContainers=(()=>{
    out.push(doorOption(row||{item:{itemId:'search174_'+id}},'用'+info[id][0]+'炸開'+why,info[id][1],info[id][2],click,!!why));
   }
   const scout=items.find(r=>r.id==='S1'&&r.uses>=r.cost),scoutAny=items.find(r=>r.id==='S1');
-  if(!scene.scouted605)out.push(doorOption(scout||scoutAny||{item:{itemId:'search174_S1'}},'啟用'+locks.catalog.S1.name+(scout?'':scoutAny?'（點數不足）':'（未攜帶）'),(scoutAny?'預計消耗 '+scoutAny.cost+' 點（剩 '+scoutAny.uses+' 點）':'每次消耗 普通1／困難2／極限4／折磨5／高危5 點')+' · 警戒 +1 · 不開門','代價：扣偵查儀點數；可看到門後每個容器需要的開鎖裝置等級，再決定要不要開。',scout?"FrontierContainers.openSearchDoor(&quot;scout&quot;,"+esc(JSON.stringify(scout.item.uid))+")":'',!scout));
+  if(!scene.scouted605)out.push(doorOption(scout||scoutAny||{item:{itemId:'search174_S1'}},'啟用'+locks.catalog.S1.name+(scout?'':scoutAny?'（點數不足）':'（未攜帶）'),(scoutAny?'預計消耗 '+scoutAny.cost+' 點（剩 '+scoutAny.uses+' 點）':'每次消耗 普通1／困難2／極限4／折磨5／高危5 點')+' · 警戒 +'+(globalThis.FrontierAlert310?.preview(R(),1)??1)+' · 不開門','代價：扣偵查儀點數；可看到門後每個容器需要的開鎖裝置等級，再決定要不要開。',scout?"FrontierContainers.openSearchDoor(&quot;scout&quot;,"+esc(JSON.stringify(scout.item.uid))+")":'',!scout));
   if(canSearchExterior(scene))out.push('<button onclick="FrontierContainers.openSearchDoor(&quot;exterior&quot;)">只搜外圍 · 不加警戒 · 放棄門後容器</button>');
   return out.join('');
  }
@@ -541,7 +541,7 @@ window.FrontierContainers=(()=>{
    '<button onclick="FrontierContainers.inspectSearchTarget()">查看容器</button>';
   const openMethods=()=>{
    const available=objectMethods(scene,target).map(row=>'<button onclick="FrontierContainers.prepareObject(&quot;tool&quot;,'+
-    esc(JSON.stringify(row.item.uid))+')">'+esc(locks.catalog[row.id].name)+' · '+useText(row)+' · 警戒 +'+(locks.catalog[row.id].key?(rule.type===5?2:1):locks.tools[row.id].alert)+'</button>').join('');
+    esc(JSON.stringify(row.item.uid))+')">'+esc(locks.catalog[row.id].name)+' · '+useText(row)+' · 警戒 +'+(globalThis.FrontierAlert310?.preview(R(),(locks.catalog[row.id].key?(rule.type===5?2:1):locks.tools[row.id].alert))??(locks.catalog[row.id].key?(rule.type===5?2:1):locks.tools[row.id].alert))+'</button>').join('');
    const clue=target.locatedCode174?'<button onclick="FrontierContainers.prepareObject(&quot;clue&quot;)">輸入現場密碼 · 警戒 +2</button>':'';
    const force=rule.force?'<button onclick="FrontierContainers.prepareObject(&quot;force&quot;)">強行破拆 · 警戒 +'+rule.force+
     (target.hiddenReward?' · 損失暗格':'')+(rule.type===6&&coldRoomRisk(R())?' · 加重地區環境':'')+(rule.guard&&!scene.guardFought174?' · 須先迎戰守衛':'')+'</button>':'';
@@ -624,7 +624,7 @@ window.FrontierContainers=(()=>{
  }
  function searchPursuit(run){
   /* 警戒追擊套用所有難度。 */
-  return run.pendingBreachIntercept||run.alert>=75&&!run.searchPursuits174?.includes(run.expedition.layer);
+  return run.pendingBreachIntercept||run.alert>=90||run.alert>=75&&!run.searchPursuits174?.includes(run.expedition.layer);
  }
  function confirmLeaveSearch(){const scene=searchScene();const left=(scene?.targets||[]).filter(t=>t.status==='waiting').length;if(!left)return leaveSearchScene();modal('離開搜索區？','<p>還有 '+left+' 個容器沒搜索完，離開後就不能再回來搜。</p>','<button class="danger" onclick="closeModal();FrontierContainers.leaveSearchScene()">確定離開</button><button onclick="closeModal()">留下繼續搜</button>')}
  function leaveSearchScene(evade=false){
