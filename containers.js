@@ -410,7 +410,7 @@ window.FrontierContainers=(()=>{
   modal('定向切割：選擇犧牲區域','<p>選定的區域會被切毀；另有 40% 機率波及 1 個鄰近區域。</p><div class="search174-door-options">'+params.targets.map((t,i)=>{const ok=locks.breachPlan({...params,preferred:t.id,roll:0});return '<button '+(ok?'':'disabled ')+'onclick="FrontierContainers.openSearchDoor(&quot;breach&quot;,'+esc(JSON.stringify(uid))+','+esc(JSON.stringify(t.id))+')">'+names[i]+' · '+esc(scene.lock?.targetNames?.[i]||'容器')+'</button>'}).join('')+'</div>','<button onclick="FrontierContainers.showSearchDoor()">返回</button>');
  }
  function doorOption(row,title,cost,penalty,onclick,disabled){
-  const icon=row?FrontierIcons.access(row.item):'';
+  const icon=row?FrontierIcons.access(row.item).replace(row.item?.uid?'':/<span class="search174-uses">[^<]*<\/span>/,''):'';
   return '<button class="search605-opt" '+(disabled?'disabled ':'')+'onclick="'+onclick+'"><span class="search605-ic" aria-hidden="true">'+icon+'</span><span class="search605-tx"><b>'+esc(title)+'</b><small>'+cost+'</small><em>'+penalty+'</em></span></button>';
  }
  function doorActions(scene){
