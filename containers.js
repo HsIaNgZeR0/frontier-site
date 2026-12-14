@@ -351,6 +351,7 @@ window.FrontierContainers=(()=>{
  function breachParams(scene,run,row,preferred){return {lock:scene.lock,inventory:[row],ledger:run.breachLedger174||[],sector:run.expedition.layer,actions:1,targets:scene.targets.map((t,order)=>({id:t.box.uid,rarity:catalog[t.box.itemId].rarity,order})),device:row.id,preferred}}
  function targetNeeds(scene,target){
   const ids=['T1','T2','T3','T4'];
+  const v141=target.search141;if(v141)return !v141.locked||v141.unlocked?{label:'無鎖',ids:[],free:true}:{label:'容器鎖 Lv.'+v141.level,ids:ids.filter(id=>(locks.tools[id]?.level||0)>=v141.level)};
   if(target.core)return {label:'核心權限鎖',ids:ids.filter(id=>fitsAccess(target.core,{id,uses:1,cost:1}))};
   const rule=objectRule(target);
   if(!rule?.kind)return {label:rule?.name||'無鎖',ids:[],free:true};
@@ -360,7 +361,7 @@ window.FrontierContainers=(()=>{
  function scoutReport(scene){
   const carried=new Set(accessItems(R()).filter(r=>r.uses>=r.cost).map(r=>r.id));
   return '<div class="search605-scout"><b>偵查結果</b>'+scene.targets.map((t,i)=>{const need=targetNeeds(scene,t),name=scene.lock?.targetNames?.[i]||catalog[t.box.itemId].name;
-   return '<p><span>'+['左前','右前','左後','右後'][i]+' · '+esc(name)+'</span><small>'+esc(need.label)+'</small>'+(need.free?'<em>不需開鎖裝置</em>':'<span class="search605-need">'+need.ids.map(id=>'<i class="'+(carried.has(id)?'have':'')+'" title="'+esc(locks.catalog[id].name)+(carried.has(id)?'（已攜帶）':'（未攜帶）')+'"><img src="assets/search174/'+id+'.png" alt="'+esc(locks.catalog[id].name)+'"></i>').join('')+'</span>'+(need.ids.some(id=>carried.has(id))?'<em class="ok">已攜帶可用裝置</em>':'<em class="warn">未攜帶'+(need.force?'，只能強拆（+'+need.force+' 警戒、暗格可能損毀）':'')+'</em>'))+'</p>'}).join('')+'</div>';
+   return '<p><span>'+(['左前','右前','左後','右後','左中','右中'][i]||'第'+(i+1)+'區')+' · '+esc(name)+'</span><small>'+esc(need.label)+'</small>'+(need.free?'<em>不需開鎖裝置</em>':'<span class="search605-need">'+need.ids.map(id=>'<i class="'+(carried.has(id)?'have':'')+'" title="'+esc(locks.catalog[id].name)+(carried.has(id)?'（已攜帶）':'（未攜帶）')+'"><img src="assets/search174/'+id+'.png" alt="'+esc(locks.catalog[id].name)+'"></i>').join('')+'</span>'+(need.ids.some(id=>carried.has(id))?'<em class="ok">已攜帶可用裝置</em>':'<em class="warn">未攜帶'+(need.force?'，只能強拆（+'+need.force+' 警戒、暗格可能損毀）':'，仍可搜索表層')+'</em>'))+'</p>'}).join('')+'</div>';
  }
  function openSearchDoor(method="careful",uid=null,preferred=null){
   if(searchScene()?.search141?.rollStep<2)return false;
@@ -406,8 +407,8 @@ window.FrontierContainers=(()=>{
  }
  function chooseBreach(uid){
   const run=R(),scene=searchScene(),row=accessItems(run).find(x=>x.item.uid===uid);if(!scene||scene.open||!row)return;
-  const params=breachParams(scene,run,row,null),names=['左前','右前','左後','右後'];
-  modal('定向切割：選擇犧牲區域','<p>選定的區域會被切毀；另有 40% 機率波及 1 個鄰近區域。</p><div class="search174-door-options">'+params.targets.map((t,i)=>{const ok=locks.breachPlan({...params,preferred:t.id,roll:0});return '<button '+(ok?'':'disabled ')+'onclick="FrontierContainers.openSearchDoor(&quot;breach&quot;,'+esc(JSON.stringify(uid))+','+esc(JSON.stringify(t.id))+')">'+names[i]+' · '+esc(scene.lock?.targetNames?.[i]||'容器')+'</button>'}).join('')+'</div>','<button onclick="FrontierContainers.showSearchDoor()">返回</button>');
+  const params=breachParams(scene,run,row,null),names=['左前','右前','左後','右後','左中','右中'];
+  modal('定向切割：選擇犧牲區域','<p>選定的區域會被切毀；另有 40% 機率波及 1 個鄰近區域。</p><div class="search174-door-options">'+params.targets.map((t,i)=>{const ok=locks.breachPlan({...params,preferred:t.id,roll:0});return '<button '+(ok?'':'disabled ')+'onclick="FrontierContainers.openSearchDoor(&quot;breach&quot;,'+esc(JSON.stringify(uid))+','+esc(JSON.stringify(t.id))+')">'+(names[i]||'第'+(i+1)+'區')+' · '+esc(scene.lock?.targetNames?.[i]||catalog[scene.targets?.[i]?.box?.itemId]?.name||'容器')+'</button>'}).join('')+'</div>','<button onclick="FrontierContainers.showSearchDoor()">返回</button>');
  }
  function doorOption(row,title,cost,penalty,onclick,disabled){
   const icon=row?FrontierIcons.access(row.item).replace(row.item?.uid?'':/<span class="search174-uses">[^<]*<\/span>/,''):'';
@@ -418,10 +419,10 @@ window.FrontierContainers=(()=>{
   const run=R(),items=accessItems(run),out=[],keys=doorOpeners(scene),need=doorNeeds(scene),toolRoom=noKeyRoom(scene);
   for(const row of keys)out.push(doorOption(row,'用'+locks.catalog[row.id].name+'打開','預計消耗 '+row.cost+' 點（剩 '+row.uses+' 點）'+(locks.tools[row.id]?.alert?' · 警戒 +'+locks.tools[row.id].alert:''),'代價：只扣點數；容器全數保全，但不額外給物資。門後容器仍可能需要開鎖裝置。',"FrontierContainers.openSearchDoor(&quot;access&quot;,"+esc(JSON.stringify(row.item.uid))+")"));
   if(!keys.length)out.push('<p class="search605-miss">未攜帶可開此門的'+(toolRoom?'開鎖裝置':'房卡')+'。需要：'+need.map(id=>'<img src="assets/search174/'+id+'.png" alt="" title="'+esc(locks.catalog[id].name)+'">'+esc(locks.catalog[id].name)).join('、')+'</p>');
-  const info={B1:['爆破藥包','消耗 1 件 · 警戒 +25（本局第二次 +40，並引來追兵）','代價：炸毀較稀有的容器，房內只留 1～2 箱；每局最多爆破 2 次。'],B2:['定向切割炸藥','消耗 1 件 · 警戒 +18（本局第二次 +30，並引來追兵）','代價：自選 1 區容器犧牲，40% 再波及 1 區；每局限用 1 次。']};
+  const info={B1:['爆破藥包','消耗 1 件 · 警戒 +25（本局第二次 +40，並引來追兵）','代價：炸毀較稀有的容器，房內只留 1～2 箱；每局最多爆破 2 次、每層 1 次。'],B2:['定向切割炸藥','消耗 1 件 · 警戒 +18（本局第二次 +30，並引來追兵）','代價：自選 1 區容器犧牲，40% 再波及 1 區；每局限用 1 次、與爆破藥包共用每層 1 次。']};
   for(const id of ['B1','B2']){
    const row=items.find(r=>r.id===id&&r.uses>0),d=locks.catalog[id];
-   let why='';if(!row)why='（未攜帶）';else if(!(id==='B1'?scene.lock.breachable:scene.lock.precisionBreachable))why='（此門無法爆破）';else if(!locks.breachPlan({...breachParams(scene,run,row,id==='B2'?scene.targets[0].box.uid:null),roll:0})&&!(id==='B2'&&scene.targets.some(t=>locks.breachPlan({...breachParams(scene,run,row,t.box.uid),roll:0}))))why='（本局爆破額度已用完）';
+   let why='';if(!row)why='（未攜帶）';else if(!(id==='B1'?scene.lock.breachable:scene.lock.precisionBreachable))why='（此門無法爆破）';else if(!locks.breachPlan({...breachParams(scene,run,row,id==='B2'?scene.targets[0].box.uid:null),roll:0})&&!(id==='B2'&&scene.targets.some(t=>locks.breachPlan({...breachParams(scene,run,row,t.box.uid),roll:0})))){const led=run.breachLedger174||[];why=led.length>=2?'（本局爆破額度已用完）':id==='B2'&&led.some(e=>e.device==='B2')?'（定向切割每局限用 1 次）':led.some(e=>e.sector===run.expedition.layer)?'（本層已爆破過，下一層才能再用）':scene.lock.required?'（此門只能用權限開啟）':scene.targets.length<2?'（房內容器太少，無法爆破）':'（目前無法爆破）'}
    const click=!row?'':id==='B1'?"FrontierContainers.openSearchDoor(&quot;breach&quot;,"+esc(JSON.stringify(row.item.uid))+")":"FrontierContainers.chooseBreach("+esc(JSON.stringify(row.item.uid))+")";
    out.push(doorOption(row||{item:{itemId:'search174_'+id}},'用'+info[id][0]+'炸開'+why,info[id][1],info[id][2],click,!!why));
   }
@@ -625,6 +626,7 @@ window.FrontierContainers=(()=>{
   /* 警戒追擊套用所有難度。 */
   return run.pendingBreachIntercept||run.alert>=75&&!run.searchPursuits174?.includes(run.expedition.layer);
  }
+ function confirmLeaveSearch(){const scene=searchScene();const left=(scene?.targets||[]).filter(t=>t.status==='waiting').length;if(!left)return leaveSearchScene();modal('離開搜索區？','<p>還有 '+left+' 個容器沒搜索完，離開後就不能再回來搜。</p>','<button class="danger" onclick="closeModal();FrontierContainers.leaveSearchScene()">確定離開</button><button onclick="closeModal()">留下繼續搜</button>')}
  function leaveSearchScene(evade=false){
   const run=R(),scene=searchScene();
   if(!scene||scene.active!==null||run.battle)return;
@@ -695,7 +697,7 @@ window.FrontierContainers=(()=>{
   const pursuit=searchPursuit(R());
   const evade=pursuit&&scene.targets.every(t=>t.status!=='carried'&&!t.box.sealed.claimed.some(Boolean));
   const [x,y]=roomPositions[scene.focus]||entryPosition;
-  const exit='<button class="search174-exit" aria-label="'+(pursuit?'離開並迎擊追兵':'離開搜索區')+'" onclick="FrontierContainers.leaveSearchScene()">'+(pursuit?'迎擊追兵':'離開')+'</button>';
+  const exit='<button class="search174-exit" aria-label="'+(pursuit?'離開並迎擊追兵':'離開搜索區')+'" onclick="FrontierContainers.confirmLeaveSearch()">'+(pursuit?'迎擊追兵':'離開')+'</button>';
   return '<section class="panel event-panel search174-scene"><div class="search174-title"><h2>'+esc(scene.lock?.name||'搜索現場')+'</h2>'+exit+'</div>'+alertView(R())+'<div class="search174-stage'+(scene.open?'':' is-sealed')+'" data-room="'+(scene.lock?.room||1)+'">'+
     (scene.open?'<div class="search174-targets">'+scene.targets.map((target,index)=>{
       if(scene.outerOnly174&&index>0)return '';
@@ -821,5 +823,5 @@ window.FrontierContainers=(()=>{
  const oldValid=validSave;validSave=function(v){let copy=v;if(v.run?.event?.type==='sealedContainer')copy={...v,run:{...v.run,event:null}};if(!oldValid(copy))return false;const back=v.run?.boxReturn;if(back&&(back.version!==1||typeof back.uid!=='string'||v.run.event?.type!=='sealedContainer'||v.run.event.box?.uid!==back.uid||v.run.battle||v.run.reward||v.run.expedition?.current))return false;const boxes=[...(v.inventory?.items||[]),...(v.run?.itemCargo||[]),...(v.run?.grid?.groundItems||[]),...(v.run?.event?.box?[v.run.event.box]:[]),...(v.run?.secureGrid?.items||[]).filter(x=>x.kind==='equipment').map(x=>x.instance)].filter(x=>catalog[x.itemId]?.category==='container');return boxes.every(box=>{const s=box.sealed;return FrontierInventory.valid(box)&&s?.version===1&&(s.searchedInField===undefined||typeof s.searchedInField==='boolean')&&qualities[s.quality]&&Number.isInteger(s.tier)&&s.tier>=2&&s.tier<=7&&Array.isArray(s.contents)&&s.contents.length>=(s.search141Round?.mode==='surface'?1:s.equipmentRetired139===2?0:catalog[box.itemId].balance?.surveyEquipment?1:2)&&s.contents.length<=(box.itemId===grand?16:6)&&(!catalog[box.itemId].balance?.surveyEquipment||((s.contents.length===1||s.equipmentRetired139===2&&s.contents.length===0)&&s.tier===catalog[box.itemId].rarity&&s.contents.every(i=>catalog[i.itemId]?.category==='equipment'&&catalog[i.itemId].rarity===s.tier)))&&s.contents.every(i=>catalog[i.itemId]&&Number.isInteger(i.qty)&&i.qty>=1&&i.qty<=catalog[i.itemId].stack)&&Number.isInteger(s.revealed)&&s.revealed>=0&&s.revealed<=s.contents.length&&Array.isArray(s.claimed)&&s.claimed.length===s.contents.length&&s.claimed.every(x=>typeof x==='boolean')})};
  let touch=null;document.addEventListener('pointerdown',e=>{if(e.target.closest?.('#box-packet'))touch={id:e.pointerId,y:e.clientY}});document.addEventListener('pointerup',e=>{if(!touch||touch.id!==e.pointerId)return;const delta=touch.y-e.clientY;touch=null;if(delta>45)FrontierRuntime.perform('box-swipe',()=>FrontierContainers.reveal())});document.addEventListener('pointercancel',()=>touch=null);
  ensure();FrontierInventory.validateCatalog();
- return{materialWeight278,legacyRoom141,legacyFocus141,accessRows141:accessItems,consumeAccess141:consumeAccess,qualities,searchSceneView,renderLoot,canCollectAccess,specialContainment,takeRitualSignal,faceSearchGuard,leaveSearchScene,unlockSearchCore,accessPrep,pickAccess,confirmAccess,prepareAccess,finishAccess,searchCount,focusSearch,showSearchDoor,openSearchDoor,chooseBreach,chooseSearchFamily,packSealedSearch,unsealCarried,inspectSearchTarget,prepareObject,beginSceneSearch,suspendSearchBox,returnToSearchScene,highRiskTier,highRiskDrop,ensure,day,week,quality,qualityLabel,reward,create,drop,grand,chooseCarried,carriedBoxes,carriedBox,returnToBag,openNode,openBase,openCarried,closeCarried,currentBox,reveal,take,takeAll,carry,leave,boxView,baseView,studyCore};
+ return{materialWeight278,legacyRoom141,legacyFocus141,accessRows141:accessItems,confirmLeaveSearch,consumeAccess141:consumeAccess,qualities,searchSceneView,renderLoot,canCollectAccess,specialContainment,takeRitualSignal,faceSearchGuard,leaveSearchScene,unlockSearchCore,accessPrep,pickAccess,confirmAccess,prepareAccess,finishAccess,searchCount,focusSearch,showSearchDoor,openSearchDoor,chooseBreach,chooseSearchFamily,packSealedSearch,unsealCarried,inspectSearchTarget,prepareObject,beginSceneSearch,suspendSearchBox,returnToSearchScene,highRiskTier,highRiskDrop,ensure,day,week,quality,qualityLabel,reward,create,drop,grand,chooseCarried,carriedBoxes,carriedBox,returnToBag,openNode,openBase,openCarried,closeCarried,currentBox,reveal,take,takeAll,carry,leave,boxView,baseView,studyCore};
 })();
