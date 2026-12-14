@@ -9,13 +9,13 @@ globalThis.FrontierAlert310=(()=>{
   {min:75,name:'追緝',enemy:.2,price:.3,evac:6,text:'敵人生命與攻擊 +20%；行商價格 +30%；每層第一次離開搜索房間會遭追兵攔截。'},
   {min:90,name:'封鎖',enemy:.3,price:.5,evac:10,text:'敵人生命與攻擊 +30%；行商價格 +50%；每次離開搜索房間都會遭追兵攔截。'}
  ];
- const diffMult={normal:1,hard:1.5,extreme:2,torment:2.5};
+ const diffMult={normal:1,hard:1.5,extreme:1.75,torment:2};
  const searchGain={surface:1,normal:2,compartment:2,deep:3};
  const LAYER_COOL=12;
  const gray=()=>!!globalThis.FrontierGrayDepth156?.active?.();
  const live=r=>!!(r?.expedition&&!r.result&&!gray());
  function value(r){return r?.alert??(r?.expedition?.mode==='highrisk'?20:0)}
- function mult(r){const e=r?.expedition;if(!e)return 1;return e.mode==='highrisk'?3:(diffMult[e.difficulty]||1)}
+ function mult(r){const e=r?.expedition;if(!e)return 1;return e.mode==='highrisk'?2.25:(diffMult[e.difficulty]||1)}
  function band(r){const v=value(r);let b=bands[0];for(const x of bands)if(v>=x.min)b=x;return b}
  // 倍率後的小數會累積到下次（例如 ×1.5 的 +1 依序得到 1、2、1、2），避免四捨五入把倍率放大。
  function scale(r,amount){if(!(amount>0)||!r?.expedition)return amount;const total=amount*mult(r)+(r.alertCarry310||0),whole=Math.floor(total+1e-9);r.alertCarry310=Math.round((total-whole)*100)/100;return whole}
@@ -67,7 +67,7 @@ globalThis.FrontierAlert310=(()=>{
  const HIDE=25;
  function hideUsed(r){return (r.alertLedger||[]).some(x=>x.key==='hide310:'+r.expedition.layer)}
  function hide(){const r=R(),s=r?.event?.camp215;if(!live(r)||r.event?.type!=='camp'||!s||s.done||s.selecting||hideUsed(r)||!(value(r)>0))return false;add(r,'hide310:'+r.expedition.layer,-HIDE,'安全的角落：隱蔽休整');s.done=true;completeNode();save();render();toast('警戒已降低。');return true}
- function campNote(){const r=R(),s=r?.event?.camp215;const host=document.querySelector('.screen-shell .reward139-stage .event135-options, .screen-shell .reward139-stage .reward139-options');if(!host||!live(r)||r.event?.type!=='camp'||!s||s.done||s.selecting)return;if(host.querySelector('.alert310-hide'))return;const v=value(r),used=hideUsed(r),b=document.createElement('button');b.className='alert310-hide'+(host.classList.contains('event135-options')?' event135-choice':'');b.disabled=used||v<=0;b.innerHTML='<b class="event135-choice-title">隱蔽休整</b><small class="event135-choice-effect">'+(used?'本層已隱蔽過':'警戒 '+v+' → '+Math.max(0,v-HIDE)+'；取代本次休整增益，每層一次')+'</small>';b.setAttribute('onclick','FrontierAlert310.hide()');const skip=[...host.children].find(x=>/不休整/.test(x.textContent));if(skip)skip.before(b);else host.append(b)}
+ function campNote(){const r=R(),s=r?.event?.camp215;const host=document.querySelector('.screen-shell .reward139-stage .event135-options, .screen-shell .reward139-stage .reward139-options');if(!host||!live(r)||r.event?.type!=='camp'||!s||s.done||s.selecting)return;if(host.querySelector('.alert310-hide')||document.querySelector('.fd-camp-alert'))return;const v=value(r),used=hideUsed(r),b=document.createElement('button');b.className='alert310-hide'+(host.classList.contains('event135-options')?' event135-choice':'');b.disabled=used||v<=0;b.innerHTML='<b class="event135-choice-title">隱蔽休整</b><small class="event135-choice-effect">'+(used?'本層已隱蔽過':'警戒 '+v+' → '+Math.max(0,v-HIDE)+'；取代本次休整增益，每層一次')+'</small>';b.setAttribute('onclick','FrontierAlert310.hide()');const skip=[...host.children].find(x=>/不休整/.test(x.textContent));if(skip)skip.before(b);else host.append(b)}
  const app=document.getElementById('app');if(app)new MutationObserver(()=>{storeNote();battleNote();campNote()}).observe(app,{childList:true,subtree:true});
  return{hide,bands,mult,band,value,scale,add,describe,preview:(r,n)=>n>0?Math.max(1,Math.round(n*mult(r))):n,searchGain,evac:r=>band(r).evac,LAYER_COOL};
 })();

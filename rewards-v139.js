@@ -23,13 +23,13 @@ window.FrontierRewards139=(()=>{
  const campPool=['module','environment','currency','curio','cleanse','survey','hide'];
  function campRelief154(){const s=FrontierEnvironment.current();return s&&(s.region==='sargon'?s.value<FrontierEnvironment.definitions.sargon.max:s.region==='siracusa'?s.hostility>0||s.trust<5:s.region==='victoria'?s.front<2:s.value>0||s.region==='iberia'&&(s.tideStep||0)>0);}
  function campChoices(r){const event=r.event;if(!event.campChoices139||!event.campChoicesVersion154&&!event.reward139){const survey=FrontierSurveyIndex16,seed=r.number+':'+r.expedition?.current;const available=campPool.filter(id=>id==='survey'?r.survey16?.surveyIndex<6:id==='environment'?campRelief154():id==='cleanse'?r.team.some(a=>FrontierCurios.anomalies(a).length||Object.values(a.status||{}).some(n=>n>0)):id==='hide'?canHide(r):id==='curio'?Object.keys(FrontierCurioData.forRun(r)).some(id=>!r.curios.owned.some(o=>o.id===id)&&FrontierCurioOriginal137.eligible(r,id)):true);if(available.length<3)available.push('supply');event.campChoices139=['heal',...available.sort((a,b)=>survey.hash(seed+':'+a)-survey.hash(seed+':'+b)).slice(0,3)];event.campChoicesVersion154=1;}return event.campChoices139;}
- const canHide=r=>Number(r?.alert)>0&&!r.alertShelters174?.includes(r.expedition?.layer);
+ const canHide=r=>Number(r?.alert)>0&&!r.alertShelters174?.includes(r.expedition?.layer)&&!(r.alertLedger||[]).some(x=>x.key==='hide310:'+r.expedition?.layer);
  function hideAtCamp(){
   const r=R();
   if(r?.event?.type!=='camp'||r.event.reward139||!canHide(r))return;
   (r.alertShelters174??=[]).push(r.expedition.layer);
   const before=r.alert;r.alert=Math.max(0,before-25);
-  (r.alertLedger??=[]).push({key:r.expedition.current+':hide',before,after:r.alert,reason:'安全角落隱匿'});
+  (r.alertLedger??=[]).push({key:'hide310:'+r.expedition.layer,before,after:r.alert,reason:'安全角落隱匿'});
   toast('警戒降低 '+(before-r.alert));
   completeNode();
  }
