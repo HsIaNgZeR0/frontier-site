@@ -799,7 +799,7 @@ window.FrontierContainers=(()=>{
   }
   if(dialog.open)return;
   modal('現場開箱','<div data-search174-box="'+esc(box.uid)+'">'+boxView(box)+'</div>',
-    '<button onclick="FrontierContainers.suspendSearchBox()">返回房間</button>');
+    '<button onclick="FrontierContainers.suspendSearchBox();setTimeout(()=>FrontierScreen.openTool(\'bag\'),0)">整理背包</button><button onclick="FrontierContainers.suspendSearchBox()">返回房間</button>');
   dialog.querySelector('.screen-tool-head button')?.setAttribute('onclick','FrontierContainers.suspendSearchBox()');
   window.FrontierLootGrid?.schedule();
  }
