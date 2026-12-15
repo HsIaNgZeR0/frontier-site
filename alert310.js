@@ -11,7 +11,9 @@ globalThis.FrontierAlert310=(()=>{
  ];
  const diffMult={normal:1,hard:1.5,extreme:1.75,torment:2};
  const searchGain={surface:1,normal:2,compartment:2,deep:3};
- const LAYER_COOL=12;
+ const LAYER_COOL=12,coolByDiff={normal:8,hard:6,extreme:4,torment:2};
+ // v312 實測：每層自然累積約 10～15，固定 −12 會把突襲以上的警戒幾乎抵銷，改為依難度遞減。
+ function cool(r){const e=r?.expedition;if(!e)return LAYER_COOL;return e.mode==='highrisk'?0:(coolByDiff[e.difficulty]??LAYER_COOL)}
  const gray=()=>!!globalThis.FrontierGrayDepth156?.active?.();
  const live=r=>!!(r?.expedition&&!r.result&&!gray());
  function value(r){return r?.alert??(r?.expedition?.mode==='highrisk'?20:0)}
@@ -26,7 +28,7 @@ globalThis.FrontierAlert310=(()=>{
  function describe(r){
   const v=value(r),b=band(r),m=mult(r),next=bands.find(x=>x.min>v);
   return '警戒 '+v+'/100（'+b.name+'）：'+b.text+(next?' 到 '+next.min+' 進入「'+next.name+'」。':'')+
-   ' 本難度累積倍率 ×'+m+'。來源：交戰、搜索容器、消耗勘察、部分事件與開門手段。換層時警戒 −'+LAYER_COOL+'；安全的角落可「隱蔽休整」大幅降低。';
+   ' 本難度累積倍率 ×'+m+'。來源：交戰、搜索容器、消耗勘察、部分事件與開門手段。'+(cool(r)?'換層時警戒 −'+cool(r)+'；':'本模式換層不會降低警戒；')+'安全的角落可「隱蔽休整」大幅降低。';
  }
  // 搜索房間：每個容器的搜索方式都會留下痕跡。
  const S=globalThis.FrontierSearch141;
@@ -34,7 +36,7 @@ globalThis.FrontierAlert310=(()=>{
   const begin=S.begin;S.begin=function(mode='normal',...rest){
    const r=R(),s=r?.event?.searchScene,t=s?.targets?.[s.focus],uid=t?.box?.uid;
    const ok=begin.call(this,mode,...rest);
-   if(ok&&uid&&searchGain[mode]&&add(r,uid+':s310:'+mode,searchGain[mode],{surface:'掠過浮塵',normal:'清點遺存',compartment:'叩問夾層',deep:'追索深藏'}[mode])){save();render()}
+   if(ok&&uid&&searchGain[mode]&&add(R()||r,uid+':s310:'+mode,searchGain[mode],{surface:'掠過浮塵',normal:'清點遺存',compartment:'叩問夾層',deep:'追索深藏'}[mode])){save();render()}
    return ok};
   S.begin.alert310=true;
  }
@@ -55,7 +57,7 @@ globalThis.FrontierAlert310=(()=>{
  if(typeof completeNode==='function'&&!completeNode.alert310){
   const old=completeNode;completeNode=function(...args){
    const r=R(),layer=r?.expedition?.layer;const out=old.apply(this,args);
-   const e=R()?.expedition;if(e&&live(R())&&layer!=null&&e.layer>layer&&value(R())>0){add(R(),'layer310:'+e.layer,-LAYER_COOL,'換層喘息');save();render()}
+   const e=R()?.expedition;if(e&&live(R())&&layer!=null&&e.layer>layer&&value(R())>0&&cool(R())>0){add(R(),'layer310:'+e.layer,-cool(R()),'換層喘息');save();render()}
    return out};
   completeNode.alert310=true;
  }
@@ -69,5 +71,5 @@ globalThis.FrontierAlert310=(()=>{
  function hide(){const r=R(),s=r?.event?.camp215;if(!live(r)||r.event?.type!=='camp'||!s||s.done||s.selecting||hideUsed(r)||!(value(r)>0))return false;add(r,'hide310:'+r.expedition.layer,-HIDE,'安全的角落：隱蔽休整');s.done=true;completeNode();save();render();toast('警戒已降低。');return true}
  function campNote(){const r=R(),s=r?.event?.camp215;const host=document.querySelector('.screen-shell .reward139-stage .event135-options, .screen-shell .reward139-stage .reward139-options');if(!host||!live(r)||r.event?.type!=='camp'||!s||s.done||s.selecting)return;if(host.querySelector('.alert310-hide')||document.querySelector('.fd-camp-alert'))return;const v=value(r),used=hideUsed(r),b=document.createElement('button');b.className='alert310-hide'+(host.classList.contains('event135-options')?' event135-choice':'');b.disabled=used||v<=0;b.innerHTML='<b class="event135-choice-title">隱蔽休整</b><small class="event135-choice-effect">'+(used?'本層已隱蔽過':'警戒 '+v+' → '+Math.max(0,v-HIDE)+'；取代本次休整增益，每層一次')+'</small>';b.setAttribute('onclick','FrontierAlert310.hide()');const skip=[...host.children].find(x=>/不休整/.test(x.textContent));if(skip)skip.before(b);else host.append(b)}
  const app=document.getElementById('app');if(app)new MutationObserver(()=>{storeNote();battleNote();campNote()}).observe(app,{childList:true,subtree:true});
- return{hide,bands,mult,band,value,scale,add,describe,preview:(r,n)=>n>0?Math.max(1,Math.round(n*mult(r))):n,searchGain,evac:r=>band(r).evac,LAYER_COOL};
+ return{hide,bands,mult,band,value,scale,add,describe,preview:(r,n)=>n>0?Math.max(1,Math.round(n*mult(r))):n,searchGain,evac:r=>band(r).evac,LAYER_COOL,cool};
 })();
