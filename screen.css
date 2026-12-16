@@ -313,3 +313,138 @@ html[data-frontier-reduce-motion] :is(#app,#nav,dialog) * {
 
 #nav { touch-action: pan-y; }
 #nav button[aria-current="page"] > span { translate: var(--main-nav-shift,0px) 0; }
+
+
+/* Portrait terminals: allow the two columns to size independently of the artwork. */
+@media (max-width:720px) {
+ body.home20-preview #app .home20{grid-template-rows:44px 46px minmax(0,1fr) 44px!important}
+ .home20-preview .home20 .home20-scene{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
+ .home20-preview .home20 .home20-top-tools button.home20-settings{min-width:44px;height:44px;padding:0}
+ .home20-preview .home20 .home20-top-tools button:active{background:#87cfe423}
+ .home20-preview .home20 .home20-footer{background:linear-gradient(90deg,#0e161ccd,transparent);letter-spacing:.06em;font-size:9px!important}
+ .home20-preview .home20 .home20-footer button,.home20-preview .home20 [data-home20-choose],.home20-preview .home20 .home20-emergency{min-height:44px!important}
+ .home20-preview .home20 .home20-footer button{padding:0 8px!important;color:#adc7d4}
+ .home20-preview .home20 .home20-footer button::after{content:none}
+ .home20-preview .home20 .home20-controls{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;justify-content:flex-start;scrollbar-width:none;gap:6px!important;padding:4px 0!important}
+ .home20-preview .home20 .home20-controls>*{flex:none}
+ .home20-preview .home20 .home20-controls>:first-child{margin-top:auto}
+ .home20-preview .home20 .gray156-entry{margin:0 0 auto;min-height:46px}
+ .home20-preview .home20 .home20-tile{border-left:2px solid #8faebc70!important;background:linear-gradient(110deg,#23323cef,#192229e8)!important}
+ .home20-preview .home20 .home20-shop{background:linear-gradient(110deg,#087eaa,#075b81)!important;border-left-color:#8bdefe!important}
+ .home20-preview .home20 .home20-operation{background:linear-gradient(115deg,#343b40f5,#1c242bf5)!important}
+ .home20-preview .home20 .home20-doctor-profile{grid-template-columns:clamp(44px,14vw,60px) minmax(0,1fr);column-gap:7px}
+ .home20-preview .home20 .home20-doctor-profile>span{width:100%;height:auto;aspect-ratio:1;font-size:12px}
+ .home20-preview .home20 .home20-doctor-profile>b{font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+ .home20-preview .home20 .home20-assistant-name strong{overflow-wrap:anywhere}
+ .home20-preview .home20 .home20-greeting{padding:20px 6px 7px}
+ .home20-preview .home20 .home20-pair small{color:#b9cdd6!important}
+ .home20-preview .home20 .home20-recruitment b{font-size:clamp(13px,3.7vw,17px)!important}
+ .home20-preview .home20 .home20-recruitment small{letter-spacing:0!important}
+ .home20-preview .home20 .home20-controls .home20-online{display:none!important}
+ #app .screen-top>button,#app .roster20-tools button,#app .yard-back,#app .talent-shapes43 button,#app .base151-toolbar button,#app .base151-top button,#app .visual-storage-head button,#app .equipment60-shelf-head button,#app .context-more{min-width:44px!important;min-height:44px!important}
+ #app .visual-storage-head{min-height:44px;gap:6px;margin:0 0 6px}
+ #app .visual-storage-head h2{margin:0}
+ #app .visual-storage-tabs button{border-radius:0;border:0;border-bottom:2px solid transparent;color:#becdd2;background:#1c2b32}
+ #app .visual-storage-tabs button.active{background:#2b3a39;color:#e1f489;border-bottom-color:#d6ea78}
+ #app .operation70-claim>div:empty{display:none}
+ #app .operation70-claim:has(>div:empty){margin-top:0}
+ #app .operation70-claim>div:empty+button{width:100%;margin:0}
+ #app .operation70-reward-rules summary{line-height:44px;color:#b1dbe9;cursor:pointer}
+ #app .operation-milestone{background:linear-gradient(120deg,#1d3541,#16262e);border:0;border-left:3px solid #8fc4d8}
+ #app .operation-milestone p{margin:6px 0;color:#cbd9df}
+ #app .operation70-progress b{color:#e6f2f6}
+ #app .operation70-progress span{color:#a5c0cc}
+ #app .prep149-map .atlas-detail .atlas-difficulties button,#app .prep149-map .atlas-confirm,#app .prep149-map .atlas-back{min-height:44px!important}
+ #app .prep149-map .atlas-detail .atlas-difficulties button{font-size:12px;gap:3px}
+ #app .prep149-map .atlas-difficulties button:disabled{opacity:1;color:#96a9b2;background:#192730;border-color:#3d505a}
+ #app .prep149-map .atlas-difficulties button:disabled small{opacity:1;color:#99aeb7}
+ #app .prep149-map .atlas-confirm{font-size:14px}
+ #app .prep149-map .atlas-detail{padding:5px 9px 9px;gap:3px}
+ #app .prep149-map .atlas-copy>small{display:none}
+ #app .prep149-map .atlas-name-row h3{font-size:16px}
+ #app .prep149-map .atlas-record-toggle::after{content:"";border:solid #afcddb;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);width:6px;height:6px;margin:0 3px 3px}
+ #app .prep149-map .atlas-record-toggle[aria-expanded=true]::after{transform:rotate(225deg);margin:3px 3px 0}
+ #app .prep149-map .atlas-detail .atlas-actions{gap:5px}
+ #app .prep149-map .atlas-difficulty-title{margin:0;font-size:12px;color:#b4cad3}
+}
+@media(max-width:720px) and (max-height:760px){
+ .home20-preview .home20 .home20-controls{gap:4px!important}
+ .home20-preview .home20 .home20-online,.home20-preview .home20 .home20-control-heading{display:none}
+ .home20-preview .home20 .home20-recruitment small,.home20-preview .home20 .home20-pair small{display:none}
+ .home20-preview .home20 .home20-operation-group:has(.home20-emergency){display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:4px}
+ .home20-preview .home20 .home20-emergency{display:grid;place-content:center;white-space:normal;line-height:1.4;padding:5px 9px!important;font-size:12px}
+ .home20-preview .home20 .home20-emergency span,.home20-preview .home20 .home20-operation-group:has(.home20-emergency) .home20-operation-main i{display:none}
+ .home20-preview .home20 .home20-operation{justify-content:center;min-height:60px!important;gap:3px!important;padding:6px!important}
+ .home20-preview .home20 .home20-operation-tag{display:none}
+ .home20-preview .home20 .home20-operation-main b{font-size:17px!important;white-space:nowrap}
+ .home20-preview .home20 .home20-recruitment{min-height:48px!important;padding:4px 6px!important;gap:6px}
+ .home20-preview .home20 .home20-pair .home20-tile{min-height:44px!important}
+ .home20-preview .home20 .home20-pair .home20-tile b{font-size:12px!important}
+ .home20-preview .home20 .home20-pair .home20-tile>svg{flex:none}
+ .home20-preview .home20 .home20-operation>small{color:#b6c9d3!important}
+ .home20-preview .home20 .gray156-entry{min-height:44px}
+}
+@media(max-width:720px) and (max-height:605px) {
+ .home20-preview .home20 .home20-controls{padding:0!important;gap:3px!important}
+ .home20-preview .home20 .home20-operation{min-height:54px!important}
+ .home20-preview .home20 .home20-operation-main{gap:4px}
+ .home20-preview .home20 .home20-operation-group:has(.home20-emergency) .home20-operation-main svg{display:none}
+ .home20-preview .home20 .home20-greeting{display:none}
+ #app .prep149-map .has-region-info .atlas-scroll{height:clamp(100px,23dvh,136px)!important}
+}
+@media(max-width:350px){
+ .home20-preview .home20 .home20-pair .home20-tile{padding:4px!important;gap:3px!important}
+ .home20-preview .home20 .home20-pair .home20-tile b{font-size:11px!important}
+ .home20-preview .home20 .home20-recruitment>i{display:none}
+}
+
+
+/* Keep a burst of rewards out of the hand and controls. */
+body.gray156-active #gray231-toasts .gray231-toast:nth-last-child(n+4){display:none}
+@media(max-height:680px) and (max-width:720px){
+ body.gray156-active.in-battle{--gray156-head:calc(54px + var(--gray156-safe-top) + var(--gray156-banner))}
+ body.gray156-active.in-battle .gray156-hud.command148-hud{grid-template-columns:minmax(80px,1fr) 64px minmax(118px,1fr)!important;gap:4px!important;padding-inline:7px!important}
+ body.gray156-active.in-battle .gray156-hud .gray223-pause{gap:1px;line-height:1.05;height:46px!important}
+ body.gray156-active.in-battle .gray156-hud.command148-hud .command148-wallet{display:flex!important;flex-direction:row!important;width:100%!important;max-width:150px!important;gap:4px!important}
+ body.gray156-active.in-battle .gray156-hud.command148-hud .command148-wallet>:is(.command148-hope,.command148-ingot){display:flex!important;position:relative!important;flex:1!important;width:auto!important;min-width:0!important;height:44px!important;min-height:44px!important;align-items:center!important;justify-content:center!important;padding:0 1px!important}
+ body.gray156-active.in-battle .gray156-hud.command148-hud .command148-wallet>:is(.command148-hope,.command148-ingot)>img{position:static!important;transform:none!important;width:19px!important;height:22px!important;object-fit:contain!important;margin:0!important}
+ body.gray156-active.in-battle .gray156-hud.command148-hud .command148-wallet>:is(.command148-hope,.command148-ingot)>span{display:flex!important;flex-direction:column;align-items:center;gap:1px!important;width:auto!important;padding:0!important}
+ body.gray156-active.in-battle .gray156-hud.command148-hud .command148-wallet b{font-size:14px!important}
+}
+
+@media(max-height:680px) and (max-width:720px){
+ body.gray156-active.in-battle .gray156-hud.command148-hud .command148-wallet{padding:0!important;min-width:0!important}
+ body.gray156-active.in-battle .gray156-hud.command148-hud .command148-wallet>:is(.command148-hope,.command148-ingot){margin:0!important;gap:2px!important}
+ body.gray156-active.in-battle .gray156-hud.command148-hud .command148-wallet .command148-ingot-mark{width:17px!important;height:22px!important;position:static!important;transform:none!important;flex:none}
+ body.gray156-active.in-battle .gray156-hud.command148-hud .command148-wallet b{margin:0!important}
+ body.gray156-active.in-battle .gray156-hud.command148-hud .command148-wallet span{position:static!important}
+ body.gray156-active.in-battle .gray156-hud .gray223-pause{gap:1px!important;padding:0!important}
+ body.gray156-active.in-battle .gray156-hud .gray223-pause small{font-size:10px!important;line-height:12px!important}
+ body.gray156-active.in-battle .gray156-hud .gray223-pause span{line-height:12px!important;text-decoration:none}
+}
+@media(max-height:595px) and (max-width:720px){
+ body.gray156-active.in-battle{--gray156-head:calc(48px + var(--gray156-safe-top) + var(--gray156-banner))}
+ body.gray156-active.in-battle .gray156-hud.command148-hud{padding-block:calc(2px + var(--gray156-safe-top) + var(--gray156-banner)) 2px!important}
+ body.gray156-active.in-battle #app .battle-region-strip{padding:0 4px!important;line-height:16px!important;min-height:16px!important;margin:0!important}
+ body.gray156-active.in-battle #app .screen-workspace-body .card-battle.v113-battle-board .v113-hand{margin-top:1px!important}
+}
+/* A single baseline across all targets, even with effects on only one of them. */
+body.in-battle #app .v113-battle-board .enemy-line .enemy-card .enemy-figure .enemy-art{min-height:0!important;max-height:100%!important}
+body.in-battle #app .v113-battle-board .enemy-line .enemy-card .v113-enemy-intent{position:relative;z-index:1}
+body.in-battle #app .screen-workspace-body .card-battle.v113-battle-board .enemy-line:has(.v113-toughness48) .enemy-card{grid-template-rows:44px minmax(16px,1fr) 14px 12px 26px!important;row-gap:0!important;padding-block:0!important}
+@media(max-height:700px) and (max-width:720px){
+ body.in-battle #app .screen-workspace-body .card-battle.v113-battle-board .enemy-line:not(:has(.v113-toughness48)) .enemy-card{grid-template-rows:20px minmax(14px,1fr) 14px 12px 26px!important;row-gap:0!important;padding-block:0!important}
+ body.in-battle #app .screen-workspace-body .card-battle.v113-battle-board .enemy-line:not(:has(.v113-enemy-statuses:not(:empty))) .enemy-card{grid-template-rows:20px minmax(14px,1fr) 14px 12px 0!important}
+ body.in-battle #app .screen-workspace-body .card-battle.v113-battle-board .enemy-line:has(.v113-toughness48):not(:has(.v113-enemy-statuses:not(:empty))) .enemy-card{grid-template-rows:44px minmax(16px,1fr) 14px 12px 0!important}
+ body.in-battle #app .v113-battle-board .enemy-line:not(:has(.v113-enemy-statuses:not(:empty))) .v113-enemy-statuses{display:none!important}
+}
+
+/* Use a dark system picker instead of light text on iOS native white chrome. */
+#app .roster20-tools select{color-scheme:dark;background-color:#192d39!important;color:#ecf5fa!important;-webkit-text-fill-color:#ecf5fa;font-size:13px!important;min-width:92px;min-height:44px;border:1px solid #4f7488!important}
+
+/* Keep transient messages out of the fan after recruiting between waves. */
+body.in-battle.gray156-active #toast{bottom:auto!important;top:var(--gray156-head)!important;max-width:94vw!important;padding:6px 10px!important;max-height:18dvh}
+body.in-battle.gray156-active #gray231-toasts{top:calc(var(--gray156-head) + 22px)}
+body.in-battle.gray156-active #gray231-toasts .gray231-toast:nth-last-child(n+3){display:none}
+
+body.in-battle.gray156-active:has(#toast:popover-open) #gray231-toasts{top:calc(var(--gray156-head) + 18dvh + 4px)}
