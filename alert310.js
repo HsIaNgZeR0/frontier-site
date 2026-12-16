@@ -11,13 +11,13 @@ globalThis.FrontierAlert310=(()=>{
  ];
  const diffMult={normal:1,hard:1.5,extreme:1.75,torment:2};
  const searchGain={surface:1,normal:2,compartment:2,deep:3};
- const LAYER_COOL=12,coolByDiff={normal:8,hard:6,extreme:4,torment:2};
+ const LAYER_COOL=12,coolByDiff={normal:5,hard:6,extreme:4,torment:2};
  // v312 實測：每層自然累積約 10～15，固定 −12 會把突襲以上的警戒幾乎抵銷，改為依難度遞減。
  function cool(r){const e=r?.expedition;if(!e)return LAYER_COOL;return e.mode==='highrisk'?0:(coolByDiff[e.difficulty]??LAYER_COOL)}
  const gray=()=>!!globalThis.FrontierGrayDepth156?.active?.();
  const live=r=>!!(r?.expedition&&!r.result&&!gray());
  function value(r){return r?.alert??(r?.expedition?.mode==='highrisk'?20:0)}
- function mult(r){const e=r?.expedition;if(!e)return 1;return e.mode==='highrisk'?2.25:(diffMult[e.difficulty]||1)}
+ function mult(r){const e=r?.expedition;if(!e)return 1;return e.mode==='highrisk'?2.75:(diffMult[e.difficulty]||1)}
  function band(r){const v=value(r);let b=bands[0];for(const x of bands)if(v>=x.min)b=x;return b}
  // 倍率後的小數會累積到下次（例如 ×1.5 的 +1 依序得到 1、2、1、2），避免四捨五入把倍率放大。
  function scale(r,amount){if(!(amount>0)||!r?.expedition)return amount;const total=amount*mult(r)+(r.alertCarry310||0),whole=Math.floor(total+1e-9);r.alertCarry310=Math.round((total-whole)*100)/100;return whole}
