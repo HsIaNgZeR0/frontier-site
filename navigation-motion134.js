@@ -12,8 +12,8 @@ window.FrontierNavigation134=(()=>{
   try{out=original(next)}finally{routing=false;if(window.FrontierMotion)FrontierMotion.routerActive=previous;metrics.lastRenderMs=performance.now()-t}
   for(const a of running)a.cancel();running.clear();
   const target=content();watchYard260();if(page===from||!target||reduced()||document.hidden)return out;
-  metrics.routes++;metrics.lastCaptureMs=0;const offset=dragOffset;dragOffset=0;const duration=300;
-  entry={page:next,target,deadline:performance.now()+duration,animation:play(target,[{opacity:fromTap?0:.35,transform:'translate3d('+(offset?Math.sign(offset)*6:0)+'px,4px,0)'},{opacity:1,transform:'none'}],duration)};
+  metrics.routes++;metrics.lastCaptureMs=0;const offset=dragOffset;dragOffset=0;const duration=240;
+  entry={page:next,target,deadline:performance.now()+duration,animation:play(target,[{opacity:fromTap?.18:.35,transform:'translate3d('+(offset?Math.sign(offset)*6:0)+'px,4px,0)'},{opacity:1,transform:'none'}],duration)};
   return out;
  }
  go=function(next){
@@ -22,8 +22,8 @@ window.FrontierNavigation134=(()=>{
   const direct=e?.type==='click'&&/^go\(['"][\w-]+['"]\)\s*;?$/.test(code);
   if(direct&&!reduced()&&!document.hidden){
    if(pending){pending.next=next;return}
-   clear();pending={next};metrics.deferredTaps++;const source=content();if(source)play(source,[{opacity:1},{opacity:.05}],100);
-   const commit=()=>{cancelAnimationFrame(frame);clearTimeout(frameFallback155);frame=frameFallback155=0;const task=pending;pending=null;if(task)route(task.next,true)};frameFallback155=setTimeout(commit,100);return;
+   clear();pending={next};metrics.deferredTaps++;const source=content();if(source)play(source,[{opacity:1},{opacity:.18}],60);
+   const commit=()=>{cancelAnimationFrame(frame);clearTimeout(frameFallback155);frame=frameFallback155=0;const task=pending;pending=null;if(task)route(task.next,true)};frameFallback155=setTimeout(commit,60);return;
   }
   clear();return route(next);
  };

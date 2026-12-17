@@ -97,14 +97,33 @@ window.FrontierContainmentYard=(()=>{
   });
   return pts;
  }
- const zoneOf=x=>clamp(Math.floor(x/world.zw),0,ZONES-1); function mount(){
+ const zoneOf=x=>clamp(Math.floor(x/world.zw),0,ZONES-1); let idleView=null;
+ function usePortraits(){
+  if(!yard?.isConnected)return;
+  // Keep simulation, hit testing and food on their original timeline even without WebGL.
+  for(const m of mobs)m.sp=null;
+  species.clear();renderer=null;assets=null;
+  const c=yard.querySelector('.yard-gl');if(c)c.style.visibility='hidden';
+ }
+ function mount(){
   stop();const epoch=mountEpoch;yard=document.querySelector('.yard');if(!yard)return;
   const navTop=document.querySelector('#nav')?.getBoundingClientRect().top;if(navTop>0&&navTop<innerHeight)yard.style.bottom=(innerHeight-navTop)+'px';
   const removed=purge();if(removed){yard.querySelector('.yard-count').textContent='收容個體 '+instances().length;toast('已移除 '+removed+' 隻沒有模型的收容個體。')}
   stage=yard.querySelector('.yard-stage');fx=yard.querySelector('.yard-fx');shadow=yard.querySelector('.yard-shadows');
   const list=instances();layoutWorld(list.length);const pts=spread(list.length);cam={x:0,y:world.h/2,z:1,vx:0,vy:0};clampCam();
   mobs=list.map((i,k)=>{const u=FrontierCapture.units[i.species];return{i,v:variantOf(i),sp:null,phase:k%PHASES,zone:pts[k].zone,x:pts[k].x,y:pts[k].y,tx:pts[k].x,ty:pts[k].y,dir:Math.random()<.5?-1:1,mode:'idle',wait:rnd(.2,4),speed:rnd(9,16)*(u.rarity>=3?.9:1),s:UNIT*(u.rarity>=3?ELITE:1)*(i.mutation?1.05:1),hop:0,lift:0,motion:'idle',seed:Math.random()*10}});
-  updateCount();updateFeedToolbar();syncFood();loadRuntime().then(ok=>{if(!ok||epoch!==mountEpoch||!yard?.isConnected)return;if(!setupGL()){toast('此裝置不支援 WebGL，無法顯示模型。');return}for(const m of mobs)m.sp=speciesOf(m.i.species);last=0;raf=requestAnimationFrame(tick)});
+  updateCount();updateFeedToolbar();syncFood();
+  idleView=null;last=0;raf=requestAnimationFrame(tick);
+  if(!mobs.length)return;
+  loadRuntime().then(ok=>{
+   if(!ok||epoch!==mountEpoch||!yard?.isConnected)return;
+   const canvas=yard.querySelector('.yard-gl');
+   canvas.addEventListener('webglcontextlost',()=>{if(epoch===mountEpoch)usePortraits()},{once:true});
+   try{
+    if(!setupGL())return;
+    for(const m of mobs)m.sp=speciesOf(m.i.species)
+   }catch{usePortraits()}
+  });
  }
  function stop(){mountEpoch++;if(raf)cancelAnimationFrame(raf);raf=0;mobs=[];cancelFeedThrow();for(const flight of thrown.values()){flight.node.remove();flight.shadow.remove()}thrown.clear();foodNodes.clear();foodPoints.clear();arrivals.clear();foodSource=null;feedUi.open=false;feedUi.selected=null;focus=null;bubble=null;editing=false;gesture=null;pointers.clear();try{ctx?.gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{}ctx=null;renderer=null;assets=null;species.clear()}
  function clampCam(){
@@ -119,7 +138,7 @@ window.FrontierContainmentYard=(()=>{
  function hit(wx,wy){let best=null;for(const m of mobs){if(!shown(m))continue;const b=box(m);if(wx>=b.l&&wx<=b.r&&wy>=b.t&&wy<=b.b&&(!best||m.y>best.y))best=m}return best}
  /* ---------- 主迴圈 ---------- */
  function tick(t){
-  raf=0;if(!yard?.isConnected||!renderer){stop();return}if(document.hidden){last=0;return}
+  raf=0;if(!yard?.isConnected){stop();return}if(renderer&&ctx.gl.isContextLost())usePortraits();if(document.hidden){last=0;return}
   const dt=last?Math.min(.1,(t-last)/1000):0;last=t;clock+=dt;
   let prepared=false;for(const sp of species.values()){if(prepared||sp.state!=='loading')continue;prepare(sp);if(sp.state!=='loading')prepared=true}
   /* 存檔物件可能被重新載入替換；以 uid 重新連結，名牌／愛心／篩選才會跟上 */
@@ -128,7 +147,14 @@ window.FrontierContainmentYard=(()=>{
   for(const m of mobs)step(m,dt);
   claimFood();
   if(!gesture&&(Math.abs(cam.vx)>5||Math.abs(cam.vy)>5)){cam.x-=cam.vx*dt/cam.z;cam.y-=cam.vy*dt/cam.z;const k=Math.exp(-dt*4);cam.vx*=k;cam.vy*=k;const bx=cam.x,by=cam.y;clampCam();if(cam.x!==bx)cam.vx=0;if(cam.y!==by)cam.vy=0}
-  animateThrows(t);positionFood();const t0=performance.now();draw(dt);perf.ms=perf.ms*.9+(performance.now()-t0)*.1;perf.n++;if(bubble&&focus)aim();
+  animateThrows(t);positionFood();const t0=performance.now();
+  if(!mobs.length){
+   const frame=[stage.clientWidth,stage.clientHeight,cam.x,cam.y,cam.z,devicePixelRatio];
+   if(idleView&&frame.every((n,i)=>idleView[i]===n)){raf=requestAnimationFrame(tick);return}
+   idleView=frame
+  }
+  try{draw(dt)}catch(error){if(!renderer)throw error;usePortraits();draw(0)}
+  perf.ms=perf.ms*.9+(performance.now()-t0)*.1;perf.n++;if(bubble&&focus)aim();
   raf=requestAnimationFrame(tick);
  }
  function step(m,dt){
@@ -173,7 +199,7 @@ window.FrontierContainmentYard=(()=>{
   const vl=cam.x-W/2/cam.z-60,vr=cam.x+W/2/cam.z+60,vt=cam.y-H/2/cam.z-20,vb=cam.y+H/2/cam.z+160;
   const vis=mobs.filter(m=>shown(m)&&m.x>vl&&m.x<vr&&m.y>vt&&m.y<vb).sort((a,b)=>a.y-b.y);
   const far=vis.length>60||cam.z<.75||(vis.length>28&&cam.z<1.15);
-  const c=yard.querySelector('.yard-gl'),[w,h]=sizeCanvas(c,dpr),g=ctx.gl;
+  const c=yard.querySelector('.yard-gl'),[w,h]=renderer?sizeCanvas(c,dpr):[0,0],g=renderer&&ctx.gl;
   if(far){
    const pending=new Map();
    for(const m of vis){if(m.sp?.state!=='ready')continue;const key=m.v||'';if((m.sp.sheets?.[key]?.validFrames||0)<F)pending.set(m.sp.id+':'+key,m)}
@@ -189,9 +215,9 @@ window.FrontierContainmentYard=(()=>{
   s2.setTransform(1,0,0,1,0,0);s2.clearRect(0,0,sw,sh);s2.setTransform(k,0,0,k,ox,oy);floor(s2);
   for(const m of vis){const b=box(m),rw=Math.max(5,b.w*.34)*(1-m.lift/30);s2.fillStyle='rgba(0,0,0,.38)';s2.beginPath();s2.ellipse(m.x,m.y,rw,rw*.28,0,0,Math.PI*2);s2.fill();
    if(m.v){const hh=m.v==='color'?V().hue(m.i.species)+20:46,a=m.v==='shiny'?.32+.12*Math.sin(clock*3+m.seed):.28,gr=s2.createRadialGradient(m.x,m.y,0,m.x,m.y,rw*1.8);gr.addColorStop(0,'hsla('+hh+',95%,68%,'+a+')');gr.addColorStop(1,'hsla('+hh+',95%,68%,0)');s2.fillStyle=gr;s2.beginPath();s2.ellipse(m.x,m.y,rw*1.8,rw*.6,0,0,Math.PI*2);s2.fill()}}
-  g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
-  if(far){
-   for(const m of vis){const sh2=m.sp?.sheets?.[m.v||''];if(!sh2)continue;const r=m.motion==='move'?1:0,D=sh2.durs[r],f=Math.floor(clock/D*sh2.validFrames+m.seed*sh2.validFrames)%sh2.validFrames,a=k*m.s/sh2.s,flip=m.dir>0?-1:1;
+  if(g){g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT)}
+  if(!g||far){
+   for(const m of vis){const sh2=m.sp?.sheets?.[m.v||''];if(!sh2?.validFrames)continue;const r=m.motion==='move'?1:0,D=sh2.durs[r],f=Math.floor(clock/D*sh2.validFrames+m.seed*sh2.validFrames)%sh2.validFrames,a=k*m.s/sh2.s,flip=m.dir>0?-1:1;
     s2.setTransform(a*flip,0,0,a,ox+k*m.x,oy+k*(m.y-m.hop-m.lift));s2.drawImage(sh2.sheet,f%sh2.cols*sh2.cw,(r*sh2.rows+Math.floor(f/sh2.cols))*sh2.ch,sh2.cw,sh2.ch,-sh2.ox,-sh2.fy,sh2.cw,sh2.ch)}
   }else{
    const camera=renderer.camera;camera.position.x=cam.x;camera.position.y=-cam.y;camera.viewportWidth=W/cam.z;camera.viewportHeight=H/cam.z;
@@ -423,7 +449,7 @@ window.FrontierContainmentYard=(()=>{
  });
  const refitDetails=()=>{if(yard?.isConnected&&stage&&bubble&&focus)aim()};
  window.addEventListener('resize',refitDetails);window.visualViewport?.addEventListener('resize',refitDetails);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&yard?.isConnected&&renderer&&!raf){last=0;raf=requestAnimationFrame(tick)}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&yard?.isConnected&&!raf){last=0;raf=requestAnimationFrame(tick)}});
  document.addEventListener('frontier:committed',()=>{if(yard?.isConnected){syncFood();updateFeedToolbar()}});
  document.addEventListener('change',e=>{const k=e.target.dataset?.yardFilter;if(!k||!(k in filt))return;filt[k]=e.target.checked;if(focus&&!shown(focus))close();updateCount()});
  document.addEventListener('submit',e=>{if(!e.target.closest?.('.yard-rename'))return;e.preventDefault();rename(e.target.querySelector('input').value)});

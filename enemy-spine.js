@@ -3,14 +3,14 @@
    只播待機動作、鎖定根骨骼位置，模型原地動、不左右移動。素材 © Hypergryph。
    沒有素材或 WebGL 不可用時回傳 false，由呼叫端退回 webp／靜態圖。 */
 window.FrontierEnemySpine=(()=>{
- const base='assets/enemy-spine/',failed=new Set(),live=new Set(),byKey=new Map();let raf=0,last=0;const cost={n:0,ms:0,created:0,reused:0};
+ const base='assets/enemy-spine/',failed=new Map(),live=new Set(),byKey=new Map();let raf=0,last=0;const cost={n:0,ms:0,created:0,reused:0};
  /* 播放程式庫（約 420KB）在第一次需要時才載入；載入前先用原本的圖片，載完再重繪一次。 */
  let loading=null;
  function ensure(){if(window.spine?.webgl)return true;if(!loading){loading=new Promise((res,rej)=>{/* 與幹員、收容場共用同一份程式庫；重複載入會讓貼圖判斷失準而整個空白。 */let s=document.querySelector('script[src*="spine-webgl-3.8"]');if(!s){s=document.createElement('script');s.src='vendor/spine-webgl-3.8.js';document.head.append(s)}s.addEventListener('load',res);s.addEventListener('error',rej)}).then(()=>{if(typeof render==='function')render()}).catch(()=>{loading=null})}return false}
  const ok=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches&&ensure();
  /* 組長／強化型（_2、_4…）沒有獨立素材時沿用基本型。 */
  const resolve=id=>{const I=window.FrontierEnemySpineIndex||{};if(I[id])return id;const base=String(id).replace(/_\d+$/,'');return I[base]?base:null};
- const has=id=>{const r=resolve(id);return !!r&&!failed.has(r)};
+ const has=id=>{const r=resolve(id);return !!r&&!(failed.get(r)>performance.now())};
  const names=data=>data.animations.map(a=>a.name);
  /* 形態 A／B：B_Idle、Idle_B、Idle_BK 等命名都支援。 */
  const staged=(list,base,stage)=>list.find(n=>new RegExp('^'+stage+'_'+base+'$','i').test(n))||list.find(n=>new RegExp('^'+base+'_'+stage+'K?$','i').test(n))||list.find(n=>new RegExp('^'+base+'_'+({A:1,B:2,C:3})[stage]+'$','i').test(n));
@@ -20,16 +20,77 @@ window.FrontierEnemySpine=(()=>{
   const rv=['Begin','Loop','End'].map(s=>pick(new RegExp('^Revive_'+s+'$','i'))).filter(Boolean);if(rv.length)return rv;
   const a=[pick(/^A_Die_Start$/i)||pick(/^Die_Begin_AK?$/i),pick(/^A_Die_Loop$/i)||pick(/^Die_Loop_AK?$/i),pick(/^A_Die_End$/i)||pick(/^Die_End_AK?$/i)].filter(Boolean);if(a.length)return a;
   const d=pick(/^Die_AK?$/i)||pick(/^A_Die$/i);if(d)return [d];const plain=pick(/^Die$/i);return plain?[plain]:[]}
+
+ // WebKit can composite an empty GL layer after a viewport change even though
+ // the renderer has drawn a frame. Present the small sprites on a stable 2D layer.
+ const bridge=/AppleWebKit/.test(navigator.userAgent)&&(!/Chrome\//.test(navigator.userAgent)||/iPhone|iPad|iPod/.test(navigator.userAgent));
+ function backup(host,id){
+  const source=host.querySelector('img');
+  if(source&&!source.hidden&&(!source.complete||source.naturalWidth))return source;
+  const img=new Image();img.className='enemy-art';img.alt=source?.alt||'';img.draggable=false;
+  const still=window.FrontierEnemyIdleAssets?.[id]?.still;
+  img.src=still||'assets/'+id+'.png';return img
+ }
+ function dispose(st,restore=false){
+  if(!live.delete(st))return;
+  if(st.key&&byKey.get(st.key)===st)byKey.delete(st.key);
+  st.sizeObserver?.disconnect();clearTimeout(st.timeout);
+  st.canvas.removeEventListener('webglcontextlost',st.lost);
+  if(restore){
+   const host=st.host;
+   if(st.view.parentNode===host||host.contains(st.backup)){
+    host.replaceChildren(st.backup);delete host.dataset.spine;
+    host.dispatchEvent(new CustomEvent('spine-failed'));
+   }
+  }
+  try{if(!st.ctx.gl.isContextLost())st.ctx.gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{}
+ }
+ function fail(st){
+  if(!live.has(st))return;
+  failed.set(st.id,performance.now()+8000);dispose(st,true)
+ }
+ function attach(st,host){
+  const prev=st.host;
+  st.detachedAt=0;
+  if(prev===host&&host.contains(st.painted?st.view:st.backup))return;
+  if(prev&&prev!==host&&prev.contains(st.view))prev.replaceChildren(st.backup);
+  st.host=host;st.backup=backup(host,st.id);
+  host.replaceChildren(st.painted?st.view:st.backup);
+  if(st.sizeObserver){st.sizeObserver.disconnect();st.sizeObserver.observe(host)}
+  else st.resize(host.clientWidth,host.clientHeight)
+ }
  function mount(host,id,key,stage='A'){
   if(!ok()||!has(id)||!host)return false;id=resolve(id);
-  /* 同一個敵人重繪時沿用原畫布，不重建 WebGL、不重新載入。 */
-  const k=key?id+'|'+key:null,old=k&&byKey.get(k);if(old&&live.has(old)){cost.reused++;old.detachedAt=0;old.host=host;if(old.canvas.parentNode!==host)host.replaceChildren(old.canvas);return true}
-  cost.created++;const canvas=document.createElement('canvas');canvas.className='enemy-art enemy-spine-model';canvas.setAttribute('aria-hidden','true');
-  const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});if(!gl)return false;
-  const ctx=new spine.webgl.ManagedWebGLRenderingContext(gl),renderer=new spine.webgl.SceneRenderer(canvas,ctx,true),assets=new spine.webgl.AssetManager(ctx,base+id+'/');
-  const st={id,canvas,ctx,renderer,assets,ready:false,host,stage,width:0,height:0};const size=()=>{const dpr=Math.min(1.5,devicePixelRatio||1);st.width=Math.round(canvas.clientWidth*dpr);st.height=Math.round(canvas.clientHeight*dpr)};size();if(window.ResizeObserver){st.sizeObserver=new ResizeObserver(entries=>{const r=entries[0]?.contentRect;if(r){const dpr=Math.min(1.5,devicePixelRatio||1);st.width=Math.round(r.width*dpr);st.height=Math.round(r.height*dpr)}});st.sizeObserver.observe(canvas)}
-  assets.loadBinary(id+'.skel');assets.loadTextureAtlas(id+'.atlas');
-  host.replaceChildren(canvas);live.add(st);if(k){st.key=k;byKey.set(k,st)}loop();return true}
+  const k=key?id+'|'+key:null,old=k&&byKey.get(k);
+  if(old&&live.has(old)){
+   if(old.ctx.gl.isContextLost()){fail(old);return false}
+   cost.reused++;attach(old,host);return true
+  }
+  const canvas=document.createElement('canvas'),view=bridge?document.createElement('canvas'):canvas;
+  view.className='enemy-art enemy-spine-model';view.setAttribute('aria-hidden','true');
+  let gl,st;
+  try{
+   const surface=bridge?view.getContext('2d',{alpha:true}):null;
+   if(bridge&&!surface)return false;
+   gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});
+   if(!gl||gl.isContextLost())return false;
+   const ctx=new spine.webgl.ManagedWebGLRenderingContext(gl),renderer=new spine.webgl.SceneRenderer(canvas,ctx,true),assets=new spine.webgl.AssetManager(ctx,base+id+'/');
+   st={id,canvas,view,surface,ctx,renderer,assets,ready:false,stage,width:0,height:0,key:k};
+   st.resize=(width,height)=>{const dpr=Math.min(1.5,devicePixelRatio||1);st.width=Math.round(width*dpr);st.height=Math.round(height*dpr)};
+   if(window.ResizeObserver)st.sizeObserver=new ResizeObserver(entries=>{
+    const e=entries[0];if(e&&e.target===st.host)st.resize(e.contentRect.width,e.contentRect.height)
+   });
+   live.add(st);if(k)byKey.set(k,st);attach(st,host);
+   st.lost=()=>fail(st);canvas.addEventListener('webglcontextlost',st.lost);
+   st.timeout=setTimeout(()=>{if(!st.painted)fail(st)},12000);
+   assets.loadBinary(id+'.skel');assets.loadTextureAtlas(id+'.atlas');
+   cost.created++;loop();return true
+  }catch(e){
+   if(st&&live.has(st))fail(st);
+   else try{gl?.getExtension('WEBGL_lose_context')?.loseContext()}catch{}
+   return false
+  }
+ }
  function setup(st){
   const atlas=st.assets.get(st.id+'.atlas'),loader=new spine.AtlasAttachmentLoader(atlas),bin=new spine.SkeletonBinary(loader);bin.scale=1;
   const raw=st.assets.get(st.id+'.skel'),data=raw[0]===123?new spine.SkeletonJson(loader).readSkeletonData(new TextDecoder().decode(raw)):bin.readSkeletonData(raw),sk=new spine.Skeleton(data),anim=pickIdle(data,st.stage);st.data=data;
@@ -42,18 +103,38 @@ window.FrontierEnemySpine=(()=>{
  function applyMotion(st,want){const name=want==='move'?moveName(st.data)||pickIdle(st.data,'A'):pickIdle(st.data,'A');if(name&&st.current!==name){st.current=name;st.state.setAnimation(0,name,true)}}
  function motion(id,key,want){const r=resolve(id),st=r&&byKey.get(r+'|'+key);if(!st)return;st.want=want;if(st.ready)applyMotion(st,want)}
  function draw(st,dt){
-  if(!st.canvas.isConnected){if(!st.detachedAt)st.detachedAt=performance.now();if(performance.now()-st.detachedAt<500)return;st.sizeObserver?.disconnect();st.ctx.gl.getExtension('WEBGL_lose_context')?.loseContext();live.delete(st);if(st.key)byKey.delete(st.key);return}
-  if(!st.ready){if(st.assets.isLoadingComplete()){try{setup(st)}catch(e){console.warn('spine',st.id,e);live.delete(st);(failed.add(st.id),st.host.dispatchEvent(new CustomEvent('spine-failed')));return}}else{if(st.assets.hasErrors()){live.delete(st);(failed.add(st.id),st.host.dispatchEvent(new CustomEvent('spine-failed')))}return}}
+
+  if(!st.host.isConnected||!st.host.contains(st.painted?st.view:st.backup)){
+   if(!st.detachedAt)st.detachedAt=performance.now();
+   if(performance.now()-st.detachedAt>=500)dispose(st);
+   return
+  }
+  st.detachedAt=0;
+  if(st.ctx.gl.isContextLost()){fail(st);return}
+  if(!st.ready){
+   if(st.assets.hasErrors()){fail(st);return}
+   if(!st.assets.isLoadingComplete())return;
+   setup(st)
+  }
   const c=st.canvas,w=st.width,h=st.height;if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
   st.state.update(dt);st.state.apply(st.sk);const root=st.sk.getRootBone();root.x=0;root.y=0;st.sk.x=0;st.sk.y=0;st.sk.updateWorldTransform();
   const b=st.bounds,r=st.renderer,cam=r.camera,pad=1.08,scale=Math.max(b.w/w,b.h/h)*pad;
   cam.position.x=b.x+b.w/2;cam.position.y=b.y+b.h/2;cam.viewportWidth=w*scale;cam.viewportHeight=h*scale;cam.update();
   const gl=st.ctx.gl;gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-  r.begin();r.drawSkeleton(st.sk,true);r.end()}
+  r.begin();r.drawSkeleton(st.sk,true);r.end();
+  if(st.surface){
+   if(st.view.width!==w)st.view.width=w;
+   if(st.view.height!==h)st.view.height=h;
+   st.surface.clearRect(0,0,w,h);st.surface.drawImage(c,0,0)
+  }
+  if(!st.painted){st.painted=true;clearTimeout(st.timeout);st.host.replaceChildren(st.view)}
+ }
  /* 每秒最多 30 格：待機動作看不出差別，手機負擔約減半。 */
- function frame(t){raf=0;if(last&&t-last<30){loop();return}const dt=last?Math.min(.1,(t-last)/1000):0;last=t;if(document.hidden){last=0}else{const t0=performance.now();for(const st of [...live])draw(st,dt);cost.n++;cost.ms+=performance.now()-t0}if(live.size)loop();else last=0}
- function loop(){if(!raf)raf=requestAnimationFrame(frame)}
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)loop()});
+ function frame(t){raf=0;if(last&&t-last<30){loop();return}const dt=last?Math.min(.1,(t-last)/1000):0;last=t;if(document.hidden){last=0;return}else{const t0=performance.now();for(const st of live){try{draw(st,dt)}catch(e){fail(st)}}cost.n++;cost.ms+=performance.now()-t0}if(live.size)loop();else last=0}
+ function loop(){if(!raf&&live.size&&!document.hidden)raf=requestAnimationFrame(frame)}
+ function resume(){cancelAnimationFrame(raf);raf=0;last=0;loop()}
+ window.addEventListener('pageshow',resume);
+ document.addEventListener('visibilitychange',resume);
  /* 播放轉階段動畫，結束後換成 B 形態待機；回傳毫秒（0 表示沒有可播的動作）。總長超過 4 秒會加速。 */
  function transition(id,key,stage='B'){id=resolve(id);const st=byKey.get(id+'|'+key);if(!st)return 0;st.stage=stage;if(!st.ready)return 0;const seq=transitionSeq(st.data);const idle=pickIdle(st.data,stage);if(!seq.length){st.state.setAnimation(0,idle,true);return 0}
   let total=seq.reduce((s,n)=>s+(st.data.findAnimation(n)?.duration||0),0);const speed=total>4?total/4:1;st.state.timeScale=speed;st.state.setAnimation(0,seq[0],false);for(const n of seq.slice(1))st.state.addAnimation(0,n,false,0);const back=st.state.addAnimation(0,idle,true,0);setTimeout(()=>{st.state.timeScale=1},total/speed*1000);return Math.round(total/speed*1000)}
