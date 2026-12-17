@@ -29,13 +29,16 @@ window.FrontierCharSpine=(()=>{
  function idle(data){const n=names(data);return n.find(x=>/^Idle$/i.test(x))||n.find(x=>/^Default$/i.test(x))||n.find(x=>/idle/i.test(x))||n[0]}
  function hitTime(anim){let t=null;for(const tl of anim.timelines)if(tl.events)for(const ev of tl.events)if(/attack/i.test(ev.data?.name||'')){t=t==null?ev.time:Math.min(t,ev.time)}return t??anim.duration*.45}
  /* 播放：rect＝目標（敵人卡或我方列）。回傳 Promise<命中毫秒>，失敗回傳 0。 */
+ let viewW=innerWidth,viewH=innerHeight;
+ const syncViewport=()=>{viewW=innerWidth;viewH=innerHeight};
+ addEventListener('resize',syncViewport,{passive:true});addEventListener('pageshow',syncViewport);
  async function play(op,form,rect,o={}){
   if(reduced()||!rect)return 0;const ch=key(op,form);if(!ch)return cutin(op,form,rect,o);
   const asked=performance.now();try{if(!await lib()||!surface())return 0;const info=await load(ch);if(o.late&&performance.now()-asked>350)return 0;
    const data=info.data,name=pick(data,o.kind==='skill'?'skill':'attack');if(!name)return 0;const anim=data.findAnimation(name);
    const sk=new spine.Skeleton(data),st=new spine.AnimationState(new spine.AnimationStateData(data));st.data.defaultMix=.08;
    const speed=anim.duration>1.3?anim.duration/1.3:1;const entry=st.setAnimation(0,name,false);entry.timeScale=speed;const hitAt=hitTime(anim),from=o.snap?Math.max(0,hitAt-.1*speed):0;if(from)entry.trackTime=from;const id=idle(data);if(id)st.addAnimation(0,id,true,0);
-   const W=innerWidth,H=innerHeight,targetH=Math.max(72,Math.min(124,(o.height||rect.height)*.85)),scale=targetH/info.h;
+   const W=viewW,H=viewH,targetH=Math.max(72,Math.min(124,(o.height||rect.height)*.85)),scale=targetH/info.h;
    const self=!!o.self;let side=self?1:(rect.left>W*.4?-1:1);const gap=self?0:rect.width*.42+info.w*scale*.18;
    let x=self?rect.left+Math.min(70,rect.width*.25):rect.left+rect.width/2-side*gap,y=Math.min(H-8,self?rect.bottom+targetH*.15:rect.bottom-4);
    x=Math.max(30,Math.min(W-30,x));sk.scaleX=scale*(self?1:side);sk.scaleY=scale;
@@ -44,7 +47,7 @@ window.FrontierCharSpine=(()=>{
    return Math.round((hitAt-from)/speed*1000)}catch(e){console.warn('char-spine',ch,e);return 0}}
  function loop(){if(!raf)raf=requestAnimationFrame(frame)}
  function frame(t){raf=0;const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;if(!gl||gl.isContextLost()){active.length=0;return}
-  const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight,pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+  const dpr=Math.min(viewW<=720?1.5:2,devicePixelRatio||1),W=viewW,H=viewH,pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
   gl.viewport(0,0,pw,ph);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   const cam=renderer.camera;cam.position.x=W/2;cam.position.y=H/2;cam.viewportWidth=W;cam.viewportHeight=H;cam.update();
   renderer.begin();

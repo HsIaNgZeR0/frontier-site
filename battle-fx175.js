@@ -11,8 +11,8 @@ window.FrontierBattleFX=(()=>{
   if(cv&&cv.isConnected)return true;
   cv=document.createElement('canvas');cv.className='bfx-layer';cv.setAttribute('aria-hidden','true');
   document.body.append(cv);cx=cv.getContext('2d');resize();return !!cx}
- function resize(){if(!cv)return;dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0)}
- addEventListener('resize',resize,{passive:true});
+ function resize(){if(!cv)return;W=fxWidth;H=fxHeight;dpr=Math.min(W<=720?1.5:2,devicePixelRatio||1);const w=Math.round(W*dpr),h=Math.round(H*dpr);if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;cx.setTransform(dpr,0,0,dpr,0,0)}
+ let fxWidth=innerWidth,fxHeight=innerHeight;const syncFx=()=>{fxWidth=innerWidth;fxHeight=innerHeight;resize()};addEventListener('resize',syncFx,{passive:true});addEventListener('pageshow',syncFx)
  const R=(a,b)=>a+Math.random()*(b-a);
  function hex(c){c=String(c||'#fff').replace('#','');if(c.length===3)c=c.replace(/./g,m=>m+m);const n=parseInt(c.slice(0,6),16)||0xffffff;return [n>>16&255,n>>8&255,n&255]}
  const rgba=(c,a)=>{const [r,g,b]=hex(c);return `rgba(${r},${g},${b},${Math.max(0,Math.min(1,a))})`};

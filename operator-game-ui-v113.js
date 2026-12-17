@@ -916,6 +916,7 @@ window.FrontierOperatorUIV113=(()=>{
  function paintFan134(g){
   if(!g?.hand.isConnected)return;
   const {hand,cards,n,rect,width,height,w,totalAngle,spread,curve,usable,baseY,focusBottom,focusTop,focusHeight}=g;
+  const viewportWidth=Number(viewportKey134.split('|',1)[0]);
   hand.style.setProperty('--focus-card-height',focusHeight+'px');
   hand.style.setProperty('--fan-card-width',w+'px');hand.style.setProperty('--fan-card-height',height+'px');
   cards.forEach((card,i)=>{
@@ -928,7 +929,7 @@ window.FrontierOperatorUIV113=(()=>{
    card.style.setProperty('--focus-lift',Math.min(focusMax,Math.max(-110,focusMin))+'px');
    card.style.setProperty('--fan-rotation',angle*180/Math.PI+'deg');card.style.zIndex=10+i;
    const center=rect.left+width/2+x,half=w*1.08/2;
-   card.style.setProperty('--focus-shift',Math.max(8+half-center,Math.min(0,innerWidth-8-half-center))+'px');
+   card.style.setProperty('--focus-shift',Math.max(8+half-center,Math.min(0,viewportWidth-8-half-center))+'px');
   });
  }
  function layoutFan(){paintFan134(measureFan134());positionDrawDiscard(document.querySelector('.v113-hand'));}
@@ -1023,6 +1024,10 @@ window.FrontierBattleTools132=(()=>{
 
 // codex212: 依費用標記卡牌（data-cost），供樣式區分；費用折扣後的顯示值也會同步。
 (()=>{let queued=false;const mark=()=>{queued=false;for(const card of document.querySelectorAll('.play-card')){const t=card.querySelector('.card-cost')?.textContent.trim()||'';const n=/^\d+$/.test(t)?Math.min(5,+t):'';if(card.dataset.cost!==String(n))card.dataset.cost=n}};
- const queue=()=>{if(!queued){queued=true;requestAnimationFrame(mark)}};
+ const queue=changes=>{
+  if(queued)return;
+  if(changes&&!changes.some(m=>m.target.parentElement?.closest('.card-cost')||m.target.matches?.('.card-cost')||[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches('.play-card,.card-cost')||n.querySelector('.play-card,.card-cost')))))return;
+  queued=true;requestAnimationFrame(mark)
+ };
  const start=()=>{new MutationObserver(queue).observe(document.body,{subtree:true,childList:true,characterData:true});queue()};
  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);})();

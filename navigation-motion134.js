@@ -12,8 +12,8 @@ window.FrontierNavigation134=(()=>{
   try{out=original(next)}finally{routing=false;if(window.FrontierMotion)FrontierMotion.routerActive=previous;metrics.lastRenderMs=performance.now()-t}
   for(const a of running)a.cancel();running.clear();
   const target=content();watchYard260();if(page===from||!target||reduced()||document.hidden)return out;
-  metrics.routes++;metrics.lastCaptureMs=0;const offset=dragOffset;dragOffset=0;const duration=240;
-  entry={page:next,target,deadline:performance.now()+duration,animation:play(target,[{opacity:fromTap?.18:.35,transform:'translate3d('+(offset?Math.sign(offset)*6:0)+'px,4px,0)'},{opacity:1,transform:'none'}],duration)};
+  metrics.routes++;metrics.lastCaptureMs=0;const offset=dragOffset;dragOffset=0;const duration=offset?180:205;
+  entry={page:next,target,start:fromTap?.42:.52,deadline:performance.now()+duration,animation:play(target,[{opacity:fromTap?.42:.52,transform:'translate3d('+(offset?Math.sign(offset)*6:0)+'px,4px,0)'},{opacity:1,transform:'none'}],duration)};
   return out;
  }
  go=function(next){
@@ -22,8 +22,10 @@ window.FrontierNavigation134=(()=>{
   const direct=e?.type==='click'&&/^go\(['"][\w-]+['"]\)\s*;?$/.test(code);
   if(direct&&!reduced()&&!document.hidden){
    if(pending){pending.next=next;return}
-   clear();pending={next};metrics.deferredTaps++;const source=content();if(source)play(source,[{opacity:1},{opacity:.18}],60);
-   const commit=()=>{cancelAnimationFrame(frame);clearTimeout(frameFallback155);frame=frameFallback155=0;const task=pending;pending=null;if(task)route(task.next,true)};frameFallback155=setTimeout(commit,60);return;
+   clear();pending={next};metrics.deferredTaps++;const source=content();if(source)play(source,[{opacity:1},{opacity:.42}],38);
+   const commit=()=>{cancelAnimationFrame(frame);clearTimeout(frameFallback155);frame=frameFallback155=0;const task=pending;pending=null;if(task)route(task.next,true)};// Commit after a painted exit frame. Bound the delay on busy mobile compositors.
+   frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(commit)});
+   frameFallback155=setTimeout(commit,38);return;
   }
   clear();return route(next);
  };
@@ -31,7 +33,7 @@ window.FrontierNavigation134=(()=>{
   const current=entry,carry=!routing&&current&&current.page===page&&performance.now()<current.deadline&&current.target.isConnected;
   const progress=carry?current.animation.effect.getComputedTiming().progress:null;
   const out=draw.apply(this,args);
-  if(progress!=null&&entry===current){const target=content(),remaining=current.deadline-performance.now();if(target&&target!==current.target&&remaining>0){current.animation.cancel();current.target=target;current.animation=play(target,[{opacity:.35+.65*progress,transform:'translate3d(0,'+(4*(1-progress))+'px,0)'},{opacity:1,transform:'none'}],remaining)}}return out;
+  if(progress!=null&&entry===current){const target=content(),remaining=current.deadline-performance.now();if(target&&target!==current.target&&remaining>0){current.animation.cancel();current.target=target;current.animation=play(target,[{opacity:current.start+(1-current.start)*progress,transform:'translate3d(0,'+(4*(1-progress))+'px,0)'},{opacity:1,transform:'none'}],remaining)}}return out;
  };
  // Actual reference frames: BV1Zx4y1R7xr 4.10–4.65s background dissolve,
  // 12.40–13.00s options enter laterally; durations below are mobile adaptations.
