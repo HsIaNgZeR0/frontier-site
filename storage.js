@@ -106,24 +106,24 @@ window.FrontierStorage = (() => {
   function write(value){try{setItem(KEY,JSON.stringify(value));return true}catch{return false}}
   async function commit(value, expected=revision){
     await queue;if(conflict)throw Error('存檔有衝突，請重新開啟。');
-    const text=JSON.stringify(value),next=expected+1;
+    const text=JSON.stringify(value),next=expected+1,digest=hash(text);
     const run=async()=>{
       const local=localRead(KEY);let meta=null;try{meta=JSON.parse(localRead(META)||'null')}catch{}
-      const staleMirror=database&&meta?.format===1&&meta.hash===hash(local||'')&&Number.isSafeInteger(meta.revision)&&meta.revision<expected;
+      const staleMirror=database&&meta?.format===1&&Number.isSafeInteger(meta.revision)&&meta.revision<expected&&meta.hash===hash(local||'');
       if(local!==null&&!staleMirror&&(local!==cache.get(KEY)||meta&&meta.revision!==expected)){conflict=true;throw Error('另一個分頁已更新進度，這次操作已取消。')}
       emit('saving');
       if(database){
         await new Promise((resolve,reject)=>{
           const tx=database.transaction('records','readwrite'),s=tx.objectStore('records'),r=s.get(KEY);let mismatch=false;
           tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(Error(mismatch?'另一個分頁已更新進度，這次操作已取消。':'IndexedDB 寫入失敗，操作未完成。'));
-          r.onsuccess=()=>{const old=r.result;if(old&&old.revision!==expected){mismatch=true;conflict=true;tx.abort();return}s.put({format:1,raw:text,revision:next,hash:hash(text),at:Date.now()},KEY)};
+          r.onsuccess=()=>{const old=r.result;if(old&&old.revision!==expected){mismatch=true;conflict=true;tx.abort();return}s.put({format:1,raw:text,revision:next,hash:digest,at:Date.now()},KEY)};
         });
         cache.set(KEY,text);revision=next;
-        const mirrored=localWrite(KEY,text);if(mirrored)localWrite(META,JSON.stringify({format:1,revision:next,hash:hash(text)}));
+        const mirrored=localWrite(KEY,text);if(mirrored)localWrite(META,JSON.stringify({format:1,revision:next,hash:digest}));
         emit(mirrored?'saved':'degraded');return true;
       }
       if(!localWrite(KEY,text))throw Error('儲存空間不足，操作未完成。');
-      cache.set(KEY,text);revision=next;localWrite(META,JSON.stringify({format:1,revision:next,hash:hash(text)}));emit('degraded');return true;
+      cache.set(KEY,text);revision=next;localWrite(META,JSON.stringify({format:1,revision:next,hash:digest}));emit('degraded');return true;
     };
     try{return window.navigator?.locks?await navigator.locks.request('rhodes-frontier-save',run):await run()}catch(e){emit('error',e.message);throw e}
   }
