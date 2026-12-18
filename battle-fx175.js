@@ -192,7 +192,7 @@ window.FrontierBattleFX=(()=>{
   if(same&&!reduced()){
    /* 行動點條在同一回合會被重繪多次：等重繪穩定後，再依序號找當下的格子播放 */
    if(ready>watch.ready){const from=watch.ready,to=ready,refill=watch.turn!==b.turn;clearTimeout(watch.apTimer);watch.apTimer=setTimeout(()=>{const now=[...document.querySelectorAll('.v113-battle-board .v113-ap-meter .v113-ap-segment.ready')],list=now.slice(from,to);if(refill)list.forEach((s,i)=>apPop(s,i));else apBonus(list)},140)}
-   const freshIds=uids.filter(u=>u&&!watch.hand.has(u));if(freshIds.length){clearTimeout(watch.drawTimer);watch.drawTimer=setTimeout(()=>{const hand=gameRun()?.battle?.hand||[];const now=[...document.querySelectorAll('.v113-battle-board .v113-hand [data-hand-index]')].filter(c=>freshIds.includes(hand[+c.dataset.handIndex]?.uid||hand[+c.dataset.handIndex]?.id));now.forEach((c,i)=>drawIn(c,i))},140)}
+   const freshIds=uids.filter(u=>u&&!watch.hand.has(u));if(freshIds.length){clearTimeout(watch.drawTimer);watch.drawTimer=setTimeout(()=>{const hand=gameRun()?.battle?.hand||[];const now=[...document.querySelectorAll('.v113-battle-board .v113-hand [data-hand-index]')].filter(c=>freshIds.includes(hand[+c.dataset.handIndex]?.uid||hand[+c.dataset.handIndex]?.id));drawBatch(now)},140)}
   }
   watch.battle=b.operatorBattleId;watch.turn=b.turn;watch.ready=ready;watch.hand=new Set(uids.filter(Boolean))}
  /* 265：回合開始補滿行動點＝低調版（縮小、降低亮度）；技能／支援額外回復＝華麗版（apBonus）。 */
@@ -203,8 +203,22 @@ window.FrontierBattleFX=(()=>{
   flash(cxm,cym,Math.max(46,(rr-l)*.9),'#ffd86a',{life:.32});ring(cxm,cym,Math.max(54,(rr-l)*1.1),'#ffe08a',{width:4,life:.5});ring(cxm,cym,Math.max(34,(rr-l)*.7),'#ffffff',{width:2,life:.42,delay:.08});
   rs.forEach((r,i)=>{const x=r.left+r.width/2,y=r.top+r.height/2,d=i*.12;flash(x,y,28,'#fff2a8',{life:.28,delay:d});for(let n=0;n<12;n++)spark(x,y,n%3?'#ffd86a':'#ffffff',{speed:R(140,320),gravity:200,life:R(.32,.55),width:2,delay:d});for(let n=0;n<4;n++)mote(x+R(-10,10),y,'#ffe08a',{delay:d+R(0,.15)})});
   number(cxm,top-6,'ap',list.length,{heavy:list.length>1})}
- function drawIn(card,i){if(reduced())return;card.animate?.([{transform:'translateY(-18px) scale(.94)',opacity:0,filter:'brightness(1.4)'},{transform:'translateY(-4px) scale(1.01)',opacity:1,filter:'brightness(1.15)',offset:.7},{transform:'translateY(0) scale(1)',opacity:1,filter:'brightness(1)'}],{duration:240,delay:Math.min(i,9)*28,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards',composite:'add'});
-  setTimeout(()=>{if(!ensure())return;const r=card.getBoundingClientRect();flash(r.left+r.width/2,r.top+r.height*.4,Math.max(40,r.width*.6),'#ffffff',{life:.22})},Math.min(i,9)*28+180)}
+ function drawBatch(cards){
+  if(!cards.length||reduced())return;
+  const mobile=fxWidth<=720;
+  cards.forEach((card,i)=>{
+   const frames=[{transform:'translateY(-18px) scale(.94)'},{transform:'translateY(-4px) scale(1.01)',offset:.7},{transform:'translateY(0) scale(1)'}];
+   if(!mobile)frames.forEach((f,j)=>{f.filter='brightness('+[1.4,1.15,1][j]+')'});
+   card.animate?.(frames,{duration:240,delay:Math.min(i,9)*28,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards',composite:'add'});
+  });
+  // Read positions together before writing the effects layer. Never flash a discarded card.
+  setTimeout(()=>{
+   if(reduced())return;
+   const rects=cards.filter(c=>c.isConnected&&!c.matches('.picked,.fan-focused')).map(c=>c.getBoundingClientRect());
+   if(!rects.length||!ensure())return;
+   rects.forEach((r,i)=>flash(r.left+r.width/2,r.top+r.height*.4,Math.max(40,r.width*.6),'#ffffff',{life:.22,delay:Math.min(i,9)*.028}));
+  },180);
+ }
  new MutationObserver(()=>{if(watch.busy)return;watch.busy=true;setTimeout(scanBoard,30)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-label']});
  /* ── 傷害數字：本家風格粗斜體＋描邊，依傷害量放大 ── */
  const numColor={damage:'#ff4a3d',arts:'#4fb6ff',heal:'#6dff9c',shield:'#8fd4ff',absorbed:'#c9d6e4',buff:'#ffe07a',hurt:'#ff5a4a',ap:'#ffd86a'};

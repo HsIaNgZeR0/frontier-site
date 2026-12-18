@@ -742,9 +742,16 @@ window.FrontierOperatorUIV113=(()=>{
  function paintForecast(board,battle){
   cancelAnimationFrame(forecastFrame);clearTimeout(forecastTimer);if(forecastIdle!=null)window.cancelIdleCallback?.(forecastIdle);
   /* 狀態一變就先清掉舊預估，避免顯示過時（例如加盾前）的致命預估。 */
-  for(const band of board.querySelectorAll('.v113-incoming-grey')){band.style.width='0%';band.removeAttribute('aria-label')}
+  for(const band of board.querySelectorAll('.v113-incoming-grey')){band.style.width='0%';band.style.animationName='none';band.removeAttribute('aria-label')}
+  // State restores may replace the object without replacing the battle or the board.
+  const id=battle.operatorBattleId,turn=battle.turn;
+  function currentBoard(){
+   if(!board.isConnected)return false;
+   const live=R()?.battle;
+   return live?.turn===turn&&(live===battle||!!id&&live?.operatorBattleId===id);
+  }
   function update(){
-   if(!board.isConnected||R()?.battle!==battle)return;
+   if(!currentBoard())return;
    const quiet=performance.now()-lastBattleInput;if(FrontierGestures.active||drawnPointer||FrontierRuntime.busy||quiet<300){forecastTimer=setTimeout(schedule,Math.max(70,300-quiet));return}
    const incoming=G.previewIncoming();
    for(const actor of R().team){
@@ -752,11 +759,12 @@ window.FrontierOperatorUIV113=(()=>{
     if(!band)continue;
     const amount=Math.min(actor.hp,incoming[actor.uid]||0);
     const total=actorBarTotal(actor);
+    if(amount>0)band.style.removeProperty('animation-name');
     band.style.left=(actor.hp-amount)/total*100+'%';band.style.width=amount/total*100+'%';
     band.setAttribute('aria-label','預計受到 '+amount+' 點生命傷害');
    }
   }
-  function schedule(){if(!board.isConnected||R()?.battle!==battle)return;if(window.requestIdleCallback)forecastIdle=requestIdleCallback(()=>{forecastIdle=null;update()},{timeout:1000});else forecastFrame=requestAnimationFrame(update)}
+  function schedule(){if(!currentBoard())return;if(window.requestIdleCallback)forecastIdle=requestIdleCallback(()=>{forecastIdle=null;update()},{timeout:1000});else forecastFrame=requestAnimationFrame(update)}
   forecastFrame=requestAnimationFrame(()=>{forecastTimer=setTimeout(schedule,300)});
  }
  function specialCard(skill,actor,cost,text){
@@ -827,7 +835,7 @@ window.FrontierOperatorUIV113=(()=>{
   const frame=document.createElement('div');frame.className='v129-actor-frame';
   const bar=document.createElement('span');bar.className='v113-actor-hp-fill';const total=actorBarTotal(actor);bar.style.width=actor.hp/total*100+'%';
   const shield=document.createElement('span');shield.className='v113-actor-shield-fill';shield.style.left=actor.hp/total*100+'%';shield.style.right='auto';shield.style.width=(total-actor.max)/total*100+'%';shield.hidden=!(actor.block>0);shield.setAttribute('aria-hidden','true');
-  const grey=document.createElement('span');grey.className='v113-incoming-grey';grey.style.width='0%';
+  const grey=document.createElement('span');grey.className='v113-incoming-grey';grey.style.width='0%';grey.style.animationName='none';
   const identity=document.createElement('div');identity.className='v113-actor-identity';identity.setAttribute('aria-label',definition.name);
   const img=document.createElement('img');img.className='avatar';img.src=window.FrontierAppearance80?.src(actor.id,'portrait',actor.form)||'assets/'+definition.image+'.png';img.alt=definition.name;
   const resources=mechanicEntries(actor,b,false),icons=effectStrip46(actorEffects46(actor,b));if(resources.length)icons.prepend(...resources.map(actorResource));

@@ -96,7 +96,10 @@ window.FrontierEnemySpine=(()=>{
   const raw=st.assets.get(st.id+'.skel'),data=raw[0]===123?new spine.SkeletonJson(loader).readSkeletonData(new TextDecoder().decode(raw)):bin.readSkeletonData(raw),sk=new spine.Skeleton(data),anim=pickIdle(data,st.stage);st.data=data;
   const state=new spine.AnimationState(new spine.AnimationStateData(data));if(anim)state.setAnimation(0,anim,true);
   /* 以第 0 格的邊界框置中，之後不再重算，避免動作造成縮放跳動。 */
-  sk.setToSetupPose();state.apply(sk);sk.updateWorldTransform();const off=new spine.Vector2(),size=new spine.Vector2();sk.getBounds(off,size,[]);
+  // Some exports (e.g. Wizard) have a named skin but no default attachments.
+  if(!data.defaultSkin&&data.skins.length)sk.setSkin(data.skins[0]);
+  sk.setToSetupPose();state.apply(sk);sk.getRootBone().x=0;sk.getRootBone().y=0;sk.updateWorldTransform();const off=new spine.Vector2(),size=new spine.Vector2();sk.getBounds(off,size,[]);
+  if(![off.x,off.y,size.x,size.y].every(Number.isFinite)||size.x<=0||size.y<=0)throw Error('Empty enemy bounds: '+st.id);
   Object.assign(st,{sk,state,bounds:{x:off.x,y:off.y,w:Math.max(1,size.x),h:Math.max(1,size.y)},ready:true});if(st.want)applyMotion(st,st.want)}
  /* 收容管理場：在 Idle 與 Move 間切換；沒有 Move 的模型維持 Idle */
  function moveName(data){const n=names(data);return n.find(x=>/^move_loop$/i.test(x))||n.find(x=>/^move$/i.test(x))||n.find(x=>/^run_loop$/i.test(x))||n.find(x=>/^(a_)?move(_a)?$/i.test(x))||n.find(x=>/move/i.test(x)&&!/begin|start|end|die/i.test(x))||null}
@@ -125,7 +128,13 @@ window.FrontierEnemySpine=(()=>{
   if(st.surface){
    if(st.view.width!==w)st.view.width=w;
    if(st.view.height!==h)st.view.height=h;
-   st.surface.clearRect(0,0,w,h);st.surface.drawImage(c,0,0)
+   st.surface.clearRect(0,0,w,h);st.surface.drawImage(c,0,0);
+   // Check the initial transfer only. Leave the fallback in place until a visible frame.
+   if(!st.painted){
+    const pixels=st.surface.getImageData(0,0,w,h).data;
+    let i=3;while(i<pixels.length&&pixels[i]<=20)i+=4;
+    if(i>=pixels.length){if((st.emptyFrames=(st.emptyFrames||0)+1)>=3)fail(st);return}
+   }
   }
   if(!st.painted){st.painted=true;clearTimeout(st.timeout);st.host.replaceChildren(st.view)}
  }
