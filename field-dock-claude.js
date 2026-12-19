@@ -372,8 +372,26 @@ window.FrontierFieldDock=(()=>{
  }
  // Avoid initializing both 3D renderers on the same frame as the first hand.
  let warm319=false;
+ const portraits320=new Map();
+ function warmPortraits320(r){
+  const paths=new Set();
+  for(const a of r.team||[]){
+   const u=units()[a.id];if(!u||a.friendly75||a.operator==='flow')continue;
+   paths.add(u.image?portrait(a):'assets/doctor-tactics-art.svg');
+   paths.add('assets/rarity/original-'+(u.rarity||3)+'.png');
+   paths.add('assets/elite/e'+(a.elite||0)+'.png');
+   const role=roleFile[u.profession];if(role)paths.add('assets/professions/'+role+'.png')
+  }
+  for(const m of window.FrontierSupport175?.members(r)||[])paths.add(portrait(m));
+  for(const p of portraits320.keys())if(!paths.has(p))portraits320.delete(p);
+  for(const p of paths)if(!portraits320.has(p)){
+   const img=new Image();img.decoding='async';img.src=p;portraits320.set(p,img)
+  }
+ }
  function warmMap319(){
-  if(warm319||!document.querySelector('.ui-route-scroll[data-depth319]')||!window.FrontierCharSpine?.warm||window.FrontierMotion?.reduced())return;
+  if(!document.querySelector('.ui-route-scroll[data-depth319]'))return;
+  warmPortraits320(R());
+  if(warm319||!window.FrontierCharSpine?.warm||window.FrontierMotion?.reduced())return;
   warm319=true;
   const prep=()=>{
    const r=R();
