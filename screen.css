@@ -456,3 +456,18 @@ body.in-battle.gray156-active:has(#toast:popover-open) #gray231-toasts{top:calc(
  body.in-battle #app .v113-battle-board .enemy-figure .enemy-art-fallback[aria-label]{font-size:0!important;display:grid;place-items:center;max-width:100%;overflow:hidden}
  body.in-battle #app .enemy-figure .enemy-art-fallback[aria-label]::after{content:attr(aria-label);font-size:11px;line-height:1.1;text-align:center;color:#d6e8ee;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+
+
+[data-depth319="1"]{--scene319:url("assets/events136/scene-4-19.webp")}
+[data-depth319="2"]{--scene319:url("assets/events136/scene-3-4.webp")}
+[data-depth319="3"]{--scene319:url("assets/events136/scene-2-35.webp")}
+[data-depth319="4"]{--scene319:url("assets/events136/scene-4-13.webp")}
+[data-depth319="5"]{--scene319:url("assets/events136/scene-1-2.webp")}
+[data-depth319="6"]{--scene319:url("assets/events136/scene-1-8.webp")}
+[data-depth319="7"]{--scene319:url("assets/events136/scene-4-6.webp")}
+[data-depth319="side"]{--scene319:url("assets/events136/scene-5-38.webp")}
+.ui-route-scroll[data-depth319]{background-color:#0d1920;background-image:linear-gradient(180deg,#09161d80,#0611199e 62%,#0b151dea),var(--scene319,none);background-size:cover;background-repeat:no-repeat;background-position:center;isolation:isolate}
+.ui-route-scroll[data-depth319] .ui-route-map path.possible{stroke:#bfdccb!important;opacity:.83}
+.ui-route-scroll[data-depth319] .ui-route-map path:not(.possible,.travelled,.route-lateral-edge){stroke:#98afb8!important;opacity:.46}
+.ui-route-scroll[data-depth319] .ui-route-map path.travelled{stroke:#e2f99b!important}
+.ui-route-scroll[data-depth319] .ui-route-map .route-lateral-ready{stroke:#b7e9ff!important}

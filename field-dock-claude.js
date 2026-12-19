@@ -308,22 +308,126 @@ window.FrontierFieldDock=(()=>{
   const done=()=>{fx.classList.add('out');setTimeout(()=>fx.remove(),220)};fx.querySelector('.fd-rfx-skip').onclick=done;fx.addEventListener('click',e=>{if(e.target===fx)done()});document.body.append(fx);setTimeout(()=>{if(fx.isConnected)done()},2400)}
  let packSyncing=false;
  function packRoster(){if(packSyncing||!window.FrontierPack?.needsRosterSync?.())return;if(FrontierRuntime.busy){setTimeout(packRoster,300);return}packSyncing=true;setTimeout(async()=>{try{await FrontierRuntime.perform('pack-roster-sync',()=>{FrontierPack.syncRoster();save();return true})}finally{packSyncing=false}render()},0)}
+ // The map can still be left before entry. Scripted encounters already have a
+ // committed outcome, so retain the prepared battle across interruptions.
+ let briefing319=null;
+ const battleName319=t=>({battle:'作戰',elite:'緊急作戰',boss:'首領作戰',ambush:'遭遇作戰'}[t]||'遭遇作戰');
+ function dismiss319(){
+  const view=briefing319;briefing319=null;
+  if(view){view.close();view.remove()}
+ }
+ function brief319(node,enter){
+  if(briefing319)return;
+  const r=R(),b=r.battle,e=r.expedition,run=r.number,battle=b?.operatorBattleId;
+  const region=r.grayDepth156?'灰域縱深':FrontierExpedition.regions.find(x=>x.id===e?.regionId)?.name||'邊境區域';
+  const place=r.grayDepth156?'第 '+r.grayDepth156.wave+' 波':FrontierSurvey16.routeState()?.temporary?'深埋迷境':'第 '+((e?.layer??0)+1)+' 層';
+  const team=(r.team||[]).filter(a=>!a.friendly75&&a.operator!=='flow').slice(0,5);
+  const support=window.FrontierSupport175?.members(r)||[];
+  const faces=team.map((a,i)=>{
+   const u=units()[a.id]||{},hp=Math.max(0,a.hp||0),max=Math.max(1,a.max||1),role=u.profession;
+   const roleArt=roleFile[role]?'<img class="sb319-role" alt="'+esc(roleName[role]||role)+'" src="assets/professions/'+roleFile[role]+'.png">':'';
+   return '<article class="sb319-face'+(!hp||a.exited?' sb319-out':'')+'"><img class="sb319-photo" alt="" src="'+esc(u.image?portrait(a):'assets/doctor-tactics-art.svg')+'">'+roleArt+'<img class="sb319-stars" src="assets/rarity/original-'+(u.rarity||3)+'.png" alt="'+(u.rarity||3)+' 星"><div><img class="sb319-elite" src="assets/elite/e'+(a.elite||0)+'.png" alt="精英化 '+(a.elite||0)+'"><b>'+esc(u.name||a.name||a.id)+'</b><small>'+(a.exited?'已退場':!hp?'已倒下':hp+' / '+max)+'</small><em style="--hp:'+Math.min(100,100*hp/max)+'%"></em></div></article>'
+  });
+  while(faces.length<5)faces.push('<div class="sb319-slot" aria-label="空位"><span>0'+(faces.length+1)+'</span></div>');
+  const assists=support.map(m=>'<div class="sb319-assist"><img alt="" src="'+esc(portrait(m))+'"><div><b>'+esc(m.unit?.name||m.id)+'</b><small>'+esc(m.def.name)+'</small></div><span>'+(m.def.type==='A'?'主動':'被動')+'</span></div>').join('');
+  const dialog=document.createElement('dialog');dialog.className='sortie319';dialog.dataset.gray=String(!!node?.gray);dialog.dataset.depth319=FrontierSurvey16.routeState()?.temporary?'side':String((e?.layer||0)+1);
+  dialog.setAttribute('aria-labelledby','sb319-title');
+  dialog.innerHTML='<div class="sb319-inner"><div class="sb319-top"><div><small>PRTS　/　OPERATION</small><h2 id="sb319-title">'+battleName319(node?.type||b?.type)+'</h2></div><div>'+esc(region)+'<br>'+place+'</div></div>'+
+   '<div class="sb319-heading"><b>出戰編隊</b><span>'+team.length+' / 5</span>'+(node&&g()?'<button type="button" data-sb-edit>調整編隊</button>':'')+'</div>'+
+   '<div class="sb319-grid">'+faces.join('')+'<button type="button" data-sb-go><em></em><b>開始<br>行動</b><small>OPERATION START</small></button></div>'+
+   '<div class="sb319-heading"><b>支援幹員</b><span>'+support.length+' / 3</span></div><div class="sb319-support">'+(assists||'<p>未配置支援幹員</p>')+'</div>'+
+   '<div class="sb319-bottom">'+(node?'<button type="button" data-sb-back>‹ 返回地圖</button>':'')+'<span role="status">'+(node?'開始後，本場編隊將鎖定。':'已進入遭遇，本場編隊已鎖定。')+'</span></div></div>';
+  const go=dialog.querySelector('[data-sb-go]'),note=dialog.querySelector('[role=status]');
+  let locked=false;
+  function back(edit){
+   if(locked||!node)return;
+   dismiss319();
+   if(edit&&R()?.number===run&&!R().battle)toggle('team')
+  }
+  dialog.addEventListener('cancel',ev=>{ev.preventDefault();back(false)});
+  dialog.querySelector('[data-sb-back]')?.addEventListener('click',()=>back(false));
+  dialog.querySelector('[data-sb-edit]')?.addEventListener('click',()=>back(true));
+  go.addEventListener('click',async()=>{
+   if(locked||briefing319!==dialog)return;
+   locked=true;go.disabled=true;
+   try{
+    const ok=node?.gray?await enter():await FrontierRuntime.perform('sortie319',()=>{
+     const cur=R();if(cur?.number!==run||page!=='run')return false;
+     if(node){
+      if(node.side){const S=FrontierSurvey16;if(!S.routeState()||!S.routeAvailable(S.routeNode(node.id)))return false;enter();return true}
+      const exp=cur.expedition,n=exp?.layers[exp.layer].rows[exp.row]?.find(x=>x.id===node.id);
+      if(cur.battle||!n||!FrontierExpedition.available(n))return false;
+      enter();
+      return true
+     }
+     if(!cur.battle?.awaitSortie319||cur.battle.operatorBattleId!==battle)return false;
+     delete cur.battle.awaitSortie319;return true
+    });
+    if(ok){dismiss319();if(!node)encounter142()}
+    else if(node||!R()?.battle?.awaitSortie319){dismiss319()}
+    else note.textContent='未能確認，請重試。';
+   }finally{locked=false;go.disabled=false}
+  });
+  document.body.append(dialog);briefing319=dialog;dialog.showModal();if(!window.FrontierMotion?.reduced())dialog.querySelector('.sb319-inner').animate?.([{opacity:.42,transform:'scale(.988)'},{opacity:1,transform:'scale(1)'}],{duration:170,easing:'ease-out'});
+ }
+ // Avoid initializing both 3D renderers on the same frame as the first hand.
+ let warm319=false;
+ function warmMap319(){
+  if(warm319||!document.querySelector('.ui-route-scroll[data-depth319]')||!window.FrontierCharSpine?.warm||window.FrontierMotion?.reduced())return;
+  warm319=true;
+  const prep=()=>{
+   const r=R();
+   if(document.hidden||page!=='run'||!r?.team?.length||r.battle||briefing319){warm319=false;return}
+   FrontierCharSpine.warm(r.team.filter(a=>a.operator&&a.hp>0).map(a=>[a.operator,a.form]))
+  };
+  setTimeout(()=>window.requestIdleCallback?requestIdleCallback(prep):prep(),350)
+ }
+ window.FrontierSortie319={
+  prepare(previous,run){
+   const b=run?.battle;
+   if(previous?.number===run.number&&!previous.battle&&briefing319?.dataset.gray!=='true'&&b?.operatorBattleId&&b.operatorBattleId!==previous?.battle?.operatorBattleId)b.awaitSortie319=true
+  }
+ };
+ window.addEventListener('frontier:boot',()=>{
+  const S=window.FrontierSurvey16,side=S.openTemporary,G=window.FrontierGrayDepth156,next=G.next;
+  S.openTemporary=function(id){
+   const n=S.routeNode(id);
+   if(n&&S.routeAvailable(n)&&['battle','elite','boss'].includes(n.type))return brief319({side:true,id,type:n.type},()=>side.call(S,id));
+   return side.apply(this,arguments)
+  };
+  G.next=function(){
+   const r=R(),s=r?.grayDepth156;
+   if(!s||r.battle||s.phase!=='prepare'||!r.team.some(a=>a.hp>0))return next.apply(this,arguments);
+   const wave=s.wave;
+   return brief319({gray:true,type:wave%5===0?'boss':'battle'},()=>R()?.grayDepth156?.wave===wave&&next.call(G))
+  };
+  const E=window.FrontierExpedition,enter=E.enterNode;
+  E.enterNode=function(id,confirmed){
+   const r=R(),e=r?.expedition,n=e?.layers[e.layer]?.rows[e.row]?.find(x=>x.id===id),survey=window.FrontierSurvey16;
+   if(page==='run'&&!r?.battle&&!r?.event&&!r?.reward&&n&&['battle','elite','boss'].includes(n.type)&&
+    r.team.some(a=>a.hp>0)&&E.available(n)&&!n.passage16&&(!survey?.active()||confirmed||survey.known(n))){
+    brief319(n,()=>enter.call(E,id,confirmed));return
+   }
+   return enter.apply(this,arguments)
+  };
+ },{once:true});
+
  let encounterSeen142=null,encounterOverlay142=null,encounterBoot147=!!window.FrontierBootReady;
- window.addEventListener("frontier:boot",()=>{const r=R(),id=r?.battle?.operatorBattleId;encounterSeen142=id?r.number+":"+id:null;encounterBoot147=true},{once:true});
+ window.addEventListener("frontier:boot",()=>{const r=R(),id=r?.battle?.operatorBattleId;encounterSeen142=id?r.number+":"+id:null;encounterBoot147=true;if(r?.battle?.awaitSortie319){encounterSeen142=null;encounter142()}},{once:true});
  function encounter142(){
   const r=R(),id=r?.battle?.operatorBattleId,key=id?r.number+':'+id:null;
   if(!window.FrontierBootReady||!encounterBoot147){encounterSeen142=key;return}
-  if(!key||page!=='run'){encounterOverlay142?.remove();encounterOverlay142=null;return}
-  if(key===encounterSeen142)return;encounterSeen142=key;
+  if(!key||page!=='run'){if(!key&&page==='run'&&r?.expedition&&!r.event&&!r.reward)warmMap319();encounterOverlay142?.remove();encounterOverlay142=null;return}
+  if(r.battle.awaitSortie319){brief319();return}if(key===encounterSeen142)return;encounterSeen142=key;
   encounterOverlay142?.remove();encounterOverlay142=null;
   if(window.FrontierMotion?.reduced()||document.hidden)return;
   const esc147=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),region=r.grayDepth156?'灰域縱深':FrontierExpedition.regions.find(x=>x.id===r.expedition?.regionId)?.name||'邊境區域',type={battle:'作戰',ambush:'遭遇作戰',elite:'緊急作戰',boss:'首領作戰'}[r.battle.type]||'作戰';
-  const el=document.createElement('aside');el.className='encounter142 entry147';el.dataset.duration='2200';el.setAttribute('popover','manual');el.setAttribute('aria-hidden','true');
+  const el=document.createElement('aside');el.className='encounter142 entry147';el.dataset.duration='900';el.setAttribute('popover','manual');el.setAttribute('aria-hidden','true');
   el.innerHTML='<div class="entry147-title"><small>OPERATION</small><b>'+type+'</b><span>'+esc147(region)+' · 第 ' +(r.grayDepth156?r.grayDepth156.wave:(r.expedition?.layer||0)+1)+(r.grayDepth156?' 波':' 層')+'</span><i></i></div>';
   document.body.append(el);try{el.showPopover?.()}catch{}encounterOverlay142=el;
-  const animation=el.animate?.([{opacity:0},{opacity:1,offset:.16},{opacity:1,offset:.76},{opacity:0}],{duration:2200,easing:'linear',fill:'both'});
-  el.firstElementChild.animate?.([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)',offset:.22},{opacity:1,transform:'translateY(0)',offset:.72},{opacity:0,transform:'translateY(-5px)'}],{duration:2200,easing:'cubic-bezier(.2,.65,.3,1)',fill:'both'});
-  const remove=()=>{el.remove();if(encounterOverlay142===el)encounterOverlay142=null};if(animation)animation.finished.then(remove,remove);setTimeout(remove,2300);
+  const animation=el.animate?.([{opacity:0},{opacity:1,offset:.16},{opacity:1,offset:.76},{opacity:0}],{duration:900,easing:'linear',fill:'both'});
+  el.firstElementChild.animate?.([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)',offset:.22},{opacity:1,transform:'translateY(0)',offset:.72},{opacity:0,transform:'translateY(-5px)'}],{duration:900,easing:'cubic-bezier(.2,.65,.3,1)',fill:'both'});
+  const remove=()=>{el.remove();if(encounterOverlay142===el)encounterOverlay142=null};if(animation)animation.finished.then(remove,remove);setTimeout(remove,1050);
  }
  const prior=render;render=function(...args){const out=prior(...args);try{decorate();encounter142();keyHints();merchantLimit();battleMarks();mechTags();packRoster();deckPicker();curioDrops();merchantTicketCard();alertHud();eventAlertNote();campAlertOption();recruitFx();if(R()?.event?.type==='fieldMerchant'){setTimeout(merchantLimit,60);setTimeout(merchantLimit,300)}}catch(error){console.error(error)}return out};
  window.addEventListener('resize',()=>{if(sheet)redraw()});
