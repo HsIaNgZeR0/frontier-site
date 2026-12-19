@@ -39,7 +39,7 @@ globalThis.FrontierOperatorDamageV113=(()=>{
    if(result.damage>0){if(arts)delete t.nextArtsVulnerability;if(general)delete t.nextDamageVulnerability;if(flat)delete t.nextPhysicalFlatBonus}
    return result;
   }
-  function heal(s,a,t,amount,meta={}){if(globalThis.FrontierOperators163?.healAllowed(s,a,t,meta)===false)return 0;const gear139=globalThis.FrontierEquipmentEvents139,oldHp139=t.hp;amount=gear139?.modifyAmount(s,a,t,amount,'heal',meta)??amount;
+  function heal(s,a,t,amount,meta={}){if(globalThis.FrontierOperators163?.healAllowed(s,a,t,meta)===false)return 0;amount*=1+(globalThis.FrontierOperators163?.healBonus?.(s,a,t,meta)||0);const gear139=globalThis.FrontierEquipmentEvents139,oldHp139=t.hp;amount=gear139?.modifyAmount(s,a,t,amount,'heal',meta)??amount;
    if(t.operator==='operator_v31_lapluma'&&t.uid!==a.uid&&meta.direct!==false&&meta.targeted===true){s.events??=[];s.events.push({type:'healingPrevented',source:a.uid,target:t.uid,reason:'reaper',...meta});return 0}
    if(meta.direct!==false&&t.operator==='operator_v31_aak'&&t.elite===2)amount*=1.2;
    if(meta.direct!==false&&a.operator==='operator_v31_ansel'){if((a.elite||0)===0&&!a.anselBonusUsed){a.anselBonusUsed=true;amount+=30}else if((a.elite||0)>=1&&a.anselBonusTurn!==s.turn){a.anselBonusTurn=s.turn;amount+=20}}
