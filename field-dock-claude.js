@@ -316,6 +316,13 @@ window.FrontierFieldDock=(()=>{
   const view=briefing319;briefing319=null;
   if(view){view.close();view.remove()}
  }
+ // Use the compact vertical art only when it matches the selected appearance.
+ const strips321=new Set(["assets/amiya.png","assets/beagle.png","assets/char_102_texas.png","assets/char_103_angel.png","assets/char_107_liskam.png","assets/char_118_yuki.png","assets/char_123_fang.png","assets/char_124_kroos.png","assets/char_128_plosis.png","assets/char_129_bluep.png","assets/char_140_whitew.png","assets/char_150_snakek.png","assets/char_151_myrtle.png","assets/char_172_svrash.png","assets/char_181_flower.png","assets/char_202_demkni.png","assets/char_208_melan.png","assets/char_210_stward.png","assets/char_237_gravel.png","assets/char_258_podego.png","assets/char_272_strong.png","assets/char_328_cammou.png","assets/char_355_ethan.png","assets/hibiscus.png"]);
+ function formationArt321(a){
+  const avatar=portrait(a);
+  return strips321.has(avatar)?avatar.replace(/\.png$/,'-art.png'):avatar
+ }
+ const job321=role=>roleName[role]||({VANGUARD:'先鋒',GUARD:'近衛',DEFENDER:'重裝',SUPPORTER:'輔助',SPECIALIST:'特種'}[role]||'');
  function brief319(node,enter){
   if(briefing319)return;
   const r=R(),b=r.battle,e=r.expedition,run=r.number,battle=b?.operatorBattleId;
@@ -326,7 +333,15 @@ window.FrontierFieldDock=(()=>{
   const faces=team.map((a,i)=>{
    const u=units()[a.id]||{},hp=Math.max(0,a.hp||0),max=Math.max(1,a.max||1),role=u.profession;
    const roleArt=roleFile[role]?'<img class="sb319-role" alt="'+esc(roleName[role]||role)+'" src="assets/professions/'+roleFile[role]+'.png">':'';
-   return '<article class="sb319-face'+(!hp||a.exited?' sb319-out':'')+'"><img class="sb319-photo" alt="" src="'+esc(u.image?portrait(a):'assets/doctor-tactics-art.svg')+'">'+roleArt+'<img class="sb319-stars" src="assets/rarity/original-'+(u.rarity||3)+'.png" alt="'+(u.rarity||3)+' 星"><div><img class="sb319-elite" src="assets/elite/e'+(a.elite||0)+'.png" alt="精英化 '+(a.elite||0)+'"><b>'+esc(u.name||a.name||a.id)+'</b><small>'+(a.exited?'已退場':!hp?'已倒下':hp+' / '+max)+'</small><em style="--hp:'+Math.min(100,100*hp/max)+'%"></em></div></article>'
+   const art=u.image?formationArt321(a):'assets/doctor-tactics-art.svg',name=u.name||a.name||a.id;
+   const condition=a.exited?'已退場':!hp?'已倒下':hp+' / '+max;
+   const pct=a.exited?0:Math.min(100,100*hp/max);
+   return '<article class="sb319-face'+(!hp||a.exited?' sb319-out':'')+'" data-stars="'+(u.rarity||3)+'" style="--hp:'+pct+'%">'+
+    '<img data-appearance80-preview class="sb319-photo'+(art.endsWith('-art.png')?' sb321-tall':'')+'" alt="" src="'+esc(art)+'">'+roleArt+
+    '<img class="sb319-stars" src="assets/rarity/original-'+(u.rarity||3)+'.png" alt="'+(u.rarity||3)+' 星">'+
+    '<div class="sb321-info"><img class="sb319-elite" src="assets/elite/e'+(a.elite||0)+'.png" alt="精英化 '+(a.elite||0)+'">'+
+    '<div class="sb321-health" aria-label="生命 '+condition+'"><span'+(hp>=1000?' class="four"':'')+'><i>HP</i>'+hp+'</span><small>'+(hp&&!a.exited?'/ '+max:condition)+'</small></div>'+
+    '<div class="sb321-foot"><b'+(name.length>3?' class="long"':'')+'>'+esc(name)+'</b><span>'+esc(job321(role))+'</span></div></div></article>'
   });
   while(faces.length<5)faces.push('<div class="sb319-slot" aria-label="空位"><span>0'+(faces.length+1)+'</span></div>');
   const assists=support.map(m=>'<div class="sb319-assist"><img alt="" src="'+esc(portrait(m))+'"><div><b>'+esc(m.unit?.name||m.id)+'</b><small>'+esc(m.def.name)+'</small></div><span>'+(m.def.type==='A'?'主動':'被動')+'</span></div>').join('');
@@ -377,7 +392,7 @@ window.FrontierFieldDock=(()=>{
   const paths=new Set();
   for(const a of r.team||[]){
    const u=units()[a.id];if(!u||a.friendly75||a.operator==='flow')continue;
-   paths.add(u.image?portrait(a):'assets/doctor-tactics-art.svg');
+   paths.add(u.image?formationArt321(a):'assets/doctor-tactics-art.svg');
    paths.add('assets/rarity/original-'+(u.rarity||3)+'.png');
    paths.add('assets/elite/e'+(a.elite||0)+'.png');
    const role=roleFile[u.profession];if(role)paths.add('assets/professions/'+role+'.png')
