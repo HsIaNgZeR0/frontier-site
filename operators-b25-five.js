@@ -52,7 +52,7 @@
  B.register(FLI,{
   afterIncoming(s,a,e,c,r){if((r?.absorbed||0)+(r?.hpLoss||0)>0){Q(a).attackedBy??={};Q(a).attackedBy[e.uid]=s.turn}},
   incomingAdjustment(s,a,e,c,raw){const st=Q(a).step;if(st?.turn===s.turn&&!st.used&&raw>0){st.used=true;return Math.floor(raw*(1-st.pct))}return raw},
-  afterCard(s,a,d,p,c,command){const q=Q(a);if(!p.attack)return;if(c.facts.b25Seg)X.charge(s,a,Math.min(3,c.facts.b25Seg));const main=s.enemies.find(e=>e.uid===command.target&&A(e))||X.enemies(s)[0];if(q.edge?.until>=s.turn&&d.id!=='FLI-04'&&main){const r=B.hit(s,a,main,a.atk*.3,'physical',null,{operator163:'fli-edge'});if(q.edge.rank===4&&r?.damage>0&&q.edgeBrk!==s.turn&&A(main)){q.edgeBrk=s.turn;B.brk(main)}}if(q.sigNext===s.turn){delete q.sigNext;for(let i=0;i<2;i++){const m=s.enemies.find(e=>e.uid===command.target&&A(e))||X.enemies(s)[0];if(m)B.hit(s,a,m,a.atk*.4,'physical',null,{operator163:'fli-sig'})}}}
+  afterCard(s,a,d,p,c,command){const q=Q(a);if(!p.attack)return;if(c.facts.b25Seg)X.charge(s,a,Math.min(3,c.facts.b25Seg));const main=s.enemies.find(e=>e.uid===command.target&&A(e))||B.pick(s)[0];if(q.edge?.until>=s.turn&&d.id!=='FLI-04'&&main){const r=B.hit(s,a,main,a.atk*.3,'physical',null,{operator163:'fli-edge'});if(q.edge.rank===4&&r?.damage>0&&q.edgeBrk!==s.turn&&A(main)){q.edgeBrk=s.turn;B.brk(main)}}if(q.sigNext===s.turn){delete q.sigNext;for(let i=0;i<2;i++){const m=s.enemies.find(e=>e.uid===command.target&&A(e))||B.pick(s)[0];if(m)B.hit(s,a,m,a.atk*.4,'physical',null,{operator163:'fli-sig'})}}}
  });
  B.intercept((s,a,e)=>{const p=e.b25Pushed;if(!p||p.until<s.turn||a.uid!==p.from)return null;const other=X.allies(s).find(x=>x!==a);if(!other)return null;delete e.b25Pushed;return other});
  reg('FLI-01','enemy',(s,a,t,c)=>{punch(s,a,t,c,T(c,[1.05,1.15,1.25,1.4,1.15]));if(A(t)){t.b25Pushed={from:a.uid,until:s.turn};if(c.rank===4)B.brk(t)}});
@@ -238,7 +238,7 @@
  reg('MAN-02','enemy',(s,a,t,c)=>{const m=ambush(s,a);for(const e of all(c)){c.damage(e,T(c,[.3,.35,.4,.55,.4])*m);if(A(e)){B.slow(s,a,e);if(c.rank===4)B.weaken(e,.15)}}});
  reg('MAN-03','self',(s,a,t,c)=>{const q=Q(a);q.lurkUntil=s.turn+1;q.hidden=true;c.drawDiscard(T(c,[1,1,2,2,1]),1);if(c.rank===3)B.buff(s,a,a.operator,.2,{group:'man03'});if(c.rank===4)q.lurkGuard=s.turn},{attack:false});
  reg('MAN-04','enemy',(s,a,t,c)=>{const m=ambush(s,a);for(const e of all(c)){c.damage(e,T(c,[.8,.9,1,1.25,.95])*m);if(c.rank===4&&A(e)&&!B.big(e))B.weaken(e,.2)}if(A(t))B.stun(s,a,t)});
- reg('MAN-05','enemy',(s,a,t,c)=>{const m=ambush(s,a);for(const e of all(c))c.damage(e,T(c,[.85,.95,1.05,1.3,1])*m);const low=X.enemies(s).slice().sort((x,y)=>x.hp-y.hp||String(x.uid).localeCompare(String(y.uid)))[0];if(low)c.damage(low,T(c,[.6,.7,.8,.9,.8])*m);if(c.rank===4&&c.facts.kills.length)c.facts.manRehide=true});
+ reg('MAN-05','enemy',(s,a,t,c)=>{const m=ambush(s,a);for(const e of all(c))c.damage(e,T(c,[.85,.95,1.05,1.3,1])*m);const low=B.pick(s).slice().sort((x,y)=>x.hp-y.hp||String(x.uid).localeCompare(String(y.uid)))[0];if(low)c.damage(low,T(c,[.6,.7,.8,.9,.8])*m);if(c.rank===4&&c.facts.kills.length)c.facts.manRehide=true});
  for(const id of ['MAN-01','MAN-02','MAN-04','MAN-05'])X.caps.set(id,6);
  sig(MAN,'暗夜伏擊','physical',[3,3,3],1,2,{onOrdinaryEvent:hitCharge,execute(s,a){Q(a).hidden=true;Q(a).ambushKeep=s.turn}});
 

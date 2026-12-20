@@ -70,7 +70,7 @@ globalThis.FrontierRegional75=(()=>{
    if(k==='squire'&&allies.length)e.pendingShield75=(e.pendingShield75||0)+30;
    if(k==='echo'&&allies.some(x=>(x.statuses||[]).length||x.ignite?.length))e.hp=Math.min(e.max,e.hp+Math.floor(e.max*.05));
    if(k==='courier'&&s.turn%2===0&&!z.called&&s.enemies.filter(living).length<4){z.called=true;const a={...structuredClone(e),id:newUid(s),uid:'pending75',summoned75:true,mob75:{kind:'spotter'},hp:Math.floor(e.max*.6),max:Math.floor(e.max*.6)};a.uid=a.id;s.enemies.push(a);}
-   if(k==='resonator'){const prev=s.enemies.slice(0,s.enemies.indexOf(e)).findLast(living);if(prev)e.damageType=prev.damageType;}if(k==='frost'){e.status='cold';e.statusStacks=1;}if(k==='choir'){if(s.turn%2===0){e.status='neural';e.statusStacks=1;}else{delete e.status;delete e.statusStacks;}}
+   if(k==='resonator'){const prev=s.enemies.slice(0,s.enemies.indexOf(e)).findLast(x=>living(x)&&!x.device75&&['physical','arts','true'].includes(x.damageType));if(prev)e.damageType=prev.damageType;}if(k==='frost'){e.status='cold';e.statusStacks=1;}if(k==='choir'){if(s.turn%2===0){e.status='neural';e.statusStacks=1;}else{delete e.status;delete e.statusStacks;}}
    if(['sapper','giant','cannon','hex','judge','riftwar','box','choir','r31'].includes(k)&&s.turn%2===0){e.special??={id:'region75:'+e.uid+':'+s.turn,kind:'charge',due:s.turn+1,threshold:Math.max(100,Math.floor(e.max*.2)),damage:0,control:0,points:2+(e.mechanicTier||0)*2+Math.floor((s.region75?.layer||0)/2),solved:false};e.action.breakable=true;e.action.breakWindow=true;}
   }for(const e of s.enemies)if(e.pendingAttack75){e.atk+=e.pendingAttack75;e.tempAttack75=e.pendingAttack75;delete e.pendingAttack75;}
  }

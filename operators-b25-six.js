@@ -85,7 +85,7 @@
  reg('SWZ-02','enemy',(s,a,t,c)=>{Q(a).swz02=s.turn;const out=pierce(s,a,t,c,T(c,[1,1.1,1.2,1.25,1.15]),T(c,[.6,.7,.8,1,.8]),c.rank===3);if(c.rank===4&&out.p)c.draw(1)});
  reg('SWZ-03','self',(s,a,t,c)=>{const q=Q(a);B.buff(s,a,a.operator,T(c,[.15,.2,.25,.35,.2]),{remaining:null,expiresTurn:s.turn+1,group:'swz03'});q.eyeUntil=s.turn+1;if(c.rank===4){const o=snipers(s).find(x=>x!==a);if(o)B.buff(s,a,o.operator,.1,{remaining:null,expiresTurn:s.turn+1,group:'swz03o'})}},{attack:false});
  reg('SWZ-04','enemy',(s,a,t,c)=>{Q(a).mark={uid:t.uid,turn:s.turn};s.supportMods163??=[];for(const o of snipers(s).filter(x=>x!==a))s.supportMods163.push({source:'b25:SWZ-04',owner:o.uid,target:t.uid,kind:'powerPP',amount:T(c,[.2,.25,.3,.4,.25]),until:s.turn});if(c.rank===4)B.brk(t)},{attack:false});
- reg('SWZ-05','enemy',(s,a,t,c)=>{const rate=T(c,[.7,.75,.8,.9,.8]);pierce(s,a,t,c,rate,1,true);let second=t;if(!A(t)){if(c.rank===4)second=X.enemies(s).slice().sort((x,y)=>x.hp-y.hp||String(x.uid).localeCompare(String(y.uid)))[0];else second=null}if(A(second))pierce(s,a,second,c,rate,1,true)});
+ reg('SWZ-05','enemy',(s,a,t,c)=>{const rate=T(c,[.7,.75,.8,.9,.8]);pierce(s,a,t,c,rate,1,true);let second=t;if(!A(t)){if(c.rank===4)second=B.pick(s).slice().sort((x,y)=>x.hp-y.hp||String(x.uid).localeCompare(String(y.uid)))[0];else second=null}if(A(second))pierce(s,a,second,c,rate,1,true)});
  sig(SWZ,'戰術的終結・終局','physical',[4,4,3],2,1,{onOrdinaryEvent:hitCharge,execute(s,a){Q(a).sigUntil=s.turn+1;B.buff(s,a,a.operator,E(a,[.4,.5,.6]),{remaining:null,expiresTurn:s.turn+1,group:'swzSig'})}});
 
  /* ---------- 赫拉格 ---------- */
@@ -139,7 +139,7 @@
   startPlayerTurn(s,a,ad){const q=Q(a);if(q.storm?.turn===s.turn){storm(s,a,null,q.storm.rate,q.storm.prefer,ad,'b');delete q.storm}},
   endPlayerTurn(s,a,ad){const q=Q(a);if(q.sigTurns?.includes(s.turn)){const m=B.byHp(s)[0];if(m)chain(s,a,m,null,{main:E(a,[1.1,1.25,1.4]),max:5,decay:1},ad)}}
  });
- function storm(s,a,c,rate,prefer,ad,tag,first){for(let i=0;i<3;i++){let pool=X.enemies(s);if(prefer){const hi=pool.filter(e=>e.hp/e.max>=.8);if(hi.length)pool=hi}pool=pool.slice().sort((x,y)=>String(x.uid).localeCompare(String(y.uid)));if(!pool.length)return;const e=i===0&&A(first)?first:pool[Math.floor(B.seed(s,a,'pas04:'+tag+':'+i)*pool.length)];zap(s,a,e,c,rate,ad)}}
+ function storm(s,a,c,rate,prefer,ad,tag,first){for(let i=0;i<3;i++){let pool=B.pick(s);if(prefer){const hi=pool.filter(e=>e.hp/e.max>=.8);if(hi.length)pool=hi}pool=pool.slice().sort((x,y)=>String(x.uid).localeCompare(String(y.uid)));if(!pool.length)return;const e=i===0&&A(first)?first:pool[Math.floor(B.seed(s,a,'pas04:'+tag+':'+i)*pool.length)];zap(s,a,e,c,rate,ad)}}
  reg('PAS-01','enemy',(s,a,t,c)=>{if(c.rank===4&&X.enemies(s).length===1){zap(s,a,t,c,.95);zap(s,a,t,c,.6);return}chain(s,a,t,c,{main:T(c,[.75,.82,.9,1.2,.95]),max:chainMax(s,a,c.rank===3?4:3),decay:.85})},{damageType:'arts'});
  reg('PAS-02','self',(s,a,t,c)=>{Q(a).focusUntil=s.turn+1;B.buff(s,a,a.operator,T(c,[.1,.15,.2,.25,.15]),{remaining:null,expiresTurn:s.turn+1,group:'pas02'});if(c.rank===4)c.drawDiscard(1,1)},{attack:false});
  reg('PAS-03','enemy',(s,a,t,c)=>{zap(s,a,t,c,T(c,[1.1,1.2,1.3,1.5,1.25]));const list=A(t)?[t.uid]:[];if(c.rank===4){const o=B.byHp(s,[t])[0];if(o)list.push(o.uid)}Q(a).conductors={turn:s.turn,list}},{damageType:'arts'});

@@ -10,6 +10,8 @@ window.FrontierOperatorsB25=(()=>{
  B.E=(a,xs)=>xs[L(a)];
  B.allies=s=>X.allies(s);
  B.foes=s=>X.enemies(s);
+ /* 自動選目標（生命最低、隨機、目標倒下後轉移）：場上仍有一般敵人時排除地區中立裝置（HP 固定 1，不受傷害）。 */
+ B.pick=s=>{const xs=X.enemies(s),real=xs.filter(e=>!e.device75);return real.length?real:xs};
  B.prof=(a,p)=>A(a)&&a.profession===p;
  B.byHp=(s,except=[])=>X.enemies(s).filter(e=>!except.includes(e)).sort((x,y)=>y.hp-x.hp||String(x.uid).localeCompare(String(y.uid)));
  B.lowestAllies=(s,n)=>X.allies(s).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max||s.team.indexOf(x)-s.team.indexOf(y)).slice(0,n);
@@ -50,7 +52,7 @@ window.FrontierOperatorsB25=(()=>{
  /* 團隊光環：每個來源有 key，同 key 取最高、不同 key 相加。 */
  const auraSources=[];B.aura=fn=>auraSources.push(fn);
  function applyAuras(s){
-  for(const t of s.team){const d=t.b25Aura;if(d){t.atk-=d.atk;t.def-=d.def;t.res-=d.res;delete t.b25Aura}}
+  for(const t of s.team){const d=t.b25Aura;if(d){t.atk=Math.max(0,t.atk-d.atk);t.def=Math.max(0,(t.def||0)-d.def);t.res=Math.max(0,(t.res||0)-d.res);delete t.b25Aura}}
   const want=new Map();
   for(const fn of auraSources){let rows=[];try{rows=fn(s)||[]}catch(e){console.warn('b25 aura',e);rows=[]}for(const r of rows){if(!A(r.target))continue;const m=want.get(r.target.uid)||new Map();const k=r.key||'default',o=m.get(k)||{atk:0,def:0,res:0,resFlat:0,defFlat:0};o.atk=Math.max(o.atk,r.atk||0);o.def=r.def<0?Math.min(o.def,r.def):Math.max(o.def,r.def||0);o.res=Math.max(o.res,r.res||0);o.resFlat=Math.max(o.resFlat,r.resFlat||0);o.defFlat=Math.max(o.defFlat,r.defFlat||0);m.set(k,o);want.set(r.target.uid,m)}}
   for(const t of s.team){const m=want.get(t.uid);if(!m)continue;let atk=0,def=0,res=0,defFlat=0;for(const o of m.values()){atk+=o.atk;def+=o.def;res+=o.resFlat+o.res;defFlat+=o.defFlat}const d={atk:Math.floor(t.atk*atk),def:Math.floor((t.def||0)*Math.max(-1,def))+defFlat,res:Math.max(0,Math.min(Math.floor(res),50-(t.res||0)))};if(d.def<0)d.def=-Math.min(t.def||0,-d.def);if(d.atk||d.def||d.res){t.b25Aura=d;t.atk+=d.atk;t.def=(t.def||0)+d.def;t.res=(t.res||0)+d.res}}
@@ -94,6 +96,18 @@ window.FrontierOperatorsB25=(()=>{
  B.uses=(a,key)=>Q(a).uses?.[key]||0;
  B.use=(a,key)=>{const q=Q(a);q.uses??={};q.uses[key]=(q.uses[key]||0)+1};
  B.limit=(a,key,cap,label)=>{if(B.uses(a,key)>=cap)throw Error(label||'本場使用次數已滿')};
+ /* 地區機制保護：機制怪每回合把 ATK 重設回基準值、首領轉階段直接重設數值。
+    1) 重設後重新套用仍有效的百分比降低（163 框架 debuffs163），避免降攻失效或結束時虛高；
+    2) 首領轉階段（region75 階段／形態改變）比照既有規則清除減益並正確還原，清除 batch25 標記。 */
+ const MARKS=['b25Mine','b25Triggered','b25Fragile','b25Drag','b25PhysVuln','b25Signal','b25SiegeMark','b25Pushed','b25Scratch','b25Analysis'];
+ B.marked=e=>MARKS.some(k=>e[k]);
+ const epoch=s=>{const m=s?.region75;return m?[m.kind,m.phase,m.form,m.throneBroken,m.bossUid].join('|'):''};
+ function rebase(e,stat){const q=e.debuffs163?.[stat];if(!q)return;const p=Math.max(0,...Object.values(q.sources||{}).map(x=>x.percent||0));q.applied=Math.floor((e[stat]||0)*p);e[stat]=Math.max(0,(e[stat]||0)-q.applied)}
+ function snap(s){if(!s||!Array.isArray(s.enemies))return null;const rows=new Map();for(const e of s.enemies)if(e.debuffs163||B.marked(e))rows.set(e.uid,{atk:e.atk,def:e.def,res:e.res,tb:e.tacticsBoss,st:(e.statuses?.length||0)+(e.armorReductions?.length||0)+(e.ignite?.length||0)+(e.resReduction?1:0)});return rows.size||s.region75?{epoch:epoch(s),rows}:null}
+ function settle(s,z,name){if(!z)return;const changed=epoch(s)!==z.epoch;for(const e of s.enemies){const o=z.rows.get(e.uid);if(!o)continue;const st=(e.statuses?.length||0)+(e.armorReductions?.length||0)+(e.ignite?.length||0)+(e.resReduction?1:0),touched=e.atk!==o.atk||e.def!==o.def||e.res!==o.res||o.st>0&&st===0;const reset=changed&&(e.uid===s.region75?.bossUid||e.boss)&&touched||o.tb!==e.tacticsBoss;if(reset){for(const stat of ['atk','def','res']){const q=e.debuffs163?.[stat];if(!q)continue;if(e[stat]===o[stat])e[stat]=Math.max(0,(e[stat]||0)+(q.applied||0));delete e.debuffs163[stat]}if(e.debuffs163&&!Object.keys(e.debuffs163).length)delete e.debuffs163;for(const k of MARKS)delete e[k];X.emit(s,'b25BossReset',{enemy:e.uid,via:name});continue}for(const stat of ['atk','def','res']){const q=e.debuffs163?.[stat];if(!q||e[stat]===o[stat])continue;if(name==='begin'&&e.mob75&&stat==='atk')rebase(e,stat);else if(o[stat]>0)q.applied=Math.round((q.applied||0)*(e[stat]||0)/o[stat])}}}
+ let depth=0;B.guardRegional=()=>{const R75=globalThis.FrontierRegional75;if(!R75||R75.__b25Guard)return!!R75;for(const [name,fn] of Object.entries(R75)){if(typeof fn!=='function')continue;R75[name]=function(...args){const s=args[0],z=!depth&&s&&Array.isArray(s.enemies)?snap(s):null;depth++;let out;try{out=fn.apply(this,args)}finally{depth--}if(z)try{settle(s,z,name)}catch(err){console.warn('b25 guard',name,err)}return out}}Object.defineProperty(R75,'__b25Guard',{value:true});return true};
+ B.__settle=settle;B.__snap=snap;
+ const guardSync=X.sync;X.sync=s=>{B.guardRegional();return guardSync(s)};
  B.register=(id,mod)=>{B.ids.add(id);X.register(id,mod)};
  return B;
 })();
