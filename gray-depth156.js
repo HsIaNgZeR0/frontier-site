@@ -201,7 +201,7 @@ window.FrontierGrayDepth156 = (() => {
       FrontierEquipmentUI139.offer(key);const offer=r.equipment139.offers.find(o=>o.key===key);
       if(!offer)return;offer.ids=[item.id];FrontierEquipmentUI139.claim(key,item.id);
     }
-    const cost=priceOf(item);r.fieldPoints-=cost;item.sold=true;
+    const cost=priceOf(item);r.fieldPoints-=cost;item.sold=true;FrontierCombat.sync();
     toast('購入 '+esc(item.kind==='ticket'?'一般招募券':item.kind==='curio'?data()[item.id]?.name:FrontierEquipmentRegistry139.E.defs[item.id]?.name),FrontierCurrencyIcons.html('ingot')+'−'+cost);
   });}
   function refresh(expected=shopKey()){return action('refresh',()=>{const s=state();if(!active()||s.phase!=='merchant'||s.refreshed||expected!==shopKey())return;s.shop=shop(1);s.refreshed=true;});}
