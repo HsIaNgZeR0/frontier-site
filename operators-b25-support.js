@@ -12,11 +12,11 @@
  add('char_472_pasngr','雷鳴電弧','enemy',e=>'對全部合法敵造成 '+[25,35,45][e]+'% 支援 ATK 法傷。',(s,m)=>{for(const e of foes(s))shot(s,m,e,lv(m,[.25,.35,.45]),'arts')});
  add('char_4123_ela','預埋警戒','enemy',e=>'在一敵身上埋設支援地雷：敵方階段開始時若它預告攻擊或特殊行動便觸發，造成 '+[50,70,90][e]+'% 支援 ATK 物傷，並使它下一次普通攻擊傷害 −20%。',(s,m,t)=>{if(t.b25Mine)throw Error('該敵人身上已有地雷');t.b25Mine={support:m.id,atk:m.atk,rate:lv(m,[.5,.7,.9]),pause:.2}});
  add('char_185_frncat','抓撓警告','enemy',e=>'一敵本輪 ATK −'+[10,15,20][e]+'%（首領減半）。',(s,m,t)=>{B.pctDown(s,pseudo(m),t,'atk',lv(m,[.1,.15,.2])*(t.boss?.5:1),s.turn,'mouSupport')});
- add('char_106_franka','熱能刃','ally',e=>'一名出戰近衛本輪下一張攻擊牌第一段無視目標 '+[30,40,50][e]+'% DEF。',(s,m,t)=>{if(t.profession!=='近衛')throw Error('請選出戰近衛');s.supportMods163??=[];s.supportMods163.push({source:m.id,owner:t.uid,kind:'b25IgnorePct',amount:lv(m,[.3,.4,.5]),until:s.turn})});
+ add('char_106_franka','熱能刃','ally',e=>'一名出戰近衛本輪下一張攻擊牌第一段無視目標 '+[30,40,50][e]+'% DEF。',(s,m,t)=>{if(t.profession!=='近衛')throw Error('請選出戰近衛');s.b25Mods??=[];s.b25Mods.push({source:m.id,owner:t.uid,kind:'b25IgnorePct',amount:lv(m,[.3,.4,.5]),until:s.turn})/* 不放 supportMods163：163 支援加成會把清單內任何種類都標記已用 */});
  add('char_431_ashlok','火力支援','enemy',e=>'對全部合法敵造成 '+[25,35,45][e]+'% 支援 ATK 物傷。',(s,m)=>{for(const e of foes(s))shot(s,m,e,lv(m,[.25,.35,.45]),'physical')});
  add('char_219_meteo','彈道修正','enemy',e=>'一敵 DEF −'+[10,15,20][e]+'% 至當輪結束。',(s,m,t)=>{B.pctDown(s,pseudo(m),t,'def',lv(m,[.1,.15,.2]),s.turn,'metSupport')});
  add('char_363_toddi','攻城指引','enemy',e=>'指定精英或首領，本輪它受到的物傷 +'+[8,10,12][e]+'%（易傷取最高）。',(s,m,t)=>{if(!t.boss&&!t.elite)throw Error('請選精英或首領');t.b25SiegeMark={until:s.turn,amount:lv(m,[.08,.1,.12])}});
- add('char_344_beewax','沙原庇護','ally',e=>'一名友軍本輪 DEF +'+[30,40,50][e]+'、RES +10。',(s,m,t)=>{X.def(s,pseudo(m),t,lv(m,[30,40,50]));t.b25SupRes={turn:s.turn,amount:10}});
+ add('char_344_beewax','沙原庇護','ally',e=>'一名友軍本輪 DEF +'+[30,40,50][e]+'、RES +10。',(s,m,t)=>{X.def(s,pseudo(m),t,lv(m,[30,40,50]));t.b25SupRes={turn:s.turn,amount:10};X.refreshAuras?.(s)/* 支援施放不經同步，立即刷新光環讓 RES +10 生效 */});
  add('char_174_slbell','震懾','enemy',e=>'一敵 DEF −'+[10,15,20][e]+'%、RES −10 至當輪結束。',(s,m,t)=>{B.pctDown(s,pseudo(m),t,'def',lv(m,[.1,.15,.2]),s.turn,'praSupport');B.resFlat(s,t,10,s.turn)});
  add('char_326_glacus','防空警戒','enemy',e=>'對一名飛行敵造成 '+[80,100,120][e]+'% 支援 ATK 法傷；非飛行敵改 '+[50,60,70][e]+'%。',(s,m,t)=>{shot(s,m,t,B.flying(t)?lv(m,[.8,1,1.2]):lv(m,[.5,.6,.7]),'arts')});
  add('char_215_mantic','伏擊情報','ally',e=>'一名出戰特種本輪獲迷彩，下一張攻擊牌傷害 +'+[15,20,25][e]+'%。',(s,m,t)=>{if(t.profession!=='特種')throw Error('請選出戰特種');t.supportCamouflage163=s.turn;X.buff(s,pseudo(m),{owner:t.operator,attack:true},lv(m,[.15,.2,.25]),{expiresTurn:s.turn,group:'manSupport'})});

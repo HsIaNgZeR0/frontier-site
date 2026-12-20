@@ -74,7 +74,8 @@
  reg('FRA-04','enemy',(s,a,t,c)=>{const p=thermiteRoll(s,a,c,'4');slashF(s,a,t,c,T(c,[1.5,1.65,1.8,2,1.65]),p,true);if(c.rank===4&&p&&A(t))B.brk(t)});
  reg('FRA-05','enemy',(s,a,t,c)=>{let p1=thermiteRoll(s,a,c,'5a'),p2=thermiteRoll(s,a,c,'5b');if(c.rank===4&&(p1||p2))p1=p2=true;const rate=T(c,[.8,.88,.95,1,.9]);slashF(s,a,t,c,rate,p1);slashF(s,a,t,c,rate,p2)});
  sig(FRA,'熔芯','physical',[4,4,3],2,1,{onOrdinaryEvent:hitCharge,execute(s,a){Q(a).sigUntil=s.turn+1;B.buff(s,a,a.operator,E(a,[.35,.4,.45]),{remaining:null,expiresTurn:s.turn+1,group:'fraSig'})}});
- B.damageOption((s,a,t,scale,type,options,c)=>{for(const m of s.supportMods163||[]){if(m.kind!=='b25IgnorePct'||m.used||m.until<s.turn||m.owner!==a.uid)continue;m.used=true;options={...options,ignoreDef:(options.ignoreDef||0)+Math.floor((t.def||0)*m.amount)}}return{scale,type,options}});
+ B.on('startPlayerTurn',s=>{if(s.b25Mods)s.b25Mods=s.b25Mods.filter(m=>!m.used&&m.until>=s.turn)});
+ B.damageOption((s,a,t,scale,type,options,c)=>{for(const m of s.b25Mods||[]){if(m.kind!=='b25IgnorePct'||m.used||m.until<s.turn||m.owner!==a.uid)continue;if(!s.equipment139Probe)m.used=true;options={...options,ignoreDef:(options.ignoreDef||0)+Math.floor((t.def||0)*m.amount)}}return{scale,type,options}});
 
  /* ---------- 鞭刃 ---------- */
  const WHI='char_265_sophia';
@@ -183,7 +184,7 @@
 
  /* ---------- 赫默 ---------- */
  const SIL='char_108_silent';
- B.healBonus((s,a,t)=>{if(a.profession!=='醫療')return null;let pct=0;for(const m of X.allies(s).filter(x=>x.operator===SIL))pct=Math.max(pct,E(m,[.05,.07,.1]));const sp=B.supportLevel(s,SIL);if(sp)pct=Math.max(pct,[.05,.07,.1][sp.e]);return pct?{key:'inject',pct}:null});
+ B.healBonus((s,a,t)=>{if(a.profession!=='醫療'||!s.team.some(x=>x.uid===a.uid))return null;/* 只算出戰醫療（支援欄醫療的治療不吃） */let pct=0;for(const m of X.allies(s).filter(x=>x.operator===SIL))pct=Math.max(pct,E(m,[.05,.07,.1]));const sp=B.supportLevel(s,SIL);if(sp)pct=Math.max(pct,[.05,.07,.1][sp.e]);return pct?{key:'inject',pct}:null});
  B.register(SIL,{
   cost(s,a,d){return Q(a).healDisc===s.turn&&d.cost>=2&&d.id==='SIL-04'?-1:0},
   afterCard(s,a,d,p,c){if(d.id==='SIL-04'&&Q(a).healDisc===s.turn)delete Q(a).healDisc;if(healedSomeone(c))X.charge(s,a,1)},
@@ -233,7 +234,8 @@
   startPlayerTurn(s,a){const q=Q(a);if(q.attackTurn!==s.turn-1)q.hidden=true},
   afterCard(s,a,d,p,c){const q=Q(a);if(!p.attack)return;q.attackTurn=s.turn;if(q.ambushKeep===s.turn){delete q.ambushKeep}else if(!(q.lurkUntil>=s.turn))q.hidden=false;if(c.facts.manRehide)q.hidden=true}
  });
- const ambush=(s,a)=>hidden(s,a)?1+E(a,[.3,.35,.4]):1;
+ /* 隱匿的殺手：「迷彩狀態」含其他來源給的迷彩（夜鶯／月禾 M3B 等 supportCamouflage163），與敵方點名判定一致。 */
+ const ambush=(s,a)=>hidden(s,a)||a.supportCamouflage163>=s.turn?1+E(a,[.3,.35,.4]):1;
  reg('MAN-01','enemy',(s,a,t,c)=>{const m=ambush(s,a);for(const e of all(c)){c.damage(e,T(c,[.4,.45,.5,.65,.5])*m);if(c.rank===4)B.weaken(e,.1)}});
  reg('MAN-02','enemy',(s,a,t,c)=>{const m=ambush(s,a);for(const e of all(c)){c.damage(e,T(c,[.3,.35,.4,.55,.4])*m);if(A(e)){B.slow(s,a,e);if(c.rank===4)B.weaken(e,.15)}}});
  reg('MAN-03','self',(s,a,t,c)=>{const q=Q(a);q.lurkUntil=s.turn+1;q.hidden=true;c.drawDiscard(T(c,[1,1,2,2,1]),1);if(c.rank===3)B.buff(s,a,a.operator,.2,{group:'man03'});if(c.rank===4)q.lurkGuard=s.turn},{attack:false});

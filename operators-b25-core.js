@@ -17,9 +17,15 @@ window.FrontierOperatorsB25=(()=>{
  B.lowestAllies=(s,n)=>X.allies(s).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max||s.team.indexOf(x)-s.team.indexOf(y)).slice(0,n);
  B.after=(s,t,n)=>{const es=X.enemies(s),i=es.indexOf(t);return i<0?[]:es.slice(i+1,i+1+n)};
  B.unit=e=>globalThis.FrontierEnemyData?.units?.[e.species||e.sourceId||e.id]||{};
- B.flying=e=>!!e&&(e.flying===true||B.unit(e).archetype==='flying');
- B.sarkaz=e=>!!e&&(e.race==='sarkaz'||e.tags?.includes('sarkaz')||/薩卡茲|萨卡兹/.test((B.unit(e).originalDescription||'')+(e.name||'')));
- B.seaborn=e=>!!e&&(e.tags?.includes('seaborn')||/海嗣/.test((B.unit(e).originalDescription||'')+(e.name||'')));
+ /* 敵人類別（天賦條件用）：圖鑑 archetype／描述之外，補上本家同類但圖鑑文字沒寫明的敵人。
+    飛行：描述標【飛行單位】、名稱為無人機、描述首句即「……的無人機」（呼叫無人機的傭兵不算），以及本家飛行的深池飛行兵、浮海飄航者、滿天飛空員。
+    海嗣：伊比利亞稱海嗣為「恐魚」，寶箱海怪亦同。薩卡茲：特雷西斯、特蕾西婭的圖鑑文字未寫族裔。 */
+ const FLY_IDS=new Set(['enemy_1171_durokt','enemy_1171_durokt_2','enemy_1150_dsjely','enemy_1150_dsjely_2','enemy_1347_fyshp_2']);
+ const SARKAZ_IDS=new Set(['enemy_2081_skztxs','enemy_1554_lrtsia']);
+ const uid=e=>e.species||e.sourceId||e.id;
+ B.flying=e=>{if(!e)return false;if(e.flying===true||e.tags?.includes('flying'))return true;const u=B.unit(e),d=u.originalDescription||'',n=(u.name||'')+(e.name||'');return u.archetype==='flying'||FLY_IDS.has(uid(e))||/【飞行单位】|【飛行單位】/.test(d)||/無人機|无人机/.test(n)||/^[^，。,；]*(无人机|無人機)/.test(d)};
+ B.sarkaz=e=>!!e&&(e.race==='sarkaz'||e.tags?.includes('sarkaz')||SARKAZ_IDS.has(uid(e))||/薩卡茲|萨卡兹/.test((B.unit(e).originalDescription||'')+(e.name||'')));
+ B.seaborn=e=>!!e&&(e.tags?.includes('seaborn')||/海嗣|恐魚|恐鱼|海怪/.test((B.unit(e).originalDescription||'')+(B.unit(e).name||'')+(e.name||'')));
  B.big=e=>!!e&&(e.boss||e.elite);
  B.seed=(s,a,key)=>X.seed(s,a,key);
  B.once=(a,key,turn)=>X.once(a,key,turn);
@@ -121,7 +127,11 @@ window.FrontierOperatorsB25=(()=>{
  function settle(s,z,name){if(!z)return;const changed=epoch(s)!==z.epoch;for(const e of s.enemies){const o=z.rows.get(e.uid);if(!o)continue;const st=(e.statuses?.length||0)+(e.armorReductions?.length||0)+(e.ignite?.length||0)+(e.resReduction?1:0),touched=e.atk!==o.atk||e.def!==o.def||e.res!==o.res||o.st>0&&st===0;const reset=changed&&(e.uid===s.region75?.bossUid||e.boss)&&touched||o.tb!==e.tacticsBoss;if(reset){for(const stat of ['atk','def','res']){const q=e.debuffs163?.[stat];if(!q)continue;if(e[stat]===o[stat])e[stat]=Math.max(0,(e[stat]||0)+(q.applied||0));delete e.debuffs163[stat]}if(e.debuffs163&&!Object.keys(e.debuffs163).length)delete e.debuffs163;for(const k of MARKS)delete e[k];X.emit(s,'b25BossReset',{enemy:e.uid,via:name});continue}for(const stat of ['atk','def','res']){const q=e.debuffs163?.[stat];if(!q||e[stat]===o[stat])continue;if(name==='begin'&&e.mob75&&stat==='atk')rebase(e,stat);else if(o[stat]>0)q.applied=Math.round((q.applied||0)*(e[stat]||0)/o[stat])}}}
  let depth=0;B.guardRegional=()=>{const R75=globalThis.FrontierRegional75;if(!R75||R75.__b25Guard)return!!R75;for(const [name,fn] of Object.entries(R75)){if(typeof fn!=='function')continue;R75[name]=function(...args){const s=args[0],z=!depth&&s&&Array.isArray(s.enemies)?snap(s):null;depth++;let out;try{out=fn.apply(this,args)}finally{depth--}if(z)try{settle(s,z,name)}catch(err){console.warn('b25 guard',name,err)}return out}}Object.defineProperty(R75,'__b25Guard',{value:true});return true};
  B.__settle=settle;B.__snap=snap;
- const guardSync=X.sync;X.sync=s=>{B.guardRegional();B.guardCurios();return guardSync(s)};
+ /* 相容招牌：163 的 X.compatibleCharge 只認 163 時期白名單（其中沒有術師），batch25 全員都是卡牌計數型、非資源型招牌，
+    依同一規則（未充滿、未達場次上限）視為相容，否則莫斯提馬技力光環、鞭刃 WHI-03 等「相容招牌 +1 充能」對新幹員永遠不生效。
+    163 防禦模組載入後才有 X.compatibleCharge，因此於戰鬥同步時才安裝。 */
+ B.guardCompat=()=>{const f=X.compatibleCharge;if(typeof f!=='function'||f.__b25)return;const g=(s,a)=>{if(f(s,a))return true;if(!a||!B.ids?.has(a.operator))return false;const d=globalThis.FrontierOperatorGameV113?.rules?.[a.operator]?.[a.form||'standard'],entry=s?.signatureState?.actors?.[a.uid];if(!d||d.resource||!d.cardCountChargeEligible||!entry)return false;const limit=typeof d.maxBattle==='function'?d.maxBattle(s,a):d.maxBattle??Infinity;if((entry.casts||0)>=limit)return false;const th=typeof d.threshold==='function'?d.threshold(s,a):d.threshold;return(entry.charge||0)<th};Object.defineProperty(g,'__b25',{value:true});X.compatibleCharge=g};
+ const guardSync=X.sync;X.sync=s=>{B.guardRegional();B.guardCurios();B.guardCompat();return guardSync(s)};
  B.register=(id,mod)=>{B.ids.add(id);X.register(id,mod)};
  return B;
 })();
