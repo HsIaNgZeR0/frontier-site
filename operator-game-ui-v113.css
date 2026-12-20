@@ -666,3 +666,19 @@ body.in-battle #app .v113-hand-controls>.primary{min-height:44px!important}
 
 /* 302: both right-hand tools fit inside the enemy lane, never over formation HP. */
 body.in-battle.v132-tools-active #app .screen-workspace-body .card-battle.v113-battle-board .enemy-line{height:max(calc(var(--enemy-slot-height) + 8px),108px)!important;min-height:max(calc(var(--enemy-slot-height) + 8px),108px)!important}
+
+/* 手牌重疊時讓普通牌只繪製一層遮色。保留扇形、聚焦和特殊牌的效果。 */
+@media (max-width:720px){
+ body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card:where(:not(.fan-focused,.v113-signature-card,.v113-special-card,.v113-derived-card)){
+  background:var(--ink)!important;
+  box-shadow:0 0 0 1px #0008,0 3px 4px #0005!important;
+  border-radius:1px!important;
+  transition-property:transform;
+ }
+ body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card:where(:not(.fan-focused,.v113-signature-card,.v113-special-card,.v113-derived-card)) .card-art img{filter:none}
+ body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card:where(:not(.fan-focused,.v113-signature-card,.v113-special-card,.v113-derived-card)) .card-art::after{
+  background:linear-gradient(#0000 32%,#0a121ab3 42%,var(--ink) 50%)!important;
+  border-left:2px solid var(--cc);
+ }
+ body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card:where(:not(.fan-focused,.v113-signature-card,.v113-special-card,.v113-derived-card)) .card-cost{box-shadow:0 1px 0 #0005!important}
+}

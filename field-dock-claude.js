@@ -307,7 +307,7 @@ window.FrontierFieldDock=(()=>{
   fx.innerHTML='<div class="fd-rfx-flash"></div><div class="fd-rfx-band"></div><img class="fd-rfx-art" src="'+esc(art)+'" alt=""><div class="fd-rfx-info"><small>'+(promoted?'晉升':'招募成功')+' <img class="fd-rfx-elite" src="assets/elite/e'+now[id]+'.png" alt="精英'+(['零','一','二'][now[id]]||now[id])+'">'+'</small><b>'+esc(u.name||id)+'</b><span class="fd-rfx-stars" role="img" aria-label="'+(u.rarity||3)+'星">'+'<img src="assets/rarity/original-'+(u.rarity||3)+'.png" alt="" draggable="false">'+'</span><em>'+esc(u.role||'')+'</em></div><button type="button" class="fd-rfx-skip">跳過 ›</button>';
   const done=()=>{fx.classList.add('out');setTimeout(()=>fx.remove(),220)};fx.querySelector('.fd-rfx-skip').onclick=done;fx.addEventListener('click',e=>{if(e.target===fx)done()});document.body.append(fx);setTimeout(()=>{if(fx.isConnected)done()},2400)}
  let packSyncing=false;
- function packRoster(){if(packSyncing||!window.FrontierPack?.needsRosterSync?.())return;if(FrontierRuntime.busy){setTimeout(packRoster,300);return}packSyncing=true;setTimeout(async()=>{try{if(await FrontierRuntime.perform('pack-roster-sync',()=>{if(!FrontierPack.syncRoster())return false;save();return true}))render()}finally{packSyncing=false}},0)}
+ function packRoster(){if(packSyncing||!window.FrontierPack?.needsRosterSync?.())return;if(FrontierRuntime.busy){packSyncing=true;setTimeout(()=>{packSyncing=false;packRoster()},300);return}packSyncing=true;setTimeout(async()=>{try{if(await FrontierRuntime.perform('pack-roster-sync',()=>{if(!FrontierPack.syncRoster())return false;save();return true}))render()}finally{packSyncing=false}},0)}
  // The map can still be left before entry. Scripted encounters already have a
  // committed outcome, so retain the prepared battle across interruptions.
  let briefing319=null;
@@ -343,7 +343,7 @@ window.FrontierFieldDock=(()=>{
    return '<button type="button" class="assist323 '+state+(id?' sb319-assist':'')+'"'+key+(enabled?'':' disabled')+'>'+content+'</button>'
   }).join('')
  }
- function pick323(dialog,node,enter,zone,index){
+ function pick323(dialog,node,refresh,zone,index){
   const r=R(),st=g(),z=zones(),before=z[zone][index],snapshot=st.seq;
   if(!node||r.battle||index>=z.cap[zone]||index>z[zone].length)return;
   const current=before?.id,actor=id=>[...r.team,...r.reserve144].find(a=>a.id===id);
@@ -404,7 +404,8 @@ window.FrontierFieldDock=(()=>{
    try{
     const ok=await place(choice,zone,index);
     if(ok&&briefing319===dialog){
-     dismiss319();if(page==='run'&&R()?.number===r.number&&!R().battle)brief319(node,enter);
+     if(page!=='run'||R()?.number!==r.number||R().battle){dismiss319();return}
+     refresh();busy=false;close();
      return
     }
     status.textContent='未能調整編隊，請確認人數與幹員狀態。'
@@ -417,9 +418,12 @@ window.FrontierFieldDock=(()=>{
   const r=R(),b=r.battle,e=r.expedition,run=r.number,battle=b?.operatorBattleId;
   const region=r.grayDepth156?'灰域縱深':FrontierExpedition.regions.find(x=>x.id===e?.regionId)?.name||'邊境區域';
   const place=r.grayDepth156?'第 '+r.grayDepth156.wave+' 波':FrontierSurvey16.routeState()?.temporary?'深埋迷境':'第 '+((e?.layer??0)+1)+' 層';
+  const editable=Boolean(node&&g()&&!b);
+  let seq=g()?.seq;
+  function lineup(r){
   const team=(r.team||[]).filter(a=>!a.friendly75&&a.operator!=='flow').slice(0,5);
   const support=window.FrontierSupport175?.members(r)||[];
-  const z=g()?zones():null,editable=Boolean(node&&z&&!b);
+  const z=g()?zones():null;
   const hit=(i,label)=>editable?'<button type="button" data-unit323="active" data-pos323="'+i+'" aria-label="'+esc(label)+'"></button>':'';
   const faces=team.map((a,i)=>{
    const u=units()[a.id]||{},hp=Math.max(0,a.hp||0),max=Math.max(1,a.max||1),role=u.profession;
@@ -439,12 +443,26 @@ window.FrontierFieldDock=(()=>{
    faces.push('<div class="sb319-slot">'+(add?'<span>＋</span>'+hit(i,'編入出戰幹員'):!open?lock:'<span>0'+(i+1)+'</span>')+'</div>')
   }
   const assists=supports323(r,support,z,editable);
+  return {faces,assists,count:team.length,total:z?.f?z.support.length:support.length}
+  }
+  let {faces,assists,count,total}=lineup(r);
+  // 確認後只更新受影響的格位，不關閉對話框或重播戰前轉場。
+  function refresh(){
+   const view=lineup(R()),grid=dialog.querySelector('.sb319-grid'),rail=dialog.querySelector('.sb319-support');
+   const labels=dialog.querySelectorAll('.sb319-heading span');
+   labels[0].textContent=view.count+' / 5';labels[1].textContent=view.total+' / 3';
+   view.faces.forEach((html,i)=>{
+    if(faces[i]!==html){grid.children[i].outerHTML=html;faces[i]=html}
+   });
+   if(assists!==view.assists){rail.innerHTML=view.assists;assists=view.assists}
+   seq=g()?.seq
+  }
   const dialog=document.createElement('dialog');dialog.className='sortie319';dialog.dataset.gray=String(!!node?.gray);dialog.dataset.depth319=FrontierSurvey16.routeState()?.temporary?'side':String((e?.layer||0)+1);
   dialog.setAttribute('aria-labelledby','sb319-title');
   dialog.innerHTML='<div class="sb319-inner"><div class="sb319-top"><div><small>PRTS　/　OPERATION</small><h2 id="sb319-title">'+battleName319(node?.type||b?.type)+'</h2></div><div>'+esc(region)+'<br>'+place+'</div></div>'+
-   '<div class="sb319-heading"><b>出戰編隊</b><span>'+team.length+' / 5</span>'+(node&&g()?'<button type="button" data-sb-edit>調整編隊</button>':'')+'</div>'+
+   '<div class="sb319-heading"><b>出戰編隊</b><span>'+count+' / 5</span>'+(node&&g()?'<button type="button" data-sb-edit>調整編隊</button>':'')+'</div>'+
    '<div class="sb319-grid">'+faces.join('')+'<button type="button" data-sb-go><em></em><b>開始<br>行動</b><small>OPERATION START</small></button></div>'+
-   '<div class="sb319-heading"><b>支援幹員</b><span>'+(z?.f?z.support.length:support.length)+' / 3</span></div><div class="sb319-support">'+assists+'</div>'+
+   '<div class="sb319-heading"><b>支援幹員</b><span>'+total+' / 3</span></div><div class="sb319-support">'+assists+'</div>'+
    '<div class="sb319-bottom">'+(node?'<button type="button" data-sb-back>‹ 返回地圖</button>':'')+'<span role="status">'+(node?'開始後，本場編隊將鎖定。':'已進入遭遇，本場編隊已鎖定。')+'</span></div></div>';
   const go=dialog.querySelector('[data-sb-go]'),note=dialog.querySelector('[role=status]');
   let locked=false;
@@ -456,7 +474,12 @@ window.FrontierFieldDock=(()=>{
   dialog.addEventListener('cancel',ev=>{ev.preventDefault();const cancel=dialog.querySelector('[data-cancel323]');if(cancel)cancel.click();else back(false)});
   dialog.addEventListener('click',ev=>{
    const slot=ev.target.closest('[data-unit323]');
-   if(slot&&!locked&&editable&&briefing319===dialog&&!dialog.querySelector('.pick323')&&g()===z.st)pick323(dialog,node,enter,slot.dataset.unit323,Number(slot.dataset.pos323))
+   if(slot&&!locked&&editable&&briefing319===dialog&&!dialog.querySelector('.pick323')){
+    // 存檔失敗時資料會從副本還原，核對局號與招募序號，避免舊物件參照讓按鈕失效。
+    if(!g()||R().number!==run||R().battle||page!=='run'){dismiss319();return}
+    if(g().seq!==seq){refresh();return}
+    pick323(dialog,node,refresh,slot.dataset.unit323,Number(slot.dataset.pos323))
+   }
   });
   dialog.querySelector('[data-sb-back]')?.addEventListener('click',()=>back(false));
   dialog.querySelector('[data-sb-edit]')?.addEventListener('click',()=>back(true));
