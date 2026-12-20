@@ -703,10 +703,20 @@ window.FrontierConquest=(()=>{
   for(const t of map().values()){if(!rev.has(t.id))continue;const p=px(t),sx=ox+p.x*z,sy=oy+p.y*z;if(sx<-size*2||sx>W+size*2||sy<-size*2||sy>H+size*2)continue;const[q,r]=t.id.split(',').map(Number);
    for(const[dq,dr]of DIRS){const n=tileOf((q+dq)+','+(r+dr));if(!n||n.region===t.region||!rev.has(n.id)||n.id<t.id)continue;const pn=px(n),mx=(p.x+pn.x)/2,my=(p.y+pn.y)/2,dx=pn.x-p.x,dy=pn.y-p.y,L=Math.hypot(dx,dy)||1,hx=-dy/L*HEX/2,hy=dx/L*HEX/2;c.moveTo(mx-hx,my-hy);c.lineTo(mx+hx,my+hy)}}
   c.stroke();
-  /* 地區名稱：在已揭露的地區中心標示名稱與前線網路等級 */
-  {const cen=regionCenters(),shown=new Set();for(const id of rev){const tt=tileOf(id);if(tt)shown.add(tt.region)}const lv=new Map(regionControl().list.map(x=>[x.id,x.tier]));
+  /* 地名就近避開可見地塊與其他地名，保留等級、地標和旗標的可讀性。 */
+  {const cen=regionCenters(),shown=new Set(),busy=[];for(const id of rev){const tt=tileOf(id);if(!tt)continue;shown.add(tt.region);const p=px(tt);if(Math.abs(ox+p.x*z-W/2)<W/2+size&&Math.abs(oy+p.y*z-H/2)<H/2+size)busy.push({x:p.x,y:p.y,w:HEX*.87,h:HEX})}const lv=new Map(regionControl().list.map(x=>[x.id,x.tier]));
    c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
-   for(const g of cen){if(!shown.has(g.id))continue;{const ly=oy+g.y*z;if(ly<130||ly>H-70)continue}const fs=Math.max(11,Math.min(26,13/z)),tier=lv.get(g.id)||0,y=g.y;c.font='700 '+fs+'px system-ui,sans-serif';c.lineWidth=3/z;c.strokeStyle='rgba(0,0,0,.75)';c.fillStyle='rgba(255,255,255,'+(tier?'.78':'.42')+')';c.strokeText(g.name,g.x,y);c.fillText(g.name,g.x,y);
+   for(const g of cen){if(!shown.has(g.id))continue;{const ly=oy+g.y*z;if(ly<130||ly>H-70)continue}const fs=Math.max(11,Math.min(26,13/z)),tier=lv.get(g.id)||0;c.font='700 '+fs+'px system-ui,sans-serif';
+    const w=Math.max(c.measureText(g.name).width/2,tier?fs*3:0)+5/z,h=fs*(tier?1.22:.72),sx=ox+g.x*z;
+    if(sx-w*z<3||sx+w*z>W-3)continue;
+    let cy;
+    for(const off of [0,-.75,.75,-1.5,1.5,-2.25,2.25,-3,3]){
+     const yy=g.y+HEX*off,sy=oy+yy*z;
+     if(sy-h*z<122||sy+h*z>H-64||busy.some(b=>Math.abs(g.x-b.x)<w+b.w&&Math.abs(yy-b.y)<h+b.h))continue;
+     cy=yy;break
+    }
+    if(cy===undefined)continue;busy.push({x:g.x,y:cy,w,h});
+    const y=cy-(tier?fs*.47:0);c.fillStyle='rgba(12,18,23,.94)';c.fillRect(g.x-w,cy-h,2*w,2*h);c.lineWidth=3/z;c.strokeStyle='rgba(0,0,0,.75)';c.fillStyle='rgba(255,255,255,'+(tier?'1':'.86')+')';c.strokeText(g.name,g.x,y);c.fillText(g.name,g.x,y);
     if(tier){c.font='700 '+fs*.72+'px FrontierBender284,Bender,system-ui,sans-serif';c.fillStyle=tier>=3?'#ffd000':tier>=2?'#0098dc':'rgba(255,255,255,.6)';const tx=FRONT[tier].en;c.strokeText(tx,g.x,y+fs*.95);c.fillText(tx,g.x,y+fs*.95)}}}
   /* 駐紮分隊旗標 */
   for(const q of s.squads){if(!q.station)continue;const t=tileOf(q.station);if(!t)continue;const p=px(t);c.fillStyle='#0098dc';c.beginPath();c.moveTo(p.x+9,p.y-20);c.lineTo(p.x+9,p.y-8);c.stroke();c.fillRect(p.x+9,p.y-21,9,6)}
