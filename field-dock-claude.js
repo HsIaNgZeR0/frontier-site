@@ -69,7 +69,7 @@ window.FrontierFieldDock=(()=>{
   const slot=(zone,i)=>{const limit=z.cap[zone],list=z[zone];if(i>=limit)return '<span class="fd-slot fd-locked" aria-label="尚未解鎖">'+lock+'</span>';const u=list[i];return '<span class="fd-slot" data-fd-zone="'+zone+'" data-fd-index="'+i+'">'+(u?'<img src="'+esc(portrait(u))+'" alt="'+esc(units()[u.id].name)+'" data-fd-op="'+u.id+'" draggable="false"><i>E'+u.elite+'</i><em>'+esc(units()[u.id].name)+'</em>':'')+'</span>'};
   const block=(zone,label,count,cls='')=>'<div class="fd-zone '+cls+'" data-fd-zone="'+zone+'"><b>'+label+' '+z[zone].length+'/'+z.cap[zone]+'</b><div class="fd-slots" style="--n:'+count+'">'+Array.from({length:count},(_,i)=>slot(zone,i)).join('')+'</div></div>';
   return '<div class="fd-team-zones">'+block('active','出戰',5)+block('support','支援',3,'fd-zone-support')+'</div>'+(z.f?block('reserve','候補',4,'fd-zone-reserve fd-zone-wide'):'')+
-   '<p class="fd-hint">'+(canEdit?'拖曳頭像到出戰、支援或候補；拖到已有幹員的格子會直接交換。支援幹員不上場，只提供支援技能。':'戰鬥中無法調整編隊。')+'</p>'+
+   '<p class="fd-hint">'+(canEdit?'拖曳頭像即可換位。所有本局已招募的幹員都提供背包格，包含候補與先行探索中的幹員。':'戰鬥中無法調整編隊。')+'</p>'+
    (st.roster.length?'':'<p class="fd-empty">尚未招募幹員，請使用招募券。</p>');
  }
  /* 把 id 放到 zone 的第 index 格；若該格已有幹員則兩人互換區塊與位置。 */
@@ -81,8 +81,8 @@ window.FrontierFieldDock=(()=>{
   else if(other!=null){lists[zone][index]=id;lists[from][fromIndex]=other}
   else{if(lists[zone].length>=z.cap[zone]){toast(({active:'出戰',support:'支援',reserve:'候補'})[zone]+'已滿 '+z.cap[zone]+' 人。');return}lists[from].splice(fromIndex,1);lists[zone].push(id)}
   if(!lists.active.length){toast('至少需要一名出戰幹員。');return}
-  if(z.f)FrontierRecruitUI144.command('formation175',{active:lists.active,support:lists.support});
-  else{if(lists.support.length>z.cap.support){toast('候補已滿 '+z.cap.support+' 人。');return}FrontierRecruitUI144.command('formation',{active:lists.active})}
+  if(z.f)return FrontierRecruitUI144.command('formation175',{active:lists.active,support:lists.support});
+  else{if(lists.support.length>z.cap.support){toast('候補已滿 '+z.cap.support+' 人。');return}return FrontierRecruitUI144.command('formation',{active:lists.active})}
  }
  let drag=null;
  function bind(host){
@@ -307,7 +307,7 @@ window.FrontierFieldDock=(()=>{
   fx.innerHTML='<div class="fd-rfx-flash"></div><div class="fd-rfx-band"></div><img class="fd-rfx-art" src="'+esc(art)+'" alt=""><div class="fd-rfx-info"><small>'+(promoted?'晉升':'招募成功')+' <img class="fd-rfx-elite" src="assets/elite/e'+now[id]+'.png" alt="精英'+(['零','一','二'][now[id]]||now[id])+'">'+'</small><b>'+esc(u.name||id)+'</b><span class="fd-rfx-stars" role="img" aria-label="'+(u.rarity||3)+'星">'+'<img src="assets/rarity/original-'+(u.rarity||3)+'.png" alt="" draggable="false">'+'</span><em>'+esc(u.role||'')+'</em></div><button type="button" class="fd-rfx-skip">跳過 ›</button>';
   const done=()=>{fx.classList.add('out');setTimeout(()=>fx.remove(),220)};fx.querySelector('.fd-rfx-skip').onclick=done;fx.addEventListener('click',e=>{if(e.target===fx)done()});document.body.append(fx);setTimeout(()=>{if(fx.isConnected)done()},2400)}
  let packSyncing=false;
- function packRoster(){if(packSyncing||!window.FrontierPack?.needsRosterSync?.())return;if(FrontierRuntime.busy){setTimeout(packRoster,300);return}packSyncing=true;setTimeout(async()=>{try{await FrontierRuntime.perform('pack-roster-sync',()=>{FrontierPack.syncRoster();save();return true})}finally{packSyncing=false}render()},0)}
+ function packRoster(){if(packSyncing||!window.FrontierPack?.needsRosterSync?.())return;if(FrontierRuntime.busy){setTimeout(packRoster,300);return}packSyncing=true;setTimeout(async()=>{try{if(await FrontierRuntime.perform('pack-roster-sync',()=>{if(!FrontierPack.syncRoster())return false;save();return true}))render()}finally{packSyncing=false}},0)}
  // The map can still be left before entry. Scripted encounters already have a
  // committed outcome, so retain the prepared battle across interruptions.
  let briefing319=null;
@@ -323,6 +323,95 @@ window.FrontierFieldDock=(()=>{
   return strips321.has(avatar)?avatar.replace(/\.png$/,'-art.png'):avatar
  }
  const job321=role=>roleName[role]||({VANGUARD:'先鋒',GUARD:'近衛',DEFENDER:'重裝',SUPPORTER:'輔助',SPECIALIST:'特種'}[role]||'');
+ const zone323={active:'出戰',support:'支援',reserve:'候補'};
+ const title323=id=>units()[id]?.name||id;
+ function skill323(a){
+  if(!a)return null;
+  return window.FrontierSupport175?.skills[a.id==='amiya'?'amiya:'+(a.form||'caster'):a.id]
+ }
+ function supports323(r,support,z,editable){
+  const members=new Map(support.map(m=>[m.id,m]));
+  const ids=z?.f?z.support.map(u=>u.id):support.map(m=>m.id);
+  const cap=z?Math.min(3,z.cap.support):ids.length;
+  return Array.from({length:3},(_,i)=>{
+   const id=ids[i],m=members.get(id),a=id&&(r.reserve144||[]).find(x=>x.id===id),def=m?.def||skill323(a);
+   const enabled=editable&&i<cap&&i<=ids.length;
+   const key=enabled?' data-unit323="support" data-pos323="'+i+'"':'';
+   const state=id?(def?.type==='A'?'primary':'passive'):i>=cap?'locked':'vacant';
+   const content=id?'<div class="rail323"><img alt="" src="'+esc(portrait(a||m||{id}))+'"><span>'+(def?(def.type==='A'?'主動':'被動'):'待命')+'</span></div><b>'+esc(title323(id))+'</b><small>'+esc(def?.name||'無支援技能')+'</small>':
+    (i>=cap?lock+'<span>未解鎖</span>':'<i>＋</i><span>'+(enabled?'編入支援':'空位')+'</span>');
+   return '<button type="button" class="assist323 '+state+(id?' sb319-assist':'')+'"'+key+(enabled?'':' disabled')+'>'+content+'</button>'
+  }).join('')
+ }
+ function pick323(dialog,node,enter,zone,index){
+  const r=R(),st=g(),z=zones(),before=z[zone][index],snapshot=st.seq;
+  if(!node||r.battle||index>=z.cap[zone]||index>z[zone].length)return;
+  const current=before?.id,actor=id=>[...r.team,...r.reserve144].find(a=>a.id===id);
+  const original=current&&actor(current),isAlive=a=>a&&a.hp>0&&!a.exited&&!a.downed;
+  const names=id=>id?esc(title323(id)):'空位';
+  const source=id=>Object.keys(zone323).find(k=>z[k].some(u=>u.id===id));
+  const same=id=>source(id)===zone;
+  const options=st.roster.filter(u=>u.id!==current&&(z.f||!same(u.id))&&(current||!same(u.id))).sort((a,b)=>rank(a)-rank(b));
+  function rank(u){return u.away153||!isAlive(actor(u.id))?4:({reserve:0,support:1,active:2})[source(u.id)]}
+  function reason(u){
+   const a=actor(u.id);
+   if(u.away153)return '先行探索';
+   if(!isAlive(a))return a?.exited?'已退場':'已倒下';
+   if(zone==='support'&&!skill323(a))return '無支援技能';
+   if(source(u.id)==='active'&&zone==='support'&&!isAlive(original)&&!r.team.some(x=>x.id!==u.id&&isAlive(x)))return '需留人出戰';
+   return ''
+  }
+  const opts=options.map(u=>{
+   const a=actor(u.id)||u,why=reason(u),info=units()[u.id],job=job321(info.profession);
+   return '<button type="button" data-alt323="'+esc(u.id)+'" aria-pressed="false"'+(why?' disabled':'')+'><img alt="" src="'+esc(portrait(a))+'"><span>'+esc(why||zone323[source(u.id)])+'</span><b>'+names(u.id)+'</b><small>'+esc(job)+' · '+(a.hp??'—')+' HP</small></button>'
+  }).join('');
+  const inner=dialog.querySelector('.sb319-inner'),panel=document.createElement('section');
+  const label=zone323[zone]+'位 '+String(index+1).padStart(2,'0');
+  panel.className='pick323';
+  panel.innerHTML='<div class="pick323-top"><button type="button" data-cancel323>‹ 返回</button><h2 id="choose323">'+label+'</h2></div>'+
+   '<div class="pair323"><div>'+(original?'<img src="'+esc(portrait(original))+'" alt="">':'')+'<b>'+names(current)+'</b></div><span>→</span><div data-new323>選擇幹員</div></div>'+
+   '<div class="list323">'+(opts||'<p>本次遠征未招募其他幹員。</p>')+'</div>'+
+   '<div class="detail323" role="status"></div><button type="button" data-apply323 disabled>✓　確認編入</button>';
+  inner.hidden=true;dialog.append(panel);dialog.setAttribute('aria-labelledby','choose323');
+  let choice=null,busy=false;
+  const apply=panel.querySelector('[data-apply323]'),cancel=panel.querySelector('[data-cancel323]'),status=panel.querySelector('.detail323'),next=panel.querySelector('[data-new323]');
+  status.textContent=options.some(u=>!reason(u))?(current?'選擇幹員，確認後兩人交換位置。':'選擇本次遠征已招募的幹員。'):'目前沒有可替換的幹員。';
+  function close(){
+   if(busy)return;
+   panel.remove();inner.hidden=false;dialog.setAttribute('aria-labelledby','sb319-title');
+   inner.querySelector('[data-unit323="'+zone+'"][data-pos323="'+index+'"]')?.focus({preventScroll:true})
+  }
+  cancel.onclick=close;cancel.focus({preventScroll:true});
+  panel.addEventListener('click',ev=>{
+   const btn=ev.target.closest('[data-alt323]');
+   if(busy||!btn||btn.disabled)return;
+   const id=btn.dataset.alt323,a=actor(id),from=source(id);
+   if(!a||!from)return;
+   choice=id;
+   for(const item of panel.querySelectorAll('[data-alt323]'))item.setAttribute('aria-pressed',String(item===btn));
+   next.innerHTML='<img alt="" src="'+esc(portrait(a))+'"><b>'+names(id)+'</b>';
+   const receiver=zone==='support'?a:from==='support'?original:null;
+   const def=skill323(receiver);
+   const line=(current?title323(current)+' → '+zone323[from]+'　':'')+title323(id)+' → '+zone323[zone];
+   status.textContent=same(id)?title323(current)+' 與 '+title323(id)+' 交換站位。':line;
+   if(def){const tip=document.createElement('span');tip.textContent=def.name+' · '+def.text(receiver.elite||0);status.append(tip)}
+   apply.disabled=false;apply.textContent=current?'✓　確認交換':'✓　確認編入'
+  });
+  apply.onclick=async()=>{
+   if(!choice||busy||briefing319!==dialog)return;
+   if(page!=='run'||R()?.number!==r.number||R().battle||g()?.seq!==snapshot||zones()[zone][index]?.id!==current){status.textContent='編隊已更新，請返回後再選。';return}
+   busy=true;apply.disabled=cancel.disabled=true;
+   try{
+    const ok=await place(choice,zone,index);
+    if(ok&&briefing319===dialog){
+     dismiss319();if(page==='run'&&R()?.number===r.number&&!R().battle)brief319(node,enter);
+     return
+    }
+    status.textContent='未能調整編隊，請確認人數與幹員狀態。'
+   }catch{status.textContent='無法儲存編隊，請重試。'}
+   finally{busy=false;apply.disabled=cancel.disabled=false}
+  }
+ }
  function brief319(node,enter){
   if(briefing319)return;
   const r=R(),b=r.battle,e=r.expedition,run=r.number,battle=b?.operatorBattleId;
@@ -330,6 +419,8 @@ window.FrontierFieldDock=(()=>{
   const place=r.grayDepth156?'第 '+r.grayDepth156.wave+' 波':FrontierSurvey16.routeState()?.temporary?'深埋迷境':'第 '+((e?.layer??0)+1)+' 層';
   const team=(r.team||[]).filter(a=>!a.friendly75&&a.operator!=='flow').slice(0,5);
   const support=window.FrontierSupport175?.members(r)||[];
+  const z=g()?zones():null,editable=Boolean(node&&z&&!b);
+  const hit=(i,label)=>editable?'<button type="button" data-unit323="active" data-pos323="'+i+'" aria-label="'+esc(label)+'"></button>':'';
   const faces=team.map((a,i)=>{
    const u=units()[a.id]||{},hp=Math.max(0,a.hp||0),max=Math.max(1,a.max||1),role=u.profession;
    const roleArt=roleFile[role]?'<img class="sb319-role" alt="'+esc(roleName[role]||role)+'" src="assets/professions/'+roleFile[role]+'.png">':'';
@@ -341,16 +432,19 @@ window.FrontierFieldDock=(()=>{
     '<img class="sb319-stars" src="assets/rarity/original-'+(u.rarity||3)+'.png" alt="'+(u.rarity||3)+' 星">'+
     '<div class="sb321-info"><img class="sb319-elite" src="assets/elite/e'+(a.elite||0)+'.png" alt="精英化 '+(a.elite||0)+'">'+
     '<div class="sb321-health" aria-label="生命 '+condition+'"><span'+(hp>=1000?' class="four"':'')+'><i>HP</i>'+hp+'</span><small>'+(hp&&!a.exited?'/ '+max:condition)+'</small></div>'+
-    '<div class="sb321-foot"><b'+(name.length>3?' class="long"':'')+'>'+esc(name)+'</b><span>'+esc(job321(role))+'</span></div></div></article>'
+    '<div class="sb321-foot"><b'+(name.length>3?' class="long"':'')+'>'+esc(name)+'</b><span>'+esc(job321(role))+'</span></div></div>'+hit(i,'更換 '+name+'，'+condition)+'</article>'
   });
-  while(faces.length<5)faces.push('<div class="sb319-slot" aria-label="空位"><span>0'+(faces.length+1)+'</span></div>');
-  const assists=support.map(m=>'<div class="sb319-assist"><img alt="" src="'+esc(portrait(m))+'"><div><b>'+esc(m.unit?.name||m.id)+'</b><small>'+esc(m.def.name)+'</small></div><span>'+(m.def.type==='A'?'主動':'被動')+'</span></div>').join('');
+  while(faces.length<5){
+   const i=faces.length,open=editable&&i<z.cap.active,add=open&&i===team.length;
+   faces.push('<div class="sb319-slot">'+(add?'<span>＋</span>'+hit(i,'編入出戰幹員'):!open?lock:'<span>0'+(i+1)+'</span>')+'</div>')
+  }
+  const assists=supports323(r,support,z,editable);
   const dialog=document.createElement('dialog');dialog.className='sortie319';dialog.dataset.gray=String(!!node?.gray);dialog.dataset.depth319=FrontierSurvey16.routeState()?.temporary?'side':String((e?.layer||0)+1);
   dialog.setAttribute('aria-labelledby','sb319-title');
   dialog.innerHTML='<div class="sb319-inner"><div class="sb319-top"><div><small>PRTS　/　OPERATION</small><h2 id="sb319-title">'+battleName319(node?.type||b?.type)+'</h2></div><div>'+esc(region)+'<br>'+place+'</div></div>'+
    '<div class="sb319-heading"><b>出戰編隊</b><span>'+team.length+' / 5</span>'+(node&&g()?'<button type="button" data-sb-edit>調整編隊</button>':'')+'</div>'+
    '<div class="sb319-grid">'+faces.join('')+'<button type="button" data-sb-go><em></em><b>開始<br>行動</b><small>OPERATION START</small></button></div>'+
-   '<div class="sb319-heading"><b>支援幹員</b><span>'+support.length+' / 3</span></div><div class="sb319-support">'+(assists||'<p>未配置支援幹員</p>')+'</div>'+
+   '<div class="sb319-heading"><b>支援幹員</b><span>'+(z?.f?z.support.length:support.length)+' / 3</span></div><div class="sb319-support">'+assists+'</div>'+
    '<div class="sb319-bottom">'+(node?'<button type="button" data-sb-back>‹ 返回地圖</button>':'')+'<span role="status">'+(node?'開始後，本場編隊將鎖定。':'已進入遭遇，本場編隊已鎖定。')+'</span></div></div>';
   const go=dialog.querySelector('[data-sb-go]'),note=dialog.querySelector('[role=status]');
   let locked=false;
@@ -359,7 +453,11 @@ window.FrontierFieldDock=(()=>{
    dismiss319();
    if(edit&&R()?.number===run&&!R().battle)toggle('team')
   }
-  dialog.addEventListener('cancel',ev=>{ev.preventDefault();back(false)});
+  dialog.addEventListener('cancel',ev=>{ev.preventDefault();const cancel=dialog.querySelector('[data-cancel323]');if(cancel)cancel.click();else back(false)});
+  dialog.addEventListener('click',ev=>{
+   const slot=ev.target.closest('[data-unit323]');
+   if(slot&&!locked&&editable&&briefing319===dialog&&!dialog.querySelector('.pick323')&&g()===z.st)pick323(dialog,node,enter,slot.dataset.unit323,Number(slot.dataset.pos323))
+  });
   dialog.querySelector('[data-sb-back]')?.addEventListener('click',()=>back(false));
   dialog.querySelector('[data-sb-edit]')?.addEventListener('click',()=>back(true));
   go.addEventListener('click',async()=>{

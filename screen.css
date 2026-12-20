@@ -471,3 +471,11 @@ body.in-battle.gray156-active:has(#toast:popover-open) #gray231-toasts{top:calc(
 .ui-route-scroll[data-depth319] .ui-route-map path:not(.possible,.travelled,.route-lateral-edge){stroke:#98afb8!important;opacity:.46}
 .ui-route-scroll[data-depth319] .ui-route-map path.travelled{stroke:#e2f99b!important}
 .ui-route-scroll[data-depth319] .ui-route-map .route-lateral-ready{stroke:#b7e9ff!important}
+
+.bag-owner-6{background:#79acb73b!important;border-color:#79acb7!important}
+.bag-owner-7{background:#ba93993b!important;border-color:#ba9399!important}
+.bag-owner-8{background:#a69cc13b!important;border-color:#a69cc1!important}
+.bag-owner-9{background:#b1b7813b!important;border-color:#b1b781!important}
+.bag-owner-a{background:#85ac9a3b!important;border-color:#85ac9a!important}
+.bag-owner-b{background:#889fbe3b!important;border-color:#889fbe!important}
+.bag-owner-c{background:#b891783b!important;border-color:#b89178!important}
