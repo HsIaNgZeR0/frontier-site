@@ -41,6 +41,9 @@ window.FrontierOperatorsB25=(()=>{
  B.AD=ad=>ad&&typeof ad.heal==='function'&&typeof ad.damage==='function'?ad:FrontierOperatorDamageV113.create();
  B.heal=(s,a,t,amount,ad,meta={})=>X.heal(s,a,t,amount,B.AD(ad),meta);
  B.hit=(s,a,t,raw,type,ad,meta={})=>X.hit(s,a,t,raw,type,B.AD(ad),meta);
+ /* 磁條試算（equipment139Probe）：出牌前會先在複本上試算整張卡。163 框架的追加打擊一律改走真實戰鬥介面，
+    試算時會讓收藏品命中／擊倒事件、每回合一次的觸發與疊層提前發生一次。試算期間改用傳入的試算介面。 */
+ {const coreHit=X.hit;X.hit=(s,a,t,raw,type='physical',ad,meta={})=>{if(s?.equipment139Probe){if(!A(a)||!A(t)||t.targetable===false||t.sleep163&&!meta.allowSleep)return null;const d=B.AD(ad);return d.damage(s,a,t,raw,type,{sourceKind:'delayed',chargeEligible:false,...meta})}return coreHit(s,a,t,raw,type,ad,meta)}}
  B.cleanse=(s,a,t,n)=>(globalThis.FrontierOperatorStatusDictionaryV31?.cleanse?.(s,a,t,n)||0);
  B.draw=(s,a,draw,discard=0)=>{s.pending??=[];s.pending.push({type:'drawDiscard',draw,discard,owner:a.uid,source:'b25:'+a.uid+':'+s.turn+':'+(s.pending.length),drawn:[],stage:(s.hand?.length||0)>=10?'discardFirst':'draw'})};
  B.stun=(s,a,t)=>X.control(s,a,t);
@@ -58,6 +61,9 @@ window.FrontierOperatorsB25=(()=>{
   for(const t of s.team){const m=want.get(t.uid);if(!m)continue;let atk=0,def=0,res=0,defFlat=0;for(const o of m.values()){atk+=o.atk;def+=o.def;res+=o.resFlat+o.res;defFlat+=o.defFlat}const d={atk:Math.floor(t.atk*atk),def:Math.floor((t.def||0)*Math.max(-1,def))+defFlat,res:Math.max(0,Math.min(Math.floor(res),50-(t.res||0)))};if(d.def<0)d.def=-Math.min(t.def||0,-d.def);if(d.atk||d.def||d.res){t.b25Aura=d;t.atk+=d.atk;t.def=(t.def||0)+d.def;t.res=(t.res||0)+d.res}}
  }
  const oldAura=X.refreshAuras;X.refreshAuras=s=>{oldAura?.(s);applyAuras(s)};
+ /* 開戰數值型收藏品（ATK／DEF／RES）只放大本體：結算前先撤下 batch25 光環，之後刷新時依新數值重算，光環不被收藏品放大後殘留。 */
+ /* 於戰鬥同步時才安裝（此時收藏品原作規則已包好 dispatch），確保在最外層先撤光環。 */
+ B.guardCurios=()=>{const CE=globalThis.FrontierCurioEngine;if(!CE||!globalThis.FrontierCurioOriginal137||CE.__b25Stats||typeof CE.dispatch!=='function')return;const d0=CE.dispatch;CE.dispatch=function(s,e,c){if(e?.type==='originalStart137'&&s?.rules137===137&&c?.battle&&!c.battle.curioStats137)for(const t of c.team||[]){const d=t.b25Aura;if(d){t.atk=Math.max(0,t.atk-d.atk);t.def=Math.max(0,(t.def||0)-d.def);t.res=Math.max(0,(t.res||0)-d.res);delete t.b25Aura}}return d0.apply(this,arguments)};Object.defineProperty(CE,'__b25Stats',{value:true})};
 
  /* 易傷：各來源取最高（與巫戀敗亡預兆一致）。 */
  const vulnSources=[];B.vuln=fn=>vulnSources.push(fn);
@@ -82,6 +88,14 @@ window.FrontierOperatorsB25=(()=>{
  /* 相位：下回合 AP、地雷、附屬單位清理。 */
  const phaseFns={startPlayerTurn:[],endPlayerTurn:[],beginEnemyPhase:[],endEnemyPhase:[]};B.on=(name,fn)=>phaseFns[name].push(fn);
  for(const name of Object.keys(phaseFns)){const old=X[name];X[name]=(s,ad)=>{s=old(s,ad);if(!X.receipt(s,'b25:'+name+':'+s.turn))return s;for(const fn of phaseFns[name]){try{fn(s,ad||B.ad())}catch(e){console.warn('b25 phase',name,e)}}return s}}
+ /* 暫時 DEF（X.def，下回合開始還原）：改為只撤回自身加上的差額。
+    原本還原成「首次施加當下的 DEF」，同一回合內光環或其他來源改變的 DEF 會被一起蓋掉
+    （例：蜜蠟先 BEE-04 再攻擊使方陣光環消失，下回合 DEF 每輪累積上升）。 */
+ const sumDef=q=>Object.values(q?.by||{}).reduce((n,v)=>n+(v||0),0);
+ const coreDef=X.def;X.def=(s,a,t,amount)=>{const q=t?.o163?.def;if(q&&q.turn===s.turn)q.base=(t.def||0)-sumDef(q);return coreDef(s,a,t,amount)};
+ const defUnits=s=>(s.team||[]).flatMap(a=>[a,a.o163?.mon,a.o163?.beast,...(a.o163?.tentacles||[])].filter(Boolean));
+ B.settleDef=s=>{for(const u of defUnits(s)){const q=u.o163?.def;if(!q)continue;let base=(u.def||0)-sumDef(q);const d=u.b25Aura;if(base<0&&d&&d.def<0){const k=Math.min(-base,-d.def);d.def+=k;base+=k}q.base=Math.max(0,base)}};
+ {const coreStart=X.startPlayerTurn;X.startPlayerTurn=(s,ad)=>{try{B.settleDef(s)}catch(e){console.warn('b25 def',e)}return coreStart(s,ad)}}
  B.on('startPlayerTurn',s=>{const due=(s.b25AP||[]).filter(x=>x.turn===s.turn);if(due.length){const n=due.reduce((k,x)=>k+x.n,0);s.energy=Math.min(10,(s.energy||0)+n);X.emit(s,'b25NextAP',{amount:n})}s.b25AP=(s.b25AP||[]).filter(x=>x.turn>s.turn)});
  /* 地雷（艾拉與其支援）：敵方階段開始時，預告攻擊或特殊行動者觸發。 */
  B.acting=(s,e)=>A(e)&&!e.skipNextOrdinaryAction&&!e.sleep163&&(e.action?.kind==='attack'||e.intent==='attack'||!!e.special&&e.special.due!=null&&e.special.due<=s.turn);
@@ -107,7 +121,7 @@ window.FrontierOperatorsB25=(()=>{
  function settle(s,z,name){if(!z)return;const changed=epoch(s)!==z.epoch;for(const e of s.enemies){const o=z.rows.get(e.uid);if(!o)continue;const st=(e.statuses?.length||0)+(e.armorReductions?.length||0)+(e.ignite?.length||0)+(e.resReduction?1:0),touched=e.atk!==o.atk||e.def!==o.def||e.res!==o.res||o.st>0&&st===0;const reset=changed&&(e.uid===s.region75?.bossUid||e.boss)&&touched||o.tb!==e.tacticsBoss;if(reset){for(const stat of ['atk','def','res']){const q=e.debuffs163?.[stat];if(!q)continue;if(e[stat]===o[stat])e[stat]=Math.max(0,(e[stat]||0)+(q.applied||0));delete e.debuffs163[stat]}if(e.debuffs163&&!Object.keys(e.debuffs163).length)delete e.debuffs163;for(const k of MARKS)delete e[k];X.emit(s,'b25BossReset',{enemy:e.uid,via:name});continue}for(const stat of ['atk','def','res']){const q=e.debuffs163?.[stat];if(!q||e[stat]===o[stat])continue;if(name==='begin'&&e.mob75&&stat==='atk')rebase(e,stat);else if(o[stat]>0)q.applied=Math.round((q.applied||0)*(e[stat]||0)/o[stat])}}}
  let depth=0;B.guardRegional=()=>{const R75=globalThis.FrontierRegional75;if(!R75||R75.__b25Guard)return!!R75;for(const [name,fn] of Object.entries(R75)){if(typeof fn!=='function')continue;R75[name]=function(...args){const s=args[0],z=!depth&&s&&Array.isArray(s.enemies)?snap(s):null;depth++;let out;try{out=fn.apply(this,args)}finally{depth--}if(z)try{settle(s,z,name)}catch(err){console.warn('b25 guard',name,err)}return out}}Object.defineProperty(R75,'__b25Guard',{value:true});return true};
  B.__settle=settle;B.__snap=snap;
- const guardSync=X.sync;X.sync=s=>{B.guardRegional();return guardSync(s)};
+ const guardSync=X.sync;X.sync=s=>{B.guardRegional();B.guardCurios();return guardSync(s)};
  B.register=(id,mod)=>{B.ids.add(id);X.register(id,mod)};
  return B;
 })();
