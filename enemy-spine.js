@@ -105,7 +105,7 @@ window.FrontierEnemySpine=(()=>{
  function moveName(data){const n=names(data);return n.find(x=>/^move_loop$/i.test(x))||n.find(x=>/^move$/i.test(x))||n.find(x=>/^run_loop$/i.test(x))||n.find(x=>/^(a_)?move(_a)?$/i.test(x))||n.find(x=>/move/i.test(x)&&!/begin|start|end|die/i.test(x))||null}
  function applyMotion(st,want){const name=want==='move'?moveName(st.data)||pickIdle(st.data,'A'):pickIdle(st.data,'A');if(name&&st.current!==name){st.current=name;st.state.setAnimation(0,name,true)}}
  function motion(id,key,want){const r=resolve(id),st=r&&byKey.get(r+'|'+key);if(!st)return;st.want=want;if(st.ready)applyMotion(st,want)}
- function draw(st,dt){
+ function draw(st,dt,holdIdle){
 
   if(!st.host.isConnected||!st.host.contains(st.painted?st.view:st.backup)){
    if(!st.detachedAt)st.detachedAt=performance.now();
@@ -120,6 +120,10 @@ window.FrontierEnemySpine=(()=>{
    setup(st)
   }
   const c=st.canvas,w=st.width,h=st.height;if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  // 只暫停已顯示、尺寸未變的戰鬥待機畫格。首幀、攻擊、轉階、恢復待機與收容移動皆照常。
+  const idle=st.state.tracks?.[0]?.loop&&!st.state.tracks[0].next;
+  if(holdIdle&&idle&&st.wasIdle&&st.painted&&st.lastWidth===w&&st.lastHeight===h&&st.host.closest('.enemy-card'))return;
+  st.wasIdle=idle;st.lastWidth=w;st.lastHeight=h;
   st.state.update(dt);st.state.apply(st.sk);const root=st.sk.getRootBone();root.x=0;root.y=0;st.sk.x=0;st.sk.y=0;st.sk.updateWorldTransform();
   const b=st.bounds,r=st.renderer,cam=r.camera,pad=1.08,scale=Math.max(b.w/w,b.h/h)*pad;
   cam.position.x=b.x+b.w/2;cam.position.y=b.y+b.h/2;cam.viewportWidth=w*scale;cam.viewportHeight=h*scale;cam.update();
@@ -139,9 +143,31 @@ window.FrontierEnemySpine=(()=>{
   if(!st.painted){st.painted=true;clearTimeout(st.timeout);st.host.replaceChildren(st.view)}
  }
  /* 每秒最多 30 格：待機動作看不出差別，手機負擔約減半。 */
- function frame(t){raf=0;if(last&&t-last<30){loop();return}const dt=last?Math.min(.1,(t-last)/1000):0;last=t;if(document.hidden){last=0;return}else{const t0=performance.now();for(const st of live){try{draw(st,dt)}catch(e){fail(st)}}cost.n++;cost.ms+=performance.now()-t0}if(live.size)loop();else last=0}
+ // 只在戰鬥中短時間多次繪製超過 100ms 時降低待機重繪。定期以真正重繪後的幀間隔判斷復原。
+ let slow=0,probeAt=0,sample=0,windowStart=0;
+ function frame(t){
+  raf=0;
+  if(last&&t-last<30){loop();return}
+  const dt=last?Math.min(.1,(t-last)/1000):0;last=t;
+  if(document.hidden){last=0;return}
+  const battle=document.body.classList.contains('in-battle');
+  if(!battle){slow=probeAt=sample=0}
+  else if(sample){
+   if(t-sample>95){
+    if(!probeAt&&t-windowStart>2400){slow=0;windowStart=t}
+    if(++slow>=4)probeAt=t+4500;
+   }else if(probeAt){slow=0;probeAt=0}
+   sample=0;
+  }
+  const hold=battle&&t<probeAt;
+  if(battle&&!hold)sample=t;
+  const t0=performance.now();
+  for(const st of live){try{draw(st,dt,hold)}catch(e){fail(st)}}
+  cost.n++;cost.ms+=performance.now()-t0;
+  if(live.size)loop();else last=slow=probeAt=sample=0
+ }
  function loop(){if(!raf&&live.size&&!document.hidden)raf=requestAnimationFrame(frame)}
- function resume(){cancelAnimationFrame(raf);raf=0;last=0;loop()}
+ function resume(){cancelAnimationFrame(raf);raf=0;last=slow=probeAt=sample=0;loop()}
  window.addEventListener('pageshow',resume);
  document.addEventListener('visibilitychange',resume);
  /* 播放轉階段動畫，結束後換成 B 形態待機；回傳毫秒（0 表示沒有可播的動作）。總長超過 4 秒會加速。 */
