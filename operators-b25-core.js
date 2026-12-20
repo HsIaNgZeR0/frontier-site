@@ -131,7 +131,14 @@ window.FrontierOperatorsB25=(()=>{
     依同一規則（未充滿、未達場次上限）視為相容，否則莫斯提馬技力光環、鞭刃 WHI-03 等「相容招牌 +1 充能」對新幹員永遠不生效。
     163 防禦模組載入後才有 X.compatibleCharge，因此於戰鬥同步時才安裝。 */
  B.guardCompat=()=>{const f=X.compatibleCharge;if(typeof f!=='function'||f.__b25)return;const g=(s,a)=>{if(f(s,a))return true;if(!a||!B.ids?.has(a.operator))return false;const d=globalThis.FrontierOperatorGameV113?.rules?.[a.operator]?.[a.form||'standard'],entry=s?.signatureState?.actors?.[a.uid];if(!d||d.resource||!d.cardCountChargeEligible||!entry)return false;const limit=typeof d.maxBattle==='function'?d.maxBattle(s,a):d.maxBattle??Infinity;if((entry.casts||0)>=limit)return false;const th=typeof d.threshold==='function'?d.threshold(s,a):d.threshold;return(entry.charge||0)<th};Object.defineProperty(g,'__b25',{value:true});X.compatibleCharge=g};
- const guardSync=X.sync;X.sync=s=>{B.guardRegional();B.guardCurios();B.guardCompat();return guardSync(s)};
- B.register=(id,mod)=>{B.ids.add(id);X.register(id,mod)};
+ /* 坎諾特【藥劑噴灑】沉睡寫明「直到下一個敵方階段前無敵」，但地區機制要到 163 敵方階段開始效果（地雷、延遲爆炸等）之後才喚醒，
+    本階段醒來行動的敵人在開始時仍無敵：艾拉地雷被消耗卻 0 傷害。敵方階段開始前依同一條件（上一階段以前入睡）先喚醒。
+    163 敵方階段各層包裝於載入時完成，因此於戰鬥同步時才安裝在最外層。 */
+ B.guardWake=()=>{const f=X.beginEnemyPhase;if(typeof f!=='function'||f.__b25)return;const g=(s,ad)=>{if(s?.region75?.kind==='kanot268')for(const e of s.enemies||[]){const z=e.sleep268;if(!z||!A(e)||!(z.from<s.turn))continue;if(z.targetable===false)e.targetable=false;else delete e.targetable;delete e.sleep268}return f(s,ad)};Object.defineProperty(g,'__b25',{value:true});X.beginEnemyPhase=g};
+ const guardSync=X.sync;X.sync=s=>{B.guardRegional();B.guardCurios();B.guardCompat();B.guardWake();return guardSync(s)};
+ /* 費用鉤子只在戰鬥中生效：戰鬥外（戰後獎勵、牌組檢視、營地、行商）cardStats 傳入的狀態沒有回合數，
+    依戰鬥狀態的減費不適用，且不可在跑圖隊伍資料上建立戰鬥狀態（推進之王 otherCost 曾因此拋錯）。 */
+ const inBattle=s=>Number.isFinite(s?.turn);
+ B.register=(id,mod)=>{B.ids.add(id);for(const k of ['cost','otherCost']){const f=mod[k];if(typeof f==='function')mod[k]=function(s,...rest){return inBattle(s)?f.call(this,s,...rest):0}}X.register(id,mod)};
  return B;
 })();

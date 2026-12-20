@@ -37,7 +37,7 @@
 (()=>{
  const B=FrontierOperatorsB25,X=B.X;
  /* 衝鋒領袖（支援）：本場第一張（E2 前兩張、每輪一張）先鋒 2 AP 以上專屬牌 −1 AP。 */
- const zimSupportDiscount=(s,a,d)=>{const sp=B.supportLevel(s,'char_115_headbr');if(!sp||a?.profession!=='先鋒'||!(d?.cost>=2))return 0;const q=s.b25ZimSupport||{count:0,turn:0};if(q.count>=(sp.e===2?2:1)||q.turn===s.turn)return 0;return-1};
+ const zimSupportDiscount=(s,a,d)=>{if(!Number.isFinite(s?.turn))return 0;const sp=B.supportLevel(s,'char_115_headbr');if(!sp||a?.profession!=='先鋒'||!(d?.cost>=2))return 0;const q=s.b25ZimSupport||{count:0,turn:0};if(q.count>=(sp.e===2?2:1)||q.turn===s.turn)return 0;return-1};
  const oldCost=X.cost;X.cost=(s,a,d)=>{const n=oldCost(s,a,d),extra=zimSupportDiscount(s,a,d);return n<0&&extra<0?Math.min(n,extra):n+extra};
  (window.FrontierOperatorAfterCardV113??=[]).push((s,a,d)=>{if(zimSupportDiscount(s,a,d)<0){const q=s.b25ZimSupport||{count:0,turn:0};s.b25ZimSupport={count:q.count+1,turn:s.turn}}});
  /* 拳路指點（支援）：每輪第一張近衛攻擊牌的全部段 +X%。 */
