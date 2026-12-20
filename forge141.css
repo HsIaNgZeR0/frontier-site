@@ -28,3 +28,63 @@
 .forge141-slot .forge141-job{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 0!important;min-height:0;color:#26333c}.forge141-job .public73-role{display:grid;place-items:center;width:42px;height:42px}.forge141-slot .forge141-job .item-icon{width:40px;height:40px}.forge141-job>b{font-size:12px;line-height:1.3;margin:0}.forge141-job .public-clock{font:400 clamp(20px,6vw,27px)/1.2 Arial,sans-serif!important;letter-spacing:.5px;color:#26333c!important;white-space:nowrap}.forge141-job .public73-job-tag{font-size:10px;line-height:1.4;color:#485c68;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-align:center}
 .forge141-slot .public73-job-track{height:4px;min-height:4px;background:#a4afb6;margin:0 0 8px;overflow:hidden}.forge141-slot .public73-job-track>i{display:block;height:100%;background:#00a9dc}.forge141-slot>button:not(.forge141-empty){min-height:44px!important;height:44px;margin:0!important;padding:5px!important;border:0;border-radius:0;background:#303a43;color:#eef2f4;font-size:12px}.forge141-slot.running>button:disabled{opacity:1;background:#b9c1c6;color:#50616c}.forge141-slot.ready{border-top-color:#00a9dc}.forge141-slot.ready .public73-state{color:#007899;font-weight:700}.forge141-slot.ready>button{background:#00a9dc!important;color:#fff!important;box-shadow:inset 0 -3px #007e9f}.forge141-help{font-size:12px;margin-top:12px}.forge141-help summary{min-height:44px;box-sizing:border-box}
 @media(max-width:350px){.public-slot.public73-slot.forge141-slot{padding:8px!important;height:238px!important;min-height:238px}.forge141-board{gap:8px}.forge141-job>b{font-size:11px}.forge141-slot .public73-slot-head small{font-size:8px}}
+
+/* 328 · 鍛造作業 */
+.recruit328 .forge141-slot .forge141-job .public73-role,.recruit328 .forge141-slot .forge141-job .item-icon{width:26px;height:26px}
+.recruit328 .forge141-job>b{grid-area:1/2;text-align:left;font-size:12px;color:#1e3640}
+.recruit328 .forge141-slot .forge141-job .public73-job-tag{grid-area:2/1/3/-1;display:block;overflow:visible;line-height:1.45;font-size:11px;text-align:center}
+.recruit328 .forge141-slot .forge141-job .public-clock{grid-row:3}
+#modal .public73-settings.forge141-settings{padding:10px!important}
+#modal .forge141-settings fieldset{min-inline-size:0;border:0;padding:0!important;margin:0 0 10px!important}
+#modal .forge141-settings legend{display:block;margin:0 0 5px!important;line-height:1.45;font-size:13px}
+#modal .forge141-settings legend small{display:inline;font-size:11px!important;margin-left:6px;font-weight:400;color:#405964}
+#modal .forge141-settings .forge141-tags{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#modal .forge141-settings .forge141-tags label{position:relative;justify-content:center;min-width:0;min-height:44px;padding:4px 1px!important;line-height:1.2;font-size:12px!important;text-align:center;cursor:pointer}
+#modal .forge141-settings .forge141-tags label span{font-size:12px!important}
+#modal .forge141-tags input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#modal .forge141-tags label:focus-within{outline:2px solid #ffc742;outline-offset:-2px}
+#modal .forge141-tags label:has(input:disabled){opacity:.6}
+#modal .forge141-settings .forge141-tags label.selected,#modal .forge141-settings button.selected{background:#006c90!important}
+#modal .forge141-tags label.selected:after{content:'';position:absolute;right:0;top:0;border-top:8px solid #a4efff;border-left:8px solid transparent;pointer-events:none}
+#modal .forge141-settings .forge141-budget{padding:5px 2px;margin:8px 0 10px;gap:0}
+#modal .forge141-budget>span{padding:2px 1px;gap:3px;line-height:1.35}
+#modal .forge141-budget>span+span{border-left:1px solid #344b5644}
+#modal .forge141-budget small{font-size:11px;color:#334956}
+#modal .forge141-settings .forge142-materials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#modal .forge141-settings .forge142-materials>div{display:flex;flex-direction:column;justify-content:start;align-items:center;min-width:0;gap:4px;padding:5px 1px}
+#modal .forge141-settings .forge142-materials>div>div{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;flex:1}
+#modal .forge141-settings .forge142-materials b{color:#233544;font-size:12px;line-height:1.3;white-space:normal}
+#modal .forge141-settings .forge142-materials strong{position:static;color:#233544;font-size:13px;line-height:1.3;margin:auto 0 0}
+#modal .forge141-settings .forge142-materials .is-short strong{color:#aa2634}
+#modal .forge141-settings .forge142-materials .item-icon{width:36px;height:36px}
+#modal .forge141-candidates summary{font-size:13px;min-height:44px;padding:12px 0;box-sizing:border-box}
+#modal .forge141-settings .forge141-note{margin:4px 0;padding-bottom:4px;font-size:12px;color:#354d58}
+#modal .forge141-candidates>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#modal .forge141-candidates>div>span{display:flex;align-items:center;flex-direction:column;gap:5px;color:#20313d;min-width:0}
+#modal .forge141-candidates>div>span small{white-space:normal;text-align:center;overflow-wrap:anywhere}
+#modal:has(.public73-settings){scroll-padding-block:70px;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+@media(max-width:354px){#modal .public73-settings.forge141-settings{padding:7px!important}#modal .forge141-settings .forge141-tags label span{font-size:11px!important}}
+
+.recruit328.forge141-page .forge141-board .public-slot.public73-slot.forge141-slot{height:auto!important;min-height:clamp(128px,35vw,158px)!important;padding:8px!important}
+.recruit328.forge141-page .forge141-board .forge141-slot:has(.forge141-job){min-height:152px!important}
+.recruit328 .forge141-wallet{margin-bottom:8px}
+#modal .forge141-settings fieldset:has(.forge142-materials>div:nth-child(2):last-child) .forge142-materials{grid-template-columns:repeat(2,minmax(0,1fr))}
+#modal .forge141-settings .forge141-candidates{margin:0;padding:0}
+#modal .forge141-settings .forge141-candidates summary{padding:10px 0}
+#modal .forge141-settings .forge141-tags input{min-height:0!important}
+#modal .forge141-settings :is(.forge141-quality,.forge141-kind){margin:0}
+#modal .forge141-settings :is(.forge141-kind,.forge141-quality) button{margin:0}
+#modal .forge141-settings .forge141-note{line-height:1.3}
+
+#modal:has(.forge141-result) button{min-height:44px!important}
+#modal .forge141-result h2{font-size:20px;line-height:1.35;margin:12px 0}
+#modal .forge141-result p{font-size:13px;line-height:1.55;margin:10px 0;text-wrap:pretty}
+#modal .forge141-result{padding:10px 0}
+#modal .forge141-result small{color:#b5c8d0}
+#modal .forge328-claim{width:100%;margin:0!important}
+#modal .forge141-confirm .forge141-note{grid-column:1/-1;text-align:center;line-height:1.4;font-size:12px;color:#c1d1d9;margin:0}
+#modal .forge141-confirm{row-gap:5px}
+#modal .forge141-confirm .primary:disabled{color:#e2ecf1!important;background:#41535d!important;opacity:1;border:0}
+#modal .forge141-confirm .primary:not(:disabled),#modal .public73-confirm:not(:disabled){background:#007699!important}
+#modal .forge141-settings .forge141-budget{margin-block:6px}
+#modal .forge141-settings .forge141-budget .item-icon,#modal .forge141-settings .forge141-budget img{vertical-align:middle}

@@ -45,3 +45,114 @@
 .public73-settings .public73-selection{color:#263b49!important}
 
 .public73-time-face strong{font-family:Arial,sans-serif!important;font-weight:300!important;font-variant-numeric:tabular-nums}
+
+/* 328 · 尋訪及人事欄位，使用視窗內的實際寬度 */
+.recruit-new.recruit328{padding:0 0 18px;min-width:0}
+.recruit328 .recruit-mode-tabs{margin:0 0 10px!important}
+.recruit328 .recruit-resource-strip{margin:5px 0 10px;min-height:32px;gap:4px;font-size:12px}
+.recruit328 .limited176-tabs{padding:0 0 4px;gap:4px;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+.recruit328 .limited176-tabs button{font-size:13px!important;padding:4px 12px;letter-spacing:0}
+.recruit328 .recruit-banner{height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);grid-template-rows:minmax(clamp(182px,55vw,270px),auto) auto;isolation:isolate;box-sizing:border-box}
+.recruit328 .recruit-banner-grid{inset:0;z-index:-1}
+.recruit328 .recruit-banner .recruit-banner-copy{grid-area:1/1;box-sizing:border-box;width:100%;padding:16px 0 16px clamp(10px,3vw,18px);align-self:center;min-width:0;text-shadow:none}
+.recruit328 .recruit-banner .recruit-banner-art{position:absolute;grid-area:1/2;inset:0;width:100%;height:100%;box-sizing:border-box;padding:6px 4px 0 0;object-fit:contain;object-position:center;pointer-events:none;filter:drop-shadow(2px 3px 5px #101a273d)}
+.recruit328 .recruit-banner-copy h1{margin:9px 0;line-height:1.24;font-size:clamp(26px,7vw,39px)!important;color:#172531!important;letter-spacing:.025em;text-shadow:none}
+.recruit328 .recruit-banner-copy p{margin:6px 0 13px;line-height:1.55;font-size:13px!important}
+.recruit328 .limited176-banner{border-color:#b68da2;background:linear-gradient(120deg,#181724,#44293c 57%,#20242d)}
+.recruit328 .limited176-banner h1{font-size:clamp(19px,5.6vw,31px)!important;color:#fff!important;text-wrap:balance;line-break:strict}
+.recruit328 .limited176-banner .recruit-banner-copy small{color:#f6cb84;font-size:12px!important;letter-spacing:.14em}
+.recruit328 .limited176-up .stars328{display:flex;gap:2px;color:#ffce75;margin:0 0 4px}
+.recruit328 .stars328 .ak-star{width:14px!important;height:14px!important;flex:none;margin:0!important}
+.recruit328 .recruit-guarantee{display:inline-flex;align-items:center;gap:6px;background:#172631d9;color:#fff;padding:6px 9px;font-size:12px;line-height:1.3}
+.recruit328 .recruit-banner-bottom{position:static;grid-area:2/1/3/3;display:grid;grid-template-columns:minmax(0,1fr) auto;box-sizing:border-box;align-items:center;gap:5px;padding:8px 10px;background:#15242f;color:#f0f5f8;font-size:12px;line-height:1.6}
+.recruit328 .recruit-banner-bottom small{color:#c0cdd6;font-size:11px!important}
+.recruit328 .recruit-banner-bottom .ak-star{margin:0 2px!important;width:10px!important;height:10px!important}
+.recruit328 .recruit-pull-actions{gap:7px;margin:9px 0}
+.recruit328 .recruit-pull-actions button{min-width:0;min-height:70px!important;padding:8px 3px!important;height:auto}
+.recruit328 .recruit-pull-actions button>span{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap;font-size:12px!important;line-height:1.4}
+.recruit328 .recruit-rule-note{line-height:1.55;color:#b2c2cb;font-size:12px!important;margin:8px 0}
+.recruit328 summary{min-height:44px;box-sizing:border-box;padding:12px 0;font-size:13px;line-height:1.55}
+.recruit328 .public73-board{padding:0;margin:0}
+.recruit328 .public73-board>header,.recruit328.forge141-page .forge141-heading{margin:0 0 8px!important;padding:0 2px 6px!important;display:flex;align-items:center;justify-content:space-between;min-height:30px;font-size:14px;color:#e9f1f4}
+.recruit328 .public73-capacity,.recruit328.forge141-page .forge141-heading>span{font-size:13px!important;color:#b2c9d6}
+.recruit328 .public-slot-grid,.recruit328 .forge141-board{gap:8px!important;margin-top:8px}
+.recruit328 .public-slot.public73-slot{height:auto!important;min-height:clamp(128px,35vw,158px)!important;gap:5px;padding:8px!important;border-top-width:3px;box-sizing:border-box}
+.recruit328 .public73-slot .public73-slot-head{min-height:18px;line-height:1.3;padding:0 0 4px;border-bottom:1px solid #667c8a55}
+.recruit328 .public73-slot .public73-slot-head small{font:600 11px/1.2 monospace;letter-spacing:1px}
+.recruit328 .public73-slot .public73-slot-head span{font-size:11px!important}
+.recruit328 .public73-slot .public73-start,.recruit328 .public73-locked{gap:5px;min-height:78px!important;padding:4px 0!important;color:#243742}
+.recruit328 .public73-slot .public73-start>span{display:grid;place-items:center;font:300 28px/1 Arial,sans-serif;width:28px;height:28px;border:0}
+.recruit328 .public73-start b,.recruit328 .public73-locked b{font-size:14px!important}
+.recruit328 .public73-locked small,.recruit328 .public73-start small{font-size:11px!important}
+.recruit328 .public73-locked svg{width:22px;height:22px}
+.recruit328 .public73-slot .public73-job-body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:4px 7px;flex:1 0 auto;align-content:center;min-height:56px;padding:2px 0!important;align-items:center}
+.recruit328 .public73-job-body .public73-role{grid-area:1/1;width:24px;height:24px;position:static}
+.recruit328 .public73-role:empty{display:none}
+.recruit328 .public73-job-body .public73-job-tag{grid-area:1/2;line-height:1.4;text-align:left;color:#334752;font-size:13px}
+.recruit328 .public73-job-body .public-clock{grid-column:1/-1;grid-row:2;text-align:center;font:600 clamp(18px,5vw,24px)/1.25 Arial,sans-serif!important;font-variant-numeric:tabular-nums!important;letter-spacing:1px;color:#1b3240!important}
+.recruit328 .public73-slot .public73-job-track{height:3px;min-height:3px;margin:0}
+.recruit328 .public73-slot>button:not(.public73-start){height:auto!important;min-height:44px!important;padding:6px!important;font-size:13px!important;margin:0!important}
+.recruit328 .public73-slot.running>button:disabled{display:none}
+.recruit328 .public73-slot.ready .public-clock{display:none}
+#modal:has(.public73-settings) button{min-height:44px!important}
+#modal .public-settings.public73-settings{padding:12px!important}
+#modal .public-settings.public73-settings h3{margin:0;font-size:14px}
+#modal .public-settings .public73-tag-heading{margin:6px 0 2px}
+#modal .public-settings .public73-tag-heading small{color:#166a87!important;font-size:12px!important}
+#modal .public-settings .public-time-options{margin:8px 0 0}
+#modal .public-settings .public-tags{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#modal .public-settings .public-tags button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:7px 0!important;line-height:1.3;min-width:0;min-height:60px!important}
+#modal .public-settings .public-tags img{position:static;width:21px;height:21px;object-fit:contain}
+#modal .public-settings .public-budget{padding:9px!important;margin-top:10px!important;background:#c4cdd2!important;color:#172b37!important}
+#modal .public-settings .public-budget.is-short{color:#962d31!important}
+#modal .public-budget small{color:inherit!important}
+#modal .public-settings .public73-tag-heading button{padding-inline:6px!important;color:#254f62!important}
+#modal .public-settings :is(.public-time-options,.public-tags) button.selected{background:#006e91!important}
+
+/* 結果圖採固定比例，防止視窗轉向或放大後仍套用開袋瞬間的像素座標 */
+body #rbag .rb-sum{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:7px;overflow-y:auto;touch-action:pan-y;min-height:0}
+body #rbag .rb-sum h2{margin:0 0 5px;padding:3px 0 9px;border-bottom:1px solid #ffffff4d;font-size:21px;color:#fff;letter-spacing:.08em}
+body #rbag .rb-sum h2 small{font-size:14px;color:#d6c18b}
+body #rbag .rb-row{display:contents}
+body #rbag .rb-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(64px,min(12.8dvh,112px));align-content:safe center}
+body #rbag .rb-done,body #rbag .rb-sum h2{grid-column:1/-1}
+body #rbag .rb-done{align-self:center;min-height:48px}
+body #rbag .rb-strip{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:6px;border:1px solid #ffffff24;border-left:3px solid var(--bar);background:linear-gradient(115deg,#25313b,#131b22);box-shadow:none;padding-right:4px}
+body #rbag .rb-strip img{position:static;display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;object-position:center;align-self:center;background:linear-gradient(150deg,#ffffff22,#ffffff04)}
+body #rbag .rb-strip span{position:static;padding:0;min-width:0;background:none;font-size:clamp(12px,3.3vw,16px)!important;line-height:1.4;color:#fff;text-align:left;font-weight:600}
+body #rbag .rb-strip b{justify-content:flex-start;margin:0 0 5px;gap:1px;font-size:clamp(9px,2.5vw,14px)!important}
+body #rbag .rb-strip b i{filter:none}
+body #rbag .rb-card.rb-single{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-content:stretch;padding-top:calc(60px + env(safe-area-inset-top));box-sizing:border-box}
+body #rbag .rb-card.rb-single img{position:static;display:block;padding:0 5%;box-sizing:border-box;height:100%;width:100%;object-fit:contain;object-position:center bottom;min-height:0;min-width:0}
+body #rbag .rb-single .rb-info{background:linear-gradient(#11171c77,#0b0d10 36%);padding:12px 20px max(18px,env(safe-area-inset-bottom));min-height:0;color:white}
+body #rbag .rb-single-rarity{display:inline-block;margin-right:12px;vertical-align:middle}
+body #rbag .rb-single .rb-stars{display:inline-flex;font-size:18px;gap:3px;vertical-align:middle}
+body #rbag .rb-info h2{font-size:clamp(22px,7vw,32px);color:#fff;line-height:1.3;overflow-wrap:anywhere}
+body #rbag .rb-info p{line-height:1.5;font-size:13px;overflow-wrap:anywhere}
+#recruit-result-dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto;box-sizing:border-box;padding-top:calc(60px + env(safe-area-inset-top))!important}
+#recruit-result-dialog .recruit-result-art{position:static;min-height:0;object-position:center;height:100%;width:100%}
+#recruit-result-dialog .recruit-result-info{position:relative;padding:12px 18px max(18px,env(safe-area-inset-bottom));color:white;background:#071720de}
+#recruit-result-dialog .recruit-result-info h2{color:white;line-height:1.25;font-size:26px}
+
+.recruit328 .featured328{grid-area:1/2;position:relative;overflow:hidden;container-type:size;min-width:0;min-height:0}
+.recruit328 .recruit-banner .featured328 .recruit-banner-art{grid-area:auto;padding:0}
+@supports(width:1cqw){
+ .recruit328 .limited176-banner .featured328 .recruit-banner-art{inset:50% auto auto 50%;width:min(var(--fit-x),var(--fit-y));max-width:none!important;max-height:none!important;height:auto;transform:translate(var(--center-x),var(--center-y))}
+}
+.recruit328 .recruit-text-button{font-size:13px!important}
+.recruit328>.recruit-text-button{width:calc(50% - 4px);margin:8px 0!important;min-height:44px}
+.recruit328>.recruit-text-button+.recruit-text-button{margin-left:8px!important}
+.recruit328 .recruit-history{margin:0}
+.recruit328 .public73-help{margin-top:6px}
+.recruit328 .recruit-mode-tabs{position:relative}
+@media(max-height:660px){
+ .recruit328 .recruit-banner{grid-template-rows:minmax(136px,auto) auto}
+ .recruit328 .recruit-banner .recruit-banner-copy{padding-block:7px}
+ .recruit328 .recruit-banner-copy h1{margin:4px 0}
+ .recruit328 .recruit-banner-copy p{margin:4px 0 5px}
+ .recruit328 .recruit-banner-bottom{padding-block:4px}
+ .recruit328 .recruit-mode-tabs{margin-bottom:4px!important}
+ .recruit328 .recruit-resource-strip{margin:3px 0}
+ .recruit328 .limited176-tabs{padding:0;margin-bottom:5px}
+ .recruit328 .recruit-pull-actions{margin:5px 0}
+}
