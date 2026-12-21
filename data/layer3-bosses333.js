@@ -73,7 +73,16 @@
   kazdel:[['enemy_2071_skzdny','arts'],['enemy_2074_skzgly','armor'],['enemy_2080_skzlwy','arts']],
   yan:[['enemy_1517_xi','arts'],['enemy_1562_cjtaot','armor'],['enemy_2120_dywqgs','arts']]
  };
+ /* 防重複（claude335dedupe）：
+    1. 與任何地區的結局首領（第五層 normal／fate／exchange／fourth，第六層延伸也用這些）同一角色者剔除；以 id、圖像、sourceId 比對。
+    2. 池中首領不再出現在任何地區的一般／精英生成名單（例：敘拉古精英的家族暗影滅跡人），單位資料保留供收容與圖鑑。 */
+ const who=id=>{const u=E.units[id]||{};return [id,u.image,u.sourceId].filter(x=>typeof x==='string'&&x);};
+ const ending=new Set();for(const r of Object.values(RO))for(const[k,b]of Object.entries(r.bosses||{}))if(!k.startsWith('mid333')&&b?.id)for(const x of who(b.id))ending.add(x);
+ for(const list of Object.values(POOL))for(let i=list.length-1;i>=0;i--)if(who(list[i][0]).some(x=>ending.has(x)))list.splice(i,1);
+ const taken=new Set(Object.values(POOL).flat().flatMap(([id])=>who(id)));
+ for(const r of Object.values(RO))for(const k of ['common','elite'])if(Array.isArray(r[k]))for(let i=r[k].length-1;i>=0;i--)if(taken.has(r[k][i]))r[k].splice(i,1);
  E.layer3Pool333=POOL;
  for(const[region,list]of Object.entries(POOL)){const r=RO[region];if(!r?.bosses)continue;list.forEach(([id,trait],i)=>{if(E.units[id])r.bosses['mid333'+'abc'[i]]={id,trait};});}
+ E.pools=Object.fromEntries(Object.entries(RO).map(([id,r])=>[id,[...r.common,...r.elite]]));
  E.bosses=Object.fromEntries(Object.entries(RO).map(([id,r])=>[id,[...new Set(Object.values(r.bosses).map(b=>b.id))]]));
 })();
