@@ -1,6 +1,9 @@
 'use strict';
 /* batch25 介面：幹員資源列（血條旁常駐顯示）與敵方狀態列。只讀戰鬥狀態，不改規則。 */
 (()=>{
+ /* 招牌技能命中時的終結特效（FrontierBattleFX.finishers）：比照既有幹員，依技能意象登記；已有登記者不覆寫。 */
+ const finishers25={char_134_ifrit:'pillar',char_148_nearl:'pillar',char_179_cgbird:'bloom',char_343_tknogi:'bloom',char_112_siege:'quake',char_115_headbr:'quake',char_415_flint:'quake',char_344_beewax:'quake',char_340_shwaz:'barrage',char_4123_ela:'barrage',char_188_helage:'sweep',char_185_frncat:'sweep',char_106_franka:'sweep',char_265_sophia:'sweep',char_215_mantic:'sweep',char_248_mgllan:'orbit',char_213_mostma:'orbit',char_108_silent:'orbit',char_472_pasngr:'storm',char_174_slbell:'storm',char_326_glacus:'storm',char_474_glady:'wave',char_431_ashlok:'rain',char_219_meteo:'rain',char_363_toddi:'rain'};
+ const finish25=()=>{const S=window.FrontierBattleFX?.finishers;if(!S)return false;for(const[id,k]of Object.entries(finishers25))if(!S[id])S[id]=k;return true};if(!finish25())addEventListener('load',finish25,{once:true});
  const X=FrontierOperators163,B=FrontierOperatorsB25,Q=X.state,A=X.alive;
  const lv=a=>Math.max(0,Math.min(2,a.elite||0));
  const name=(b,uid)=>b?.enemies?.find(e=>e.uid===uid)?.name||'目標';
