@@ -1,11 +1,9 @@
 'use strict';
-/* 331 遠征多樣性：
-   1. 第三層首領輪替：中層首領改由該地區「命運的岔路／未竟的約定」首領輪替，不再與第五層一般結局首領相同；
-      已在進行中的結局路線首領會被排除，避免同一趟打兩次。
-   2. 劇情支線輪替：一般遠征原本每趟都固定放置「裝置調查／中繼修復／護送研究員」三條支線（共 9 個固定節點）。
+/* 331 遠征多樣性（332 起不再更動首領：第五層首領與結局強制綁定，結局首領不挪到其他層）：
+   1. 劇情支線輪替：一般遠征原本每趟都固定放置「裝置調查／中繼修復／護送研究員」三條支線（共 9 個固定節點）。
       改為每趟只出現「中繼修復」或「護送研究員」其中一條；「裝置調查」與第五層隱藏結局入口只在謝拉格出現
       （熱源核心只在雪境有效果）。其餘固定節點恢復為一般「不期而遇」。
-   3. 不期而遇事件池：一般事件節點原本永遠抽地區見聞（6 種固定選項模板），舊有的通用事件從未出現。
+   2. 不期而遇事件池：一般事件節點原本永遠抽地區見聞（6 種固定選項模板），舊有的通用事件從未出現。
       現在約 38% 改抽本趟尚未遇過的通用事件，地區限定事件優先。
    所有抉擇都以本趟編號與節點雜湊決定，重新載入結果一致，不消耗遊戲亂數紀錄。 */
 window.FrontierRunVariety331=(()=>{
@@ -23,38 +21,7 @@ window.FrontierRunVariety331=(()=>{
  const standard=r=>r?.expedition?.mode==='standard'&&!r.grayDepth156&&!r.expedition.grayDepth156;
  const allNodes=e=>e.layers.flatMap(l=>l.rows.flat());
 
- /* ---------- 1. 第三層首領輪替 ---------- */
- function branchBusy(r,kind){
-  const route=r.endingRoute;if(!route)return false;
-  const b=route.version===2?route.branches?.[kind]:route.path===kind?route:null;
-  return !!b&&(b.phase==='ready'||b.phase==='fighting'||b.phase==='seeking'||(b.stage||0)>0);
- }
- function midBossPath(r,region){
-  const spec=window.FrontierRegionalRoster?.[region];if(!spec?.bosses?.normal)return null;
-  const layer=r.expedition.layer;
-  if(r.midBoss331?.region===region&&r.midBoss331.layer===layer)return r.midBoss331.path;
-  const normal=spec.bosses.normal.id,used=new Set([normal]);
-  // 進行中的結局路線首領保留給結局戰。
-  for(const kind of ['fate','exchange','fourth'])if(branchBusy(r,kind)&&spec.bosses[kind])used.add(spec.bosses[kind].id);
-  if(r.story?.ending==='hidden'&&spec.bosses.exchange)used.add(spec.bosses.exchange.id);
-  const pool=[];
-  for(const kind of ['fate','exchange']){const b=spec.bosses[kind];if(b&&!used.has(b.id)&&!pool.some(p=>spec.bosses[p].id===b.id))pool.push(kind)}
-  if(!pool.length&&spec.bosses.fourth&&!used.has(spec.bosses.fourth.id))pool.push('fourth');
-  const path=pool.length?pool[Math.floor(roll(r.number,region,layer,'midboss')*pool.length)]:null;
-  r.midBoss331={version:1,region,layer,path,species:path?spec.bosses[path].id:normal};
-  return path;
- }
- const select=FrontierRegionalEnemies.select;
- FrontierRegionalEnemies.select=function(region,type,index,path,pick,mid){
-  const r=R();
-  if(type==='boss'&&index===0&&mid&&standard(r)&&r.expedition.layer<4){
-   const alt=midBossPath(r,region);
-   if(alt)return select.call(this,region,type,index,alt,pick,false);
-  }
-  return select.apply(this,arguments);
- };
-
- /* ---------- 2. 劇情支線輪替 ---------- */
+ /* ---------- 劇情支線輪替 ---------- */
  function arrange(r){
   const e=r?.expedition;
   if(!standard(r)||!r.story||e.variety331)return;
@@ -72,7 +39,7 @@ window.FrontierRunVariety331=(()=>{
  const previousStart=startRun;
  startRun=function(){const before=R();const out=previousStart.apply(this,arguments);const r=R();if(r&&r!==before){arrange(r);save();render()}return out};
 
- /* ---------- 3. 不期而遇事件池 ---------- */
+ /* ---------- 不期而遇事件池 ---------- */
  function generalPool(r){
   const region=r.expedition.regionId,events=FrontierAdventure.events||{};
   const used=new Set([...(r.variety331Events||[]),...(r.story?.log||[]).map(x=>x.id)]);
@@ -117,11 +84,10 @@ window.FrontierRunVariety331=(()=>{
  validSave=function(v){
   if(!previousValid(v))return false;
   const r=v.run;if(!r)return true;
-  const m=r.midBoss331;if(m&&(m.version!==1||typeof m.region!=='string'||!Number.isInteger(m.layer)))return false;
   const x=r.expedition?.variety331;if(x&&(x.version!==VERSION||!['relay','escort'].includes(x.side)))return false;
   if(r.variety331Events&&(!Array.isArray(r.variety331Events)||r.variety331Events.length>40))return false;
   return true;
  };
 
- return{version:VERSION,roll,midBossPath,arrange,generalPool,swap};
+ return{version:VERSION,roll,arrange,generalPool,swap};
 })();
