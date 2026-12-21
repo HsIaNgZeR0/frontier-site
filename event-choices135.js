@@ -65,14 +65,28 @@ window.FrontierEventChoices135=(()=>{
  }
  function fit(panel){
   if(!panel.isConnected)return;
-  const host=panel.closest('.screen-workspace-body'),heading=host?.querySelector('.compact-run-summary');if(!host)return;
-  const available=Math.max(0,host.clientHeight-(heading?.offsetHeight||0)-18),buttons=[...panel.querySelectorAll('.event135-choice')];panel.style.height=available+'px';
+  const host=panel.closest('.screen-workspace-body'),heading=host?.querySelector('.compact-run-summary'),options=panel.querySelector('.event135-options');if(!host||!options)return;
+  const available=Math.max(0,host.clientHeight-(heading?.offsetHeight||0)-18);
+  if(!available)return;
+  const buttons=[...options.querySelectorAll('.event135-choice')];
+  panel.style.height=available+'px';
+  // Read each density in one layout pass. A centred flex column can overflow at both ends.
+  let fits=false;
   for(const density of ['normal','compact','tight']){
    panel.dataset.density=density;
-   for(const button of buttons){button.style.removeProperty('min-height');const c=getComputedStyle(button),title=button.querySelector('.event135-choice-title'),detail=button.querySelector('.event135-choice-effect');const natural=(title?.offsetHeight||0)+(detail?.offsetHeight||0)+(detail?parseFloat(c.rowGap)||0:0)+parseFloat(c.paddingTop)+parseFloat(c.paddingBottom)+2;button.style.setProperty('min-height',Math.ceil(Math.max(parseFloat(c.minHeight)||44,natural))+'px','important')}
-   if(panel.scrollHeight<=available+1&&buttons.every(b=>b.scrollHeight<=b.clientHeight+1))break;
+   for(const button of buttons)button.style.removeProperty('min-height');
+   const heights=buttons.map(button=>{
+    const c=getComputedStyle(button),title=button.querySelector('.event135-choice-title'),detail=button.querySelector('.event135-choice-effect');
+    const natural=(title?.offsetHeight||0)+(detail?.offsetHeight||0)+(detail?parseFloat(c.rowGap)||0:0)+parseFloat(c.paddingTop)+parseFloat(c.paddingBottom)+2;
+    return Math.ceil(Math.max(parseFloat(c.minHeight)||44,natural))
+   });
+   const style=getComputedStyle(options),need=heights.reduce((a,b)=>a+b,0)+Math.max(0,buttons.length-1)*(parseFloat(style.rowGap)||0)+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
+   if(need>options.clientHeight+1&&density!=='tight')continue;
+   buttons.forEach((button,i)=>button.style.setProperty('min-height',heights[i]+'px','important'));
+   fits=need<=options.clientHeight+1&&options.scrollHeight<=options.clientHeight+1&&panel.scrollHeight<=available+1&&buttons.every(b=>b.scrollHeight<=b.clientHeight+1);
+   if(fits)break;
   }
-  panel.dataset.fits=String(panel.scrollHeight<=available+1);
+  panel.dataset.fits=String(fits);
  }
  function decorate(){
   if(!enabled()||!supported(R().event))return;
@@ -107,7 +121,15 @@ window.FrontierEventChoices135=(()=>{
  let fitFrame139=0;const refit139=()=>{cancelAnimationFrame(fitFrame139);fitFrame139=requestAnimationFrame(()=>{fitFrame139=0;const panel=document.querySelector('#app .event135-panel');if(panel){fit(panel);window.dispatchEvent(new Event('frontier:event-fit'))}})};
  addEventListener('resize',refit139);window.visualViewport?.addEventListener('resize',refit139);document.fonts?.addEventListener('loadingdone',refit139);
  const draw=render;render=function(...args){const result=draw.apply(this,args);decorate();return result};
- const observer=new MutationObserver(()=>decorate());observer.observe(document.getElementById('app'),{childList:true,subtree:true});
+ const observer=new MutationObserver(records=>{
+  // Camp and route modifiers can insert options after the initial decoration.
+  const changed=records.find(r=>r.target.classList?.contains('event135-options')&&r.target.isConnected);
+  decorate();
+  if(changed&&changed.target.isConnected){
+   const panel=changed.target.closest('.event135-panel');
+   if(panel)fit(panel);
+  }
+ });observer.observe(document.getElementById('app'),{childList:true,subtree:true});
  let frame=0;addEventListener('resize',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>document.querySelectorAll('.event135-panel').forEach(fit))});
  const style=document.createElement('style');style.textContent=`
  .event135-workspace{overflow-y:auto!important;overscroll-behavior:contain;gap:6px!important}

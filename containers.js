@@ -230,6 +230,13 @@ window.FrontierContainers=(()=>{
  const roomPositions=[[35,31],[67,36],[34,68],[65,73],[32,49],[69,53]];
  const entryPosition=[50,87];
  function focusSearch(index){if(searchScene()?.search141)return FrontierSearch141.select(index);return legacyFocus141(index)}
+ function roomPosition333(scene,index){
+  if(!scene.search141||index<0)return roomPositions[index]||entryPosition;
+  // Boxes 3 and 4 stay on the last row. The optional extra pair occupies the middle.
+  const rows=scene.targets.length>=5?3:2;
+  const row=index<2?0:index<4?rows-1:1;
+  return [index%2?54:46,(row+.5)*100/rows];
+ }
  function legacyFocus141(index){
   const scene=searchScene();
   if(!scene||scene.active!==null||!Number.isInteger(index)||index< -1||index>=scene.targets.length||scene.outerOnly174&&index>0||index>=0&&(!scene.open||scene.targets[index].status!=='waiting'))return;
@@ -237,15 +244,10 @@ window.FrontierContainers=(()=>{
   const stage=document.querySelector('.search174-stage');
   const avatar=stage?.querySelector('.search174-avatar');
   if(!avatar){scene.focus=index;render();return}
-  const previous=scene.focus;
-  const [x,y]=roomPositions[index]||entryPosition;
+  const [x,y]=roomPosition333(scene,index);
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const running=avatar.getAnimations();
-  const room=reduce?null:stage.getBoundingClientRect();
-  const actor=room&&running.length?avatar.getBoundingClientRect():null;
-  const [prevX,prevY]=roomPositions[previous]||entryPosition;
-  const dx=room?(actor?actor.left+actor.width/2-room.left-stage.clientLeft:stage.clientWidth*prevX/100)-stage.clientWidth*x/100:0;
-  const dy=room?(actor?actor.top+actor.height/2-room.top-stage.clientTop:stage.clientHeight*prevY/100)-stage.clientHeight*y/100:0;
+  const actor=!reduce&&avatar.animate?avatar.getBoundingClientRect():null;
   for(const animation of running)animation.cancel();
   scene.focus=index;
   avatar.style.setProperty('--walk-x',x+'%');
@@ -253,10 +255,12 @@ window.FrontierContainers=(()=>{
   const buttons=stage.querySelectorAll('.search174-targets button');
   for(const button of buttons)button.setAttribute('aria-pressed',String(Number(button.dataset.searchTarget)===index));
   stage.querySelector('.search174-choice')?.remove();
-  if(!reduce&&avatar.animate){
+  stage.insertAdjacentHTML('beforeend',searchChoice(scene,Boolean(actor)));
+  if(actor){
+   const end=avatar.getBoundingClientRect();
+   const dx=actor.left-end.left,dy=actor.top-end.top;
    avatar.animate([{transform:'translate(-50%, -50%) translate('+dx+'px, '+dy+'px)'},{transform:'translate(-50%, -50%)'}],{duration:500,easing:'ease-in-out'});
   }
-  stage.insertAdjacentHTML('beforeend',searchChoice(scene,!reduce&&Boolean(avatar.animate)));
  }
  function accessDefinition(item){
   const effect=catalog[item?.itemId]?.effect;
@@ -696,7 +700,7 @@ window.FrontierContainers=(()=>{
  function legacyRoom141(scene){
   const pursuit=searchPursuit(R());
   const evade=pursuit&&scene.targets.every(t=>t.status!=='carried'&&!t.box.sealed.claimed.some(Boolean));
-  const [x,y]=roomPositions[scene.focus]||entryPosition;
+  const [x,y]=roomPosition333(scene,scene.focus);
   const exit='<button class="search174-exit" aria-label="'+(pursuit?'離開並迎擊追兵':'離開搜索區')+'" onclick="FrontierContainers.confirmLeaveSearch()">'+(pursuit?'迎擊追兵':'離開')+'</button>';
   return '<section class="panel event-panel search174-scene"><div class="search174-title"><h2>'+esc(scene.lock?.name||'搜索現場')+'</h2>'+exit+'</div>'+alertView(R())+'<div class="search174-stage'+(scene.open?'':' is-sealed')+'" data-room="'+(scene.lock?.room||1)+'">'+
     (scene.open?'<div class="search174-targets">'+scene.targets.map((target,index)=>{

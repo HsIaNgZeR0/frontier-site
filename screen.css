@@ -568,3 +568,93 @@ body:has(#developer-banner) .cq .cq-float{top:max(74px,env(safe-area-inset-top,0
 .visual-shop .survey-shop .store-card>b{font-size:12px}
 .visual-shop .survey-shop .store-card>.store-price{margin-top:0}
 .visual-shop .survey-shop .store-card>small{margin-top:auto}
+
+/* Expedition: keep late options reachable even with a larger system text size. */
+#app .event135-workspace .event135-panel[data-fits=false] .event135-options{justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain}
+#app .event135-workspace .event135-panel:before{background-image:linear-gradient(180deg,#08141fe0,#09152287 38%,#071018ad),var(--event136-scene)}
+#app .event135-narrative .event135-tools>button{min-width:60px}
+#app .event135-options .event135-choice[disabled]{opacity:.74}
+#app .ui-route-summary>button{min-width:44px;min-height:44px;align-self:center;font-size:12px}
+#app .command148-hud:not(.gray156-hud) .command148-wallet{gap:4px}
+#app .command148-hud:not(.gray156-hud) .command148-wallet>.command148-hope>img,
+#app .command148-hud:not(.gray156-hud) .command148-wallet>.command148-ingot>.command148-ingot-mark{
+ width:22px!important;height:23px!important;object-fit:contain;left:-5px!important;top:1px!important;transform:none!important;background-size:contain
+}
+#app .command148-hud:not(.gray156-hud) .command148-wallet .command148-hope::after{inset:-9px -4px -8px -6px}
+#app .screen-combat-actions.fd-dock button{display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;padding-inline:1px!important}
+#app .screen-combat-actions.fd-dock button small{font:inherit;width:auto}
+#app .screen-combat-actions.fd-dock button.recruit152-open{flex-wrap:nowrap}
+@media(max-width:350px){
+ #app .screen-combat-actions.fd-dock button{font-size:11px!important;letter-spacing:0}
+}
+/* Keep the rank and HP ring off the diagonal portrait accent. */
+.sortie319 .sb319-face .sb321-info{background:linear-gradient(transparent 0%,#0a1019d9 48%,#080e16f5 100%)}
+.sortie319 .sb319-face .sb321-info:before{top:auto;bottom:0;height:2px;width:100%;left:0;transform:none;background:var(--tint)}
+.sortie319 .sb319-face .sb321-health{margin:1px 0 0;align-items:center;gap:3px}
+.sortie319 .sb319-face .sb321-health>span{flex:none}
+.sortie319 .sb319-face .sb321-health small{align-self:center;padding:0}
+.sortie319 .sb319-face .sb321-foot{padding-bottom:4px}
+.sortie319 .sb319-heading button:focus:not(:focus-visible){outline:none}
+#app .rewards151-list .rewards151-block{min-height:72px;gap:8px;padding:8px 6px;grid-template-columns:60px minmax(0,1fr) 50px}
+#app .rewards151-list .rewards151-art{min-width:0;align-content:center;gap:3px}
+#app .rewards151-list .rewards151-art>:is(.currency-icon,.item-icon,img){width:46px!important;height:46px!important}
+#app .rewards151-list .rewards151-art>.recruit152-stack{width:60px!important;height:54px!important;display:flex;align-items:center;justify-content:center;--fan:9px}
+#app .rewards151-list .rewards151-art>.recruit152-stack img{width:34px!important;height:46px!important;top:4px!important;left:calc(4px + var(--i,0)*9px)!important;object-fit:contain}
+#app .rewards151-list .rewards151-art>.recruit152-stack img:only-child{left:13px!important;transform:none!important}
+#app .rewards151-list .rewards151-block h3{margin:0 0 3px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+#app .rewards151-list .rewards151-block p{text-wrap:pretty}
+#app .rewards151-list .rewards151-block button{min-height:44px}
+#app .compact-reward-content:has(.rewards151-list) .reward-stage-heading{padding-bottom:6px}
+#app .compact-reward-content:has(.rewards151-list) .reward-stage-heading .eyebrow{display:none}
+#app .compact-reward-content:has(.rewards151-list) .reward-stage-heading p{margin:4px 0 0}
+#app .compact-reward-content .rewards151-list{gap:6px}
+body.in-battle #app .v113-hand-controls .hand-caption>span:only-child{display:block!important;max-width:100%;font-variant-numeric:tabular-nums}
+body.in-battle #app .v113-hand-controls .v113-ap-meter{max-width:min(44vw,calc(100% - 192px))}
+@media(min-height:720px) and (max-width:520px){
+ body.in-battle #app .screen-workspace-body .card-battle.v113-battle-board>.enemy-line:not([hidden]){--enemy-slot-height:clamp(134px,22dvh,196px)!important}
+ body.in-battle #app .screen-workspace-body .card-battle.v113-battle-board .v113-hand-controls{margin-top:auto!important}
+ body.in-battle #app .screen-workspace-body .card-battle.v113-battle-board .v113-hand{max-height:clamp(264px,78vw,338px)!important}
+}
+
+/* Reserve the icon column in all three densities, including the gift variants. */
+#app .event135-panel .event135-options>.event135-choice:has(>img,>svg){padding-left:59px!important}
+#app .event135-panel .event135-options>.event135-choice>:is(img,svg){left:9px;object-fit:contain}
+#app .event135-panel .event135-options>.event135-choice .event136-hint{pointer-events:none}
+#app .event135-panel .event135-narrative{color:#f1f6f8}
+#app .v113-hand-controls .v113-ap-meter>.v113-ap-segment{min-width:4px}
+#app .v113-actor-row .v113-actor-identity>.battle-effects46{height:100%!important;max-height:100%!important;min-height:0!important;padding:0!important;align-items:center!important}
+#app .v129-actor-row .v113-actor-identity .battle-effect46{height:23px!important;min-height:23px!important;max-height:23px!important}
+@media(max-height:620px){
+ body.in-battle #app .v129-actor-row .v129-actor-frame .v113-actor-identity{height:18px!important;max-height:18px!important;min-height:18px!important;grid-template-rows:18px!important;grid-template-columns:20px minmax(0,1fr) auto!important}
+ #app .v129-actor-row .v113-actor-identity .battle-effect46{height:18px!important;min-height:18px!important;max-height:18px!important;min-width:21px!important;width:21px!important;flex-basis:21px;padding:1px!important}
+ #app .v129-actor-row .v113-actor-identity .battle-effect46 svg{width:13px;height:13px}
+ #app .v129-actor-row .v113-actor-identity .battle-effect46 small{line-height:9px!important}
+}
+
+/* Recovery is always available after the actions; it must never stick over them. */
+#modal .search-recovery158,#app .screen-workspace-body>.search-recovery158{position:static!important;flex:none;margin:4px 0!important}
+#app .screen-workspace-body:has(>.search-recovery158)>.search174-scene{min-height:0;flex:1 0 auto}
+#app .screen-workspace-body:has(>.search-recovery158)>.search141-dice{min-height:0;flex:1 0 auto}
+#app .search141-original-room .search174-stage:has(.search174-targets){display:grid;grid-template-rows:1fr auto;grid-template-columns:minmax(0,1fr);flex:1 0 auto;padding:0}
+#app .search141-original-room .search174-stage .search174-targets{position:relative;flex:1 0 auto;grid-template-rows:repeat(3,minmax(92px,1fr));padding-block:5px;column-gap:18%}
+#app .search141-original-room .search174-stage .search174-targets:not(:has(>button:nth-child(5))){grid-template-rows:repeat(2,minmax(92px,1fr))}
+#app .search141-original-room .search174-targets:not(:has(>button:nth-child(5)))>button:nth-child(n+3){grid-row:2}
+#app .search141-original-room .search174-stage .search174-choice{position:relative;inset:auto;flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;width:100%;max-height:none;overflow:visible;margin:0;border:0;border-top:1px solid #648699;border-radius:0;padding:5px;box-sizing:border-box}
+#app .search141-original-room .search174-choice>:not(button),#app .search141-original-room .search174-choice>button:only-child{grid-column:1/-1;margin:0}
+#app .search141-original-room .search174-choice button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px;font-size:13px;gap:3px}
+#app .search141-original-room .search174-choice button small{font-size:11px;line-height:1.35}
+#app .search141-original-room .search174-avatar{grid-area:1/1;left:clamp(46%,var(--walk-x),54%);top:var(--walk-y);pointer-events:none}
+#app .search141-original-room .search174-targets{grid-area:1/1}
+#app .search141-original-room .search174-stage .search174-choice{grid-area:2/1}
+dialog#modal:has([data-search174-box]){max-height:calc(var(--screen-height,100dvh) - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+@media(max-height:675px){
+ #app .search141-original-room .search174-stage .search174-targets{grid-template-rows:repeat(3,minmax(73px,1fr));padding-block:2px}
+ #app .search141-original-room .search174-stage .search174-targets:not(:has(>button:nth-child(5))){grid-template-rows:repeat(2,minmax(80px,1fr))}
+ #app .search141-original-room .search174-targets .room-box146{height:35px}
+ #app .search141-original-room .search174-targets>button[data-search-target]{padding-block:1px;gap:1px}
+ #app .search141-original-room .search174-alert{margin:0;gap:2px;font-size:11px}
+ #app .search141-original-room .search174-alert progress{max-width:25vw}
+ #modal [data-search174-box] .search-recovery158{margin:1px 0!important}
+}
+#app .field-store.merchant154 .store-picture .recruit152-stack>img:only-child{left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;height:70px!important;width:52px!important;object-fit:contain}
+body.in-battle #app .enemy-line .enemy-card>.v113-damage-preview{grid-row:2;top:50%;bottom:auto;transform:translateY(-50%);padding-block:2px;font-size:clamp(10px,2.7vw,12px)}
