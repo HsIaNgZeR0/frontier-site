@@ -1,5 +1,5 @@
 'use strict';
-/* 地區新敵人機制（claude337elite、claude338elite、claude340foes）：10 種本家精英、1 種一般敵人＋1 種分裂物，以原作能力為藍本改編成回合卡牌。
+/* 地區新敵人機制（claude337elite、claude338elite、claude340foes、claude342look）：25 種本家精英、1 種一般敵人＋1 種分裂物，以原作能力為藍本改編成回合卡牌。
    持續時間改為回合、範圍改為波及人數、部署格與力場改為傷害類型或場上單位；可破韌的蓄力特殊攻擊沿用本作破韌系統。
    狀態存在 enemy.e337（隨戰鬥存檔），重新載入結果一致。 */
 globalThis.FrontierElite337=(()=>{
@@ -59,6 +59,15 @@ globalThis.FrontierElite337=(()=>{
    if([...(s.hand||[]),...(s.draw||[]),...(s.discard||[]),...(s.exhaust||[])].some(x=>x.uid===c.uid))continue;
    if(living(cardOwner(s,c)))(s.draw??=[]).push(c);else (s.downedCards??=[]).push({pile:'discard',card:c});
    say('奪回「'+cardLabel(c)+'」，放回抽牌堆頂。');}}
+
+ const others=(s,e)=>active(s).filter(x=>x!==e);
+ const drop=(s,e,turn)=>{if(e.special){e.special=null;e.nextSpecialTurn=turn??s.turn+2;}};
+ const sameTurn=(s,z,k)=>z[k+'T']===s.turn?z[k]||0:0;
+ const addTurn=(s,z,k,n)=>{z[k]=sameTurn(s,z,k)+n;z[k+'T']=s.turn;return z[k];};
+ const chilled=(s,a)=>(a?.status?.cold||0)>0||(a?.status?.freeze||0)>0||(a?.drug?.freezeSkillLockedUntil||0)>=s.turn;
+ /* 不會致死的範圍傷害：最多打到剩1生命。 */
+ const graze=(s,a,raw,type)=>{const D=globalThis.FrontierOperatorDamageV113?.create();if(!D||!living(a))return;const n=Math.min(D.calculate(a,Math.max(1,Math.floor(raw)),type).damage,(a.block||0)+a.hp-1);if(n>0)D.takeDamage(s,a,n,{sourceKind:'region75'},type);};
+ const inflict=(a,k,n)=>{if(living(a))globalThis.FrontierMedicine?.inflict(a,k,n);};
 
  const SPEC={
   enemy_1133_harchn:{
@@ -176,9 +185,164 @@ globalThis.FrontierElite337=(()=>{
    status(s,e,z){return !this.hidden(s,e)?'無法閃避':this.count(s,z)%2?'下一次物理傷害將被閃避':'下一次物理傷害會命中';},
    before(s,e,z,raw,type){delete z.phys;if(type!=='physical')return 1;z.phys=true;return this.hidden(s,e)&&this.count(s,z)%2?0:1;},
    after(s,e,z,loss,type){if(!z.phys)return;delete z.phys;const n=this.count(s,z);z.dt=s.turn;z.dn=n+1;}
+  },
+  enemy_10168_tjgly:{
+   text:'浪裡玄條：受歲的代理人影響而生的字倀，本字為「假」。\n【化字】奇數回合化為字形態：受到的物理、法術傷害降低60%。\n【拓印】字形態時同一回合受到3次傷害會被拓印：立刻脫離字形態並暈眩，本回合不行動、取消蓄力，且到下下回合前不能再化字。',
+   idleText:'暈眩 · 本回合不行動',
+   damage:()=>'physical',
+   dive:(s,z)=>s.turn%2===1&&!(z.out>=s.turn),
+   status(s,e,z){return z.stun>=s.turn?'被拓印 · 暈眩中':this.dive(s,z)?'字形態 · 拓印 '+sameTurn(s,z,'hit')+'/3':'現形';},
+   before(s,e,z,raw,type){return this.dive(s,z)&&type!=='true'?.4:1;},
+   after(s,e,z,loss){if(!this.dive(s,z)||!(loss>0)||e.hp<=0)return;if(addTurn(s,z,'hit',1)<3)return;z.out=s.turn+2;z.stun=s.turn;drop(s,e);e.intent='defend';if(e.action)e.action={...e.action,kind:'defend',damageType:'none'};say(e.name+' 被拓印，脫離字形態並暈眩。');},
+   idle:(s,e,z)=>z.stun>=s.turn,
+   act:(s,e,z)=>!(z.stun>=s.turn)
+  },
+  enemy_10058_cjfrog:{
+   text:'旺財：自百姓對美好生活的嚮往中誕生的化物。\n【吐銅幣】持有銅幣時，普通攻擊原始傷害＋60%並用掉銅幣；沒有銅幣時只能近身攻擊，原始傷害－30%。\n【捕食】沒有銅幣時，敵方階段結束時從生命比例最低的同伴身上奪走10%最大生命（不會致死），立刻補回1枚銅幣。先清掉同伴，牠就再也吐不出銅幣。',
+   damage:()=>'physical',
+   moves:stage=>stage==='B'?['Idle_b']:['Skill'],
+   init:()=>({coin:1}),
+   stage:z=>z.coin?'A':'B',
+   status:(s,e,z)=>z.coin?'含著銅幣':'沒有銅幣 · 只能近身',
+   incoming(s,e,z,victim,raw,special){if(special)return;if(z.coin){z.spat=true;return {raw:Math.floor(raw*1.6)};}return {raw:Math.floor(raw*.7)};},
+   round(s,e,z){if(z.spat){delete z.spat;z.coin=0;e.spineStage75='B';}if(z.coin)return;const t=others(s,e).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(!t)return;t.hp=Math.max(1,t.hp-Math.floor(t.max*.1));z.coin=1;e.spineStage75='A';say(e.name+' 捕食 '+t.name+'，補回1枚銅幣。');}
+  },
+  enemy_1350_mgcshp:{
+   text:'風情街“星術師”：從占卜店找到好東西的毛絨絨生物。\n【洋紅蒸汽】每個敵方階段結束時累積1格，開場已有1格；滿2格時，下一次普通攻擊同時攻擊3人（副目標承受一半），並使受傷的幹員眼冒金星：下一張攻擊牌傷害降低20%。之後重新累積。\n【魔法帽】同一回合受到的物理傷害達其最大生命15%時，帽子會被打落：蒸汽歸零，本回合不再累積。',
+   damage:()=>'arts',
+   init:()=>({steam:1}),
+   status:(s,e,z)=>z.hat===s.turn?'帽子被打落':z.steam>=2?'蒸汽已滿 · 下次普攻打3人':'洋紅蒸汽 '+(z.steam||0)+'/2',
+   after(s,e,z,loss,type){if(type!=='physical'||!(loss>0)||e.hp<=0||z.hat===s.turn)return;if(addTurn(s,z,'phy',loss)>=e.max*.15){z.hat=s.turn;z.steam=0;say(e.name+' 的魔法帽被打落，蒸汽散去。');}},
+   incoming(s,e,z,victim,raw,special){delete z.shot;if(special||z.steam<2)return;z.shot=true;return {raw,splash:3};},
+   afterHit(s,e,z,a,special,loss){if(!special&&z.shot&&loss>0&&living(a))a.regionalAttackWeaken=true;},
+   round(s,e,z){if(z.shot){delete z.shot;z.steam=0;}else if(z.hat!==s.turn)z.steam=Math.min(2,(z.steam||0)+1);}
+  },
+  enemy_10019_sgmum:{
+   text:'“以板之名”：混在寶石構裝體裡的奇妙存在。\n【越打越硬】每受到1次物理傷害，之後受到的物理傷害降低7%；每受到1次法術傷害，之後受到的法術傷害降低7%。兩種分開計算，各最多5層，整場保留。真實傷害不受影響。\n【揮舞石板】攻擊原始傷害＋25%。',
+   damage:()=>'physical',
+   init:()=>({p:0,m:0}),
+   status:(s,e,z)=>'物理減傷 '+(z.p||0)*7+'% · 法術減傷 '+(z.m||0)*7+'%',
+   before:(s,e,z,raw,type)=>type==='physical'?1-.07*(z.p||0):type==='arts'?1-.07*(z.m||0):1,
+   after(s,e,z,loss,type){if(!(loss>0))return;if(type==='physical')z.p=Math.min(5,(z.p||0)+1);else if(type==='arts')z.m=Math.min(5,(z.m||0)+1);},
+   incoming:(s,e,z,victim,raw)=>({raw:Math.floor(raw*1.25)})
+  },
+  enemy_1103_wdkght_3:{
+   text:'“鏽銅”奧爾默・英格拉：被稱為「賽場屠夫」的大騎士。\n【愈戰愈勇】開場1層；每個敵方階段結束時＋1層，每有1名其他敵人被擊倒＋3層（收容不算），最多10層。每層攻擊＋8%。\n【殘暴】普通攻擊優先鎖定生命比例最低的幹員，嘲諷可轉移。',
+   damage:()=>'physical',
+   init:()=>({n:1,dead:0}),
+   tally(s,e,z){const k=(s.enemies||[]).filter(x=>x!==e&&!x.device75&&!x.t333&&x.hp<=0&&!x.captured).length;if(k>(z.dead||0)){z.n=Math.min(10,(z.n||0)+3*(k-(z.dead||0)));z.dead=k;}},
+   status:(s,e,z)=>'愈戰愈勇 '+(z.n||0)+'/10（攻擊＋'+(z.n||0)*8+'%）',
+   plan(s,e,z){this.tally(s,e,z);},
+   begin(s,e,z){this.tally(s,e,z);},
+   target:(s,e,z,list)=>list.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max)[0],
+   incoming:(s,e,z,victim,raw)=>({raw:Math.floor(raw*(1+.08*(z.n||0)))}),
+   round(s,e,z){this.tally(s,e,z);z.n=Math.min(10,(z.n||0)+1);}
+  },
+  enemy_1101_plkght_3:{
+   text:'“塑料”瑟奇亞克：呼嘯競技場的大招牌。\n【呼嘯守衛】第1、2回合受到的物理、法術傷害降低70%；暈眩、束縛等控制會立刻解除守衛。守衛結束後，受到的物理、法術傷害提高30%。\n【防守反擊】守衛期間每受到1次物理攻擊，下一次攻擊原始傷害＋10%，最多＋50%。',
+   damage:()=>'physical',
+   guard:(s,e,z)=>s.turn<=2&&!z.broke&&!controlled(e),
+   status(s,e,z){return (this.guard(s,e,z)?'呼嘯守衛 · 至第2回合':'守衛已解除')+(z.rage?' · 反擊＋'+z.rage*10+'%':'');},
+   before(s,e,z,raw,type){delete z.ph;if(type==='true')return 1;if(!this.guard(s,e,z)){z.broke=true;return 1.3;}z.ph=type==='physical';return .3;},
+   after(s,e,z){if(z.ph){delete z.ph;z.rage=Math.min(5,(z.rage||0)+1);}},
+   begin(s,e,z){if(controlled(e))z.broke=true;},
+   incoming(s,e,z,victim,raw){const n=z.rage||0;if(!n)return;z.used=true;return {raw:Math.floor(raw*(1+.1*n))};},
+   round(s,e,z){if(z.used){delete z.used;z.rage=0;}}
+  },
+  enemy_1183_mlasrt:{
+   text:'無冑盟清掃小隊：羅伊親自培養的小隊，內部採取賞金機制。\n【侵蝕箭】攻擊造成生命損失時施加1層腐蝕。\n【賞金】每名幹員第一次被牠射傷時，牠領取1份賞金：攻擊＋15%，最多3份。普通攻擊優先鎖定還沒領過賞的幹員，嘲諷可轉移；護盾擋下全部傷害時領不到賞金。',
+   damage:()=>'physical',
+   init:()=>({paid:[]}),
+   status:(s,e,z)=>'賞金 '+(z.paid||[]).length+'/3（攻擊＋'+(z.paid||[]).length*15+'%）',
+   target:(s,e,z,list)=>(z.paid||[]).length<3?list.find(a=>!(z.paid||[]).includes(a.uid)):null,
+   incoming:(s,e,z,victim,raw)=>({raw:Math.floor(raw*(1+.15*(z.paid||[]).length))}),
+   afterHit(s,e,z,a,special,loss){if(!(loss>0))return;inflict(a,'corrosion',1);z.paid??=[];if(z.paid.length<3&&!z.paid.includes(a.uid)){z.paid.push(a.uid);say(e.name+' 領取賞金：攻擊＋15%。');}}
+  },
+  enemy_9001_ayokai:{
+   text:'驚喜贊助無人機：一出現就引來如潮歡呼的賽場無人機。\n【巡場】場上有其他敵人時只盤旋、不攻擊；每個敵方階段結束時，歡呼聲使其他敵人獲得相當其最大生命6%的護盾。落單後才會開始攻擊。\n【驚喜墜落】被擊倒時爆炸：對全隊造成其攻擊80%的物理傷害，並使其他敵人失去15%最大生命；兩者都至少留下1生命。收容成功不會爆炸。',
+   idleText:'盤旋巡場 · 不攻擊',
+   damage:()=>'physical',
+   status(s,e){return this.idle(s,e)?'盤旋巡場':'俯衝攻擊';},
+   idle:(s,e)=>others(s,e).length>0,
+   act(s,e){return !this.idle(s,e);},
+   plan(s,e){if(this.idle(s,e))drop(s,e);},
+   begin(s,e){if(this.idle(s,e))drop(s,e);},
+   round(s,e){for(const o of others(s,e))o.block=(o.block||0)+Math.floor(o.max*.06);},
+   down(s,e){for(const a of team(s))graze(s,a,baseAtk(e)*.8,'physical');for(const o of others(s,e))o.hp=Math.max(1,o.hp-Math.floor(o.max*.15));say(e.name+' 墜落爆炸，波及全場。');}
+  },
+  enemy_1216_cansld:{
+   text:'尋路者陣地破壞者：能承受炮筒後座力的強壯戰士。\n【炮筒】開場2發彈藥。有彈藥時，普通攻擊用掉1發並波及3人（副目標承受一半）；蓄力特殊攻擊會打光剩餘彈藥，每發使原始傷害＋30%。\n【近身搏鬥】彈藥用完後改為近身攻擊1人，原始傷害＋25%。',
+   damage:()=>'physical',
+   init:()=>({ammo:2}),
+   status:(s,e,z)=>z.ammo?'彈藥 '+z.ammo+'/2':'彈藥用盡 · 近身搏鬥',
+   incoming(s,e,z,victim,raw,special){const n=z.ammo||0;if(!n)return {raw:Math.floor(raw*1.25)};if(special){z.fire=n;return {raw:Math.floor(raw*(1+.3*n))};}z.fire=1;return {raw,splash:3};},
+   round(s,e,z){if(z.fire){z.ammo=Math.max(0,(z.ammo||0)-z.fire);delete z.fire;}}
+  },
+  enemy_9024_acsgnt:{
+   text:'“不眠雪山”：謝拉格人口中的神蹟，山峰般巨大的生靈。\n【覆雪甦醒】奇數回合：普通攻擊波及2人（副目標承受一半），造成生命損失時施加1層寒冷。\n【覆雪坐定】偶數回合：受到的物理、法術傷害降低40%；普通攻擊波及3人，主目標帶有寒冷或凍結時原始傷害＋60%，命中後清除受擊者的寒冷。',
+   damage:()=>'arts',
+   moves:stage=>stage==='B'?['A_Change']:['B_Change'],
+   stage:()=>'A',
+   sit:s=>s.turn%2===0,
+   status(s){return this.sit(s)?'覆雪坐定 · 減傷40%':'覆雪甦醒 · 施加寒冷';},
+   before(s,e,z,raw,type){return this.sit(s)&&type!=='true'?.6:1;},
+   incoming(s,e,z,victim,raw,special){if(special)return;if(!this.sit(s))return {raw,splash:2};return {raw:Math.floor(raw*(chilled(s,victim)?1.6:1)),splash:3};},
+   afterHit(s,e,z,a,special,loss){if(special||!living(a))return;if(this.sit(s)){if(a.status?.cold>0)a.status.cold=0;}else if(loss>0)inflict(a,'cold',1);},
+   round(s,e){e.spineStage75=(s.turn+1)%2===0?'B':'A';}
+  },
+  enemy_9005_aicemn:{
+   text:'冰晶射手：冰原上無情的射手，箭矢如寒冬本身。\n【冰晶箭】普通攻擊波及2人（副目標承受一半），造成生命損失時施加1層寒冷；蓄力特殊攻擊施加2層。\n【失溫】普通攻擊優先鎖定寒冷層數最高的幹員，嘲諷可轉移；目標帶有寒冷或凍結時原始傷害＋25%。',
+   damage:()=>'physical',
+   status:(s,e)=>{const t=team(s).sort((a,b)=>(b.status?.cold||0)-(a.status?.cold||0))[0];return t?.status?.cold>0?'追獵寒冷的 '+opName(t):'尋找目標';},
+   target:(s,e,z,list)=>{const n=a=>a.status?.cold||0,t=list.slice().sort((a,b)=>n(b)-n(a))[0];return n(t)>0?t:null;},
+   incoming(s,e,z,victim,raw,special){const n=Math.floor(raw*(chilled(s,victim)?1.25:1));return special?{raw:n}:{raw:n,splash:2};},
+   afterHit(s,e,z,a,special,loss){if(loss>0)inflict(a,'cold',special?2:1);}
+  },
+  enemy_1358_esheld:{
+   text:'匪幫防禦者：身著重型防護服的傭兵，會提前替裝備充能。\n【能量】開場5點、上限6點；每次受到法術傷害＋1，每個敵方階段結束時－1。\n【過載】能量達到上限時過載，直到下一回合結束：自己受到的物理、法術傷害降低50%，並掩護同伴，使其他敵人受到的物理、法術傷害降低20%。結束後能量歸零。',
+   damage:()=>'physical',
+   init:()=>({energy:5}),
+   status:(s,e,z)=>z.over?'過載掩護中 · 至第'+z.over+'回合結束':'能量 '+(z.energy||0)+'/6',
+   before:(s,e,z,raw,type)=>z.over&&type!=='true'?.5:1,
+   aura:(s,e,z)=>z.over?.8:1,
+   after(s,e,z,loss,type){if(z.over||type!=='arts'||e.hp<=0)return;z.energy=(z.energy||0)+1;if(z.energy>=6){z.over=s.turn+1;say(e.name+' 能量達到上限，進入過載並掩護同伴。');}},
+   round(s,e,z){if(z.over){if(s.turn>=z.over){delete z.over;z.energy=0;say(e.name+' 的過載結束。');}return;}z.energy=Math.max(0,(z.energy||0)-1);}
+  },
+  enemy_1357_erob:{
+   text:'匪幫斧手：熱能斧功耗太高，總是向同伴「借」電。\n【奪取能量】開場4點、上限6點。每個敵方階段結束時，場上每有1名其他敵人＋2點（最多計2名），並使同伴的能量－1；落單時改為－1。\n【過載】能量達到上限時過載2回合：受到的物理、法術傷害降低30%，普通攻擊改為對同一目標揮斧2次，每次原始傷害75%。結束後能量歸零。',
+   damage:()=>'physical',
+   init:()=>({energy:4}),
+   status:(s,e,z)=>z.over?'過載中 · 至第'+z.over+'回合結束':'能量 '+(z.energy||0)+'/6'+(others(s,e).length?'':' · 落單流失'),
+   before:(s,e,z,raw,type)=>z.over&&type!=='true'?.7:1,
+   incoming(s,e,z,victim,raw,special){if(z.over&&!special)return {raw:Math.max(1,Math.floor(raw*.75)),hits75:2,splash:0};},
+   round(s,e,z){if(z.over){if(s.turn>=z.over){delete z.over;z.energy=0;say(e.name+' 的過載結束。');}return;}const near=others(s,e).slice(0,2);if(!near.length){z.energy=Math.max(0,(z.energy||0)-1);return;}
+    for(const o of near)if(o.e337?.energy>0&&!o.e337.over)o.e337.energy--;z.energy=(z.energy||0)+2*near.length;if(z.energy>=6){z.over=s.turn+2;say(e.name+' 奪取能量後進入過載。');}}
+  },
+  enemy_10230_agkiro:{
+   text:'好心腸老闆：據說從敘拉古學成歸來的披薩店老闆，笑容和煦。\n【低空投送】普通攻擊原始傷害－30%；每個敵方階段結束時對全隊投下披薩，各造成其攻擊40%的物理傷害。\n【免費招待】生命比例最低的幹員真的吃到了披薩：不受這次傷害，改為回復8%最大生命。',
+   damage:()=>'physical',
+   status:s=>{const t=team(s).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];return t?'本回合招待：'+opName(t):'';},
+   incoming:(s,e,z,victim,raw,special)=>special?undefined:{raw:Math.floor(raw*.7)},
+   round(s,e){if(controlled(e))return;const list=team(s).sort((a,b)=>a.hp/a.max-b.hp/b.max),guest=list.shift();for(const a of list)hurt(s,a,e.atk*.4,'physical');
+    if(guest){const H=globalThis.FrontierOperatorDamageV113?.create();H?.heal(s,guest,guest,Math.max(1,Math.floor(guest.max*.08)),{direct:false,sourceKind:'region75'});say(e.name+' 投下披薩，'+opName(guest)+' 吃到了免費招待。');}}
+  },
+  enemy_10151_nspace:{
+   text:'行天衛生間：花五百金券呼叫的飛行設施，半個月就停產。\n【使命必達】普通攻擊優先鎖定攻擊最高的幹員，嘲諷可轉移。\n【墜落】第一次被擊倒時墜落成殘骸：剩下20%最大生命、不再行動，受到的物理傷害降低50%；法術與真實傷害照常。殘骸也可以收容。',
+   idleText:'殘骸 · 不會行動',
+   damage:()=>'physical',
+   moves:['Die'],
+   stage:z=>z.wreck?'Die':'A',
+   status:(s,e,z)=>z.wreck?'殘骸 · 物理減傷50%':'飛行中',
+   target:(s,e,z,list)=>list.slice().sort((a,b)=>b.atk-a.atk)[0],
+   before:(s,e,z,raw,type)=>z.wreck&&type==='physical'?.5:1,
+   limit(s,e,z,loss){if(!z.wreck&&loss>=e.hp){z.fall=true;return Math.max(0,e.hp-1);}return loss;},
+   after(s,e,z){if(!z.fall)return;delete z.fall;z.wreck=true;e.hp=Math.max(1,Math.floor(e.max*.2));e.block=0;drop(s,e,9999);e.nextSpecialTurn=9999;e.spineStage75='Die';e.intent='defend';if(e.action)e.action={...e.action,kind:'defend',damageType:'none'};say(e.name+' 墜落，剩下一塊殘骸。');},
+   plan(s,e,z){if(z.wreck)drop(s,e,9999);},
+   idle:(s,e,z)=>!!z.wreck,
+   act:(s,e,z)=>!z.wreck
   }
  };
- const D=e=>e&&SPEC[e.species];
+ const D=e=>e&&!e.bloodblade75&&SPEC[e.species];
  function Z(e){const d=D(e);if(!d)return null;if(!e.e337||e.e337.kind!==e.species)e.e337={kind:e.species,...(d.init?.()||{})};if(e.base337==null&&e.atk>0)e.base337=e.atk;return e.e337;}
  /* 傷害類型照官方圖鑑；首領增援與通用規則會預設成法術，所以每回合計畫與敵方階段開始時校正。 */
  const setType=(s,e,d,z)=>{if(!d.damage)return;e.damageType=d.damage(s,e,z);if(e.action&&e.action.kind==='attack')e.action.damageType=e.damageType;};
@@ -190,7 +354,11 @@ globalThis.FrontierElite337=(()=>{
 
  /* ================= 受到傷害修正 ================= */
  const baseBefore=X.beforeDamage;
- X.beforeDamage=function(s,t,raw,type,a){const n=baseBefore.apply(this,arguments),d=D(t);if(!d?.before||!(n>0)||!living(t))return n;const f=d.before(s,t,Z(t),n,type,a);return Math.max(0,Math.floor(n*(Number.isFinite(f)?f:1)));};
+ X.beforeDamage=function(s,t,raw,type,a){let n=baseBefore.apply(this,arguments);const d=D(t);if(!(n>0)||!living(t))return n;
+  if(d?.before){const f=d.before(s,t,Z(t),n,type,a);n=Math.max(0,Math.floor(n*(Number.isFinite(f)?f:1)));}
+  /* 掩護：同伴的光環減傷（匪幫防禦者過載）。 */
+  if(n>0&&type!=='true'&&(s?.enemies||[]).some(x=>x.uid===t.uid))for(const o of active(s)){const od=o.uid!==t.uid&&D(o);if(od?.aura)n=Math.floor(n*od.aura(s,o,Z(o)));}
+  return n;};
 
  /* ================= 生命保留（重生） ================= */
  const baseLimit=X.limitLoss;
@@ -235,7 +403,7 @@ globalThis.FrontierElite337=(()=>{
  const seen=new Map();
  function syncStage(){const b=run()?.battle;if(!b){seen.clear();return;}for(const e of b.enemies){const d=D(e);if(!d?.moves)continue;const k=(b.curioKey||'')+'|'+e.id;
    const held=e.e337?.card?cardLabel(e.e337.card):'',was=seen.get(k+'|card');seen.set(k+'|card',held);if(was!==undefined&&was!==held&&typeof toast==='function')toast(held?e.name+' 取走了「'+held+'」，擊倒或收容牠即可奪回。':'奪回「'+was+'」，已放回抽牌堆頂。');
-   const stage=e.spineStage75||'A',old=seen.get(k);seen.set(k,stage);if(old&&old!==stage&&living(e))globalThis.FrontierEnemySpine?.transition(e.image||e.species,e.id,stage,d.moves);}}
+   const stage=e.spineStage75||'A',old=seen.get(k);seen.set(k,stage);if(old&&old!==stage&&living(e))globalThis.FrontierEnemySpine?.transition(e.image||e.species,e.id,stage,typeof d.moves==='function'?d.moves(stage):d.moves);}}
  if(typeof render==='function'){const prior=render;render=function(){const out=prior.apply(this,arguments);try{syncStage();}catch{}return out;};}
 
  /* ================= 說明（戰鬥長按與圖鑑共用） ================= */
@@ -244,7 +412,7 @@ globalThis.FrontierElite337=(()=>{
 
  /* ================= Spine 索引 ================= */
  const index=window.FrontierEnemySpineIndex||(window.FrontierEnemySpineIndex={});
- for(const id of ['enemy_1133_harchn','enemy_1137_plasm','enemy_1184_cadkgt_3','enemy_1576_spbell','enemy_1121_lifbos','enemy_1293_duswrd_3','enemy_10219_klhjdd','enemy_7049_xbnum','enemy_1359_ekulsr','enemy_1273_stmgun','enemy_10169_tjgtsz','enemy_1159_swfmob'])index[id]??=1;
+ for(const id of ['enemy_1133_harchn','enemy_1137_plasm','enemy_1184_cadkgt_3','enemy_1576_spbell','enemy_1121_lifbos','enemy_1293_duswrd_3','enemy_10219_klhjdd','enemy_7049_xbnum','enemy_1359_ekulsr','enemy_1273_stmgun','enemy_10169_tjgtsz','enemy_1159_swfmob',...Object.values(E.elite342||{}).flat()])index[id]??=1;
 
- return {SPEC,ADD:E.elite337,ADD338:E.elite338||{},ADD340:E.foes340||{}};
+ return {SPEC,ADD:E.elite337,ADD338:E.elite338||{},ADD340:E.foes340||{},ADD342:E.elite342||{}};
 })();

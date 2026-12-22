@@ -88,6 +88,10 @@
    /* claude340foes：鎮壓隊長（切爾諾伯格第四結局同模型）、熱源馱獸（汐斯塔第四結局同模型）。 */
    'frontier75_lungmen_warden','frontier75_siesta_heater'];for(const id of endingOnly)taken.add(id);
  for(const r of Object.values(RO))for(const k of ['common','elite'])if(Array.isArray(r[k]))for(let i=r[k].length-1;i>=0;i--)if(taken.has(r[k][i]))r[k].splice(i,1);
+ /* claude342look：與任何首領同模型（或只差配色、配件）的精英；一般雜兵依使用者指定保留。替補見 data/elites337.js。 */
+ const eliteLookalike=['enemy_1045_hammer','enemy_1045_hammer_2','enemy_1047_sagent_2','enemy_10016_sggint','enemy_1104_lfkght','enemy_1104_lfkght_2','frontier75_kazimierz_duelist','enemy_1185_nmekgt','frontier75_kazimierz_judge',
+   'enemy_1388_wingnt','frontier75_kjerag_giant','enemy_1282_sgelder_2','enemy_1283_sgkill','frontier75_siracusa_assassin','enemy_1256_lyacpa_2'];
+ for(const r of Object.values(RO))if(Array.isArray(r.elite))for(let i=r.elite.length-1;i>=0;i--)if(eliteLookalike.includes(r.elite[i]))r.elite.splice(i,1);
  E.layer3Pool333=POOL;
  for(const[region,list]of Object.entries(POOL)){const r=RO[region];if(!r?.bosses)continue;list.forEach(([id,trait],i)=>{if(E.units[id])r.bosses['mid333'+'abc'[i]]={id,trait};});}
  E.pools=Object.fromEntries(Object.entries(RO).map(([id,r])=>[id,[...r.common,...r.elite]]));

@@ -6,7 +6,8 @@
  const R=window.FrontierRegionalRoster,E=window.FrontierEnemyData;if(!R||!E)return;
  for(const[k,u]of Object.entries(X.units||{}))if(!E.units[k])E.units[k]=u;
  const CU=window.FrontierCapture?.units;for(const[k,u]of Object.entries(X.units||{})){if(!E.units[k])E.units[k]=u;if(CU&&CU!==E.units&&!CU[k])CU[k]=u}
- for(const[id,a]of Object.entries(X.add)){const r=R[id];if(!r)continue;for(const k of ['common','elite'])for(const s of a[k])if(E.units[s]?.asset&&!r[k].includes(s))r[k].push(s)}
+ /* 本檔會載入兩次；名單只在第一次補，否則後來由 layer3-bosses333 移出的敵人會被加回來（claude342look）。 */
+ for(const[id,a]of Object.entries(window.FrontierRegionalExpansion176?{}:X.add)){const r=R[id];if(!r)continue;for(const k of ['common','elite'])for(const s of a[k])if(E.units[s]?.asset&&!r[k].includes(s))r[k].push(s)}
  const T=window.FrontierRegionalReinforcementTraits||(window.FrontierRegionalReinforcementTraits={});
  for(const[k,t]of Object.entries(X.traits))if(!(k in T))T[k]=t;
  E.pools=Object.fromEntries(Object.entries(R).map(([id,r])=>[id,[...r.common,...r.elite]]));
