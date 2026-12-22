@@ -13,7 +13,7 @@ window.FrontierEnemySpine=(()=>{
  const has=id=>{const r=resolve(id);return !!r&&!(failed.get(r)>performance.now())};
  const names=data=>data.animations.map(a=>a.name);
  /* 形態 A／B：B_Idle、Idle_B、Idle_BK 等命名都支援。 */
- const staged=(list,base,stage)=>list.find(n=>new RegExp('^'+stage+'_'+base+'$','i').test(n))||list.find(n=>new RegExp('^'+base+'_'+stage+'K?$','i').test(n))||list.find(n=>new RegExp('^'+base+'_'+({A:1,B:2,C:3})[stage]+'$','i').test(n));
+ const staged=(list,base,stage)=>stage==='base'?list.find(n=>new RegExp('^'+base+'$','i').test(n)):list.find(n=>new RegExp('^'+stage+'_'+base+'$','i').test(n))||list.find(n=>new RegExp('^'+base+'_'+stage+'K?$','i').test(n))||list.find(n=>new RegExp('^'+base+'_'+({A:1,B:2,C:3})[stage]+'$','i').test(n));
  function pickIdle(data,stage='A'){const n=names(data);return staged(n,'Idle',stage)||(stage==='A'?null:staged(n,'Idle','A'))||n.find(x=>/^idle$/i.test(x))||n.find(x=>/idle/i.test(x))||n.find(x=>/default/i.test(x))||n[0]}
  /* 轉階段：Revive 系列 → A 形態倒下系列 → 單一 Die。回傳動作序列。 */
  function transitionSeq(data){const n=names(data),pick=re=>n.find(x=>re.test(x));
@@ -100,7 +100,11 @@ window.FrontierEnemySpine=(()=>{
   if(!data.defaultSkin&&data.skins.length)sk.setSkin(data.skins[0]);
   sk.setToSetupPose();state.apply(sk);sk.getRootBone().x=0;sk.getRootBone().y=0;sk.updateWorldTransform();const off=new spine.Vector2(),size=new spine.Vector2();sk.getBounds(off,size,[]);
   if(![off.x,off.y,size.x,size.y].every(Number.isFinite)||size.x<=0||size.y<=0)throw Error('Empty enemy bounds: '+st.id);
-  Object.assign(st,{sk,state,bounds:{x:off.x,y:off.y,w:Math.max(1,size.x),h:Math.max(1,size.y)},ready:true});if(st.want)applyMotion(st,st.want)}
+  /* 戰鬥中會變身的敵人（FrontierEnemySpineForms 登記）：以登記的形態合起來的範圍取景，換形態不會被裁切；埋在地下的部分也會算進範圍，所以潛行形態不要登記。 */
+  const box=[Infinity,Infinity,-Infinity,-Infinity];
+  for(const form of window.FrontierEnemySpineForms?.[st.id]||[]){const n=pickIdle(data,form);if(!n)continue;const t=new spine.AnimationState(new spine.AnimationStateData(data));t.setAnimation(0,n,true);sk.setToSetupPose();t.apply(sk);sk.getRootBone().x=0;sk.getRootBone().y=0;sk.updateWorldTransform();const o=new spine.Vector2(),z=new spine.Vector2();sk.getBounds(o,z,[]);if(![o.x,o.y,z.x,z.y].every(Number.isFinite)||z.x<=0||z.y<=0)continue;box[0]=Math.min(box[0],o.x);box[1]=Math.min(box[1],o.y);box[2]=Math.max(box[2],o.x+z.x);box[3]=Math.max(box[3],o.y+z.y);sk.setToSetupPose();}
+  if(!box.every(Number.isFinite))box.splice(0,4,off.x,off.y,off.x+size.x,off.y+size.y);
+  Object.assign(st,{sk,state,bounds:{x:box[0],y:box[1],w:Math.max(1,box[2]-box[0]),h:Math.max(1,box[3]-box[1]),ground:!!window.FrontierEnemySpineForms?.[st.id]},ready:true});if(st.want)applyMotion(st,st.want)}
  /* 收容管理場：在 Idle 與 Move 間切換；沒有 Move 的模型維持 Idle */
  function moveName(data){const n=names(data);return n.find(x=>/^move_loop$/i.test(x))||n.find(x=>/^move$/i.test(x))||n.find(x=>/^run_loop$/i.test(x))||n.find(x=>/^(a_)?move(_a)?$/i.test(x))||n.find(x=>/move/i.test(x)&&!/begin|start|end|die/i.test(x))||null}
  function applyMotion(st,want){const name=want==='move'?moveName(st.data)||pickIdle(st.data,'A'):pickIdle(st.data,'A');if(name&&st.current!==name){st.current=name;st.state.setAnimation(0,name,true)}}
@@ -126,7 +130,7 @@ window.FrontierEnemySpine=(()=>{
   st.wasIdle=idle;st.lastWidth=w;st.lastHeight=h;
   st.state.update(dt);st.state.apply(st.sk);const root=st.sk.getRootBone();root.x=0;root.y=0;st.sk.x=0;st.sk.y=0;st.sk.updateWorldTransform();
   const b=st.bounds,r=st.renderer,cam=r.camera,pad=1.08,scale=Math.max(b.w/w,b.h/h)*pad;
-  cam.position.x=b.x+b.w/2;cam.position.y=b.y+b.h/2;cam.viewportWidth=w*scale;cam.viewportHeight=h*scale;cam.update();
+  cam.position.x=b.x+b.w/2;cam.position.y=b.ground?b.y-b.h*(pad-1)/2+h*scale/2:b.y+b.h/2;cam.viewportWidth=w*scale;cam.viewportHeight=h*scale;cam.update();
   const gl=st.ctx.gl;gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   r.begin();r.drawSkeleton(st.sk,true);r.end();
   if(st.surface){

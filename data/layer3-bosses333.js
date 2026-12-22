@@ -92,6 +92,9 @@
  const eliteLookalike=['enemy_1045_hammer','enemy_1045_hammer_2','enemy_1047_sagent_2','enemy_10016_sggint','enemy_1104_lfkght','enemy_1104_lfkght_2','frontier75_kazimierz_duelist','enemy_1185_nmekgt','frontier75_kazimierz_judge',
    'enemy_1388_wingnt','frontier75_kjerag_giant','enemy_1282_sgelder_2','enemy_1283_sgkill','frontier75_siracusa_assassin','enemy_1256_lyacpa_2'];
  for(const r of Object.values(RO))if(Array.isArray(r.elite))for(let i=r.elite.length-1;i>=0;i--)if(eliteLookalike.includes(r.elite[i]))r.elite.splice(i,1);
+ /* claude343native：借用本家造型、自訂名稱的敵人移出普通與精英名單，改用本家原本的敵人（data/elites337.js 的 ADD343）；大炎的 4 種本來就是官方敵人，保留。
+    單位資料仍留著，舊存檔裡的戰鬥與收容紀錄照常顯示。 */
+ for(const r of Object.values(RO))for(const k of ['common','elite'])if(Array.isArray(r[k]))for(let i=r[k].length-1;i>=0;i--)if(/^frontier75_(?!yan_)/.test(r[k][i]))r[k].splice(i,1);
  E.layer3Pool333=POOL;
  for(const[region,list]of Object.entries(POOL)){const r=RO[region];if(!r?.bosses)continue;list.forEach(([id,trait],i)=>{if(E.units[id])r.bosses['mid333'+'abc'[i]]={id,trait};});}
  E.pools=Object.fromEntries(Object.entries(RO).map(([id,r])=>[id,[...r.common,...r.elite]]));
