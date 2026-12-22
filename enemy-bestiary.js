@@ -6,6 +6,7 @@ window.FrontierBestiary=(()=>{
  let region='',role='common',viewed=null;
  const EXTRA263=[
   ...['enemy_1583_suizzh','enemy_1584_suiyzh','enemy_1585_suiwei'].map(id=>['yan','boss',id]),
+  ['sargon','special','enemy_1137_plasm'],
   ...['enemy_1211_msfsui','frontier75_yan_mirage','frontier75_yan_wangjing','enemy_10059_cjgfod','enemy_10060_cjbfod',
    ...['1196_msfyin','1198_msfshu','1200_msfjin','1202_msfzhi','1204_msfhu','1206_msfpin','1208_msfji','1210_msfden'].flatMap(k=>['enemy_'+k,'enemy_'+k+'_2'])].map(id=>['yan','special',id])
  ];

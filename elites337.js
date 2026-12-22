@@ -1,5 +1,5 @@
 'use strict';
-/* 地區新精英機制（claude337elite）：6 種本家精英＋1 種分裂物，以原作能力為藍本改編成回合卡牌。
+/* 地區新精英機制（claude337elite、claude338elite）：9 種本家精英＋1 種分裂物，以原作能力為藍本改編成回合卡牌。
    持續時間改為回合、範圍改為波及人數、部署格與力場改為傷害類型或場上單位；可破韌的蓄力特殊攻擊沿用本作破韌系統。
    狀態存在 enemy.e337（隨戰鬥存檔），重新載入結果一致。 */
 globalThis.FrontierElite337=(()=>{
@@ -38,6 +38,13 @@ globalThis.FrontierElite337=(()=>{
    if(o.species==='enemy_1121_lifbos'){const oz=Z(o);if(oz&&!oz.free)liberate(s,o,oz,true);}}
   say('重犯的第一次解放使場上所有敵人一同解放。');}
 
+ /* 放歸馱獸：大摔一跤（失去減免、掉落貨物、本回合不行動、取消蓄力） */
+ function tumble(s,e,z,why){if(z.fell)return;z.fell=true;z.trip=s.turn;e.spineStage75='B';
+  if(e.special&&!e.special.solved){e.special=null;e.nextSpecialTurn=s.turn+2;}
+  e.intent='defend';if(e.action)e.action={...e.action,kind:'defend',damageType:'none'};
+  const H=globalThis.FrontierOperatorDamageV113?.create();if(H)for(const a of team(s))H.heal(s,a,a,Math.max(1,Math.floor(a.max*.06)),{direct:false,sourceKind:'region75'});
+  say(e.name+why+'大摔一跤，掉落貨物：全隊回復6%最大生命。');}
+
  const SPEC={
   enemy_1133_harchn:{
    text:'變異巨岩蛛：薩爾貢獨有的巨岩蛛亞種，球腹儲存能量。\n【週期分裂】每第2、4、6…個敵方階段結束時分裂出1隻畸變贅生物（由牠分出的同時最多2隻）。\n【死亡分裂】被擊倒時分裂出2隻畸變贅生物；收容成功不會分裂。',
@@ -59,6 +66,7 @@ globalThis.FrontierElite337=(()=>{
   },
   enemy_1576_spbell:{
    text:'喀蘭聖女：千萬里挑一的聖女，為雪山搖鈴。\n【虔心祈禱】第一形態不攻擊，只祈禱；她的蓄力特殊攻擊即祈禱完成：對全隊造成法術傷害，首名受擊幹員下一回合無法出牌。祈禱會被破韌打斷。\n【重生】第一次被擊倒時以60%生命重生，進入第二形態。\n【破障之心】第二形態開始攻擊，每次攻擊先擊碎目標全部護盾。',
+   idleText:'祈禱中 · 不攻擊',
    init:()=>({phase:1,pray:0}),
    status:(s,e,z)=>z.phase===2?'第二形態 · 破障之心':'第一形態 · 祈禱'+(charging(e)?'將於第'+e.special.due+'回合完成':'中')+(e.baseAttack==null&&!e.special?' '+(z.pray||0)+'/2':''),
    idle(s,e,z){return z.phase!==2&&!due(s,e);},
@@ -99,15 +107,52 @@ globalThis.FrontierElite337=(()=>{
    act(s,e,z){return !(z.paralyzed>=s.turn);},
    incoming(s,e,z,victim,raw,special){const k=1+.06*(z.stacks||0),n=Math.max(1,Math.floor(raw*k));return special?{raw:n}:{raw:n,splash:2};},
    round(s,e,z){if(z.paralyzed>=s.turn)return;z.stacks=(z.stacks||0)+1;if(z.stacks>6){z.stacks=0;z.paralyzed=s.turn+1;if(e.special&&!e.special.solved){e.special=null;e.nextSpecialTurn=s.turn+2;}say('空盔甲吸收過量塑能基質，陷入癱瘓。');}}
+  },
+  enemy_7049_xbnum:{
+   text:'放歸馱獸：曾服務於薩爾貢王酋，戰後馱著貨物逃回荒野。\n【厚皮】單次原始傷害低於其最大生命12%的物理、法術攻擊無效；真實傷害不受影響。\n【大摔一跤】受到一次達到門檻的攻擊，或被無效的傷害累計達其最大生命20%時觸發：掉落貨物使全隊回復6%最大生命，取消蓄力，本回合不行動，並永久失去厚皮。\n【重踏】攻擊原始傷害＋20%。',
+   idleText:'摔倒 · 本回合不行動',
+   /* 摔倒動作播完後換成沒有貨物的 B 形態。 */
+   moves:['A_Skill'],
+   damage:()=>'physical',
+   init:()=>({acc:0}),
+   gate:e=>Math.max(1,Math.ceil(e.max*.12)),
+   status(s,e,z){return z.fell?(z.trip>=s.turn?'摔倒中':'已失去厚皮'):'厚皮 · 單次需達 '+this.gate(e)+' 原始傷害（累計 '+Math.floor(z.acc||0)+'/'+Math.ceil(e.max*.2)+'）';},
+   before(s,e,z,raw,type){if(z.fell||type==='true')return 1;z.hit=raw;return raw<this.gate(e)?0:1;},
+   after(s,e,z){const n=z.hit;delete z.hit;if(!(n>0)||z.fell)return;if(n>=this.gate(e))return tumble(s,e,z,'受到重擊，');z.acc=(z.acc||0)+n;if(z.acc>=e.max*.2)tumble(s,e,z,'受驚，');},
+   idle:(s,e,z)=>z.trip>=s.turn,
+   act:(s,e,z)=>!(z.trip>=s.turn),
+   incoming:(s,e,z,victim,raw)=>({raw:Math.floor(raw*1.2)})
+  },
+  enemy_1359_ekulsr:{
+   text:'匪幫轟擊者：手持壓縮空氣榴彈發射器的傭兵，總會提前加熱氣瓶。\n【能量】開場5點、上限6點；每次受到法術傷害＋1，每個敵方階段結束時－1。\n【過載】能量達到上限時進入過載，直到下一回合結束：受到的物理、法術傷害降低40%，普通攻擊改為對同一目標連射2次。結束後能量歸零。\n【榴彈】未過載時，普通攻擊波及2人，副目標承受一半。',
+   damage:()=>'physical',
+   init:()=>({energy:5}),
+   status:(s,e,z)=>z.over?'過載中 · 至第'+z.over+'回合結束':'能量 '+(z.energy||0)+'/6',
+   before:(s,e,z,raw,type)=>z.over&&type!=='true'?.6:1,
+   after(s,e,z,loss,type){if(z.over||type!=='arts'||e.hp<=0)return;z.energy=(z.energy||0)+1;if(z.energy>=6){z.over=s.turn+1;say(e.name+' 能量達到上限，進入過載。');}},
+   incoming(s,e,z,victim,raw,special){if(special)return;return z.over?{raw,hits75:2,splash:0}:{raw,splash:2};},
+   round(s,e,z){if(z.over){if(s.turn>=z.over){delete z.over;z.energy=0;say(e.name+' 的過載結束。');}return;}z.energy=Math.max(0,(z.energy||0)-1);}
+  },
+  enemy_1273_stmgun:{
+   text:'倫蒂尼姆城防自行炮：由倫蒂尼姆的工人組裝的城防武器，裝甲厚重。\n【鎖定】普通攻擊造成物理傷害，優先鎖定生命上限最高的幹員，嘲諷可轉移。\n【轟炸】蓄力特殊攻擊：首發對鎖定目標造成法術傷害，另有3發砲彈在敵方階段結束時依序落下，每發對當時生命比例最高的幹員造成法術傷害。破韌可取消整輪轟炸。',
+   damage:(s,e)=>due(s,e)?'arts':'physical',
+   status:(s,e,z)=>charging(e)?'轟炸裝填中 · 第'+e.special.due+'回合發射':'鎖定生命上限最高的幹員',
+   target:(s,e,z,list)=>list.slice().sort((a,b)=>b.max-a.max)[0],
+   plan(s,e){if(charging(e))delete e.special.targets;},
+   begin(s,e){if(charging(e))delete e.special.targets;},
+   incoming(s,e,z,victim,raw,special){if(!special)return;z.shells=3;z.shell=Math.max(1,Math.floor(raw*.5));return {raw:Math.floor(raw*.8)};},
+   round(s,e,z){const n=z.shells||0,raw=z.shell||0;delete z.shells;delete z.shell;if(!n)return;for(let i=0;i<n;i++){const t=team(s).sort((a,b)=>b.hp/b.max-a.hp/a.max)[0];if(!t)break;hurt(s,t,raw,'arts');}say(e.name+' 的轟炸落下 '+n+' 發砲彈。');}
   }
  };
  const D=e=>e&&SPEC[e.species];
  function Z(e){const d=D(e);if(!d)return null;if(!e.e337||e.e337.kind!==e.species)e.e337={kind:e.species,...(d.init?.()||{})};if(e.base337==null&&e.atk>0)e.base337=e.atk;return e.e337;}
+ /* 傷害類型照官方圖鑑；首領增援與通用規則會預設成法術，所以每回合計畫與敵方階段開始時校正。 */
+ const setType=(s,e,d,z)=>{if(!d.damage)return;e.damageType=d.damage(s,e,z);if(e.action&&e.action.kind==='attack')e.action.damageType=e.damageType;};
  const each=(s,fn)=>{for(const e of (s?.enemies||[]).slice())if(living(e)&&D(e))fn(e,D(e),Z(e));};
 
  /* ================= 開戰：初始化與 Spine 形態 ================= */
  const baseStart=X.start;
- X.start=function(r){const ok=baseStart.apply(this,arguments),s=r?.battle;if(s)each(s,(e,d,z)=>{if(d.stage)e.spineStage75=d.stage(z);});return ok;};
+ X.start=function(r){const ok=baseStart.apply(this,arguments),s=r?.battle;if(s)each(s,(e,d,z)=>{if(d.stage)e.spineStage75=d.stage(z);setType(s,e,d,z);});return ok;};
 
  /* ================= 受到傷害修正 ================= */
  const baseBefore=X.beforeDamage;
@@ -137,14 +182,24 @@ globalThis.FrontierElite337=(()=>{
 
  /* ================= 敵方階段開始／結束 ================= */
  const baseBegin=X.begin;
- X.begin=function(s){baseBegin.apply(this,arguments);each(s,(e,d,z)=>{if(z.b===s.turn)return;z.b=s.turn;d.begin?.(s,e,z);});};
+ X.begin=function(s){baseBegin.apply(this,arguments);each(s,(e,d,z)=>{if(z.b===s.turn)return;z.b=s.turn;d.begin?.(s,e,z);setType(s,e,d,z);});};
  const baseRound=X.afterRound;
  X.afterRound=function(s){baseRound.apply(this,arguments);each(s,(e,d,z)=>{if(z.r===s.turn)return;z.r=s.turn;d.round?.(s,e,z);});};
 
  /* ================= 意圖 ================= */
  const basePlan=X.plan;
- X.plan=function(s){basePlan.apply(this,arguments);each(s,(e,d,z)=>{if(d.idle?.(s,e,z)){e.intent='defend';if(e.action)e.action={...e.action,kind:'defend',damageType:'none'};}});};
- if(typeof intentText==='function'){const prior=intentText;intentText=function(e){const b=run()?.battle,d=D(e);if(b&&d?.idle){const z=Z(e);if(d.idle(b,e,z))return e.species==='enemy_1576_spbell'?'祈禱中 · 不攻擊':'癱瘓 · 本回合不行動';}return prior(e);};}
+ X.plan=function(s){basePlan.apply(this,arguments);each(s,(e,d,z)=>{d.plan?.(s,e,z);setType(s,e,d,z);if(d.idle?.(s,e,z)){e.intent='defend';if(e.action)e.action={...e.action,kind:'defend',damageType:'none'};}});};
+ if(typeof intentText==='function'){const prior=intentText;intentText=function(e){const b=run()?.battle,d=D(e);if(b&&d?.idle){const z=Z(e);if(d.idle(b,e,z))return d.idleText||'癱瘓 · 本回合不行動';}return prior(e);};}
+
+ /* ================= 目標 ================= */
+ const baseTarget=X.target;
+ X.target=function(s,e,list){const d=D(e);return d?.target?.(s,e,Z(e),(list||[]).filter(living))||baseTarget.apply(this,arguments);};
+
+ /* ================= 戰鬥中換形態 =================
+    傷害結算也會被拖牌預覽呼叫，所以動畫不能放在受傷 hook；正式 render 後比對形態再播。 */
+ const seen=new Map();
+ function syncStage(){const b=run()?.battle;if(!b){seen.clear();return;}for(const e of b.enemies){const d=D(e);if(!d?.moves)continue;const k=(b.curioKey||'')+'|'+e.id,stage=e.spineStage75||'A',old=seen.get(k);seen.set(k,stage);if(old&&old!==stage&&living(e))globalThis.FrontierEnemySpine?.transition(e.image||e.species,e.id,stage,d.moves);}}
+ if(typeof render==='function'){const prior=render;render=function(){const out=prior.apply(this,arguments);try{syncStage();}catch{}return out;};}
 
  /* ================= 說明（戰鬥長按與圖鑑共用） ================= */
  const baseDetail=X.detail;
@@ -152,7 +207,7 @@ globalThis.FrontierElite337=(()=>{
 
  /* ================= Spine 索引 ================= */
  const index=window.FrontierEnemySpineIndex||(window.FrontierEnemySpineIndex={});
- for(const id of ['enemy_1133_harchn','enemy_1137_plasm','enemy_1184_cadkgt_3','enemy_1576_spbell','enemy_1121_lifbos','enemy_1293_duswrd_3','enemy_10219_klhjdd'])index[id]??=1;
+ for(const id of ['enemy_1133_harchn','enemy_1137_plasm','enemy_1184_cadkgt_3','enemy_1576_spbell','enemy_1121_lifbos','enemy_1293_duswrd_3','enemy_10219_klhjdd','enemy_7049_xbnum','enemy_1359_ekulsr','enemy_1273_stmgun'])index[id]??=1;
 
- return {SPEC,ADD:E.elite337};
+ return {SPEC,ADD:E.elite337,ADD338:E.elite338||{}};
 })();

@@ -365,7 +365,7 @@ globalThis.FrontierMidBoss333=(()=>{
  /* 原作分形態的模型（如「望」的 A 形態是全黑墨影）：指定每個階段用哪一組待機動作。 */
  const stage=(D,b,m)=>{const x=D.spine?.(m);if(x)b.spineStage75=x;};
  const SP=globalThis.FrontierEnemySpine;
- if(SP?.transition){const prior=SP.transition;SP.transition=function(id,key,next){const b=run()?.battle,m=mine(b),e=m&&b.enemies.find(x=>x.id===key);if(e&&e.uid===m.bossUid&&e.spineStage75)next=e.spineStage75;return prior.call(this,id,key,next);};}
+ if(SP?.transition){const prior=SP.transition;SP.transition=function(id,key,next,...rest){const b=run()?.battle,m=mine(b),e=m&&b.enemies.find(x=>x.id===key);if(e&&e.uid===m.bossUid&&e.spineStage75)next=e.spineStage75;return prior.call(this,id,key,next,...rest);};}
 
  /* ================= 抽選 ================= */
  const baseSelect=REG.select;

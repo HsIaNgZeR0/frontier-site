@@ -171,7 +171,7 @@ window.FrontierEnemySpine=(()=>{
  window.addEventListener('pageshow',resume);
  document.addEventListener('visibilitychange',resume);
  /* 播放轉階段動畫，結束後換成 B 形態待機；回傳毫秒（0 表示沒有可播的動作）。總長超過 4 秒會加速。 */
- function transition(id,key,stage='B'){id=resolve(id);const st=byKey.get(id+'|'+key);if(!st)return 0;st.stage=stage;if(!st.ready)return 0;const seq=transitionSeq(st.data);const idle=pickIdle(st.data,stage);if(!seq.length){st.state.setAnimation(0,idle,true);return 0}
+ function transition(id,key,stage='B',moves){id=resolve(id);const st=byKey.get(id+'|'+key);if(!st)return 0;st.stage=stage;if(!st.ready)return 0;const own=(moves||[]).filter(n=>names(st.data).includes(n)),seq=own.length?own:transitionSeq(st.data);const idle=pickIdle(st.data,stage);if(!seq.length){st.state.setAnimation(0,idle,true);return 0}
   let total=seq.reduce((s,n)=>s+(st.data.findAnimation(n)?.duration||0),0);const speed=total>4?total/4:1;st.state.timeScale=speed;st.state.setAnimation(0,seq[0],false);for(const n of seq.slice(1))st.state.addAnimation(0,n,false,0);const back=st.state.addAnimation(0,idle,true,0);setTimeout(()=>{st.state.timeScale=1},total/speed*1000);return Math.round(total/speed*1000)}
  /* 第幾條命：精英再起、首領第二階段（tacticsBoss）、地區首領 phase。 */
  const lastLife=new Map();
