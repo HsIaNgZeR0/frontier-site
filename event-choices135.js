@@ -9,20 +9,23 @@ window.FrontierEventChoices135=(()=>{
   const code=button.getAttribute('onclick')||'',r=R();
   if(code==='FrontierEquipmentUI139.manage()')return '安裝或卸下詞條；不消耗本處休整機會。';
   if(code==='FrontierEndings.action(true)'){
-   const path=e.endingPath||(e.id==='ending_exchange_entry'?'exchange':'fate'),state=r.endingRoute?.branches?.[path]||r.endingRoute,route=FrontierEndings.definitions[r.expedition.regionId]?.[path];
-   if(e.id!=='ending_followup')return '取得「'+(route?.key||'結局證物')+'」，開啟後續結局線索。';
-   const step=route?.steps[state?.stage||0];
-   return ({fight:'進入強化緊急作戰；勝利推進結局，失敗依遠征規則結算。',pay:'消耗 12 源石錠，推進這條結局線索。',intel:'消耗 5 情報，推進這條結局線索。',report:'交付已取得的證物，推進這條結局線索。'})[step]||'完成當前調查，推進這條結局線索。';
+   // The route panel already states the current step, payment and consequence.
+   return '';
   }
-  if(code==='FrontierEndings.action(false)')return '放下這條結局線索；仍可探索其他路線。';
-  if(code==='FrontierEndings.scoutInstead()')return '勘探點數 +1；不取得這次的證物，放下這條故事線。';
+  if(code==='FrontierEndings.action(false)')return '放棄這條線索，保留其他路線。';
+  if(code==='FrontierEndings.scoutInstead()')return '勘探點數 +1，放棄證物與這條線索。';
   if(code==='FrontierEndings.original()'){const destination=e.originalMerchant?'前往原行商':e.originalCamp?'返回營地選項':'返回原本的區域事件';return destination+'；'+(['ending_followup','ending_exchange_entry'].includes(e.id)?'放下這條結局線索。':'不取得這次的結局證物。')}
-  if(code==='FrontierEncounters.openPicker()')return '交出一件收藏品或詞條，隨機換成同類未持有品項。';
-  if(code==='FrontierEncounters.showResult()')return '查看交換結果與物品圖示，再繼續前進。';
-  if(/FrontierAdventure\.(?:select\(false|chooseRegional\('leave'|resolveRegional\('skip')/.test(code))return '不領取此選項的收益，繼續探索。';
-  if(code==='FrontierAdventure.select(true)')return FrontierAdventure.events[e.id]?.choice||'';
-  if(/FrontierSurvey16.enter/.test(code))return '消耗 2 勘探點數，探索短支線後返回這個路口。';
-  if(/FrontierSurvey16.leaveGate/.test(code))return '回到主路線繼續探索。';
+  if(code==='FrontierEncounters.openPicker()')return '隨機換成一件同類、未持有的品項。';
+  if(code==='FrontierEncounters.showResult()')return '';
+  if(code==='FrontierAdventure.select(false)'){
+   if(e.id==='broken_bridge')return '繞行會偏移路線、警戒 +1，可抵擋位移。';
+   if(e.id==='battlefield'&&r.environment?.region==='victoria'&&r.environment.rulesVersion>=2)return '戰線後退 1，最低 −2。';
+   if(e.id==='ending')return '迎戰一般首領。';
+   return '';
+  }
+  if(code==='FrontierAdventure.select(true)')return '';
+  if(/FrontierSurvey16.enter/.test(code))return '僅入場時扣點，戰敗照常結算。';
+  if(/FrontierSurvey16.leaveGate/.test(code))return !e.surveyReturned16&&globalThis.FrontierNodeOriginal215?.active(r)?'隨機獲得一項：2 源石錠、1 希望、全隊存活幹員回復 10% 最大 HP 或一件收藏品。':'';
   return '';
  }
 
@@ -63,7 +66,16 @@ window.FrontierEventChoices135=(()=>{
   if(/取得|獲得|三選一/.test(detail))return 'relic';
   return 'unknown';
  }
+ // Several wrappers redraw or extend the same node in one action. Measure only
+ // the surviving panel, before the next paint. Confirm buttons still fit synchronously.
+ let pendingPanel=null;
+ function scheduleFit(panel){
+  if(pendingPanel===panel)return;
+  pendingPanel=panel;
+  requestAnimationFrame(()=>{if(pendingPanel===panel){pendingPanel=null;fit(panel)}});
+ }
  function fit(panel){
+  if(pendingPanel===panel)pendingPanel=null;
   if(!panel.isConnected)return;
   const host=panel.closest('.screen-workspace-body'),heading=host?.querySelector('.compact-run-summary'),options=panel.querySelector('.event135-options');if(!host||!options)return;
   const available=Math.max(0,host.clientHeight-(heading?.offsetHeight||0)-18);
@@ -93,7 +105,7 @@ window.FrontierEventChoices135=(()=>{
   if(R().event.familiar136?.phase==='offer'||R().event.recreation139?.phase==='offer'||R().event.scam139?.phase==='offer')document.querySelectorAll('#app .curio-offer-entry').forEach(n=>n.remove());
   const host=document.querySelector('#app .compact-action-body');if(!host)return;
   const panel=[...host.children].find(n=>n.matches('.panel,.event-panel,.reward139-stage')&&!n.matches('.compact-run-summary'));if(!panel)return;
-  if(panel.dataset.choices135){if(![...panel.querySelectorAll('button')].some(b=>!b.matches('.event135-choice,.event135-tool')))return;panel.querySelector('.event135-emblem')?.remove();const previous=panel.querySelector('.event135-narrative');if(previous)previous.replaceWith(...previous.childNodes);delete panel.dataset.choices135;}
+  if(panel.dataset.choices135){if(!panel.querySelector('button:not(.event135-choice,.event135-tool)'))return;panel.querySelector('.event135-emblem')?.remove();const previous=panel.querySelector('.event135-narrative');if(previous)previous.replaceWith(...previous.childNodes);delete panel.dataset.choices135;}
   const e=R().event,buttons=[...panel.querySelectorAll('button')].filter(b=>!b.closest('dialog'));
   if(!buttons.length)return;panel.dataset.choices135='true';panel.classList.add('event135-panel');host.classList.add('event135-workspace');
   const narrative=document.createElement('div');narrative.className='event135-narrative';const options=document.createElement('div');options.className='event135-options';
@@ -103,7 +115,7 @@ window.FrontierEventChoices135=(()=>{
    const article=button.closest('article'),label=button.querySelector('b,strong'),effect=button.querySelector('small,:scope>span');
    const plain=button.cloneNode(true);plain.querySelectorAll('small,:scope>span:not(.currency-icon),img,svg,i').forEach(n=>n.remove());
    let title=text(label)||text(plain)||text(button),detail=text(effect)||description(button,e);
-   if(title==='交換收藏品或詞條')title='交換收藏品或詞條';
+   const alert=text(button.querySelector('.fd-alert-cost'));if(alert&&alert!==detail)detail=detail?detail.replace(/。$/,'')+' · '+alert:alert;if(detail===title)detail='';
    const parts=title.split(/\s*·\s*/);if(parts.length>1&&!detail){title=parts.shift();detail=parts.join(' · ')}
    const icon=art(button);
    if(article&&e.id==='gift_choice'){const item=e.gifts?.[buttons.indexOf(button)],d=FrontierInventory.definitions[item?.itemId];title=article.querySelector('h3')?.textContent||title;if(d){button.dataset.itemId=d.id;const grade=({2:'白階',3:'綠階',4:'藍階',5:'銀階',6:'金階',7:'紅階'})[d.rarity]||'',category=({material:'素材',equipment:'裝備',medicine:'戰術補給',record:'作戰紀錄',collection:'收藏品'})[d.category]||'物品';detail=grade+category+' ×'+(item.qty||1)+' · '+(d.gridSize?.w||1)+'×'+(d.gridSize?.h||1)+' 格；裝入背包並撤離後保留。'}const image=article.querySelector('img,svg');if(image)button.prepend(image)}
@@ -116,21 +128,29 @@ window.FrontierEventChoices135=(()=>{
   for(const node of [...panel.children])if(!node.matches('.row,.cards,.reward139-options,.event135-options,.event135-tools')&&!node.querySelector('button')&&!node.matches('button'))narrative.append(node);
   if(tools.children.length)narrative.append(tools);
   const region=R().expedition?.regionId,factions={chernobog:'ursus',kazdel:'babel'},emblem=document.createElement('img');emblem.className='event135-emblem';emblem.alt='';emblem.setAttribute('aria-hidden','true');emblem.src='assets/regions/'+(factions[region]||region)+'.png';narrative.prepend(emblem);
-  panel.style.setProperty('--event136-scene','url("assets/events136/scene-'+sceneFor(e,R())+'.webp")');panel.replaceChildren(narrative,options);fit(panel);
+  panel.style.setProperty('--event136-scene','url("assets/events136/scene-'+sceneFor(e,R())+'.webp")');panel.replaceChildren(narrative,options);scheduleFit(panel);
  }
  let fitFrame139=0;const refit139=()=>{cancelAnimationFrame(fitFrame139);fitFrame139=requestAnimationFrame(()=>{fitFrame139=0;const panel=document.querySelector('#app .event135-panel');if(panel){fit(panel);window.dispatchEvent(new Event('frontier:event-fit'))}})};
  addEventListener('resize',refit139);window.visualViewport?.addEventListener('resize',refit139);document.fonts?.addEventListener('loadingdone',refit139);
  const draw=render;render=function(...args){const result=draw.apply(this,args);decorate();return result};
  const observer=new MutationObserver(records=>{
-  // Camp and route modifiers can insert options after the initial decoration.
-  const changed=records.find(r=>r.target.classList?.contains('event135-options')&&r.target.isConnected);
-  decorate();
-  if(changed&&changed.target.isConnected){
-   const panel=changed.target.closest('.event135-panel');
-   if(panel)fit(panel);
+  if(!enabled()||!supported(R().event))return;
+  // Ignore typewriter text, icons and the floating confirmation button. Only
+  // newly attached panels/actions or removed choices can change this layout.
+  let refresh=false,changed=null;
+  for(const r of records){
+   if(!r.target.isConnected)continue;
+   const options=r.target.classList?.contains('event135-options');
+   if(options&&[...r.addedNodes,...r.removedNodes].some(n=>n.classList?.contains('event135-choice')))changed=r.target;
+   if(!refresh)for(const n of r.addedNodes){
+    if(n.nodeType!==1||!n.isConnected||n.matches('.event135-tool,.event135-choice'))continue;
+    if(n.matches('button,.panel,.event-panel,.reward139-stage')||n.querySelector('button:not(.event135-tool,.event135-choice)')){refresh=true;break}
+   }
   }
+  if(refresh)decorate();
+  if(changed?.isConnected){const panel=changed.closest('.event135-panel');if(panel)scheduleFit(panel)}
  });observer.observe(document.getElementById('app'),{childList:true,subtree:true});
- let frame=0;addEventListener('resize',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>document.querySelectorAll('.event135-panel').forEach(fit))});
+
  const style=document.createElement('style');style.textContent=`
  .event135-workspace{overflow-y:auto!important;overscroll-behavior:contain;gap:6px!important}
  .event135-workspace>.event135-panel{display:flex!important;flex-direction:column;gap:14px;flex:none;max-height:none!important;overflow:visible!important;padding:14px!important;border:0;background:linear-gradient(135deg,#182a33,#101b23)}
