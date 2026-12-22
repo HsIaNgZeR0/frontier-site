@@ -17,20 +17,28 @@
   /* claude338elite */
   enemy_7049_xbnum:unit('enemy_7049_xbnum','放歸馱獸','放归驮兽',[40000,1850,0,0],{stage:'生息演算',text:'曾經服務於王酋的馱獸，戰後帶著主人的貨物逃回荒野。不受低於一定值的傷害影響，受到重擊時會大摔一跤、掉落貨物並失去減免。'}),
   enemy_1359_ekulsr:unit('enemy_1359_ekulsr','匪幫轟擊者','匪帮轰击者',[20000,400,200,20],{ranged:true,stage:'CG-4',text:'被雇來製造混亂的傭兵，手持壓縮空氣驅動的榴彈發射器。會提前加熱氣瓶，能量達到上限時進入過載。'}),
-  enemy_1273_stmgun:unit('enemy_1273_stmgun','倫蒂尼姆城防自行炮','伦蒂尼姆城防自行炮',[15000,600,1500,10],{ranged:true,archetype:'guard',stage:'11-13',text:'倫蒂尼姆的城防武器之一。鎖定生命上限最高的目標進行數次轟炸，每次對當前生命比例最高的單位造成法術傷害。'})
+  enemy_1273_stmgun:unit('enemy_1273_stmgun','倫蒂尼姆城防自行炮','伦蒂尼姆城防自行炮',[15000,600,1500,10],{ranged:true,archetype:'guard',stage:'11-13',text:'倫蒂尼姆的城防武器之一。鎖定生命上限最高的目標進行數次轟炸，每次對當前生命比例最高的單位造成法術傷害。'}),
+  /* claude340foes */
+  enemy_10169_tjgtsz:unit('enemy_10169_tjgtsz','雲中墨賊','云中墨贼',[10000,450,450,20],{stage:'TA-6',text:'受歲的代理人影響而生的化物，本字為「賊」的字倀。遇到第一個字後伺機將字取走，之後行動變慢。'}),
+  enemy_1159_swfmob:unit('enemy_1159_swfmob','不法分子','不法分子',[2800,280,100,0],{rarity:1,stage:'DH-1',text:'多索雷斯的不法分子最常見的打扮，混跡在遊客之間，隨時響應戰鬥。身手敏捷，未被阻擋時會閃避物理攻擊。'})
  };
  for(const[k,v]of Object.entries(u))if(!E.units[k])E.units[k]=v;
  /* 每區補一種：取代移出精英名單的第四結局原型（見 data/layer3-bosses333.js 的 endingOnly）。 */
  const ADD={sargon:'enemy_1133_harchn',kazimierz:'enemy_1184_cadkgt_3',kjerag:'enemy_1576_spbell',columbia:'enemy_1121_lifbos',victoria:'enemy_1293_duswrd_3',iberia:'enemy_10219_klhjdd'};
  /* claude338elite：取代 3 種與第四結局首領同模型的改編精英。 */
  const ADD338={sargon:'enemy_7049_xbnum',siracusa:'enemy_1359_ekulsr',victoria:'enemy_1273_stmgun'};
- const TRAIT={enemy_1133_harchn:'armor',enemy_1184_cadkgt_3:'arts',enemy_1576_spbell:'arts',enemy_1121_lifbos:'brace',enemy_1293_duswrd_3:'brace',enemy_10219_klhjdd:'armor',enemy_7049_xbnum:'brace',enemy_1359_ekulsr:'brace',enemy_1273_stmgun:'armor'};
+ /* claude340foes：取代 2 種與第四結局首領同模型的改編敵人；汐斯塔這隻是一般敵人。 */
+ const ADD340={lungmen:['elite','enemy_10169_tjgtsz'],siesta:['common','enemy_1159_swfmob']};
+ const TRAIT={enemy_1133_harchn:'armor',enemy_1184_cadkgt_3:'arts',enemy_1576_spbell:'arts',enemy_1121_lifbos:'brace',enemy_1293_duswrd_3:'brace',enemy_10219_klhjdd:'armor',enemy_7049_xbnum:'brace',enemy_1359_ekulsr:'brace',enemy_1273_stmgun:'armor',enemy_10169_tjgtsz:'veil',enemy_1159_swfmob:'fast'};
  const T=window.FrontierRegionalReinforcementTraits||(window.FrontierRegionalReinforcementTraits={});
  for(const[k,t]of Object.entries(TRAIT))if(!(k in T))T[k]=t;
  for(const[region,id]of [...Object.entries(ADD),...Object.entries(ADD338)]){const r=RO[region];if(r&&Array.isArray(r.elite)&&E.units[id]&&!r.elite.includes(id))r.elite.push(id);}
- E.elite337=ADD;E.elite338=ADD338;
+ for(const[region,[tier,id]]of Object.entries(ADD340)){const list=RO[region]?.[tier];if(Array.isArray(list)&&E.units[id]&&!list.includes(id))list.push(id);}
+ E.elite337=ADD;E.elite338=ADD338;E.foes340=ADD340;
  /* 首領增援也從地區設計的 mobs 抽，同一格換成新精英。 */
  const design=window.FrontierRegionDesign75?.regions||{},OLD338={sargon:'frontier75_sargon_horn',siracusa:'frontier75_siracusa_auditor',victoria:'frontier75_victoria_cannon'};
  for(const[region,old]of Object.entries(OLD338)){const mobs=design[region]?.mobs||[],i=mobs.findIndex(m=>m.id===old);if(i>=0&&E.units[ADD338[region]])mobs[i]={id:ADD338[region],type:'elite338',role:'elite',text:E.units[ADD338[region]].originalDescription};}
+ const OLD340={lungmen:'frontier75_lungmen_warden',siesta:'frontier75_siesta_heater'};
+ for(const[region,old]of Object.entries(OLD340)){const mobs=design[region]?.mobs||[],i=mobs.findIndex(m=>m.id===old),[tier,id]=ADD340[region];if(i>=0&&E.units[id])mobs[i]={id,type:'foes340',role:tier,text:E.units[id].originalDescription};}
  E.pools=Object.fromEntries(Object.entries(RO).map(([id,r])=>[id,[...r.common,...r.elite]]));
 })();

@@ -1,5 +1,5 @@
 'use strict';
-/* 地區新精英機制（claude337elite、claude338elite）：9 種本家精英＋1 種分裂物，以原作能力為藍本改編成回合卡牌。
+/* 地區新敵人機制（claude337elite、claude338elite、claude340foes）：10 種本家精英、1 種一般敵人＋1 種分裂物，以原作能力為藍本改編成回合卡牌。
    持續時間改為回合、範圍改為波及人數、部署格與力場改為傷害類型或場上單位；可破韌的蓄力特殊攻擊沿用本作破韌系統。
    狀態存在 enemy.e337（隨戰鬥存檔），重新載入結果一致。 */
 globalThis.FrontierElite337=(()=>{
@@ -44,6 +44,21 @@ globalThis.FrontierElite337=(()=>{
   e.intent='defend';if(e.action)e.action={...e.action,kind:'defend',damageType:'none'};
   const H=globalThis.FrontierOperatorDamageV113?.create();if(H)for(const a of team(s))H.heal(s,a,a,Math.max(1,Math.floor(a.max*.06)),{direct:false,sourceKind:'region75'});
   say(e.name+why+'大摔一跤，掉落貨物：全隊回復6%最大生命。');}
+
+ /* 雲中墨賊：取字與歸還。牌暫存在 z.card，離場時回到抽牌堆頂；擁有者倒下時交給 downedCards，救援後照原規則取回。 */
+ const cardDef=c=>{try{return globalThis.FrontierOperatorGameV113?.effects?.definitions?.get(c.id)||(typeof cards==='object'&&cards[c.id])||null;}catch{return null;}};
+ const cardLabel=c=>cardDef(c)?.name||'卡牌';
+ const cardOwner=(s,c)=>{const o=cardDef(c)?.owner;return (s?.team||run()?.team||[]).find(a=>a.id===o||a.operator===o);};
+ function steal(s,e,z){if(z.card||z.took)return;const total=(s.hand?.length||0)+(s.draw?.length||0)+(s.discard?.length||0);if(total<=5)return;
+  const ok=c=>!c.virtual&&c.temporaryTurn==null&&living(cardOwner(s,c)),cost=c=>Number(cardDef(c)?.cost)||0;
+  const from=(s.discard||[]).some(ok)?'discard':(s.draw||[]).some(ok)?'draw':null;if(!from)return;
+  let at=-1;s[from].forEach((c,i)=>{if(ok(c)&&(at<0||cost(c)>=cost(s[from][at])))at=i;});
+  z.card=s[from].splice(at,1)[0];z.took=true;e.spineStage75='B';e.special=null;e.nextSpecialTurn=9999;
+  say(e.name+' 取走了「'+cardLabel(z.card)+'」，擊倒或收容牠即可奪回。');}
+ function giveBack(s){for(const e of s?.enemies||[]){const z=e.e337;if(!z?.card||living(e))continue;const c=z.card;delete z.card;
+   if([...(s.hand||[]),...(s.draw||[]),...(s.discard||[]),...(s.exhaust||[])].some(x=>x.uid===c.uid))continue;
+   if(living(cardOwner(s,c)))(s.draw??=[]).push(c);else (s.downedCards??=[]).push({pile:'discard',card:c});
+   say('奪回「'+cardLabel(c)+'」，放回抽牌堆頂。');}}
 
  const SPEC={
   enemy_1133_harchn:{
@@ -142,6 +157,25 @@ globalThis.FrontierElite337=(()=>{
    begin(s,e){if(charging(e))delete e.special.targets;},
    incoming(s,e,z,victim,raw,special){if(!special)return;z.shells=3;z.shell=Math.max(1,Math.floor(raw*.5));return {raw:Math.floor(raw*.8)};},
    round(s,e,z){const n=z.shells||0,raw=z.shell||0;delete z.shells;delete z.shell;if(!n)return;for(let i=0;i<n;i++){const t=team(s).sort((a,b)=>b.hp/b.max-a.hp/a.max)[0];if(!t)break;hurt(s,t,raw,'arts');}say(e.name+' 的轟炸落下 '+n+' 發砲彈。');}
+  },
+  enemy_10169_tjgtsz:{
+   text:'雲中墨賊：受歲的代理人影響而生的字倀，本字為「賊」。\n【取字】蓄力特殊攻擊，首次在登場當回合就發動：傷害降為70%，並取走棄牌堆中費用最高的1張牌。保留在手中的牌不會被取走，破韌可取消。\n【負字而行】成功取字後不再蓄力，受到的物理、法術傷害提高20%。擊倒或收容牠後，被取走的牌回到抽牌堆頂。',
+   damage:()=>'physical',
+   moves:['A_Skill_Begin','A_Skill_Loop','A_Skill_End'],
+   status:(s,e,z)=>z.card?'帶走「'+cardLabel(z.card)+'」':z.took?'':charging(e)?'第'+e.special.due+'回合取字':'伺機取字',
+   plan(s,e,z){if(z.took&&e.special){e.special=null;e.nextSpecialTurn=9999;}if(charging(e)){e.special.targets=1;if(!z.rush){z.rush=true;e.special.due=Math.min(e.special.due,s.turn);}}},
+   before:(s,e,z,raw,type)=>z.took&&type!=='true'?1.2:1,
+   incoming(s,e,z,victim,raw,special){if(!special)return;z.reach=true;return {raw:Math.floor(raw*.7),splash:0};},
+   round(s,e,z){if(!z.reach)return;delete z.reach;steal(s,e,z);}
+  },
+  enemy_1159_swfmob:{
+   text:'不法分子：混跡在多索雷斯的遊客之間，身手敏捷。\n【混跡人群】場上有其他敵人存活時，每回合受到的物理傷害中，每第2次會被完全閃避。落單、受控制時無法閃避；法術與真實傷害必定命中。',
+   damage:()=>'physical',
+   hidden:(s,e)=>!controlled(e)&&active(s).some(x=>x!==e),
+   count:(s,z)=>z.dt===s.turn?z.dn||0:0,
+   status(s,e,z){return !this.hidden(s,e)?'無法閃避':this.count(s,z)%2?'下一次物理傷害將被閃避':'下一次物理傷害會命中';},
+   before(s,e,z,raw,type){delete z.phys;if(type!=='physical')return 1;z.phys=true;return this.hidden(s,e)&&this.count(s,z)%2?0:1;},
+   after(s,e,z,loss,type){if(!z.phys)return;delete z.phys;const n=this.count(s,z);z.dt=s.turn;z.dn=n+1;}
   }
  };
  const D=e=>e&&SPEC[e.species];
@@ -166,7 +200,8 @@ globalThis.FrontierElite337=(()=>{
  const baseAfter=X.afterDamage;
  X.afterDamage=function(s,t,loss,type,a){baseAfter.apply(this,arguments);const d=D(t);if(!d||!t)return;const z=Z(t);
   d.after?.(s,t,z,loss,type,a);
-  if(t.hp<=0&&!t.down337&&!t.captured&&!t.mechanicRemoved){t.down337=true;d.down?.(s,t,z,a);}};
+  if(t.hp<=0&&!t.down337&&!t.captured&&!t.mechanicRemoved){t.down337=true;d.down?.(s,t,z,a);}
+  if(t.hp<=0)giveBack(s);};
 
  /* ================= 敵人行動前 ================= */
  const baseBeforeEnemy=X.beforeEnemy;
@@ -182,13 +217,13 @@ globalThis.FrontierElite337=(()=>{
 
  /* ================= 敵方階段開始／結束 ================= */
  const baseBegin=X.begin;
- X.begin=function(s){baseBegin.apply(this,arguments);each(s,(e,d,z)=>{if(z.b===s.turn)return;z.b=s.turn;d.begin?.(s,e,z);setType(s,e,d,z);});};
+ X.begin=function(s){baseBegin.apply(this,arguments);giveBack(s);each(s,(e,d,z)=>{if(z.b===s.turn)return;z.b=s.turn;d.begin?.(s,e,z);setType(s,e,d,z);});};
  const baseRound=X.afterRound;
- X.afterRound=function(s){baseRound.apply(this,arguments);each(s,(e,d,z)=>{if(z.r===s.turn)return;z.r=s.turn;d.round?.(s,e,z);});};
+ X.afterRound=function(s){baseRound.apply(this,arguments);each(s,(e,d,z)=>{if(z.r===s.turn)return;z.r=s.turn;d.round?.(s,e,z);});giveBack(s);};
 
  /* ================= 意圖 ================= */
  const basePlan=X.plan;
- X.plan=function(s){basePlan.apply(this,arguments);each(s,(e,d,z)=>{d.plan?.(s,e,z);setType(s,e,d,z);if(d.idle?.(s,e,z)){e.intent='defend';if(e.action)e.action={...e.action,kind:'defend',damageType:'none'};}});};
+ X.plan=function(s){basePlan.apply(this,arguments);giveBack(s);each(s,(e,d,z)=>{d.plan?.(s,e,z);setType(s,e,d,z);if(d.idle?.(s,e,z)){e.intent='defend';if(e.action)e.action={...e.action,kind:'defend',damageType:'none'};}});};
  if(typeof intentText==='function'){const prior=intentText;intentText=function(e){const b=run()?.battle,d=D(e);if(b&&d?.idle){const z=Z(e);if(d.idle(b,e,z))return d.idleText||'癱瘓 · 本回合不行動';}return prior(e);};}
 
  /* ================= 目標 ================= */
@@ -198,7 +233,9 @@ globalThis.FrontierElite337=(()=>{
  /* ================= 戰鬥中換形態 =================
     傷害結算也會被拖牌預覽呼叫，所以動畫不能放在受傷 hook；正式 render 後比對形態再播。 */
  const seen=new Map();
- function syncStage(){const b=run()?.battle;if(!b){seen.clear();return;}for(const e of b.enemies){const d=D(e);if(!d?.moves)continue;const k=(b.curioKey||'')+'|'+e.id,stage=e.spineStage75||'A',old=seen.get(k);seen.set(k,stage);if(old&&old!==stage&&living(e))globalThis.FrontierEnemySpine?.transition(e.image||e.species,e.id,stage,d.moves);}}
+ function syncStage(){const b=run()?.battle;if(!b){seen.clear();return;}for(const e of b.enemies){const d=D(e);if(!d?.moves)continue;const k=(b.curioKey||'')+'|'+e.id;
+   const held=e.e337?.card?cardLabel(e.e337.card):'',was=seen.get(k+'|card');seen.set(k+'|card',held);if(was!==undefined&&was!==held&&typeof toast==='function')toast(held?e.name+' 取走了「'+held+'」，擊倒或收容牠即可奪回。':'奪回「'+was+'」，已放回抽牌堆頂。');
+   const stage=e.spineStage75||'A',old=seen.get(k);seen.set(k,stage);if(old&&old!==stage&&living(e))globalThis.FrontierEnemySpine?.transition(e.image||e.species,e.id,stage,d.moves);}}
  if(typeof render==='function'){const prior=render;render=function(){const out=prior.apply(this,arguments);try{syncStage();}catch{}return out;};}
 
  /* ================= 說明（戰鬥長按與圖鑑共用） ================= */
@@ -207,7 +244,7 @@ globalThis.FrontierElite337=(()=>{
 
  /* ================= Spine 索引 ================= */
  const index=window.FrontierEnemySpineIndex||(window.FrontierEnemySpineIndex={});
- for(const id of ['enemy_1133_harchn','enemy_1137_plasm','enemy_1184_cadkgt_3','enemy_1576_spbell','enemy_1121_lifbos','enemy_1293_duswrd_3','enemy_10219_klhjdd','enemy_7049_xbnum','enemy_1359_ekulsr','enemy_1273_stmgun'])index[id]??=1;
+ for(const id of ['enemy_1133_harchn','enemy_1137_plasm','enemy_1184_cadkgt_3','enemy_1576_spbell','enemy_1121_lifbos','enemy_1293_duswrd_3','enemy_10219_klhjdd','enemy_7049_xbnum','enemy_1359_ekulsr','enemy_1273_stmgun','enemy_10169_tjgtsz','enemy_1159_swfmob'])index[id]??=1;
 
- return {SPEC,ADD:E.elite337,ADD338:E.elite338||{}};
+ return {SPEC,ADD:E.elite337,ADD338:E.elite338||{},ADD340:E.foes340||{}};
 })();

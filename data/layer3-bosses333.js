@@ -84,7 +84,9 @@
  /* claude337elite：本區精英中的第四結局原型一併移出（一般雜兵保留），各區改補一種新精英（data/elites337.js）。 */
  const endingOnly=['enemy_1282_sgelder','enemy_10016_sggint_2','enemy_1104_lfkght_3','enemy_1388_wingnt_2','enemy_1256_lyacpa','enemy_1272_nhtank','enemy_1235_dsbskr',
    /* claude338elite：與第四結局首領同模型的改編精英（沙海號令者、血契會計、重砲指揮車）。 */
-   'frontier75_sargon_horn','frontier75_siracusa_auditor','frontier75_victoria_cannon'];for(const id of endingOnly)taken.add(id);
+   'frontier75_sargon_horn','frontier75_siracusa_auditor','frontier75_victoria_cannon',
+   /* claude340foes：鎮壓隊長（切爾諾伯格第四結局同模型）、熱源馱獸（汐斯塔第四結局同模型）。 */
+   'frontier75_lungmen_warden','frontier75_siesta_heater'];for(const id of endingOnly)taken.add(id);
  for(const r of Object.values(RO))for(const k of ['common','elite'])if(Array.isArray(r[k]))for(let i=r[k].length-1;i>=0;i--)if(taken.has(r[k][i]))r[k].splice(i,1);
  E.layer3Pool333=POOL;
  for(const[region,list]of Object.entries(POOL)){const r=RO[region];if(!r?.bosses)continue;list.forEach(([id,trait],i)=>{if(E.units[id])r.bosses['mid333'+'abc'[i]]={id,trait};});}
