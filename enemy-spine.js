@@ -14,7 +14,8 @@ window.FrontierEnemySpine=(()=>{
  const names=data=>data.animations.map(a=>a.name);
  /* 形態 A／B：B_Idle、Idle_B、Idle_BK 等命名都支援。 */
  const staged=(list,base,stage)=>stage==='base'?list.find(n=>new RegExp('^'+base+'$','i').test(n)):list.find(n=>new RegExp('^'+stage+'_'+base+'$','i').test(n))||list.find(n=>new RegExp('^'+base+'_'+stage+'K?$','i').test(n))||list.find(n=>new RegExp('^'+base+'_'+({A:1,B:2,C:3})[stage]+'$','i').test(n));
- function pickIdle(data,stage='A'){const n=names(data);return staged(n,'Idle',stage)||(stage==='A'?null:staged(n,'Idle','A'))||n.find(x=>/^idle$/i.test(x))||n.find(x=>/idle/i.test(x))||n.find(x=>/default/i.test(x))||n[0]}
+ /* 待機動作本身是隱形的模型（FrontierEnemySpineIdle 登記）：改用看得見的動作。 */
+ function pickIdle(data,stage='A'){const n=names(data);if(data.idle345&&n.includes(data.idle345))return data.idle345;return staged(n,'Idle',stage)||(stage==='A'?null:staged(n,'Idle','A'))||n.find(x=>/^idle$/i.test(x))||n.find(x=>/idle/i.test(x))||n.find(x=>/default/i.test(x))||n[0]}
  /* 轉階段：Revive 系列 → A 形態倒下系列 → 單一 Die。回傳動作序列。 */
  function transitionSeq(data){const n=names(data),pick=re=>n.find(x=>re.test(x));
   const rv=['Begin','Loop','End'].map(s=>pick(new RegExp('^Revive_'+s+'$','i'))).filter(Boolean);if(rv.length)return rv;
@@ -93,7 +94,7 @@ window.FrontierEnemySpine=(()=>{
  }
  function setup(st){
   const atlas=st.assets.get(st.id+'.atlas'),loader=new spine.AtlasAttachmentLoader(atlas),bin=new spine.SkeletonBinary(loader);bin.scale=1;
-  const raw=st.assets.get(st.id+'.skel'),data=raw[0]===123?new spine.SkeletonJson(loader).readSkeletonData(new TextDecoder().decode(raw)):bin.readSkeletonData(raw),sk=new spine.Skeleton(data),anim=pickIdle(data,st.stage);st.data=data;
+  const raw=st.assets.get(st.id+'.skel'),data=raw[0]===123?new spine.SkeletonJson(loader).readSkeletonData(new TextDecoder().decode(raw)):bin.readSkeletonData(raw);data.idle345=window.FrontierEnemySpineIdle?.[st.id];const sk=new spine.Skeleton(data),anim=pickIdle(data,st.stage);st.data=data;
   const state=new spine.AnimationState(new spine.AnimationStateData(data));if(anim)state.setAnimation(0,anim,true);
   /* 以第 0 格的邊界框置中，之後不再重算，避免動作造成縮放跳動。 */
   // Some exports (e.g. Wizard) have a named skin but no default attachments.

@@ -1,5 +1,5 @@
 'use strict';
-/* 地區新敵人機制（claude337elite、claude338elite、claude340foes、claude342look、claude343native）：41 種本家精英、24 種一般敵人＋2 種分裂物，以原作能力為藍本改編成回合卡牌。
+/* 地區新敵人機制（claude337elite、claude338elite、claude340foes、claude342look、claude343native、claude345lore）：本家精英、一般敵人與分裂物，以原作能力為藍本改編成回合卡牌。
    持續時間改為回合、範圍改為波及人數、部署格與力場改為傷害類型或場上單位；可破韌的蓄力特殊攻擊沿用本作破韌系統。
    狀態存在 enemy.e337（隨戰鬥存檔），重新載入結果一致。 */
 globalThis.FrontierElite337=(()=>{
@@ -42,7 +42,7 @@ globalThis.FrontierElite337=(()=>{
  function tumble(s,e,z,why){if(z.fell)return;z.fell=true;z.trip=s.turn;e.spineStage75='B';
   if(e.special&&!e.special.solved){e.special=null;e.nextSpecialTurn=s.turn+2;}
   e.intent='defend';if(e.action)e.action={...e.action,kind:'defend',damageType:'none'};
-  const H=globalThis.FrontierOperatorDamageV113?.create();if(H)for(const a of team(s))H.heal(s,a,a,Math.max(1,Math.floor(a.max*.06)),{direct:false,sourceKind:'region75'});
+  feast(s,.06);
   say(e.name+why+'大摔一跤，掉落貨物：全隊回復6%最大生命。');}
 
  /* 雲中墨賊：取字與歸還。牌暫存在 z.card，離場時回到抽牌堆頂；擁有者倒下時交給 downedCards，救援後照原規則取回。 */
@@ -84,6 +84,10 @@ globalThis.FrontierElite337=(()=>{
    const uid=newUid(s),hp=Math.max(60,Math.floor(owner.max*(o.hp||.15))),atk=Math.max(15,Math.floor(baseAtk(owner)*(o.atk||.4)));
    s.enemies.push({id:uid,uid,species,name:def.name,icon:'◇',owner337:owner.uid,summoned75:true,boss:false,elite:false,regionBoss:false,hp,max:hp,atk,def:0,res:0,block:0,poison:0,vuln:0,intent:'attack',damageType:'physical',action:{kind:'attack',damageType:'physical',breakable:false,breakWindow:false},mechanicTier:owner.mechanicTier||0,captureTries:0});out.push(uid);}
   return out;}
+
+ /* claude345lore 共用：全隊回復、把本回合原本要攻擊的休憩敵人立刻叫醒。 */
+ const feast=(s,k)=>{const H=globalThis.FrontierOperatorDamageV113?.create();if(H)for(const a of team(s))H.heal(s,a,a,Math.max(1,Math.floor(a.max*k)),{direct:false,sourceKind:'region75'});};
+ const rouse=(s,e,z)=>{if(z.wish!==s.turn)return;delete z.wish;e.intent='attack';if(e.action)e.action={...e.action,kind:'attack',damageType:e.damageType};};
 
  const SPEC={
   enemy_1133_harchn:{
@@ -414,6 +418,7 @@ globalThis.FrontierElite337=(()=>{
    round(s,e,z){if(z.fire){delete z.fire;z.out=true;}}
   },
   enemy_1355_mrfly:{
+   harmless:true,
    text:'護障：敵方人員操縱的無人機，可以干擾源石技藝，沒有直接的攻擊能力。\n【干擾】不攻擊。存活時，其他敵人受到的法術傷害降低30%，多架不疊加。',
    idleText:'干擾源石技藝 · 不攻擊',
    auraOnce:true,
@@ -491,6 +496,7 @@ globalThis.FrontierElite337=(()=>{
   },
   /* 卡西米爾 */
   enemy_4002_syokai:{
+   harmless:true,
    text:'二手廉價無人機：卡西米爾競技場淘汰的便宜貨，便宜到怎麼浪費都不可惜。\n【貨箱】不攻擊。被擊落時掉下貨箱，全隊各獲得相當最大生命10%的護盾。\n【飛離】第3個敵方階段結束時若還沒被擊落，就會帶著貨箱飛離戰場。',
    idleText:'運送貨箱 · 不攻擊',
    status:(s,e,z)=>'第'+(born(s,z)+2)+'回合敵方階段結束時飛離',
@@ -575,6 +581,7 @@ globalThis.FrontierElite337=(()=>{
   },
   /* 哥倫比亞 */
   enemy_4003_pbank:{
+   harmless:true,
    text:'移動電源：哥倫比亞科技公司早年的實驗產品，原本要用於戰地能源供給，沒人攔住就會自己開走。\n【供電】不攻擊。被擊倒時釋放電力：立刻獲得1點費用；在敵方階段倒下則於下回合開始時獲得。\n【自行離開】第2個敵方階段結束時若仍在場，會自己開走。',
    idleText:'自動行駛 · 不攻擊',
    status:(s,e,z)=>'第'+(born(s,z)+1)+'回合敵方階段結束時開走',
@@ -615,6 +622,7 @@ globalThis.FrontierElite337=(()=>{
   },
   /* 維多利亞 */
   enemy_10021_vtcar:{
+   harmless:true,
    text:'貨運軌道車：維多利亞引以為傲的工業自動化成果，為了速度放棄了防護能力。\n【運輸】不攻擊。每個敵方階段結束時，使其他非首領敵人獲得相當其最大生命8%的護盾。\n【脫軌】被擊倒時撞向四周：其他非首領敵人暈眩，跳過下一次普通行動；蓄力特殊攻擊不受影響。收容不會脫軌。',
    idleText:'運送貨物 · 不攻擊',
    status:(s,e)=>others(s,e).length?'擊倒它可暈眩同伴':'空車行駛',
@@ -782,6 +790,289 @@ globalThis.FrontierElite337=(()=>{
    status:(s,e)=>others(s,e).length?'倒下時會治療同伴':'',
    after(s,e,z,loss,type,a){const t=a?.uid&&team(s).find(x=>x.uid===a.uid);if(t)t.regionalAttackWeaken=true;},
    down(s,e){const l=others(s,e).filter(o=>!bossy(o));for(const o of l)o.hp=Math.min(o.max,o.hp+Math.floor(o.max*.15));if(l.length)say(e.name+' 留下血珀，同伴回復了生命。');}
+  },
+
+  /* ===== claude345lore ===== */
+  /* 薩米 */
+  enemy_10002_trtrsl:{
+   text:'漿果蟲：生活在溫和環境中的爬行動物，背上長著與牠共生的漿果，是難得的美食原料。\n【閃光】不攻擊。第一次受到傷害時發出強烈閃光，使攻擊者下一張攻擊牌傷害降低20%。\n【挖地逃跑】閃光後的下一個敵方階段結束時挖地逃走；沒有受驚也會在第4個敵方階段結束時離開。逃走前擊倒牠會掉落漿果，全隊回復6%最大生命。',
+   harmless:true,
+   idleText:'背著漿果散步 · 不攻擊',
+   moves:['Skill_Begin','Skill_Loop','Skill_End'],
+   status:(s,e,z)=>z.flash?'第'+(z.flash+1)+'回合敵方階段結束時逃走':'還沒受驚',
+   plan(s,e,z){born(s,z);},
+   idle:()=>true,
+   act:(s,e)=>controlled(e),
+   after(s,e,z,loss,type,a){if(!(loss>0)||z.flash||e.hp<=0)return;z.flash=s.turn;e.spineStage75='B';const t=a&&team(s).find(x=>x.uid===a.uid);if(t)t.regionalAttackWeaken=true;say(e.name+' 發出強烈閃光，準備挖地逃跑。');},
+   round(s,e,z){if(z.flash?s.turn<=z.flash:s.turn<born(s,z)+3)return;leave(e);say(e.name+' 挖地逃走了。');},
+   down(s,e){feast(s,.06);say(e.name+' 掉落漿果，全隊回復6%最大生命。');}
+  },
+  enemy_10003_trwlpl:{
+   text:'暴走食蟲花：某實驗室培育的食蟲植物，因為澆灌了錯誤的營養液而變異，現在能吃的不只有昆蟲。\n【吞食】攻擊原始傷害－60%，但造成生命損失時會吞下目標，使其下回合暈眩。用護盾完全擋下就不會被吞。\n【消化】吞食後的2個回合在原地消化、不攻擊：受到的傷害＋25%，敵方階段結束時對被吞的幹員造成攻擊40%的法術傷害（不致死），自己回復4%最大生命。消化時單回合受到最大生命12%以上的傷害，就會把幹員吐出來並立刻解除暈眩。',
+   idleText:'消化中 · 不攻擊',
+   damage:()=>'physical',
+   moves:stage=>stage==='B'?['Attack_Begin','Attack_Idle']:['Attack_End'],
+   meal:(s,z)=>z.eat?team(s).find(a=>a.uid===z.eat.u)||null:null,
+   status(s,e,z){const t=this.meal(s,z);return z.eat?'消化 '+(t?opName(t):'獵物')+'中 · 本回合再受到'+Math.max(0,Math.ceil(e.max*.12-sameTurn(s,z,'hit')))+'傷害就會吐出來':'飢餓中';},
+   before:(s,e,z)=>z.eat?1.25:1,
+   after(s,e,z,loss){if(!z.eat||!(loss>0))return;if(addTurn(s,z,'hit',loss)<e.max*.12)return;const t=this.meal(s,z);if(t&&z.eat.st&&t.stunnedTurn===s.turn)delete t.stunnedTurn;delete z.eat;z.rest=s.turn;e.spineStage75='A';if(e.hp>0)say(e.name+' 把'+(t?opName(t):'獵物')+'吐了出來。');},
+   idle:(s,e,z)=>!!z.eat||z.rest===s.turn,
+   act(s,e,z){return controlled(e)||!this.idle(s,e,z);},
+   incoming:(s,e,z,victim,raw)=>({raw:Math.max(1,Math.floor(raw*.4))}),
+   afterHit(s,e,z,a,special,loss){if(!(loss>0)||z.eat||!living(a))return;z.eat={u:a.uid,t:s.turn,st:(a.stunnedTurn||0)<s.turn+1};stun(s,a);e.spineStage75='B';drop(s,e,s.turn+3);say(e.name+' 吞下了'+opName(a)+'。');},
+   round(s,e,z){if(!z.eat||s.turn<=z.eat.t)return;const t=this.meal(s,z);if(t)graze(s,t,e.atk*.4,'arts');e.hp=Math.min(e.max,e.hp+Math.floor(e.max*.04));if(!t||s.turn>=z.eat.t+2){delete z.eat;e.spineStage75='A';}}
+  },
+  enemy_10004_trdiam:{
+   text:'漿果磐蟹：茁壯成長的磐蟹，附著在身上的果實是牠的能量貯備，也能做成美味佳餚。\n【鋼鐵外殼】受到的物理與法術傷害降低30%，真實傷害照常。\n【能量貯備】生命低於一半時，會在敵方階段結束時吃掉漿果，回復25%最大生命，僅1次。\n【搶食】漿果還在時，單回合受到最大生命18%以上的傷害會把漿果打落：全隊回復6%最大生命，磐蟹也無法再靠它回復。',
+   damage:()=>'physical',
+   stage:z=>z.fruit?'A':'B',
+   init:()=>({fruit:true}),
+   moves:stage=>stage==='B'?['Skill_A']:['Idle_A'],
+   status:(s,e,z)=>z.fruit?(e.hp<e.max*.5?'即將吃掉漿果':'背著漿果')+' · 本回合再受到'+Math.max(0,Math.ceil(e.max*.18-sameTurn(s,z,'hit')))+'傷害就會掉落':'漿果沒有了',
+   before:(s,e,z,raw,type)=>type==='true'?1:.7,
+   after(s,e,z,loss){if(!(loss>0)||!z.fruit||addTurn(s,z,'hit',loss)<e.max*.18)return;z.fruit=false;e.spineStage75='B';feast(s,.06);say(e.name+' 的漿果被打落，全隊回復6%最大生命。');},
+   round(s,e,z){if(!z.fruit||e.hp>=e.max*.5)return;z.fruit=false;e.spineStage75='B';e.hp=Math.min(e.max,e.hp+Math.floor(e.max*.25));say(e.name+' 吃掉漿果，回復了生命。');}
+  },
+
+  /* 切爾諾伯格 */
+  enemy_1111_ucommd:{
+   text:'烏薩斯突擊者：烏薩斯軍中兼顧機動性與突破能力的兵種，擅長對抗缺乏武裝的敵對力量。\n【突破】攻擊沒有護盾的幹員時，原始傷害＋35%。\n【遠程武器】偶數回合改用遠程武器：鎖定防禦最低的幹員並波及2人（副目標承受一半），嘲諷可轉移。',
+   damage:()=>'physical',
+   ranged:s=>s.turn%2===0,
+   status(s,e,z){return this.ranged(s)?'遠程武器 · 波及2人':'近身突破 · 無護盾者＋35%';},
+   target(s,e,z,list){return this.ranged(s)?list.slice().sort((a,b)=>(a.def||0)-(b.def||0))[0]:null;},
+   incoming(s,e,z,victim,raw,special){const r={raw:Math.floor(raw*((victim?.block||0)>0?1:1.35))};if(this.ranged(s)&&!special)r.splash=2;return r;}
+  },
+
+  /* 卡西米爾 */
+  enemy_1186_bldbld:{
+   text:'凝血之刃：呼應血騎士的意志而活性化的血液，凝聚成一把利刃的形狀。\n【割裂】攻擊造成生命損失時，附加1層流血。\n【回流】登場後第2個敵方階段結束時，融入生命比例最低的其他敵人，使其回復20%最大生命（首領6%）後消失，不算擊倒。\n【活性化】場上沒有其他敵人時不會回流，攻擊原始傷害每回合＋15%，最多＋45%。',
+   damage:()=>'physical',
+   host:(s,e)=>others(s,e).filter(o=>o.species!==e.species).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]||null,
+   status(s,e,z){const t=this.host(s,e);return t?'第'+(born(s,z)+1)+'回合敵方階段結束時融入 '+t.name:'活性化 · 攻擊＋'+Math.round((z.heat||0)*15)+'%';},
+   plan(s,e,z){born(s,z);},
+   incoming:(s,e,z,victim,raw)=>z.heat?{raw:Math.floor(raw*(1+.15*z.heat)+1e-6)}:undefined,
+   afterHit(s,e,z,a,special,loss){if(loss>0)inflict(a,'bleed',1);},
+   round(s,e,z){const t=this.host(s,e);if(!t){z.heat=Math.min(3,(z.heat||0)+1);return;}if(s.turn<born(s,z)+1)return;t.hp=Math.min(t.max,t.hp+Math.floor(t.max*(bossy(t)?.06:.2)));leave(e);say(e.name+' 融入 '+t.name+'，使其回復生命。');}
+  },
+
+  /* 汐斯塔 */
+  enemy_1351_yhhshp:{
+   text:'“好朋友”：性情溫和、若隱若現的毛絨絨生物，如果牠們忽然出現在你面前，可不要被嚇到！\n【若隱若現】不攻擊。被擊倒時爆炸；第3個敵方階段結束時若還在場，也會自己爆炸。\n【洋紅蒸汽】最後受到的是物理傷害，或從未受傷：爆炸對全隊造成攻擊70%的法術傷害。\n【純白水汽】最後受到的是法術或真實傷害：爆炸使全隊回復10%最大生命。',
+   idleText:'若隱若現 · 不攻擊',
+   color:z=>z.last&&z.last!=='physical',
+   status(s,e,z){return '第'+(born(s,z)+2)+'回合爆炸 · '+(this.color(z)?'純白水汽（回復）':'洋紅蒸汽（傷害）');},
+   plan(s,e,z){born(s,z);drop(s,e,9999);},
+   idle:()=>true,
+   act:(s,e)=>controlled(e),
+   after(s,e,z,loss,type){if(loss>0)z.last=type||'physical';},
+   boom(s,e,z){if(this.color(z)){feast(s,.1);say(e.name+' 化作純白水汽，全隊回復10%最大生命。');}else{for(const a of team(s))hurt(s,a,e.atk*.7,'arts');say(e.name+' 化作洋紅蒸汽，全隊受到法術傷害。');}},
+   round(s,e,z){if(s.turn<born(s,z)+2)return;this.boom(s,e,z);leave(e);},
+   down(s,e,z){this.boom(s,e,z);}
+  },
+
+  /* 敘拉古（含鄰近的拉特蘭） */
+  enemy_10085_hllevi:{
+   text:'“薩科塔之鰭”：長出光環的水棲生物，被「律法」判定為薩科塔。牠們熱愛甜品，會在飽餐後閉眼拍打肚皮，姿勢像極了祈禱。\n【祈禱邀約】不直接攻擊。從登場的敵方階段開始，每2回合邀請全隊祈禱：所有幹員下一張攻擊牌傷害降低20%。\n【不允許拒絕】邀約時身上還帶著虛弱（上次邀約後沒打過攻擊牌）的幹員，受到攻擊70%的法術傷害。\n【恐懼】生命首次降至一半以下時陷入恐懼，到下回合結束前無法祈禱，受到的傷害＋30%。',
+   idleText:'準備祈禱 · 不直接攻擊',
+   scared:(s,z)=>z.fear&&s.turn<=z.fear+1,
+   prays:(s,z)=>(s.turn-born(s,z))%2===0,
+   status(s,e,z){return this.scared(s,z)?'恐懼中 · 受到的傷害＋30%':this.prays(s,z)?'本回合敵方階段結束時邀請祈禱':'下回合邀請祈禱';},
+   plan(s,e,z){born(s,z);drop(s,e,9999);},
+   idle:()=>true,
+   act:(s,e)=>controlled(e),
+   before(s,e,z){return this.scared(s,z)?1.3:1;},
+   after(s,e,z){if(z.fear||e.hp<=0||e.hp>=e.max*.5)return;z.fear=s.turn;say(e.name+' 陷入恐懼，停止祈禱。');},
+   round(s,e,z){if(!this.prays(s,z)||this.scared(s,z)||controlled(e))return;for(const a of team(s)){if(a.regionalAttackWeaken)hurt(s,a,e.atk*.7,'arts');a.regionalAttackWeaken=true;}say(e.name+' 邀請全隊祈禱：下一張攻擊牌傷害降低20%。');}
+  },
+  enemy_10086_hltigr:{
+   text:'“薩科塔之爪”：長出光環的陸棲生物，被「律法」判定為薩科塔。不會說話的牠們知曉了信仰的存在卻並不理解，時常像雕塑般呆立在街道上。\n【雕塑】登場的回合與之後每第3回合呆立不動：不攻擊，受到的物理與法術傷害降低50%。\n【撲擊】活動時的普通攻擊原始傷害＋40%。\n【恐懼】生命首次降至一半以下時陷入恐懼，到下回合結束前不攻擊，受到的傷害＋30%。',
+   idleText:'呆立不動 · 不攻擊',
+   damage:()=>'physical',
+   scared:(s,z)=>z.fear&&s.turn<=z.fear+1,
+   still(s,z){return !this.scared(s,z)&&(s.turn-born(s,z))%3===0;},
+   status(s,e,z){return this.scared(s,z)?'恐懼中 · 受到的傷害＋30%':this.still(s,z)?'呆立中 · 減傷50%':'第'+(s.turn+3-(s.turn-born(s,z))%3)+'回合再次呆立';},
+   plan(s,e,z){born(s,z);},
+   before(s,e,z,raw,type){return this.scared(s,z)?1.3:this.still(s,z)&&type!=='true'?.5:1;},
+   after(s,e,z){if(z.fear||e.hp<=0||e.hp>=e.max*.5)return;z.fear=s.turn;drop(s,e);rest(e);say(e.name+' 陷入恐懼。');},
+   idle(s,e,z){return !!this.scared(s,z)||this.still(s,z);},
+   act(s,e,z){return controlled(e)||!this.idle(s,e,z);},
+   incoming:(s,e,z,victim,raw,special)=>special?undefined:{raw:Math.floor(raw*1.4)}
+  },
+  enemy_1219_mtrbty:{
+   text:'尋路者信使：在尋路者隊伍中肩負信使職責的戰士，身手矯健，擅長封鎖敵人的行動。\n【封鎖彈】彈藥上限1發。攜帶彈藥時，普通攻擊改為鎖定攻擊力最高的幹員，造成生命損失會使其下回合無法打攻擊牌；用護盾完全擋下就不會被封鎖，嘲諷可轉移。\n【裝填】射擊後隔2個回合裝填1發，期間改為近身攻擊。',
+   damage:()=>'arts',
+   loaded:(s,z)=>!z.shot||s.turn>=z.shot+3,
+   status(s,e,z){return this.loaded(s,z)?'彈藥1/1 · 瞄準攻擊力最高的幹員':'裝填中 · 第'+(z.shot+3)+'回合完成';},
+   target(s,e,z,list){return this.loaded(s,z)?list.slice().sort((a,b)=>(b.atk||0)-(a.atk||0))[0]:null;},
+   incoming(s,e,z){if(this.loaded(s,z)){z.fire=s.turn;}},
+   afterHit(s,e,z,a,special,loss){if(z.fire!==s.turn||!(loss>0)||!living(a))return;a.attackLockedTurn=Math.max(a.attackLockedTurn||0,s.turn+1);a.disarmed75=Math.max(a.disarmed75||0,s.turn+1);say(opName(a)+' 被封鎖彈命中，下回合無法打攻擊牌。');},
+   round(s,e,z){if(z.fire===s.turn)z.shot=s.turn;delete z.fire;}
+  },
+  enemy_1217_rescar:{
+   text:'尋路者甜品商：似乎是街頭常見的甜品小販，但甜品車中裝載的恐怕不止甜品，惹怒他們的後果很可怕。\n【糖果車】攜帶3發彈藥。登場的敵方階段開始，每2回合消耗1發，派出1輛會自動追蹤的糖果車（生命為本體12%，同時最多2輛）。\n【惹怒】記得誰打他打得最痛：普通攻擊本場對他造成最多傷害的幹員時，原始傷害＋40%。',
+   damage:()=>'physical',
+   init:()=>({ammo:3}),
+   foe(s,z){const t=Object.entries(z.hate||{}).sort((a,b)=>b[1]-a[1])[0];return t?team(s).find(a=>a.uid===t[0])||null:null;},
+   status(s,e,z){const t=this.foe(s,z);return '彈藥'+z.ammo+'/3'+(t?' · 記恨 '+opName(t):'');},
+   plan(s,e,z){born(s,z);},
+   after(s,e,z,loss,type,a){if(loss>0&&a?.uid&&team(s).some(x=>x.uid===a.uid)){z.hate??={};z.hate[a.uid]=(z.hate[a.uid]||0)+loss;}},
+   incoming(s,e,z,victim,raw,special){const t=this.foe(s,z);if(!special&&t&&victim?.uid===t.uid)return {raw:Math.floor(raw*1.4)};},
+   round(s,e,z){if(z.ammo<=0||(s.turn-born(s,z))%2)return;if(call(s,e,'enemy_1218_bomscr',1,2,{hp:.12,atk:.8}).length){z.ammo--;say(e.name+' 派出了一輛糖果車。');}}
+  },
+  enemy_1218_bomscr:{
+   text:'糖果車：會自動追蹤目標的小車。你可以從這些小車得到糖果，當然，是在爆炸之後。\n【自動追蹤】不攻擊。出現後的下一個敵方階段結束時爆炸，對生命比例最高的2名幹員造成攻擊力等值的法術傷害，並附加1層灼傷。\n【糖果】提前擊倒就不會炸到隊伍，還會掉出糖果：全隊回復3%最大生命。',
+   harmless:true,
+   idleText:'追蹤中 · 即將爆炸',
+   damage:()=>'arts',
+   status:(s,e,z)=>'第'+born(s,z)+'回合敵方階段結束時爆炸',
+   plan(s,e,z){born(s,z);},
+   idle:()=>true,
+   act:(s,e)=>controlled(e),
+   round(s,e,z){born(s,z);for(const t of team(s).sort((a,b)=>b.hp/b.max-a.hp/a.max).slice(0,2)){hurt(s,t,e.atk,'arts');inflict(t,'burn',1);}leave(e);say(e.name+' 爆炸了。');},
+   down(s,e){feast(s,.03);}
+  },
+  enemy_1342_frtuna:{
+   text:'墮天使福爾圖娜：墮天的薩科塔少女，純真無知的福爾圖娜。黯淡的光環，黑色的角，樂園就此對她關上大門。\n【銃擊】攜帶6發彈藥。有彈藥時普通攻擊改為遠程射擊，原始傷害＋50%，鎖定生命比例最低的幹員，嘲諷可轉移。\n【失準】每第3發必定打偏，只造成原始傷害的20%。\n【彈盡】彈藥用完後改為普通的近身攻擊。',
+   damage:()=>'physical',
+   init:()=>({ammo:6}),
+   miss:z=>z.ammo>0&&(7-z.ammo)%3===0,
+   status(s,e,z){return z.ammo>0?'彈藥'+z.ammo+'/6 · 下一發'+(this.miss(z)?'會打偏':'命中＋50%'):'彈藥用完 · 近身攻擊';},
+   target:(s,e,z,list)=>z.ammo>0?list.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]:null,
+   incoming(s,e,z,victim,raw,special){if(special||!(z.ammo>0))return;z.fire=s.turn;return {raw:Math.max(1,Math.floor(raw*(this.miss(z)?.2:1.5)))};},
+   round(s,e,z){if(z.fire===s.turn)z.ammo--;delete z.fire;}
+  },
+  enemy_1341_bthtms:{
+   text:'賞金獵人擾亂者：使用近戰武器的賞金獵人，懂一點點源石技藝，沒有賞金可拿時也兼職當強盜。\n【施壓】攻擊造成法術傷害。在場時壓低我方的費用：登場的敵方階段開始，每2回合使下回合費用減少1點，多名擾亂者不疊加。\n【識相】本回合受到最大生命15%以上的傷害時，這次施壓無效。',
+   damage:()=>'arts',
+   on:(s,z)=>(s.turn-born(s,z))%2===0,
+   status(s,e,z){return !this.on(s,z)?'下回合施壓':sameTurn(s,z,'hit')>=e.max*.15?'本回合施壓已化解':'本回合結束時施壓：下回合費用－1';},
+   plan(s,e,z){born(s,z);},
+   after(s,e,z,loss){if(loss>0)addTurn(s,z,'hit',loss);},
+   round(s,e,z){if(!this.on(s,z)||controlled(e)||sameTurn(s,z,'hit')>=e.max*.15)return;s.regionalApTax=Math.max(s.regionalApTax||0,1);say(e.name+' 施壓：下回合費用減少1點。');}
+  },
+  enemy_1337_bhrknf:{
+   text:'荒原竊盜者：在荒原上行動的強盜集團成員。他們不是士兵，盜取物資比什麼都重要。\n【偷竊】累計2次攻擊造成生命損失後，偷走1點費用（下回合費用減少1點），整場1次。\n【失而復得】偷到手後擊倒他，立刻取回1點費用；在敵方階段倒下則於下回合開始時取回。',
+   damage:()=>'physical',
+   status:(s,e,z)=>z.stole?'贓物：1點費用':'得手 '+(z.n||0)+'/2',
+   afterHit(s,e,z,a,special,loss){if(!(loss>0)||z.stole)return;z.n=(z.n||0)+1;if(z.n<2)return;z.stole=true;s.regionalApTax=Math.max(s.regionalApTax||0,1);say(e.name+' 偷走了1點費用。');},
+   down(s,e,z){if(!z.stole)return;if(s.phase==='enemy')(s.b25AP??=[]).push({turn:s.turn+1,n:1});else s.energy=Math.min(10,(s.energy||0)+1);say('從 '+e.name+' 身上取回了1點費用。');}
+  },
+  enemy_1338_bhrjst:{
+   text:'荒原潛伏者：潛伏在暗中活動的強盜集團成員，許多人在流落荒原之前都曾兼職扒手。\n【隱匿】登場時隱匿：受到的傷害降低45%。受到傷害或自己攻擊後現形。\n【拖慢補給】整個回合沒有受到傷害時，敵方階段結束會重新隱匿，並使下回合費用減少1點（多名不疊加）。',
+   damage:()=>'physical',
+   init:()=>({hide:true}),
+   status:(s,e,z)=>(z.hide?'隱匿中 · 減傷45%':'已現形')+(sameTurn(s,z,'hit')>0?'':' · 本回合還沒受傷'),
+   before:(s,e,z)=>z.hide?.55:1,
+   after(s,e,z,loss){if(!(loss>0))return;addTurn(s,z,'hit',loss);z.hide=false;},
+   incoming(s,e,z){z.hide=false;},
+   round(s,e,z){if(sameTurn(s,z,'hit')>0||controlled(e))return;z.hide=true;s.regionalApTax=Math.max(s.regionalApTax||0,1);say(e.name+' 在暗中拖慢補給：下回合費用減少1點。');}
+  },
+  enemy_10036_cnvpvd:{
+   text:'節日零食商販：狂歡節期間隨處可見的零食商販，推著平平無奇的手推車，他的顧客未必全是食客。\n【手推車】受到的物理與法術傷害降低40%。\n【狂歡時刻】每第3回合失去減傷，並在敵方階段結束時推出零食車：對生命比例最高的2名幹員造成攻擊80%的法術傷害，附加1層灼傷。狂歡時刻的回合受到最大生命15%以上的傷害，零食車就推不出來。',
+   damage:()=>'arts',
+   party:(s,z)=>(s.turn-born(s,z))%3===2,
+   status(s,e,z){return this.party(s,z)?(sameTurn(s,z,'hit')>=e.max*.15?'狂歡時刻 · 零食車已被攔下':'狂歡時刻 · 失去減傷，即將推出零食車'):'第'+(s.turn+2-(s.turn-born(s,z))%3)+'回合狂歡';},
+   plan(s,e,z){born(s,z);},
+   before(s,e,z,raw,type){return type==='true'||this.party(s,z)?1:.6;},
+   after(s,e,z,loss){if(loss>0)addTurn(s,z,'hit',loss);},
+   round(s,e,z){if(!this.party(s,z)||controlled(e)||sameTurn(s,z,'hit')>=e.max*.15)return;for(const t of team(s).sort((a,b)=>b.hp/b.max-a.hp/a.max).slice(0,2)){hurt(s,t,e.atk*.8,'arts');inflict(t,'burn',1);}say(e.name+' 推出零食車，在隊伍中炸開。');}
+  },
+
+  /* 卡茲戴爾 */
+  enemy_2066_skzlcp:{
+   text:'薩卡茲迷宮織咒者：警戒的巫妖，知識聖殿的眾多照管人之一，救助誤入者，懲戒擅闖者。\n【年代印痕】不直接攻擊，每個敵方階段結束時編織1道印痕（最多4道），再讓每道印痕對一名不同的幹員造成攻擊45%的法術傷害，從生命比例最高的開始。\n【斷線】單回合受到最大生命12%以上的傷害會扯斷絲線：抹去1道印痕，本回合也無法再編織。',
+   idleText:'編織年代印痕',
+   status:(s,e,z)=>'印痕'+(z.mark||0)+'/4'+(z.cut===s.turn?' · 絲線已斷，本回合不編織':' · 本回合再受到'+Math.max(0,Math.ceil(e.max*.12-sameTurn(s,z,'hit')))+'傷害會斷線'),
+   plan(s,e){drop(s,e,9999);},
+   idle:()=>true,
+   act:(s,e)=>controlled(e),
+   after(s,e,z,loss){if(!(loss>0)||z.cut===s.turn||addTurn(s,z,'hit',loss)<e.max*.12)return;z.cut=s.turn;z.mark=Math.max(0,(z.mark||0)-1);if(e.hp>0)say(e.name+' 的絲線斷了，抹去1道印痕。');},
+   round(s,e,z){if(z.cut!==s.turn&&!controlled(e))z.mark=Math.min(4,(z.mark||0)+1);const n=z.mark||0;if(!n)return;for(const t of team(s).sort((a,b)=>b.hp/b.max-a.hp/a.max).slice(0,n))hurt(s,t,e.atk*.45,'arts');say(e.name+' 的'+n+'道年代印痕發作。');}
+  },
+  enemy_1417_mmdudu:{
+   text:'自由傭兵“貝斯”：金屬樂隊的成員，試圖把傭兵職業與演出生活結合起來，所以為武器附加了演奏功能。\n【持續演奏】選定生命比例最高的幹員後持續施法：對同一目標每次普通攻擊原始傷害＋25%，最多＋75%，並附加1層灼傷。嘲諷可轉移，換了目標就重新開始累積。\n【走音】單回合受到最大生命15%以上的傷害會打斷演奏：累積歸零，重新選擇目標。',
+   damage:()=>'arts',
+   tune:(s,z)=>team(s).find(a=>a.uid===z.at)||null,
+   status(s,e,z){const t=this.tune(s,z);return t?'為 '+opName(t)+' 演奏 · ＋'+(z.n||0)*25+'%':'正在選擇聽眾';},
+   target(s,e,z,list){return list.find(a=>a.uid===z.at)||list.slice().sort((a,b)=>b.hp/b.max-a.hp/a.max)[0];},
+   after(s,e,z,loss){if(!(loss>0)||addTurn(s,z,'hit',loss)<e.max*.15||!z.at)return;delete z.at;z.n=0;say(e.name+' 走音了，演奏被打斷。');},
+   incoming(s,e,z,victim,raw,special){if(!victim)return;if(z.at!==victim.uid){z.at=victim.uid;z.n=0;}z.play=s.turn;return z.n&&!special?{raw:Math.floor(raw*(1+.25*z.n))}:undefined;},
+   afterHit(s,e,z,a){inflict(a,'burn',1);},
+   round(s,e,z){if(z.play===s.turn&&z.at)z.n=Math.min(3,(z.n||0)+1);delete z.play;}
+  },
+  enemy_1419_mmcike:{
+   text:'裹骸死士：拋卻名字、自斷犄角的薩卡茲刺客，緊束的裹布之中是赤誠的狂熱和既定的命運。\n【隱匿】隱匿時受到的物理與法術傷害降低60%。攻擊後現形，隱匿後的第一次普通攻擊原始傷害＋60%，鎖定防禦最低的幹員，嘲諷可轉移。\n【閃避】現形後，每回合第一次受到的物理或法術傷害減半。\n【穿行】生命首次降至一半以下時，在敵方階段結束時再次隱匿。',
+   damage:()=>'physical',
+   moves:stage=>stage==='B'?['Skill2_Begin']:['Skill2_End'],
+   init:()=>({hide:true}),
+   stage:z=>z.hide?'B':'A',
+   status:(s,e,z)=>z.hide?'隱匿中 · 減傷60%，下一擊＋60%':z.dodge===s.turn?'本回合閃避已用過':'下一次受傷減半',
+   before:(s,e,z,raw,type)=>type==='true'?1:z.hide?.4:z.dodge===s.turn?1:.5,
+   after(s,e,z,loss,type){if(!z.hide&&loss>0&&type!=='true')z.dodge=s.turn;},
+   target:(s,e,z,list)=>z.hide?list.slice().sort((a,b)=>(a.def||0)-(b.def||0))[0]:null,
+   incoming(s,e,z,victim,raw,special){if(!z.hide)return;z.strike=s.turn;return special?undefined:{raw:Math.floor(raw*1.6)};},
+   round(s,e,z){if(z.strike===s.turn){z.hide=false;e.spineStage75='A';}delete z.strike;if(z.hide||z.again||e.hp>=e.max*.5)return;z.again=true;z.hide=true;e.spineStage75='B';say(e.name+' 再次隱匿。');}
+  },
+
+  /* 薩爾貢 */
+  enemy_7005_xbbull:{
+   text:'苔生獸：身上長著苔類植物的野獸，看起來圓潤溫和，實際上脾氣暴躁。\n【反擊】平時不攻擊；本回合受到傷害時會反擊最後打中牠的幹員，原始傷害＋30%，嘲諷可轉移。第4回合起等得不耐煩，會主動攻擊。\n【止血苔蘚】敵方階段結束時吃掉身上的苔蘚，回復6%最大生命。',
+   idleText:'悠閒吃草 · 不攻擊',
+   wake:true,
+   damage:()=>'physical',
+   angry:(s,z)=>s.turn>=born(s,z)+3,
+   foe:(s,z)=>z.ft===s.turn?team(s).find(a=>a.uid===z.foe)||null:null,
+   status(s,e,z){const t=this.foe(s,z);return t?'要反擊 '+opName(t)+'（＋30%）':sameTurn(s,z,'hit')>0?'被激怒了':this.angry(s,z)?'不耐煩了 · 主動攻擊':'第'+(born(s,z)+3)+'回合起主動攻擊';},
+   plan(s,e,z){born(s,z);},
+   after(s,e,z,loss,type,a){if(!(loss>0))return;addTurn(s,z,'hit',loss);if(a?.uid&&team(s).some(x=>x.uid===a.uid)){z.foe=a.uid;z.ft=s.turn;aim(s,e,this.foe(s,z));}rouse(s,e,z);},
+   idle(s,e,z){return !this.angry(s,z)&&!(sameTurn(s,z,'hit')>0);},
+   act(s,e,z){return controlled(e)||!this.idle(s,e,z);},
+   target(s,e,z){return this.foe(s,z);},
+   incoming(s,e,z,victim,raw){const t=this.foe(s,z);if(t&&victim?.uid===t.uid)return {raw:Math.floor(raw*1.3)};},
+   round(s,e){e.hp=Math.min(e.max,e.hp+Math.floor(e.max*.06));}
+  },
+  enemy_7020_xbtor:{
+   text:'刺稜殼獸：一種很硬還愛戳人的殼獸，如果牠把頭縮回了殼裡，那就省點力氣吧。\n【縮殼】單回合受到最大生命12%以上的傷害就會縮進殼裡：到敵方階段結束前，受到的物理與法術傷害降低75%。\n【尖刺】縮殼後每打中牠1次，攻擊者會在敵方階段結束時受到攻擊20%的物理傷害（每人最多計3次，不致死）。\n真實傷害不受縮殼影響。',
+   damage:()=>'physical',
+   moves:stage=>stage==='B'?['Skill_Begin','Skill_Loop']:['Skill_End'],
+   shut:(s,z)=>z.shell===s.turn,
+   status(s,e,z){return this.shut(s,z)?'縮殼中 · 減傷75%，別再戳牠':'再受到'+Math.max(0,Math.ceil(e.max*.12-sameTurn(s,z,'hit')))+'傷害就會縮殼';},
+   before(s,e,z,raw,type){return this.shut(s,z)&&type!=='true'?.25:1;},
+   after(s,e,z,loss,type,a){if(!(loss>0))return;if(this.shut(s,z)){if(a?.uid&&type!=='true'){z.poke??={};z.poke[a.uid]=Math.min(3,(z.poke[a.uid]||0)+1);}return;}if(addTurn(s,z,'hit',loss)<e.max*.12||e.hp<=0)return;z.shell=s.turn;e.spineStage75='B';say(e.name+' 縮進了殼裡。');},
+   round(s,e,z){for(const[u,n]of Object.entries(z.poke||{})){const t=team(s).find(a=>a.uid===u);if(t)graze(s,t,e.atk*.2*n,'physical');}delete z.poke;e.spineStage75='A';}
+  },
+  enemy_10018_sgrobh:{
+   text:'“獨輪車玩具”：一種獨輪驅動的寶石構裝體。在它還願意待在展臺的時候，人們以為它只是給孩子取樂用的雜耍玩具。\n【雙線攻擊】普通攻擊同時攻擊2名幹員，副目標承受一半。\n【結晶彈跳】偶數回合跳上結晶進行超遠距離攻擊：鎖定生命比例最低的幹員，原始傷害＋25%，嘲諷可轉移；但站在結晶上時受到的傷害也＋20%。',
+   damage:()=>'arts',
+   high:s=>s.turn%2===0,
+   status(s,e,z){return this.high(s)?'站上結晶 · 攻擊＋25%、受傷＋20%':'下回合跳上結晶';},
+   before(s){return this.high(s)?1.2:1;},
+   target(s,e,z,list){return this.high(s)?list.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]:null;},
+   incoming(s,e,z,victim,raw,special){const r={raw:Math.floor(raw*(this.high(s)?1.25:1))};if(!special)r.splash=2;return r;}
+  },
+
+  /* 維多利亞 */
+  enemy_1322_wdgyht:{
+   text:'“灰禮帽”：「永遠兌現承諾」是開斯特公爵引以為傲的家族信條；在灰色地帶，不擇手段且絕對忠誠的“灰禮帽”才是公爵真正的底氣。\n【承諾】一旦選定目標就不會更換，直到對方退場；嘲諷可轉移。攻擊被護盾完全擋下時記下這筆帳，下一次普通攻擊原始傷害＋50%。\n【閃步】每第3次攻擊會繞過防線，無視目標一半的護盾。',
+   damage:()=>'physical',
+   mark(s,z,list){return (list||team(s)).find(a=>a.uid===z.at)||null;},
+   status(s,e,z){const t=this.mark(s,z);return (t?'目標：'+opName(t):'挑選目標中')+(z.owe?' · 下一擊＋50%':'')+((z.n||0)%3===2?' · 下一擊閃步':'');},
+   plan(s,e,z){if(!this.mark(s,z)){const t=team(s).sort((a,b)=>(b.atk||0)-(a.atk||0))[0];z.at=t?.uid;}},
+   target(s,e,z,list){return this.mark(s,z,list);},
+   incoming(s,e,z,victim,raw,special){z.hit=s.turn;let n=raw*(z.owe&&!special?1.5:1);if((z.n||0)%3===2)n+=(victim?.block||0)*.5;return {raw:Math.floor(n)};},
+   afterHit(s,e,z,a,special,loss){z.lost=(z.lost||0)+(loss>0?loss:0);},
+   round(s,e,z){if(z.hit===s.turn){z.n=(z.n||0)+1;z.owe=!(z.lost>0);}delete z.hit;delete z.lost;}
+  },
+  enemy_1318_wdsmgc:{
+   text:'薩卡茲悖謬裂變學徒：在變形者集群的教導下，學會了利用源石技藝分裂自身的薩卡茲，但分裂出的虛像並不完美。\n【虛像】生命低於一半時，在敵方階段開始時分裂出1個虛像（生命為本體25%、攻擊50%），整場1次。\n【靶子】虛像還在場時，本體受到的傷害降低50%；先擊倒虛像就能解除。虛像受到的傷害＋30%。',
+   damage:()=>'arts',
+   image:(s,e)=>(s?.enemies||[]).find(x=>living(x)&&x.owner337===e.uid)||null,
+   status(s,e,z){return e.owner337?'虛像 · 受到的傷害＋30%':this.image(s,e)?'虛像掩護中 · 減傷50%':z.split?'已經分裂過':'生命低於一半時分裂';},
+   before(s,e){return e.owner337?1.3:this.image(s,e)?.5:1;},
+   begin(s,e,z){if(e.owner337||z.split||e.hp<=0||e.hp>=e.max*.5)return;const ids=call(s,e,'enemy_1318_wdsmgc',1,1,{hp:.25,atk:.5});if(!ids.length)return;z.split=true;const x=s.enemies.find(o=>o.uid===ids[0]);if(x)x.name='虛像';say(e.name+' 分裂出了虛像。');},
+   round(s,e){if(e.owner337&&!s.enemies.some(o=>o.uid===e.owner337&&living(o)))leave(e);},
+   down(s,e){const x=!e.owner337&&this.image(s,e);if(x){leave(x);say('虛像隨本體一起消散。');}}
   }
  };
  const D=e=>e&&!e.bloodblade75&&SPEC[e.species];
@@ -864,10 +1155,13 @@ globalThis.FrontierElite337=(()=>{
 
  /* ================= Spine 索引 ================= */
  const index=window.FrontierEnemySpineIndex||(window.FrontierEnemySpineIndex={});
- for(const id of ['enemy_1133_harchn','enemy_1137_plasm','enemy_1184_cadkgt_3','enemy_1576_spbell','enemy_1121_lifbos','enemy_1293_duswrd_3','enemy_10219_klhjdd','enemy_7049_xbnum','enemy_1359_ekulsr','enemy_1273_stmgun','enemy_10169_tjgtsz','enemy_1159_swfmob',...Object.values(E.elite342||{}).flat(),...Object.values(E.native343||{}).flatMap(x=>[...x.common,...x.elite]),'enemy_2024_synut'])index[id]??=1;
+ for(const id of ['enemy_1133_harchn','enemy_1137_plasm','enemy_1184_cadkgt_3','enemy_1576_spbell','enemy_1121_lifbos','enemy_1293_duswrd_3','enemy_10219_klhjdd','enemy_7049_xbnum','enemy_1359_ekulsr','enemy_1273_stmgun','enemy_10169_tjgtsz','enemy_1159_swfmob',...Object.values(E.elite342||{}).flat(),...Object.values(E.native343||{}).flatMap(x=>[...x.common,...x.elite]),'enemy_2024_synut',...Object.values(E.lore345?.add||{}).flatMap(x=>[...x.common,...x.elite]),'enemy_1218_bomscr'])index[id]??=1;
 
  /* 變身後身形不同的敵人：取景要涵蓋每個形態。 */
- Object.assign(window.FrontierEnemySpineForms||(window.FrontierEnemySpineForms={}),{enemy_10260_dsjzds:['B'],enemy_17003_sabshp:['A','B'],enemy_10132_pyceat:['A','B'],enemy_10104_mjcbln:['A','B'],enemy_10216_kltwhp:['A','B'],enemy_10065_ftzlc:['A','2'],enemy_10070_ftkbtt:['A','base']});
+ Object.assign(window.FrontierEnemySpineForms||(window.FrontierEnemySpineForms={}),{enemy_10260_dsjzds:['B'],enemy_17003_sabshp:['A','B'],enemy_10132_pyceat:['A','B'],enemy_10104_mjcbln:['A','B'],enemy_10216_kltwhp:['A','B'],enemy_10065_ftzlc:['A','2'],enemy_10070_ftkbtt:['A','base'],enemy_10004_trdiam:['A','B']});
 
- return {SPEC,ADD:E.elite337,ADD338:E.elite338||{},ADD340:E.foes340||{},ADD342:E.elite342||{},ADD343:E.native343||{}};
+ /* “好朋友”的官方待機是完全隱形（要靠蒸汽才會現身），改用現身的姿勢。 */
+ (window.FrontierEnemySpineIdle||(window.FrontierEnemySpineIdle={})).enemy_1351_yhhshp='Default';
+
+ return {SPEC,ADD:E.elite337,ADD338:E.elite338||{},ADD340:E.foes340||{},ADD342:E.elite342||{},ADD343:E.native343||{},ADD345:E.lore345?.add||{}};
 })();
