@@ -15,7 +15,7 @@
  function command(s,a,c,hitOrHeal){if(hitOrHeal>0&&Q(a).meltUntil<s.turn&&X.once(a,'monCommand',s.turn))X.charge(s,a,1);else if(hitOrHeal>0&&Q(a).meltUntil==null&&X.once(a,'monCommand',s.turn))X.charge(s,a,1)}
  X.register(KAL,{
   init(s,a){deploy(s,a)},revive(s,a){Q(a).redeploy=s.turn+2},
-  validate(s,a,d,p,c,t){if(['KAL-02','KAL-04','KAL-05'].includes(d.id)&&!mon(s,a))throw Error('Mon3tr尚未回歸')},
+  validate(s,a,d,p,c,t){if(['KAL-02','KAL-04','KAL-05'].includes(d.id)&&!mon(s,a))throw Error('Mon3tr 尚未回歸')},
   endPlayerTurn(s,a,ad){const p=mon(s,a);if(!p)return;const t=X.petTarget(s,p);if(!t)return;const q=Q(a),melt=q.meltUntil>=s.turn,step=s.turn-q.meltStart;const rate=melt?[[1.4,.8],[1.6,.95],[1.8,1.1]][L(a)][Math.min(1,step)]:.35;
    const r=X.petDamage(s,a,p,t,rate,melt?'true':'physical',ad);if(r?.damage>0&&!melt)X.charge(s,a,1);if(melt){const n=[[60,30],[80,40],[100,50]][L(a)][Math.min(1,step)];X.def(s,a,p,n)}
   },
@@ -31,5 +31,5 @@
   register('KAL-04','enemies',(s,a,t,c)=>{const p=mon(s,a),es=[t,...c.enemies.filter(e=>e!==t&&A(e)).sort((x,y)=>y.hp-x.hp||String(x.uid).localeCompare(String(y.uid)))].slice(0,3);p.target=t.uid;const rate=[.85,.95,1.05,es.length===3?1.25:1.1,.95][c.rank];let hit=0;for(const e of es)hit+=X.petDamage(s,a,p,e,rate,'physical',FrontierOperatorDamageV113.create())?.damage||0;command(s,a,c,hit);if(c.rank===4)med(s,a,p,.85)});X.caps.set('KAL-04',3);
   register('KAL-05','enemy',(s,a,t,c)=>{const p=mon(s,a),q=Q(a);let rate=[1.2,1.35,1.5,1.7,1.35][c.rank];if(c.rank===3&&q.meltUntil>=s.turn&&X.once(a,'kal05Melt',s.turn))rate=2;p.target=t.uid;const r=X.petDamage(s,a,p,t,rate,'true',FrontierOperatorDamageV113.create());command(s,a,c,r?.damage||0);if(c.rank===4)med(s,a,p,.65)},{damageType:'true'});
  });
- (window.FrontierOperatorSignatureExtensionsV113??=[]).push(defs=>{defs[KAL]={standard:{id:'signature:'+KAL+':standard',name:'指令・熔毀',type:'true',threshold:(s,a)=>[5,5,4][L(a)],cost:2,maxBattle:1,validate(s,a){if(!mon(s,a))throw Error('Mon3tr尚未回歸')},execute(s,a){Q(a).meltStart=s.turn;Q(a).meltUntil=s.turn+1}}}});
+ (window.FrontierOperatorSignatureExtensionsV113??=[]).push(defs=>{defs[KAL]={standard:{id:'signature:'+KAL+':standard',name:'指令・熔毀',type:'true',threshold:(s,a)=>[5,5,4][L(a)],cost:2,maxBattle:1,validate(s,a){if(!mon(s,a))throw Error('Mon3tr 尚未回歸')},execute(s,a){Q(a).meltStart=s.turn;Q(a).meltUntil=s.turn+1}}}});
 })();

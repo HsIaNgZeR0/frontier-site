@@ -16,20 +16,20 @@ window.FrontierBestiary=(()=>{
  const EXTRA_KIND264={frontier75_limb:['limb','quintus'],frontier75_portal:['portal','soul'],frontier75_crystal:['crystal','crystals'],frontier75_lotus:['lotus','quilon'],frontier75_cage:['cage','theresa'],frontier75_vortex:['vortex','theresa'],frontier75_experiment:['experiment','awaken'],frontier75_reveler:['experiment','carnival'],frontier75_afterimage:['afterimage','regent']};
  const PART264={enemy_1583_suizzh:'歲・左爪',enemy_1584_suiyzh:'歲・右爪',enemy_1585_suiwei:'歲・尾'};
  const FIXED264={
-   frontier75_pilot:'大祭司：「巨大的醜東西」倒下時彈出的駕駛員（14%最大HP）。2回合後的敵方階段自爆，使全隊受到90法術原始傷害；在倒數內擊倒可阻止。',
-  enemy_1211_msfsui:'磷火：場上沒有磷火時，歲相每兩回合召出一團；需3次命中擊破（任何傷害只算1次）。未擊破會在下個敵方階段被吸收：第一／二形態歲相恢復5%最大HP，第三形態使【十方吐納】增強25%。',
-  frontier75_yan_mirage:'蜃景：「睚」第一形態每四回合留下；兩回合內未擊破，「睚」便傳送過去並恢復6%最大HP。',
-  frontier75_yan_wangjing:'妄境：「睚」進入第二形態時召出，與「睚」相似的法術攻擊；擊破使「睚」失去25%最大生命，「睚」倒下時消散。【裁剪春秋】時與「睚」交換位置，妄境存活時下一回合「睚」無法被攻擊。',
-  enemy_1513_dekght_2:'凋零騎士：與腐敗騎士同場作戰；兩者其一被擊倒時，另一方攻擊＋50%。'
+   frontier75_pilot:'「巨大的醜東西」倒下時出現，HP 為其 14%。2 回合後自爆，全隊受到 90 法傷；擊倒可阻止。',
+  enemy_1211_msfsui:'歲相每兩回合召喚一團，需命中 3 次擊破。未擊破時於下回合被吸收：第一、二形態使歲相恢復 5% 最大 HP，第三形態使【十方吐納】傷害 +25%。',
+  frontier75_yan_mirage:'「睚」第一形態每四回合留下。2 回合內未擊破時，「睚」傳送至此並恢復 6% 最大 HP。',
+  frontier75_yan_wangjing:'「睚」進入第二形態時出現，以法術攻擊。擊破使「睚」失去 25% 最大 HP；「睚」倒下時消失。【裁剪春秋】時與「睚」交換位置，妄境存在時，「睚」下一回合無法被攻擊。',
+  enemy_1513_dekght_2:'與腐敗騎士一同作戰，其中一方倒下時，另一方 ATK +50%。'
  };
  function mechanics(id){
   const X=window.FrontierRegional75,Y=window.FrontierYan,d=FrontierCapture.units[id],out=[];
   if(FIXED264[id])out.push(FIXED264[id]);
-  else if(PART264[id])out.push(PART264[id]+'：與歲共享生命，攻擊任何部位都會扣除歲的生命。施放技能的回合會抬起、無法被攻擊；單一部位一回合內受到超過8%最大生命的傷害，也會抬起至回合結束。');
+  else if(PART264[id])out.push('與歲共享 HP。施放技能的回合無法被攻擊；單一部位一回合內受到超過 8% 最大 HP 的傷害時，至回合結束前無法被攻擊。');
   else if(X?.detail){
    const e={uid:'codex264',id:'codex264',species:id,hp:1,max:1,atk:0},s={turn:0,enemies:[e],team:[],region75:null};
    const kind=Y?.KINDS?.[id]||X.bossKind?.(id),extra=EXTRA_KIND264[id],src=FrontierEnemyData.units[id],mob=src?.frontier75&&src.frontier75.role!=='boss'?src.frontier75.type:X.oldElite?.[id];
-   if(/^enemy_(1196|1198|1200|1202|1204|1206|1208|1210)_msf|^enemy_100(59|60)_cj/.test(id))out.push(d.name+'：器物，不攻擊；需 '+(src?.sourceStats?.hp||1)+' 次命中擊破（任何傷害只算1次），出現兩回合後散去。');
+   if(/^enemy_(1196|1198|1200|1202|1204|1206|1208|1210)_msf|^enemy_100(59|60)_cj/.test(id))out.push('不攻擊。需命中 '+(src?.sourceStats?.hp||1)+' 次擊破，2 回合後消失。');
    else{
     if(kind){s.region75={kind,bossUid:e.uid,phase:1,near:0,casts:0,form:1,forms:3,pillars:[false,false,false],over:{},taken:{}};e.mechanic75=true}
     else if(extra){e.extra75=extra[0];s.region75={kind:extra[1]}}
@@ -103,7 +103,7 @@ window.FrontierBestiary=(()=>{
   if(id===tactics.fragment&&known)details.push(tactics.detail({regionalFragment:true}));
   const mech=known||captured(db,id)?mechanics(id).filter(x=>!details.includes(x)):[];
   const rows=Object.entries(ranks).map(([rank,label])=>{const hp=data[rank];return '<div><b>'+label+'</b><span>'+(hp?(hp.min===hp.max?hp.min:hp.min+'–'+hp.max)+' HP':'未擊敗')+'</span></div>'}).join('');
-  return '<button data-bestiary-back>‹ 返回圖鑑</button><div class="enemy-index-detail">'+(known?portrait(id):'')+'<div><h3>'+esc(known?d.name:'未擊敗的收容單位')+'</h3><p>'+esc(types.join('／')||'傷害類型未記錄')+(captured(db,id)?' · 已收容':'')+'</p></div></div>'+ledgerHtml(id)+'<div class="enemy-index-hp">'+rows+'</div>'+(mech.length?'<h4 class="enemy-index-mech">戰鬥機制</h4>'+mech.flatMap(text=>text.split(/\n|。(?=.)/)).filter(x=>x.trim()).map(text=>'<p>'+esc(text)+'</p>').join(''):'')+(details.length?'<h4 class="enemy-index-mech">遭遇詞條</h4>':'')+details.filter(Boolean).flatMap(text=>text.split(/\n|。(?=.)/)).map(text=>'<p>'+esc(text)+'</p>').join('')+'<p class="tiny muted">HP 為實際擊敗時記錄的區間。舊版沒有擊敗紀錄的敵人會在下次擊敗後解鎖。</p>';
+  return '<button data-bestiary-back>‹ 返回圖鑑</button><div class="enemy-index-detail">'+(known?portrait(id):'')+'<div><h3>'+esc(known?d.name:'未擊敗的敵人')+'</h3><p>'+esc(types.join('／')||'傷害類型未記錄')+(captured(db,id)?' · 已收容':'')+'</p></div></div>'+ledgerHtml(id)+'<div class="enemy-index-hp">'+rows+'</div>'+(mech.length?'<h4 class="enemy-index-mech">戰鬥機制</h4>'+mech.flatMap(text=>text.split(/\n|。(?=.)/)).filter(x=>x.trim()).map(text=>'<p>'+esc(text)+'</p>').join(''):'')+(details.length?'<h4 class="enemy-index-mech">遭遇詞條</h4>':'')+details.filter(Boolean).flatMap(text=>text.split(/\n|。(?=.)/)).map(text=>'<p>'+esc(text)+'</p>').join('')+'<p class="tiny muted">HP 為實際擊敗時的紀錄。</p>';
  }
  function paint(){const host=document.querySelector('.enemy-index');if(host)host.innerHTML=viewed?detail(viewed):html()}
  function open(){

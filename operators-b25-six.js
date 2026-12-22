@@ -38,7 +38,7 @@
  const groupHeal=(s,a,c)=>sanct(s,a)?X.allies(s):B.lowestAllies(s,3);
  B.register(NGT,{
   init(s,a){if(L(a)>=1)deployPhantom(s,a,.3)},
-  validate(s,a,d,p,c){if(d.id==='NGT-03')B.limit(a,'ngt03',[1,1,2,2,2][['M0','M1','M2','M3A','M3B'].indexOf(c.stage)],'幻影本場次數已用完')},
+  validate(s,a,d,p,c){if(d.id==='NGT-03')B.limit(a,'ngt03',[1,1,2,2,2][['M0','M1','M2','M3A','M3B'].indexOf(c.stage)],'幻影次數已用完')},
   endPlayerTurn(s,a,ad){const p=phantom(a);if(p){p.hp=Math.max(0,p.hp-Math.floor(p.max*.25));if(p.hp<=0)phantomGone(s,a,p,ad)}},
   petHit(s,a,p,e,c,r,ad){if(p.hp<=0)phantomGone(s,a,p,ad)},
   startPlayerTurn(s,a,ad){const q=Q(a);if(q.sanctHeal?.includes(s.turn))for(const t of X.allies(s))B.heal(s,a,t,a.atk*E(a,[.5,.6,.7]),ad,{direct:false,sourceKind:'signature'})},
@@ -59,7 +59,7 @@
  const vanguards=s=>X.allies(s).filter(x=>x.profession==='先鋒');
  B.aura(s=>{const rows=[];const own=X.allies(s).filter(a=>a.operator===SIE);const sp=B.supportLevel(s,SIE);let atk=0,def=0;for(const a of own){const k=E(a,[.06,.08,.1])*(Q(a).doubleUntil>=s.turn?2:1);atk=Math.max(atk,k);def=Math.max(def,k)}if(sp)atk=Math.max(atk,[.05,.08,.1][sp.e]);if(atk||def)for(const v of vanguards(s))rows.push({target:v,key:'siegeKing',atk,def});return rows});
  B.register(SIE,{
-  validate(s,a,d,p,c){if(d.id==='SIE-03')B.limit(a,'sie03',[2,2,2,1,2][['M0','M1','M2','M3A','M3B'].indexOf(c.stage)],'衝鋒號令本場次數已用完')},
+  validate(s,a,d,p,c){if(d.id==='SIE-03')B.limit(a,'sie03',[2,2,2,1,2][['M0','M1','M2','M3A','M3B'].indexOf(c.stage)],'「衝鋒號令」次數已用完')},
   cost(s,a,d){const q=Q(a);return d.id==='SIE-02'&&q.sie02Disc===true?-1:0},
   otherCost(s,a,other,d){const q=Q(a);if(other.profession!=='先鋒'||q.sieDisc?.turn!==s.turn||!(q.sieDisc.left>0)||d.cost<2)return 0;return-Math.min(q.sieDisc.left,d.cost-1)},
   observeCard(s,a,other,d,p,c,command){const q=Q(a);if(other.profession==='先鋒'&&q.sieDisc?.turn===s.turn&&q.sieDisc.left>0&&d.cost>=2&&q.sieDisc.src!==command?.id)q.sieDisc.left=0},
@@ -80,7 +80,7 @@
  function pierce(s,a,t,c,scale,chance,force){const q=Q(a);let p=!!force||q.sigUntil>=s.turn||q.mark?.uid===t.uid&&q.mark.turn===s.turn;if(!p){const ch=Math.min(1,chance+(q.eyeUntil>=s.turn?.2:0));p=B.seed(s,a,c.command.id+':pierce:'+t.uid+':'+c.facts.hitTargets.length)<ch}let bonus=0;if(p){B.pctDown(s,a,t,'def',.2,s.turn,'swzPierce');bonus=E(a,[.4,.4,.5])}const r=c.damage(t,scale+bonus,0,'physical');if(p)X.emit(s,'b25Pierce',{source:a.uid,target:t.uid});return{r,p}}
  const swzBase=a=>E(a,[.2,.2,.25]);
  B.aura(s=>{const rows=[];const sn=snipers(s);if(sn.length<2)return rows;let pct=0;for(const a of X.allies(s).filter(x=>x.operator===SWZ))if(L(a)>=1)pct=Math.max(pct,E(a,[0,.08,.12])*(Q(a).sigUntil>=s.turn?2:1));const sp=B.supportLevel(s,SWZ);if(sp)pct=Math.max(pct,[.05,.07,.1][sp.e]);if(pct)for(const x of sn)rows.push({target:x,key:'crossfire',atk:pct});return rows});
- B.register(SWZ,{validate(s,a,d){if(d.id==='SWZ-02'&&Q(a).swz02===s.turn)throw Error('強弩每輪限一次')}});
+ B.register(SWZ,{validate(s,a,d){if(d.id==='SWZ-02'&&Q(a).swz02===s.turn)throw Error('「強弩」每回合限用 1 次')}});
  reg('SWZ-01','enemy',(s,a,t,c)=>{pierce(s,a,t,c,T(c,[1.1,1.22,1.35,1.55,1.25]),swzBase(a)+(c.rank===4?.3:0))});
  reg('SWZ-02','enemy',(s,a,t,c)=>{Q(a).swz02=s.turn;const out=pierce(s,a,t,c,T(c,[1,1.1,1.2,1.25,1.15]),T(c,[.6,.7,.8,1,.8]),c.rank===3);if(c.rank===4&&out.p)c.draw(1)});
  reg('SWZ-03','self',(s,a,t,c)=>{const q=Q(a);B.buff(s,a,a.operator,T(c,[.15,.2,.25,.35,.2]),{remaining:null,expiresTurn:s.turn+1,group:'swz03'});q.eyeUntil=s.turn+1;if(c.rank===4){const o=snipers(s).find(x=>x!==a);if(o)B.buff(s,a,o.operator,.1,{remaining:null,expiresTurn:s.turn+1,group:'swz03o'})}},{attack:false});
@@ -155,7 +155,7 @@
  function bullseye(s,a,t,c,scale,first,opts={}){let bonus=0;if(first&&L(a)>=1){const sure=B.triggered(s,t)||opts.sure;if(sure||B.seed(s,a,c.command.id+':eye:'+t.uid)<.3)bonus=E(a,[0,.4,.5])}return c.damage(t,scale+bonus,0,'physical',opts.ignoreDef?{ignoreDef:opts.ignoreDef}:{})}
  B.register(ELA,{
   init(s,a){Q(a).stock=E(a,[4,4,5])},
-  validate(s,a,d,p,c,t){if(d.id==='ELA-01'){const q=Q(a);if((q.stock||0)<=0)throw Error('沒有地雷庫存');if(t?.b25Mine)throw Error('該敵人身上已有地雷');if(X.enemies(s).filter(x=>x.b25Mine&&x.b25Mine.owner===a.uid).length>=3)throw Error('場上地雷已達 3 枚')}}
+  validate(s,a,d,p,c,t){if(d.id==='ELA-01'){const q=Q(a);if((q.stock||0)<=0)throw Error('地雷已用完');if(t?.b25Mine)throw Error('該敵人身上已有地雷');if(X.enemies(s).filter(x=>x.b25Mine&&x.b25Mine.owner===a.uid).length>=3)throw Error('場上地雷已達 3 枚')}}
  });
  reg('ELA-01','enemy',(s,a,t,c)=>{place(s,a,t,c.rank);Q(a).mineRank=c.rank;if(c.rank===4)c.draw(1)},{attack:false});
  reg('ELA-02','enemy',(s,a,t,c)=>{const rate=T(c,[.55,.62,.7,.85,.7])+(c.rank===4&&B.triggered(s,t)?.15:0);bullseye(s,a,t,c,rate,true);if(A(t))bullseye(s,a,t,c,rate,false)});
@@ -196,7 +196,7 @@
  function casterCharge(s,a,key,cap){for(const t of casters(s)){const q=Q(a);q[key]??={};if((q[key][t.uid]||0)>=cap||!X.compatibleCharge?.(s,t))continue;q[key][t.uid]=(q[key][t.uid]||0)+1;X.charge(s,t,1)}}
  B.register(MOS,{
   startPlayerTurn(s,a){if(s.turn%(L(a)===2?2:3)===0)casterCharge(s,a,'auraCount',3)},
-  validate(s,a,d,p,c){const k=['M0','M1','M2','M3A','M3B'].indexOf(c.stage);if(d.id==='MOS-03'){B.limit(a,'mos03',[1,2,2,2,2][k],'回溯本場次數已用完');if(!rewind(s,k,true))throw Error('棄牌堆沒有可回溯的術師牌');if((s.hand?.length||0)>=10)throw Error('手牌已滿')}if(d.id==='MOS-04')B.limit(a,'mos04',k===4?2:1,'荒時之鎖本場次數已用完')},
+  validate(s,a,d,p,c){const k=['M0','M1','M2','M3A','M3B'].indexOf(c.stage);if(d.id==='MOS-03'){B.limit(a,'mos03',[1,2,2,2,2][k],'「回溯」次數已用完');if(!rewind(s,k,true))throw Error('棄牌堆沒有符合條件的術師牌');if((s.hand?.length||0)>=10)throw Error('手牌已滿')}if(d.id==='MOS-04')B.limit(a,'mos04',k===4?2:1,'「荒時之鎖」次數已用完')},
   otherCost(s,a,other,d){return other!==a&&other.profession==='術師'&&d.cost>=2&&Q(a).otherDisc===s.turn?-1:0},
   observeCard(s,a,other,d){if(other!==a&&other.profession==='術師'&&d.cost>=2&&Q(a).otherDisc===s.turn)delete Q(a).otherDisc}
  });

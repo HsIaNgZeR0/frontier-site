@@ -11,7 +11,7 @@ window.FrontierGrayDepth156 = (() => {
   const HAMMER='G156H';
   (()=>{
     const old=FrontierCurioData;if(old.entries[HAMMER])return;
-    const entry=Object.freeze({id:HAMMER,name:'鏽蝕的鐵錘',effect:'詭異行商所有商品所需源石錠 -50%；與刷新特價相乘，最低 1。',category:4,catalogType:'run_curio',rank:'rare',rarity:4,gray156Only:true,
+    const entry=Object.freeze({id:HAMMER,name:'鏽蝕的鐵錘',effect:'詭異行商的商品售價 -50%（最低 1）。',category:4,catalogType:'run_curio',rank:'rare',rarity:4,gray156Only:true,
       icon:Object.freeze({path:'assets/curios/G156H.webp',source:'official_game_asset',sourceTitle:'鏽蝕的鐵錘'}),
       original:Object.freeze({topic:'rogue_2',id:'rogue_2_relic_grace_49',name:'锈蚀的铁锤',icon:'rogue_2_relic_grace_49',effect:'商店中购买道具所需源石锭-50%',rarity:'RARE'})});
     const entries=Object.freeze({...old.entries,[HAMMER]:entry});

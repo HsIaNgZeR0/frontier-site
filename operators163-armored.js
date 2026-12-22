@@ -5,7 +5,7 @@
  function mudHit(s,a,t,c,rate){const q=Q(a);if(q.wakeTurn===s.turn&&q.wakeAttack!==s.turn){q.wakeAttack=s.turn;for(const e of[t,...c.enemies.filter(e=>e!==t&&A(e))].slice(0,3))c.damage(e,[1.3,1.5,1.7][L(a)],0,'physical');return}return c.damage(t,rate,0,'physical')}
  X.register(MUD,{
   init(s,a){Q(a).rock=1},healAllowed:(s,a,t,m)=>a.uid===t.uid||m.regeneration===true||m.ignoreHealingRestriction===true,
-  validate(s,a,d){if(d.id==='MUD-04'&&Q(a).hitTurn!==s.turn-1)throw Error('上一敵方階段未承受直接攻擊')},
+  validate(s,a,d){if(d.id==='MUD-04'&&Q(a).hitTurn!==s.turn-1)throw Error('上回合受到攻擊後才能使用')},
   incomingAdjustment(s,a,e,c,raw,ad){const q=Q(a);if(q.hibernate===s.turn)return 0;if(raw<=0)return raw;q.hitTurn=s.turn;const action=c.actionId||c.id;if(!q.chargeActions?.includes(action)){q.chargeActions??=[];q.chargeActions.push(action);X.charge(s,a,1)}if(q.rock>0){q.rock--;q.rockTurn=s.turn;X.heal(s,a,a,a.max*[.1,.12,.15][L(a)],ad);X.emit(s,'rockShield163',{source:a.uid,enemy:e.uid,remaining:q.rock});return 0}let n=raw;if(L(a)>=1&&(e.race==='sarkaz'||e.tags?.includes('sarkaz')))n*=1-[0,.1,.15][L(a)];if(q.flatPhysical===s.turn&&c.damageType==='physical'&&X.once(a,'mudFlat',s.turn))n-=35;return Math.max(0,Math.floor(n))},
   afterIncoming(s,a,e,c,r,ad){if(Q(a).healAfterHit===s.turn&&r.absorbed+r.hpLoss>0&&A(a)&&X.once(a,'mud05heal',s.turn))X.heal(s,a,a,a.max*.08,ad)},
   startPlayerTurn(s,a){const q=Q(a);if(s.turn>=3&&s.turn%2===1)q.rock=Math.min([2,2,3][L(a)],q.rock+1);if(q.hibernate===s.turn-1){q.wakeTurn=s.turn;for(const e of X.enemies(s).slice(0,3))X.breakOne(e);defBonus(s,a,[60,80,100][L(a)])}},
@@ -14,7 +14,7 @@
  function kazPay(s,a,ratio){FrontierOperatorDamageV113.spendHP(a,Math.floor(a.hp*ratio));Q(a).paidTurn=s.turn}
  function kazEntry(s,a,t,ad){if(L(a)>=1&&A(t))X.hit(s,a,t,a.atk*[0,1.1,1.4][L(a)],'arts',ad,{operator163:'paper-entry'})}
  X.register(KAZ,{
-  validate(s,a){if(Q(a).doll)throw Error('替身期間不能使用本體卡牌')},
+  validate(s,a){if(Q(a).doll)throw Error('替身期間無法打出自身牌')},
   healAllowed:(s,a,t)=>!Q(t).doll,
   incomingAdjustment(s,a,e,c,raw){const q=Q(a);if(!q.doll&&!q.substituteUsed&&raw-(a.block||0)>=a.hp){q.transform={turn:s.turn,enemy:e.uid};q.substituteUsed=true;return(a.block||0)+Math.max(0,a.hp-1)}return raw},
   afterIncoming(s,a,e,c,r,ad){const q=Q(a);if(q.transform){delete q.transform;q.doll={max:a.max,returnTurn:s.turn+1};a.max=Math.ceil(a.max*[.45,.5,.55][L(a)]);a.hp=a.max;a.block=0;kazEntry(s,a,A(e)?e:X.highest(X.enemies(s)),ad);X.emit(s,'paperSubstitute163',{source:a.uid,hp:a.hp,max:a.max})}},
@@ -46,7 +46,7 @@
  });
  (window.FrontierOperatorSignatureExtensionsV113??=[]).push(defs=>{
   defs[MUD]={standard:{id:'signature:'+MUD+':standard',name:'穢壤的血脈',type:'protection',threshold:(s,a)=>[5,5,4][L(a)],cost:2,maxBattle:1,validate(){},execute(s,a){Q(a).hibernate=s.turn;a.attackLockedTurn=s.turn;delete a.guard}}};
-  defs[KAZ]={standard:{id:'signature:'+KAZ+':standard',name:'摺紙術・雙影',type:'arts',threshold:3,cost:2,maxBattle:2,onOrdinaryEvent:(s,a,e)=>e.type==='ordinaryCardPlayed'&&e.actor===a.uid?1:0,validate(s,a,c){if(Q(a).doll)throw Error('替身期間不能施放');if(!X.enemies(s).some(e=>e.uid===c.target))throw Error('選擇合法敵人')},execute(s,a,c,ad){kazPay(s,a,.25);const t=X.enemies(s).find(e=>e.uid===c.target);Q(a).paper={turn:s.turn,rate:[.6,.75,.9][L(a)],used:false};kazEntry(s,a,t,ad)}}};
-  defs[CHN]={standard:{id:'signature:'+CHN+':standard',name:'赤霄・絕影',type:'physical',threshold:(s,a)=>[5,5,4][L(a)],cost:3,maxBattle:1,cardCountChargeEligible:true,onOrdinaryEvent(s,a,e){return e.type==='ordinaryCardPlayed'&&e.actor===a.uid&&e.attack&&e.hitTargets?.length&&X.once(a,'chen-hit',s.turn)?1:0},validate(s,a,c){if(!X.enemies(s).some(e=>e.uid===c.target))throw Error('選擇合法敵人')},execute(s,a,c,ad){let t=X.enemies(s).find(e=>e.uid===c.target);for(let i=0;i<10;i++){if(!A(t))t=X.enemies(s).sort((a,b)=>a.hp-b.hp||String(a.uid).localeCompare(String(b.uid)))[0];if(!t)break;const r=X.hit(s,a,t,a.atk*[.45,.5,.55][L(a)],'physical',ad,{operator163:'chen-signature'});if(i===9&&r?.damage>0&&A(t))X.control(s,a,t)}}}};
+  defs[KAZ]={standard:{id:'signature:'+KAZ+':standard',name:'摺紙術・雙影',type:'arts',threshold:3,cost:2,maxBattle:2,onOrdinaryEvent:(s,a,e)=>e.type==='ordinaryCardPlayed'&&e.actor===a.uid?1:0,validate(s,a,c){if(Q(a).doll)throw Error('替身期間無法施放');if(!X.enemies(s).some(e=>e.uid===c.target))throw Error('請選擇敵人')},execute(s,a,c,ad){kazPay(s,a,.25);const t=X.enemies(s).find(e=>e.uid===c.target);Q(a).paper={turn:s.turn,rate:[.6,.75,.9][L(a)],used:false};kazEntry(s,a,t,ad)}}};
+  defs[CHN]={standard:{id:'signature:'+CHN+':standard',name:'赤霄・絕影',type:'physical',threshold:(s,a)=>[5,5,4][L(a)],cost:3,maxBattle:1,cardCountChargeEligible:true,onOrdinaryEvent(s,a,e){return e.type==='ordinaryCardPlayed'&&e.actor===a.uid&&e.attack&&e.hitTargets?.length&&X.once(a,'chen-hit',s.turn)?1:0},validate(s,a,c){if(!X.enemies(s).some(e=>e.uid===c.target))throw Error('請選擇敵人')},execute(s,a,c,ad){let t=X.enemies(s).find(e=>e.uid===c.target);for(let i=0;i<10;i++){if(!A(t))t=X.enemies(s).sort((a,b)=>a.hp-b.hp||String(a.uid).localeCompare(String(b.uid)))[0];if(!t)break;const r=X.hit(s,a,t,a.atk*[.45,.5,.55][L(a)],'physical',ad,{operator163:'chen-signature'});if(i===9&&r?.damage>0&&A(t))X.control(s,a,t)}}}};
  });
 })();

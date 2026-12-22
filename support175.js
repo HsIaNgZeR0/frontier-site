@@ -15,52 +15,52 @@ window.FrontierSupport175=(()=>{
 
  /* ---------- 技能資料（鍵：幹員 id；阿米婭依型態） ---------- */
  const S={
-  char_123_fang:{name:'先遣調度',type:'P',text:e=>'第 1 回合 +1 行動點'+(e?'；第 2 回合再 +1 行動點':'')+'。'},
-  operator_v31_vanilla:{name:'節約部署',type:'P',cap:[1,2],text:e=>'回合結束時剩餘的行動點，至多保留 '+v([1,2],e)+' 點到下回合。'},
-  operator_v31_plume:{name:'衝鋒號令',type:'P',text:e=>'每回合首張先鋒專屬牌打出後，'+(e?'手牌中費用最高的':'隨機 1 張')+'手牌本回合費用 -1（最低 0）。'},
-  char_208_melan:{name:'決鬥宣告',type:'A',ap:1,cd:3,target:'enemy',val:[.15,.2],text:e=>'指定 1 名敵人：本回合我方對它的傷害 +'+pct(v([.15,.2],e))+'，對其他敵人傷害 -10%。'},
-  operator_v31_popukar:{name:'電鋸橫掃',type:'P',text:e=>'每回合首次以群體攻擊牌命中 2 名以上敵人時抽 1 張'+(e?'，並使每名命中者失衡衝擊 +1':'')+'。'},
-  operator_v31_midnight:{name:'夜場魅惑',type:'A',ap:1,cd:3,target:'enemy',val:[.3,.4],text:e=>'指定 1 名敵人：它本次敵方行動的攻擊有 '+pct(v([.3,.4],e))+' 機率落空。'},
+  char_123_fang:{name:'先遣調度',type:'P',text:e=>'第 1 回合 +1 AP'+(e?'，第 2 回合再 +1 AP':'')+'。'},
+  operator_v31_vanilla:{name:'節約部署',type:'P',cap:[1,2],text:e=>'回合結束時，剩餘 AP 最多保留 '+v([1,2],e)+' 點到下回合。'},
+  operator_v31_plume:{name:'衝鋒號令',type:'P',text:e=>'每回合打出第一張先鋒牌後，'+(e?'費用最高的 1 張':'隨機 1 張')+'手牌本回合費用 -1。'},
+  char_208_melan:{name:'決鬥宣告',type:'A',ap:1,cd:3,target:'enemy',val:[.15,.2],text:e=>'指定 1 名敵人：本回合對它的傷害 +'+pct(v([.15,.2],e))+'，對其他敵人的傷害 -10%。'},
+  operator_v31_popukar:{name:'電鋸橫掃',type:'P',text:e=>'每回合首次以群體攻擊牌命中 2 名以上敵人時，抽 1 張'+(e?'，被命中的敵人失衡 +1':'')+'。'},
+  operator_v31_midnight:{name:'夜場魅惑',type:'A',ap:1,cd:3,target:'enemy',val:[.3,.4],text:e=>'指定 1 名敵人：它本回合的攻擊有 '+pct(v([.3,.4],e))+' 機率落空。'},
   operator_v31_cardigan:{name:'營養便當',type:'P',val:[.05,.08],text:e=>'戰鬥勝利後，存活的出戰幹員恢復 '+pct(v([.05,.08],e))+' 最大 HP。'},
-  operator_v31_spot:{name:'掩護換位',type:'A',ap:[1,0],cd:3,target:'ally2',text:e=>'選擇 2 名出戰幹員，交換敵人預告要攻擊他們的目標。'},
-  char_124_kroos:{name:'偵查射擊',type:'P',text:e=>'敵人意圖額外顯示之後 '+(e?2:1)+' 回合的行動。'},
-  operator_v31_adnachiel:{name:'連射標定',type:'A',ap:1,cd:3,target:'enemy',val:[10,20],text:e=>'指定 1 名敵人被標定 2 回合：我方每段攻擊對它額外 +'+v([10,20],e)+' 傷害。'},
+  operator_v31_spot:{name:'掩護換位',type:'A',ap:[1,0],cd:3,target:'ally2',text:e=>'選擇 2 名出戰幹員，互換敵人預告攻擊他們的目標。'},
+  char_124_kroos:{name:'偵查射擊',type:'P',text:e=>'額外顯示敵人之後 '+(e?2:1)+' 回合的行動。'},
+  operator_v31_adnachiel:{name:'連射標定',type:'A',ap:1,cd:3,target:'enemy',val:[10,20],text:e=>'標定 1 名敵人 2 回合：我方每段攻擊對它追加 '+v([10,20],e)+' 傷害。'},
   operator_v31_catapult:{name:'爆破回收',type:'P',val:[4,6],text:e=>'單張牌擊倒 2 名以上敵人時，獲得 '+v([4,6],e)+' 源石錠（每場 1 次）。'},
-  operator_v31_lava:{name:'引燃',type:'A',ap:1,cd:3,target:'enemy',val:[3,5],text:e=>'指定 1 名敵人：下次受到法術傷害時附加 '+v([3,5],e)+' 層殘焰（每回合開始每層受 10 點真實傷害，之後減少 1 層；與灼燒、灼燃為不同狀態）。'},
-  char_210_stward:{name:'法術解析',type:'P',val:[5,10],text:e=>'每回合我方對法抗最高敵人的第一擊法術傷害，忽略 '+v([5,10],e)+' 點法抗。'},
-  hibiscus:{name:'預防處方',type:'A',ap:1,cd:2,target:'ally',val:[.4,.6],text:e=>'指定 1 名出戰幹員：本次敵方行動中下一次受到的異常無效，並改為恢復 '+pct(v([.4,.6],e))+' ATK 的 HP。'},
-  operator_v31_ansel:{name:'遠程後送',type:'P',runUses:[1,2],val:[0,.2],text:e=>'戰鬥勝利後，倒地的出戰幹員'+(e?'以 20% HP':'以最低 HP')+'歸隊（整趟遠征 '+v([1,2],e)+' 次）。'},
-  operator_v31_orchid:{name:'遲滯咒',type:'A',ap:1,cd:2,uses:2,target:'enemy',text:e=>'指定 1 名敵人：跳過它下一次普通行動（首領與精英'+(e?'可':'不可')+'；預告的特殊技能不受影響）。每場 2 次。'},
-  char_151_myrtle:{name:'治癒之歌',type:'P',th:[4,3,3],uses:[3,4,5],text:e=>'回合結束時若本回合花費 ≥'+v([4,3,3],e)+' 行動點，下回合 +1 行動點'+(e===2?'，並恢復 HP 比例最低者 10% ATK':'')+'（每場 '+v([3,4,5],e)+' 次）。'},
-  char_355_ethan:{name:'誘捕',type:'A',ap:1,cd:3,target:'enemy',val:[2,3,3],text:e=>'指定 1 名敵人附加 '+v([2,3,3],e)+' 層纏繞'+(e===2?'；若因此束縛，返還 1 行動點':'')+'。'},
+  operator_v31_lava:{name:'引燃',type:'A',ap:1,cd:3,target:'enemy',val:[3,5],text:e=>'指定 1 名敵人：下次受到法傷時附加 '+v([3,5],e)+' 層殘焰（每回合開始時，每層造成 10 真傷，然後 -1 層）。'},
+  char_210_stward:{name:'法術解析',type:'P',val:[5,10],text:e=>'每回合對 RES 最高的敵人造成的第一擊法傷，無視 '+v([5,10],e)+' RES。'},
+  hibiscus:{name:'預防處方',type:'A',ap:1,cd:2,target:'ally',val:[.4,.6],text:e=>'指定 1 名出戰幹員：本回合受到的下一次異常無效，改為恢復 '+pct(v([.4,.6],e))+' ATK 的 HP。'},
+  operator_v31_ansel:{name:'遠程後送',type:'P',runUses:[1,2],val:[0,.2],text:e=>'戰鬥勝利後，倒地的出戰幹員'+(e?'以 20% HP':'以 10 HP')+'歸隊（每趟 '+v([1,2],e)+' 次）。'},
+  operator_v31_orchid:{name:'遲滯咒',type:'A',ap:1,cd:2,uses:2,target:'enemy',text:e=>'指定 1 名'+(e?'':'普通')+'敵人：跳過它下一次普通行動，特殊技能不受影響。每場 2 次。'},
+  char_151_myrtle:{name:'治癒之歌',type:'P',th:[4,3,3],uses:[3,4,5],text:e=>'本回合花費 '+v([4,3,3],e)+' AP 以上時，下回合 +1 AP'+(e===2?'，HP 比例最低的幹員恢復 10% ATK':'')+'（每場 '+v([3,4,5],e)+' 次）。'},
+  char_355_ethan:{name:'誘捕',type:'A',ap:1,cd:3,target:'enemy',val:[2,3,3],text:e=>'指定 1 名敵人附加 '+v([2,3,3],e)+' 層纏繞'+(e===2?'；若因此束縛，返還 1 AP':'')+'。'},
   char_272_strong:{name:'行商',type:'P',val:[.15,.2,.25],text:e=>'戰鬥勝利時有 '+pct(v([.15,.2,.25],e))+' 機率額外獲得 3 源石錠。'},
-  operator_v31_ambriel:{name:'高點觀測',type:'A',ap:1,cd:4,target:'none',val:[.5,.6,.75],text:e=>'本回合我方物理攻擊無視目標 '+pct(v([.5,.6,.75],e))+' 防禦。'},
-  operator_v31_vigna:{name:'衝鋒號',type:'P',val:[1,1,2],text:e=>'每回合首張先鋒或近衛攻擊牌，使命中的敵人失衡衝擊 +'+v([1,1,2],e)+'。'},
-  'amiya:caster':{name:'情緒共鳴',type:'A',ap:1,cd:2,uses:2,target:'none',val:[.15,.2,.25],text:e=>'本回合全隊下一張術師攻擊牌傷害 +'+pct(v([.15,.2,.25],e))+'。每場 2 次。'},
-  'amiya:guard':{name:'破勢指揮',type:'P',val:[.08,.1,.12],text:e=>'敵人陷入破勢時，全隊下一張攻擊牌 +'+pct(v([.08,.1,.12],e))+'（每回合 1 次）。'},
-  'amiya:medic':{name:'淨化祈願',type:'A',ap:1,cd:3,target:'none',val:[.05,.08,.1],text:e=>'全隊各淨化 1 層負面；每淨化 1 層，該幹員下一張牌 +'+pct(v([.05,.08,.1],e))+'。'},
-  char_102_texas:{name:'企鵝物流',type:'P',text:e=>'第 1 回合 +1 行動點'+(e?'並額外抽 '+(e===2?2:1)+' 張':'')+'。'},
-  operator_v31_lapluma:{name:'收割',type:'P',val:[.05,.08,.1],heal:[.1,.12,.15],text:e=>'本回合連續攻擊同一敵人時，第 2 張起每張 +'+pct(v([.05,.08,.1],e))+'；擊倒敵人時打出者恢復 '+pct(v([.1,.12,.15],e))+' ATK（每回合 1 次）。'},
-  char_140_whitew:{name:'狼群威嚇',type:'A',ap:1,cd:3,target:'none',val:[1,1,2],text:e=>'全體敵人 +'+v([1,1,2],e)+' 精神損傷'+(e?'；若觸發精神崩潰，返還 1 行動點':'')+'。'},
-  operator_v31_cantabile:{name:'迅捷號角',type:'A',ap:0,cd:1,uses:[2,2,3],target:'none',text:e=>'手牌中費用最高的先鋒專屬牌本回合費用 -'+(e===2?2:1)+(e===1?'，並抽 1 張':'')+'。每場 '+v([2,2,3],e)+' 次。'},
-  char_128_plosis:{name:'隨機援護',type:'P',val:[.15,.2,.25],text:e=>'每回合開始，隨機 1 名受傷的出戰幹員恢復 '+pct(v([.15,.2,.25],e))+' ATK'+(e===2?'，並淨化 1 層負面':'')+'。'},
-  operator_v31_projektred:{name:'狩獵',type:'A',ap:1,cd:2,uses:[1,1,2],target:'enemy',val:[.3,.35,.4],text:e=>'指定 HP ≤'+pct(v([.3,.35,.4],e))+' 的普通／精英敵人：我方下一擊必定擊倒；首領改為下一次受到傷害 +30%。每場 '+v([1,1,2],e)+' 次。'},
-  operator_v31_heavyrain:{name:'雨幕',type:'P',val:[.1,.15,.2],text:e=>'敵人的多目標攻擊對我方傷害 -'+pct(v([.1,.15,.2],e))+'。'},
-  operator_v31_warfarin:{name:'緊急輸血',type:'A',ap:1,cd:3,target:'ally',val:[.2,.25,.3],text:e=>'指定 1 名出戰幹員失去 20% 當前 HP，本回合其攻擊牌 +'+pct(v([.2,.25,.3],e))+(e===2?'；本回合其擊倒敵人時回復失去的 HP':'')+'。'},
-  operator_v31_specter:{name:'不死之軀',type:'P',runUses:[1,2,3],text:e=>'每場第一位將倒下的出戰幹員保留最低 HP、攻擊 +20%，於下個己方回合結束時倒下'+(e===2?'（期間擊倒敵人則不倒下）':'')+'。整趟遠征 '+v([1,2,3],e)+' 次。'},
-  char_103_angel:{name:'彈藥補給',type:'P',val:[.3,.35,.4],text:e=>'每回合首張多段攻擊牌結算後，追加一發 '+pct(v([.3,.35,.4],e))+' ATK 物理傷害。'},
-  char_202_demkni:{name:'鈣化弱點',type:'A',ap:1,cd:3,uses:2,target:'none',val:[.1,.12,.15],text:e=>'全體敵人 2 回合內受到的法術傷害 +'+pct(v([.1,.12,.15],e))+'，且無法保留護盾。每場 2 次。'},
-  char_172_svrash:{name:'喀蘭號令',type:'A',ap:1,cd:2,uses:[1,1,2],target:'none',text:e=>'本回合我方物理攻擊無視防禦，但手中攻擊牌費用 +1'+(e?'；本回合每擊倒 1 名敵人獲得 2 源石錠':'')+'。每場 '+v([1,1,2],e)+' 次。'},
-  operator_v31_surtr:{name:'熔核餘燼',type:'A',ap:2,cd:3,target:'enemy',val:[.9,1.1,1.4],text:e=>'對 1 名敵人造成 '+pct(v([.9,1.1,1.4],e))+' ATK 法術傷害；若擊倒，返還 2 行動點。'},
-  operator_v31_eyjafjalla:{name:'火山加速',type:'P',val:[0,.05,.1],text:e=>'每回合第一張術師牌結算後，手牌中 1 張術師牌本回合費用 -1'+(e?'，下一張術師牌 +'+pct(v([0,.05,.1],e)):'')+'。'},
-  operator_v31_hoshiguma:{name:'鬼門挑撥',type:'A',ap:1,cd:3,target:'none',val:[.2,.25,.3],text:e=>'本回合敵人的單體攻擊改為指向防禦最高的出戰幹員，其防禦 +'+pct(v([.2,.25,.3],e))+'。'},
-  operator_v31_skadi:{name:'深海獵手',type:'P',val:[.1,.15,.2],text:e=>'我方擊倒敵人時 +1 層（最多 3）；下一張攻擊牌每層 +'+pct(v([.1,.15,.2],e))+'，打出後清除。'},
+  operator_v31_ambriel:{name:'高點觀測',type:'A',ap:1,cd:4,target:'none',val:[.5,.6,.75],text:e=>'本回合我方物傷無視 '+pct(v([.5,.6,.75],e))+' DEF。'},
+  operator_v31_vigna:{name:'衝鋒號',type:'P',val:[1,1,2],text:e=>'每回合第一張先鋒或近衛攻擊牌，使命中的敵人失衡 +'+v([1,1,2],e)+'。'},
+  'amiya:caster':{name:'情緒共鳴',type:'A',ap:1,cd:2,uses:2,target:'none',val:[.15,.2,.25],text:e=>'本回合下一張術師攻擊牌傷害 +'+pct(v([.15,.2,.25],e))+'。每場 2 次。'},
+  'amiya:guard':{name:'破勢指揮',type:'P',val:[.08,.1,.12],text:e=>'敵人被破韌時，下一張攻擊牌傷害 +'+pct(v([.08,.1,.12],e))+'（每回合 1 次）。'},
+  'amiya:medic':{name:'淨化祈願',type:'A',ap:1,cd:3,target:'none',val:[.05,.08,.1],text:e=>'全隊各淨化 1 層負面狀態；有淨化的幹員下一張牌效果 +'+pct(v([.05,.08,.1],e))+'。'},
+  char_102_texas:{name:'企鵝物流',type:'P',text:e=>'第 1 回合 +1 AP'+(e?'，並抽 '+(e===2?2:1)+' 張':'')+'。'},
+  operator_v31_lapluma:{name:'收割',type:'P',val:[.05,.08,.1],heal:[.1,.12,.15],text:e=>'同一回合連續攻擊同一敵人時，第 2 張起傷害 +'+pct(v([.05,.08,.1],e))+'；擊倒敵人時，出牌幹員恢復 '+pct(v([.1,.12,.15],e))+' ATK（每回合 1 次）。'},
+  char_140_whitew:{name:'狼群威嚇',type:'A',ap:1,cd:3,target:'none',val:[1,1,2],text:e=>'全體敵人 +'+v([1,1,2],e)+' 精神損傷'+(e?'；若觸發精神崩潰，返還 1 AP':'')+'。'},
+  operator_v31_cantabile:{name:'迅捷號角',type:'A',ap:0,cd:1,uses:[2,2,3],target:'none',text:e=>'費用最高的先鋒手牌本回合費用 -'+(e===2?2:1)+(e===1?'，並抽 1 張':'')+'。每場 '+v([2,2,3],e)+' 次。'},
+  char_128_plosis:{name:'隨機援護',type:'P',val:[.15,.2,.25],text:e=>'每回合開始時，隨機 1 名受傷的出戰幹員恢復 '+pct(v([.15,.2,.25],e))+' ATK'+(e===2?'，並淨化 1 層負面':'')+'。'},
+  operator_v31_projektred:{name:'狩獵',type:'A',ap:1,cd:2,uses:[1,1,2],target:'enemy',val:[.3,.35,.4],text:e=>'指定 HP ≤'+pct(v([.3,.35,.4],e))+' 的敵人：我方下一擊必定擊倒；對首領改為下一次受到的傷害 +30%。每場 '+v([1,1,2],e)+' 次。'},
+  operator_v31_heavyrain:{name:'雨幕',type:'P',val:[.1,.15,.2],text:e=>'受到群體攻擊的傷害 -'+pct(v([.1,.15,.2],e))+'。'},
+  operator_v31_warfarin:{name:'緊急輸血',type:'A',ap:1,cd:3,target:'ally',val:[.2,.25,.3],text:e=>'指定 1 名出戰幹員失去 20% 當前 HP，本回合攻擊牌傷害 +'+pct(v([.2,.25,.3],e))+(e===2?'；若擊倒敵人，恢復失去的 HP':'')+'。'},
+  operator_v31_specter:{name:'不死之軀',type:'P',runUses:[1,2,3],text:e=>'每場第一名將倒下的出戰幹員保留 10 HP、傷害 +20%，下回合結束時才倒下'+(e===2?'（期間擊倒敵人則不倒下）':'')+'。每趟 '+v([1,2,3],e)+' 次。'},
+  char_103_angel:{name:'彈藥補給',type:'P',val:[.3,.35,.4],text:e=>'每回合第一張多段攻擊牌後，追加一次 '+pct(v([.3,.35,.4],e))+' ATK 物傷。'},
+  char_202_demkni:{name:'鈣化弱點',type:'A',ap:1,cd:3,uses:2,target:'none',val:[.1,.12,.15],text:e=>'2 回合內，全體敵人受到的法傷 +'+pct(v([.1,.12,.15],e))+'，且無法保留護盾。每場 2 次。'},
+  char_172_svrash:{name:'喀蘭號令',type:'A',ap:1,cd:2,uses:[1,1,2],target:'none',text:e=>'本回合我方物傷無視 DEF，但手中攻擊牌費用 +1'+(e?'；每擊倒 1 名敵人獲得 2 源石錠':'')+'。每場 '+v([1,1,2],e)+' 次。'},
+  operator_v31_surtr:{name:'熔核餘燼',type:'A',ap:2,cd:3,target:'enemy',val:[.9,1.1,1.4],text:e=>'對 1 名敵人造成 '+pct(v([.9,1.1,1.4],e))+' ATK 法傷；若擊倒，返還 2 AP。'},
+  operator_v31_eyjafjalla:{name:'火山加速',type:'P',val:[0,.05,.1],text:e=>'每回合第一張術師牌後，1 張術師手牌本回合費用 -1'+(e?'，下一張術師牌效果 +'+pct(v([0,.05,.1],e)):'')+'。'},
+  operator_v31_hoshiguma:{name:'鬼門挑撥',type:'A',ap:1,cd:3,target:'none',val:[.2,.25,.3],text:e=>'本回合敵人的單體攻擊改為攻擊 DEF 最高的出戰幹員，其 DEF +'+pct(v([.2,.25,.3],e))+'。'},
+  operator_v31_skadi:{name:'深海獵手',type:'P',val:[.1,.15,.2],text:e=>'每擊倒 1 名敵人，下一張攻擊牌傷害 +'+pct(v([.1,.15,.2],e))+'（最多 3 層）。'},
   operator_v31_angelina:{name:'失重',type:'A',ap:1,cd:3,target:'enemy',val:[.25,.3,.35],text:e=>'指定 1 名敵人：清除它的護盾，它下一次攻擊傷害 -'+pct(v([.25,.3,.35],e))+'。'},
-  operator_v31_mlynar:{name:'未竟之業',type:'P',val:[.08,.1,.15],text:e=>'HP 低於 50% 的出戰幹員攻擊 +'+pct(v([.08,.1,.15],e))+'；同時 3 人以上低於 50% 時加倍。'},
-  operator_v31_muelsyse:{name:'水流分身',type:'A',ap:1,cd:1,uses:[2,2,3],target:'none',val:[.3,.4,.5],text:e=>'抽 1 張，下一張普通牌的主效果 +'+pct(v([.3,.4,.5],e))+'。每場 '+v([2,2,3],e)+' 次。'},
-  operator_v31_aak:{name:'隨機配方',type:'A',ap:1,cd:2,target:'ally',val:[.25,.3,.3],text:e=>'指定 1 名出戰幹員隨機獲得'+(e===2?'兩':'一')+'種：本回合攻擊 +'+pct(v([.25,.3,.3],e))+'／本回合其手牌費用 -1／下一次受到的傷害無效。'},
-  char_377_gdglow:{name:'靜電附著',type:'A',ap:1,cd:3,target:'enemy',th:[5,4,4],text:e=>'指定 1 名敵人附著靜電 2 回合：我方卡牌每命中它 1 次 +1 層，達 '+v([5,4,4],e)+' 層時放電，它下一次攻擊傷害 -50%（首領 -25%）'+(e===2?'；放電時返還 1 行動點':'')+'。'},
-  texas_the_omertosa:{name:'劍雨・預告',type:'A',ap:1,cd:3,uses:[1,1,2],target:'none',val:[0,.1,.2],text:e=>'打斷全體敵人可打斷的蓄力特殊技能'+(e?'，被打斷者下一次受到傷害 +'+pct(v([0,.1,.2],e)):'')+'。每場 '+v([1,1,2],e)+' 次。'}
+  operator_v31_mlynar:{name:'未竟之業',type:'P',val:[.08,.1,.15],text:e=>'HP 低於 50% 的出戰幹員傷害 +'+pct(v([.08,.1,.15],e))+'；3 人以上低於 50% 時加倍。'},
+  operator_v31_muelsyse:{name:'水流分身',type:'A',ap:1,cd:1,uses:[2,2,3],target:'none',val:[.3,.4,.5],text:e=>'抽 1 張，下一張普通牌效果 +'+pct(v([.3,.4,.5],e))+'。每場 '+v([2,2,3],e)+' 次。'},
+  operator_v31_aak:{name:'隨機配方',type:'A',ap:1,cd:2,target:'ally',val:[.25,.3,.3],text:e=>'指定 1 名出戰幹員，隨機獲得 '+(e===2?2:1)+' 種效果：本回合傷害 +'+pct(v([.25,.3,.3],e))+'、本回合其手牌費用 -1、下一次受到的傷害無效。'},
+  char_377_gdglow:{name:'靜電附著',type:'A',ap:1,cd:3,target:'enemy',th:[5,4,4],text:e=>'使 1 名敵人帶電 2 回合：被我方卡牌命中 '+v([5,4,4],e)+' 次後放電，它下一次攻擊傷害 -50%（首領 -25%）'+(e===2?'，並返還 1 AP':'')+'。'},
+  texas_the_omertosa:{name:'劍雨・預告',type:'A',ap:1,cd:3,uses:[1,1,2],target:'none',val:[0,.1,.2],text:e=>'打斷全體敵人的蓄力'+(e?'，被打斷者下一次受到傷害 +'+pct(v([0,.1,.2],e)):'')+'。每場 '+v([1,1,2],e)+' 次。'}
  };
 
  /* ---------- 名單 ---------- */
@@ -91,18 +91,18 @@ window.FrontierSupport175=(()=>{
   operator_v31_adnachiel(s,m,t){t.sp175Mark={until:s.turn+1,flat:v(m.def.val,m.e)};return '標定 · '+name(t)},
   operator_v31_lava(s,m,t){t.sp175Ignite=v(m.def.val,m.e);return '引燃 · '+name(t)},
   hibiscus(s,m,a){a.sp175Prevent={turn:s.turn,heal:Math.floor(m.atk*v(m.def.val,m.e))};return '預防處方 · '+name(a)},
-  operator_v31_orchid(s,m,t){if((t.boss||t.elite)&&!m.e)throw Error('E1 前無法對首領或精英使用。');t.skipNextOrdinaryAction=true;t.skipSource='support175';return '遲滯 · '+name(t)},
-  char_355_ethan(s,m,t){const before=!!t.skipNextControllableAction;FrontierOperatorStatusDictionaryV31.entangle(s,pseudo(m),t,v(m.def.val,m.e));if(m.e===2&&!before&&t.skipNextControllableAction)gainAP(s,1,'誘捕束縛 · 返還 1 行動點');return '誘捕 · '+name(t)},
+  operator_v31_orchid(s,m,t){if((t.boss||t.elite)&&!m.e)throw Error('精英化一階段後才能對首領或精英使用。');t.skipNextOrdinaryAction=true;t.skipSource='support175';return '遲滯 · '+name(t)},
+  char_355_ethan(s,m,t){const before=!!t.skipNextControllableAction;FrontierOperatorStatusDictionaryV31.entangle(s,pseudo(m),t,v(m.def.val,m.e));if(m.e===2&&!before&&t.skipNextControllableAction)gainAP(s,1,'誘捕束縛 · 返還 1 AP');return '誘捕 · '+name(t)},
   operator_v31_ambriel(s,m){state(s).ignoreDef={turn:s.turn,pct:v(m.def.val,m.e)};return '高點觀測'},
   'amiya:caster'(s,m){buff(s,{profession:'術師',attack:true},v(m.def.val,m.e),{group:'sp175-amiya'});return '情緒共鳴'},
   'amiya:medic'(s,m){const amp=v(m.def.val,m.e);for(const a of allies(s)){const n=FrontierOperatorStatusDictionaryV31.cleanse(s,pseudo(m),a,1);if(n)buff(s,{owner:a.operator},amp*n,{group:'sp175-pray-'+a.uid})}return '淨化祈願'},
-  char_140_whitew(s,m){let collapsed=false;for(const e of foes(s))if(FrontierOperatorStatusDictionaryV31.mental(s,pseudo(m),e,v(m.def.val,m.e)).collapsed)collapsed=true;if(collapsed&&m.e)gainAP(s,1,'精神崩潰 · 返還 1 行動點');return '狼群威嚇'},
-  operator_v31_cantabile(s,m){const card=s.hand.filter(c=>professionOf(s,c)==='先鋒').sort((x,y)=>(cardInfo(y).cost)-(cardInfo(x).cost))[0];if(!card)throw Error('手牌中沒有先鋒專屬牌。');costMod(card,s.turn,-(m.e===2?2:1));if(m.e===1)draw(s,1);return '迅捷號角'},
+  char_140_whitew(s,m){let collapsed=false;for(const e of foes(s))if(FrontierOperatorStatusDictionaryV31.mental(s,pseudo(m),e,v(m.def.val,m.e)).collapsed)collapsed=true;if(collapsed&&m.e)gainAP(s,1,'精神崩潰 · 返還 1 AP');return '狼群威嚇'},
+  operator_v31_cantabile(s,m){const card=s.hand.filter(c=>professionOf(s,c)==='先鋒').sort((x,y)=>(cardInfo(y).cost)-(cardInfo(x).cost))[0];if(!card)throw Error('手牌中沒有先鋒牌。');costMod(card,s.turn,-(m.e===2?2:1));if(m.e===1)draw(s,1);return '迅捷號角'},
   operator_v31_projektred(s,m,t){if(t.boss){t.nextDamageVulnerability=Math.max(t.nextDamageVulnerability||0,.3);return '狩獵 · 首領易傷'}if(t.hp>t.max*v(m.def.val,m.e))throw Error('目標 HP 需在 '+pct(v(m.def.val,m.e))+' 以下。');t.sp175Execute=true;return '狩獵 · '+name(t)},
   operator_v31_warfarin(s,m,a){const loss=Math.floor(a.hp*.2);a.hp=Math.max(1,a.hp-loss);buff(s,{owner:a.operator,attack:true},v(m.def.val,m.e),{group:'sp175-warf',remaining:null,expiresTurn:s.turn});if(m.e===2)a.sp175Transfusion={turn:s.turn,loss};return '緊急輸血 · '+name(a)},
   char_202_demkni(s,m){const amount=v(m.def.val,m.e);for(const e of foes(s)){(e.calcification??=[]).push({amount,expiresEnemyPhase:s.turn+1,source:'support175'});e.sp175NoShield=s.turn+1}return '鈣化弱點'},
   char_172_svrash(s,m){state(s).ignoreDef={turn:s.turn,pct:1};if(m.e)state(s).silverKill=s.turn;for(const c of s.hand){const d=G().effects.describe(c.id);if(d?.attack)costMod(c,s.turn,1)}return '喀蘭號令'},
-  operator_v31_surtr(s,m,t){const r=G().adapters().damage(s,pseudo(m),t,Math.floor(m.atk*v(m.def.val,m.e)),'arts',{sourceKind:'support175'});if(t.hp<=0)gainAP(s,2,'熔核餘燼擊倒 · 返還 2 行動點');return '熔核餘燼 · '+(r?.damage||0)+' 傷害'},
+  operator_v31_surtr(s,m,t){const r=G().adapters().damage(s,pseudo(m),t,Math.floor(m.atk*v(m.def.val,m.e)),'arts',{sourceKind:'support175'});if(t.hp<=0)gainAP(s,2,'熔核餘燼擊倒 · 返還 2 AP');return '熔核餘燼 · '+(r?.damage||0)+' 傷害'},
   operator_v31_hoshiguma(s,m){const tank=allies(s).sort((a,b)=>(b.def||0)-(a.def||0))[0];if(!tank)throw Error('沒有可承受攻擊的幹員。');const add=Math.ceil((tank.def||0)*v(m.def.val,m.e));tank.def=(tank.def||0)+add;tank.taunt=Math.max(tank.taunt||0,1);tank.sp175Taunt={turn:s.turn,def:add};for(const e of foes(s)){e.operatorTarget=tank.uid;e.target=tank.id;if(e.action)e.action.target=tank.uid}return '鬼門挑撥 · '+name(tank)},
   operator_v31_angelina(s,m,t){t.block=0;t.sp175Weight=v(m.def.val,m.e);return '失重 · '+name(t)},
   operator_v31_muelsyse(s,m){draw(s,1);buff(s,{},v(m.def.val,m.e),{group:'sp175-flow'});return '水流分身'},
@@ -113,7 +113,7 @@ window.FrontierSupport175=(()=>{
 
  function cast(key,targetUid,second){
   const m=members().find(x=>x.key===key),b=R()?.battle;if(!m||!b||m.def.type!=='A')return false;
-  const st=status(m,b);if(!st.ok){toast(st.used?'本回合已使用。':st.remaining?'冷卻中，還需 '+st.remaining+' 回合。':st.left<=0?'本場次數已用完。':!st.afford?'行動點不足。':'目前無法施放。');return false}
+  const st=status(m,b);if(!st.ok){toast(st.used?'本回合已使用。':st.remaining?'冷卻中，還需 '+st.remaining+' 回合。':st.left<=0?'本場次數已用完。':!st.afford?'AP 不足。':'目前無法施放。');return false}
   const tgt=m.def.target;
   if((tgt==='enemy'||tgt==='ally')&&!targetUid)return pick(m);
   if(['ally2','enemy2','enemyAlly'].includes(tgt)&&(!targetUid||!second))return pick(m,targetUid);
@@ -180,10 +180,10 @@ window.FrontierSupport175=(()=>{
   for(const a of s.team){if(a.sp175Taunt&&a.sp175Taunt.turn<s.turn){a.def=Math.max(0,(a.def||0)-a.sp175Taunt.def);a.taunt=0;delete a.sp175Taunt}if(a.sp175Undying&&s.turn>a.sp175Undying.until+1){if(!(a.sp175Undying.elite===2&&a.sp175Undying.killed)){a.hp=0;a.downed=true;a.rescueTimer??=3;log('不死之軀結束 · '+name(a)+' 倒下')}delete a.sp175Undying}if(a.sp175Prevent&&a.sp175Prevent.turn<s.turn)delete a.sp175Prevent;if(a.sp175Transfusion&&a.sp175Transfusion.turn<s.turn)delete a.sp175Transfusion}
   for(const e of s.enemies){delete e.sp175Multi;delete e.sp175MissRolled;delete e.sp175MissHit;if(e.sp175NoShield>=s.turn)e.block=0;if(e.sp175Mark&&e.sp175Mark.until<s.turn)delete e.sp175Mark;if(e.sp175Burn>0&&alive(e)){G().adapters().damage(s,{uid:'support175:burn',operator:'support175',atk:0},e,e.sp175Burn*10,'true',{dot:true,sourceKind:'support175'});e.sp175Burn--}}
   for(const m of list){const e=m.e;switch(m.key){
-   case 'char_123_fang':if(s.turn===1||e&&s.turn===2)gainAP(s,1,'先遣調度 · +1 行動點');break;
-   case 'char_102_texas':if(s.turn===1){gainAP(s,1,'企鵝物流 · +1 行動點');if(e)draw(s,e===2?2:1)}break;
+   case 'char_123_fang':if(s.turn===1||e&&s.turn===2)gainAP(s,1,'先遣調度 · +1 AP');break;
+   case 'char_102_texas':if(s.turn===1){gainAP(s,1,'企鵝物流 · +1 AP');if(e)draw(s,e===2?2:1)}break;
    case 'operator_v31_vanilla':if(prev&&prevEnd>0){const n=Math.min(v(m.def.cap,e),prevEnd);gainAP(s,n,'節約部署 · +'+n+' 行動點')}break;
-   case 'char_151_myrtle':if(prev&&prevSpent>=v(m.def.th,e)&&(st.uses[m.key]||0)<v(m.def.uses,e)){st.uses[m.key]=(st.uses[m.key]||0)+1;gainAP(s,1,'治癒之歌 · +1 行動點');if(e===2){const t=allies(s).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];heal(t,m.atk*.1)}}break;
+   case 'char_151_myrtle':if(prev&&prevSpent>=v(m.def.th,e)&&(st.uses[m.key]||0)<v(m.def.uses,e)){st.uses[m.key]=(st.uses[m.key]||0)+1;gainAP(s,1,'治癒之歌 · +1 AP');if(e===2){const t=allies(s).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];heal(t,m.atk*.1)}}break;
    case 'char_128_plosis':{const hurt=allies(s).filter(a=>a.hp<a.max);if(hurt.length){const t=hurt[Math.floor(rnd()*hurt.length)];heal(t,m.atk*v(m.def.val,e));if(e===2)FrontierOperatorStatusDictionaryV31.cleanse(s,pseudo(m),t,1);log('隨機援護 · '+name(t))}break}
   }}
   st.spent=0;st.lastEnergy=s.energy;
@@ -213,7 +213,7 @@ window.FrontierSupport175=(()=>{
    case 'operator_v31_vigna':if(ctx.attack&&['先鋒','近衛'].includes(ctx.profession)&&sp.flags.vigna!==turn){sp.flags.vigna=turn;for(const t of targets)for(let i=0;i<v(m.def.val,e);i++)FrontierOperatorStatusDictionaryV31.breakStatus(t);touched=true}break;
    case 'operator_v31_catapult':if(kills.length>=2&&!r.sp175Catapult?.includes(ctx.battleId)){(r.sp175Catapult??=[]).push(ctx.battleId);fieldPoints(v(m.def.val,e),'爆破回收')}break;
    case 'char_172_svrash':if(e&&sp.silverKill===turn&&kills.length)fieldPoints(2*kills.length,'喀蘭號令');break;
-   case 'char_377_gdglow':for(const h of hits){const t=s.enemies.find(x=>x.uid===h.target);const st=t?.sp175Static;if(!st)continue;if(st.until<turn||!alive(t)){delete t.sp175Static;touched=true;continue}st.layers++;touched=true;if(st.layers>=st.th){delete t.sp175Static;t.nextAttackDamageReduction=Math.max(t.nextAttackDamageReduction||0,t.boss?.25:.5);log('靜電放電 · '+name(t)+' 下次攻擊減傷');if(st.e===2)gainAP(s,1,'靜電放電 · 返還 1 行動點')}}break;
+   case 'char_377_gdglow':for(const h of hits){const t=s.enemies.find(x=>x.uid===h.target);const st=t?.sp175Static;if(!st)continue;if(st.until<turn||!alive(t)){delete t.sp175Static;touched=true;continue}st.layers++;touched=true;if(st.layers>=st.th){delete t.sp175Static;t.nextAttackDamageReduction=Math.max(t.nextAttackDamageReduction||0,t.boss?.25:.5);log('靜電放電 · '+name(t)+' 下次攻擊減傷');if(st.e===2)gainAP(s,1,'靜電放電 · 返還 1 AP')}}break;
     case 'operator_v31_lava':for(const h of hits)if(h.damageType==='arts'){const t=s.enemies.find(x=>x.uid===h.target);if(t?.sp175Ignite){t.sp175Burn=(t.sp175Burn||0)+t.sp175Ignite;delete t.sp175Ignite;touched=true;log('引燃 · '+name(t)+' 殘焰')}}break;
    case 'operator_v31_lapluma':{const target=ctx.selection?.target;if(ctx.attack&&target){if(sp.chain?.target===target&&sp.chain.turn===turn)sp.chain.count++;else sp.chain={turn,target,count:1};touched=true}if(actor&&kills.length&&sp.flags.lapluma!==turn){sp.flags.lapluma=turn;heal(actor,m.atk*v(m.def.heal,e));touched=true}break}
    case 'operator_v31_skadi':if(kills.length){sp.skadi=Math.min(3,(sp.skadi||0)+kills.length);touched=true}else if(ctx.attack&&sp.skadi){sp.skadi=0;touched=true}if(sp.skadi)buff(s,{attack:true},sp.skadi*v(m.def.val,e),{group:'sp175-skadi'});else s.cardBuffs=(s.cardBuffs||[]).filter(x=>x.group!=='sp175-skadi');break;
@@ -267,7 +267,7 @@ window.FrontierSupport175=(()=>{
  document.addEventListener('pointerup',e=>{if(!hold||hold.id!==e.pointerId)return;const h=hold;hide();if(h.shown)return;const m=members().find(x=>x.key===h.key);if(m?.def.type==='A')cast(m.key)},true);
  document.addEventListener('pointercancel',hide,true);
  document.addEventListener('contextmenu',e=>{if(e.target.closest?.('[data-sp175]'))e.preventDefault()});
- function meter(){const b=R()?.battle,el=document.querySelector('.v113-ap-meter');if(!b||!el)return;el.querySelector('.sp175-next')?.remove();const n=nextBonus(b);if(n>0){const tag=document.createElement('b');tag.className='sp175-next';tag.textContent='+'+n;tag.setAttribute('aria-label','下回合額外行動點 '+n);el.prepend(tag)}}
+ function meter(){const b=R()?.battle,el=document.querySelector('.v113-ap-meter');if(!b||!el)return;el.querySelector('.sp175-next')?.remove();const n=nextBonus(b);if(n>0){const tag=document.createElement('b');tag.className='sp175-next';tag.textContent='+'+n;tag.setAttribute('aria-label','下回合額外 AP '+n);el.prepend(tag)}}
  function intentExtra(e){const k=has('char_124_kroos'),b=R()?.battle;if(!k||!b||e.hp<=0)return '';const i=b.enemies.indexOf(e),out=[];for(let d=1;d<=(k.e?2:1);d++){const T=b.turn+d,x=e.boss?(T%3===0?'強化':'攻擊'):(T+i)%3===0?'防禦':'攻擊';out.push('+'+d+' '+x)}return ' ｜'+out.join(' ')}
 
  /* ---------- 安裝 ---------- */

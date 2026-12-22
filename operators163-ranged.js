@@ -20,7 +20,7 @@
  }
  X.register(RAY,{
   init(s,a){load(a,cap(a));if(L(a)>=1){const t=X.enemies(s)[0];if(t)Q(a).sandbeast={target:t.uid,until:1,limit:1,spent:0,first:false}}},
-  validate(s,a,d,p){if(p.attack&&(Q(a).ammo||0)<=0)throw Error('職分彈倉已空，請先裝填')},
+  validate(s,a,d,p){if(p.attack&&(Q(a).ammo||0)<=0)throw Error('子彈已用完')},
   startPlayerTurn(s,a){const q=Q(a);if(q.lightPrepare===s.turn){load(a,cap(a));q.lightTurn=s.turn;q.lightShots=0;q.sigKillCharge=false}if(s.turn>1&&q.attackTurn!==s.turn-1)load(a,2);if(q.chain&&q.chain.turn<s.turn-1)delete q.chain},
   endPlayerTurn(s,a){const q=Q(a);if(q.sandbeast?.until<=s.turn)refund(s,a);if(q.refundCharge===s.turn){X.charge(s,a,1);delete q.refundCharge}},
   leave(s,a){delete Q(a).sandbeast}
@@ -29,7 +29,7 @@
  function accurate(s,a,t,raw,ad,kind){const before=t.evasion;t.evasion=0;try{return X.hit(s,a,t,raw,'physical',ad,{operator163:kind,ignoreEvasion:true})}finally{t.evasion=before}}
  X.register(LEM,{
   init(s,a){if(L(a)>=1)wanted(s,a)},
-  validate(s,a,d,p,c,t){const q=Q(a);if(d.id==='LEM-02'&&!t.boss&&!t.elite)throw Error('通緝只可指定精英或首領');if(d.id==='LEM-03'&&(t.uid!==q.wanted||q.aim))throw Error(q.aim?'已有一發等待結算的瞄準':'請指定通緝者')},
+  validate(s,a,d,p,c,t){const q=Q(a);if(d.id==='LEM-02'&&!t.boss&&!t.elite)throw Error('只能通緝精英或首領');if(d.id==='LEM-03'&&(t.uid!==q.wanted||q.aim))throw Error(q.aim?'已有一次瞄準尚未射擊':'請選擇通緝目標')},
   startPlayerTurn(s,a,ad){const q=Q(a);if(L(a)===2&&s.turn>=3&&!q.talent){q.talent=true;a.atk=Math.floor(a.atk*1.1);if(q.warrantUntil>=s.turn)q.warrantAmmo++}if(L(a)>=1)wanted(s,a);if(q.aim&&q.aim.turn<=s.turn){const aim=q.aim;delete q.aim;const t=s.enemies.find(e=>e.uid===aim.target&&A(e)&&e.targetable!==false&&!e.sleep163);if(t){const r=accurate(s,a,t,a.atk*aim.rate,ad,'aimed-shot');if(r?.damage>0)X.charge(s,a,1);}else if(aim.refund&&!q.refundUsed){q.refundUsed=true;s.energy=Math.min(10,s.energy+1)}}},
   endPlayerTurn(s,a,ad){const q=Q(a);for(const bomb of q.bombs||[]){if(bomb.turn!==s.turn)continue;const main=s.enemies.find(e=>e.uid===bomb.target&&A(e)&&e.targetable!==false&&!e.sleep163);if(!main)continue;const r=X.hit(s,a,main,bomb.atk*bomb.main,'physical',ad,{operator163:'explosive-main'});if(r?.damage>0)X.charge(s,a,1);for(const e of X.enemies(s).filter(e=>e!==main).sort((a,b)=>b.hp-a.hp||String(a.uid).localeCompare(String(b.uid))).slice(0,2))X.hit(s,a,e,bomb.atk*bomb.side,'physical',ad,{operator163:'explosive-side'})}q.bombs=(q.bombs||[]).filter(b=>b.turn>s.turn)},
   leave(s,a){delete Q(a).aim;Q(a).bombs=[];if(Q(a).talent){a.atk=Math.round(a.atk/1.1);Q(a).talent=false}}

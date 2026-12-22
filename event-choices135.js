@@ -7,25 +7,25 @@ window.FrontierEventChoices135=(()=>{
  function art(node){return [...node.querySelectorAll('img,svg')].find(n=>!n.closest('.currency-icon,.event135-choice-effect,small,:scope>span'))||null}
  function description(button,e){
   const code=button.getAttribute('onclick')||'',r=R();
-  if(code==='FrontierEquipmentUI139.manage()')return '安裝或卸下詞條；不消耗本處休整機會。';
+  if(code==='FrontierEquipmentUI139.manage()')return '安裝或卸下詞條，不消耗休整次數。';
   if(code==='FrontierEndings.action(true)'){
    // The route panel already states the current step, payment and consequence.
    return '';
   }
-  if(code==='FrontierEndings.action(false)')return '放棄這條線索，保留其他路線。';
-  if(code==='FrontierEndings.scoutInstead()')return '勘探點數 +1，放棄證物與這條線索。';
-  if(code==='FrontierEndings.original()'){const destination=e.originalMerchant?'前往原行商':e.originalCamp?'返回營地選項':'返回原本的區域事件';return destination+'；'+(['ending_followup','ending_exchange_entry'].includes(e.id)?'放下這條結局線索。':'不取得這次的結局證物。')}
-  if(code==='FrontierEncounters.openPicker()')return '隨機換成一件同類、未持有的品項。';
+  if(code==='FrontierEndings.action(false)')return '放棄這條線索。';
+  if(code==='FrontierEndings.scoutInstead()')return '勘探點數 +1，放棄這條線索。';
+  if(code==='FrontierEndings.original()'){const destination=e.originalMerchant?'前往原行商':e.originalCamp?'返回營地選項':'返回原本的區域事件';return destination+'；'+(['ending_followup','ending_exchange_entry'].includes(e.id)?'放棄這條線索。':'放棄證物。')}
+  if(code==='FrontierEncounters.openPicker()')return '隨機換成 1 件未持有的同類物品。';
   if(code==='FrontierEncounters.showResult()')return '';
   if(code==='FrontierAdventure.select(false)'){
-   if(e.id==='broken_bridge')return '繞行會偏移路線、警戒 +1，可抵擋位移。';
-   if(e.id==='battlefield'&&r.environment?.region==='victoria'&&r.environment.rulesVersion>=2)return '戰線後退 1，最低 −2。';
-   if(e.id==='ending')return '迎戰一般首領。';
+   if(e.id==='broken_bridge')return '路線偏移，警戒 +1。';
+   if(e.id==='battlefield'&&r.environment?.region==='victoria'&&r.environment.rulesVersion>=2)return '戰線後退 1。';
+   if(e.id==='ending')return '迎戰原本的首領。';
    return '';
   }
   if(code==='FrontierAdventure.select(true)')return '';
-  if(/FrontierSurvey16.enter/.test(code))return '僅入場時扣點，戰敗照常結算。';
-  if(/FrontierSurvey16.leaveGate/.test(code))return !e.surveyReturned16&&globalThis.FrontierNodeOriginal215?.active(r)?'隨機獲得一項：2 源石錠、1 希望、全隊存活幹員回復 10% 最大 HP 或一件收藏品。':'';
+  if(/FrontierSurvey16.enter/.test(code))return '';
+  if(/FrontierSurvey16.leaveGate/.test(code))return !e.surveyReturned16&&globalThis.FrontierNodeOriginal215?.active(r)?'隨機獲得一項：2 源石錠、1 希望、全隊恢復 10% 最大 HP 或 1 件收藏品。':'';
   return '';
  }
 
@@ -50,7 +50,7 @@ window.FrontierEventChoices135=(()=>{
   if(outcome?.outcomes?.length>1||/(?:可能|或許|有機會|有機率|機率|幾率|概率|\d+[%％].*(?:獲得|取得|戰鬥|作戰))/.test(detail))return 'unknown';
   if(['battle','gold','hp','leave','relic','sacrifice','unknown','vision','chaos_purify','shield','adventure','key'].includes(button.dataset.familiarHint))return button.dataset.familiarHint;
   const code=button.getAttribute('onclick')||'',r=R(),choice=code.match(/(?:chooseRegional|camp)\('([^']+)'/)?.[1];
-  if(/action\(false|select\(false|leaveGate|chooseRegional\('leave'|resolveRegional\('skip'|completeNode|Curios.decline/.test(code))return 'leave';
+  if(/action\(false|select\(false|leaveGate|chooseRegional\('leave'|resolveRegional\('skip'|completeNode|Curios.decline|Original237\.choose\('(?:leave|skip|back|finish)'/.test(code))return 'leave';
   if(code==='FrontierEndings.action(true)'){
    if(e.id!=='ending_followup')return 'relic';const path=e.endingPath||r.endingRoute?.path||'fate',state=r.endingRoute?.branches?.[path]||r.endingRoute,step=FrontierEndings.definitions[r.expedition.regionId]?.[path]?.steps[state?.stage||0];return ({fight:'battle',pay:'gold',intel:'vision',report:'key'})[step]||'unknown';
   }
@@ -61,7 +61,7 @@ window.FrontierEventChoices135=(()=>{
   if(button.classList.contains('fd-camp-alert')||/hideAtCamp/.test(code))return 'chaos_purify';
   if(choice){if(['cred','trade','currency'].includes(choice))return 'gold';if(['survey','paidSurvey'].includes(choice))return 'vision';if(['relief','environment','cleanse'].includes(choice))return 'chaos_purify';if(choice==='heal')return 'hp';if(['material','supply','curio','module'].includes(choice))return 'relic';if(choice==='gamble')return 'unknown'}
   if(/遭遇.*(?:作戰|戰鬥)|進入.*(?:作戰|戰鬥)|挑戰.*作戰/.test(detail)&&!/(?:可能|機率|%)/.test(detail))return 'battle';
-  if(/源石錠.*[+＋]|取得.*源石錠/.test(detail))return 'gold';
+  if(/源石錠.*[+＋]|(?:取得|獲得).*源石錠/.test(detail))return 'gold';
   if(/恢復.*(?:生命|HP)|治療/.test(detail))return 'hp';
   if(/取得|獲得|三選一/.test(detail))return 'relic';
   return 'unknown';
@@ -118,7 +118,7 @@ window.FrontierEventChoices135=(()=>{
    const alert=text(button.querySelector('.fd-alert-cost'));if(alert&&alert!==detail)detail=detail?detail.replace(/。$/,'')+' · '+alert:alert;if(detail===title)detail='';
    const parts=title.split(/\s*·\s*/);if(parts.length>1&&!detail){title=parts.shift();detail=parts.join(' · ')}
    const icon=art(button);
-   if(article&&e.id==='gift_choice'){const item=e.gifts?.[buttons.indexOf(button)],d=FrontierInventory.definitions[item?.itemId];title=article.querySelector('h3')?.textContent||title;if(d){button.dataset.itemId=d.id;const grade=({2:'白階',3:'綠階',4:'藍階',5:'銀階',6:'金階',7:'紅階'})[d.rarity]||'',category=({material:'素材',equipment:'裝備',medicine:'戰術補給',record:'作戰紀錄',collection:'收藏品'})[d.category]||'物品';detail=grade+category+' ×'+(item.qty||1)+' · '+(d.gridSize?.w||1)+'×'+(d.gridSize?.h||1)+' 格；裝入背包並撤離後保留。'}const image=article.querySelector('img,svg');if(image)button.prepend(image)}
+   if(article&&e.id==='gift_choice'){const item=e.gifts?.[buttons.indexOf(button)],d=FrontierInventory.definitions[item?.itemId];title=article.querySelector('h3')?.textContent||title;if(d){button.dataset.itemId=d.id;const grade=({2:'白階',3:'綠階',4:'藍階',5:'銀階',6:'金階',7:'紅階'})[d.rarity]||'',category=({material:'素材',equipment:'裝備',medicine:'戰術補給',record:'作戰紀錄',collection:'收藏品'})[d.category]||'物品';detail=grade+category+' ×'+(item.qty||1)+' · '+(d.gridSize?.w||1)+'×'+(d.gridSize?.h||1)+' 格'}const image=article.querySelector('img,svg');if(image)button.prepend(image)}
 
    const image=art(button)||icon;
    const titleNode=document.createElement('b');titleNode.className='event135-choice-title';titleNode.textContent=title;

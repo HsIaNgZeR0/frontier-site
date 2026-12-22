@@ -51,7 +51,7 @@ window.FrontierSearchRecovery158=(()=>{
   await FrontierStorage.backup(key,raw);
   const result=plan(input);result.record.backup=key;return result;
  }
- function confirm(){if(!eligible()||pending)return;modal('安全離開開箱現場','<p>先完整備份，再保留已取得物資、房卡消耗與本局進度，返回地圖。未領內容不重抽、不補發。</p><p>若攜帶中的容器本身資料異常，僅將該容器封存於復原紀錄，其他物品不動。</p>','<button onclick="FrontierSearchRecovery158.exit()">備份並返回地圖</button><button onclick="closeModal()">繼續搜索</button>')}
+ function confirm(){if(!eligible()||pending)return;modal('安全離開開箱現場','<p>返回地圖並保留已取得的物資。未領取的物品不補發，已用的房卡不退還。</p>','<button onclick="FrontierSearchRecovery158.exit()">返回地圖</button><button onclick="closeModal()">繼續搜索</button>')}
  async function exit(){
   if(!eligible()||pending)return false;
   if(!FrontierRuntime.active)return FrontierRuntime.perform('search-recovery165',exit);

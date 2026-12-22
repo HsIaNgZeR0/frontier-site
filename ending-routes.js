@@ -70,7 +70,7 @@ window.FrontierEndings=(()=>{
   const rows=exp.layers[layer].rows;
   const candidates=rows.map((row,index)=>({row,index})).filter(x=>x.index!==exclude&&!(layer===0&&x.index===rows.length-1)&&!(layer===3&&x.index===Math.floor(rows.length/2))&&x.row.every(n=>!protectedNode(n)));
   candidates.sort((a,b)=>Math.abs(a.index-preferred)-Math.abs(b.index-preferred)||a.index-b.index);
-  if(!candidates.length)throw Error('PRTS｜無法安排結局分歧，遠征尚未出發。');
+  if(!candidates.length)throw Error('PRTS｜路線產生失敗，請重新出發。');
   return candidates[0].index;
  }
  function install(r){
@@ -130,7 +130,7 @@ window.FrontierEndings=(()=>{
  }
  function entryDescription(kind){
   const d=definitions[R().expedition.regionId][kind];
-  return '取得「'+d.key+'」，讓故事走向'+labels[kind]+(kind==='exchange'&&info()?.version===2?'，通過第五層後可深入第六層。':'。')+'下一段線索在第 3 層。';
+  return '取得「'+d.key+'」，走向'+labels[kind]+(kind==='exchange'&&info()?.version===2?'；通過第五層後可進入第六層。':'。')+'下一條線索在第 3 層。';
  }
  function installBoss(r,b){
   const path=bossPath(r),d=route(path,r);if(!d||b?.type!=='boss'||b.endingBoss)return;
@@ -149,7 +149,7 @@ window.FrontierEndings=(()=>{
  function finishStage(path){
   const s=progress(path),d=route(path);s.stage++;
   s.phase=s.stage===d.steps.length?'ready':'seeking';
-  FrontierAdventure.note('ending_route:'+path,s.phase==='ready'?(['exchange','fourth'].includes(path)&&info().version===2?'追加路線已解鎖，通過主線後可挑戰「':'路線已確定。第五層首領改為「')+d.boss+'」。':'線索已取得，請前往第 '+(path==='fourth'?(s.slots[s.stage].layer+1):(3+s.stage))+' 層完成下一步。');
+  FrontierAdventure.note('ending_route:'+path,s.phase==='ready'?(['exchange','fourth'].includes(path)&&info().version===2?'追加路線已解鎖，通過主線後可挑戰「':'路線確定，第五層首領改為「')+d.boss+'」。':'線索已取得，請前往第 '+(path==='fourth'?(s.slots[s.stage].layer+1):(3+s.stage))+' 層。');
  }
  function action(take){
   const r=R(),event=r?.event,path=eventPath(event),s=progress(path);
@@ -157,10 +157,10 @@ window.FrontierEndings=(()=>{
   if(event.id===eventIds.fate||event.id===eventIds.exchange){
    const kind=event.id===eventIds.fate?'fate':'exchange';
    if(take){if(info().version===1)s.path=kind;s.phase='seeking';FrontierAdventure.note('ending_key:'+kind,'取得劇情藏品「'+route(kind).key+'」。',{choice:'accept'})}
-   else if(kind==='exchange'||info().version===2){s.phase='abandoned';FrontierAdventure.note('ending_abandon:'+kind,'未接受'+labels[kind]+'證物，本趟沿其他路線前進。',{choice:'decline'});}
+   else if(kind==='exchange'||info().version===2){s.phase='abandoned';FrontierAdventure.note('ending_abandon:'+kind,'未接受'+labels[kind]+'證物。',{choice:'decline'});}
   }else if(event.id===eventIds.follow&&s.phase==='seeking'){
    const step=route(path).steps[s.stage];
-   if(!take){s.phase='abandoned';FrontierAdventure.note('ending_abandon','放下這條結局線索。',{choice:'decline'})}
+   if(!take){s.phase='abandoned';FrontierAdventure.note('ending_abandon','放棄這條結局線索。',{choice:'decline'})}
    else if(step==='fight'){
     s.phase='fighting';event.claimed=true;startBattle('elite');
     if(!r.battle){s.phase='seeking';r.event=event;event.claimed=false;return}
@@ -178,7 +178,7 @@ window.FrontierEndings=(()=>{
  function original(){
   const r=R(),event=r?.event,s=progress(eventPath(event)),previous=event?.originalStory;
   if((!previous&&!event?.originalMerchant&&!event?.originalCamp)||event.claimed)return;
-  if(event.id===eventIds.follow){s.phase='abandoned';FrontierAdventure.note('ending_abandon','返回原事件，放下本條結局線索。',{choice:'decline'})}
+  if(event.id===eventIds.follow){s.phase='abandoned';FrontierAdventure.note('ending_abandon','放棄這條結局線索。',{choice:'decline'})}
   if(event.id===eventIds.exchange)s.phase='abandoned';
   if(event.originalMerchant){
    const e=r.expedition,node=e.layers[e.layer].rows[e.row].find(n=>n.id===e.current);
@@ -222,7 +222,7 @@ window.FrontierEndings=(()=>{
   if(!s||!e||!Object.values(eventIds).includes(e.id))return previousEvent();
   const kind=e.id===eventIds.fate?'fate':e.id===eventIds.exchange?'exchange':'follow';
   const step=kind==='follow'?route(path)?.steps[s.stage]:null;
-  const details={fight:'挑戰強化緊急作戰，勝利後推進線索。',pay:'支付 12 源石錠，取得下一段線索。',intel:'核對隨身證物，不消耗資源。',report:'交付上一步取得的證物，推進結局。'};
+  const details={fight:'進行一場強化的緊急作戰，勝利後取得線索。',pay:'支付 12 源石錠，取得線索。',intel:'核對證物，取得線索。',report:'交付證物，取得線索。'};
   const button=(text,fn,style='',disabled=false)=>'<button class="'+style+'" '+(disabled?'disabled ':'')+'onclick="'+fn+'">'+text+'</button>';
   const missing=step==='pay'&&R().fieldPoints<12;
   const progressText=step?'第 '+(s.stage+1)+'／'+route(path).steps.length+' 次調查 · '+labels[path]:'';

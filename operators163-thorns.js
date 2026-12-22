@@ -24,10 +24,10 @@
  X.caps.set('THO-05',(stage,a)=>Q(a||{}).thornsMode===2?2:1);
  (window.FrontierOperatorSignatureExtensionsV113??=[]).push(defs=>{defs[ID]={standard:{id:'signature:'+ID+':standard',name:'至高之術',type:'physical',threshold:3,cost:1,maxBattle:2,cardCountChargeEligible:true,
   onOrdinaryEvent(s,a,e){if(e.type!=='ordinaryCardPlayed'||e.actor!==a.uid||!e.attack||!(e.hitTargets?.length))return 0;return active(s,a)?0:1},
-  validate(s,a){if(active(s,a))throw Error('至高之術第一階段結束後才可再次啟用');if(Q(a).castTurn===s.turn)throw Error('同回合不可再次啟用')},
+  validate(s,a){if(active(s,a))throw Error('第一階段結束後才能再次施放');if(Q(a).castTurn===s.turn)throw Error('同一回合無法再次施放')},
   execute(s,a){const q=Q(a);q.thornsMode=(q.thornsCasts||0)+1;q.thornsCasts=q.thornsMode;q.castTurn=s.turn;if(q.thornsMode===1)q.modeUntil=s.turn+1;else delete q.modeUntil}
  }}});
 })();
 (window.FrontierSupportExtensions163??=[]).push(({skills,pseudo})=>{
- skills.char_293_thorns={name:'劍術研習',type:'P',text:e=>'第4回合起，每輪首張近衛專屬攻擊牌首次命中時，追加'+[30,40,50][e]+'%支援ATK法術傷害。',afterPlay163(s,m,ctx,hits){if(s.turn<4||!ctx.attack||ctx.profession!=='近衛'||!hits.some(h=>h.damage>0||h.hpLoss>0))return false;s.support163??={};if(s.support163[m.id]===s.turn)return false;const t=s.enemies.find(e=>e.uid===hits[0].target&&e.hp>0);if(!t)return false;s.support163[m.id]=s.turn;FrontierOperatorDamageV113.create().damage(s,pseudo(m),t,m.atk*[.3,.4,.5][m.e],'arts',{sourceKind:'support',chargeEligible:false});return true}};
+ skills.char_293_thorns={name:'劍術研習',type:'P',text:e=>'第 4 回合起，每回合首張近衛攻擊牌命中時，追加 '+[30,40,50][e]+'% ATK 法傷。',afterPlay163(s,m,ctx,hits){if(s.turn<4||!ctx.attack||ctx.profession!=='近衛'||!hits.some(h=>h.damage>0||h.hpLoss>0))return false;s.support163??={};if(s.support163[m.id]===s.turn)return false;const t=s.enemies.find(e=>e.uid===hits[0].target&&e.hp>0);if(!t)return false;s.support163[m.id]=s.turn;FrontierOperatorDamageV113.create().damage(s,pseudo(m),t,m.atk*[.3,.4,.5][m.e],'arts',{sourceKind:'support',chargeEligible:false});return true}};
 });

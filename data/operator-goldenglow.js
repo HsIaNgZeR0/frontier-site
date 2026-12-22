@@ -9,49 +9,48 @@
  const card=(id,name,cost,elite,effects)=>({id,designId:id,name,cost,unlock:{elite,trial:false},sourceEffects:Object.fromEntries(stagesM.map((s,i)=>[s,effects[i]])),implementation:'authored',supportEffect140:Object.fromEntries(stagesM.map(s=>[s,false]))});
  const cards=[
   card('GOLD-01','浮標部署',1,0,[
-   '對1名敵人造成80% ATK法術傷害，設為主要鎖定；浮標+1（不超過上限）。',
-   '對1名敵人造成95% ATK法術傷害，設為主要鎖定；浮標+1。',
-   '對1名敵人造成100% ATK法術傷害，設為主要鎖定；浮標+1；浮標已滿時，本回合末各浮標倍率+10個百分點。',
-   '對1名敵人造成115% ATK法術傷害，設為主要鎖定；浮標+1；浮標已滿時，本回合末各浮標倍率+15個百分點。',
-   '對1名敵人造成90% ATK法術傷害，設為主要鎖定；浮標+1；轉換鎖定時，原有浮標第一次命中新目標從第2階開始。']),
+   '造成 80% ATK 法傷並鎖定目標；獲得 1 個浮標。',
+   '造成 95% ATK 法傷並鎖定目標；獲得 1 個浮標。',
+   '造成 100% ATK 法傷並鎖定目標；獲得 1 個浮標，已達上限時改為本回合浮標倍率 +10%。',
+   '造成 115% ATK 法傷並鎖定目標；獲得 1 個浮標，已達上限時改為本回合浮標倍率 +15%。',
+   '造成 90% ATK 法傷並鎖定目標；獲得 1 個浮標。更換鎖定目標時，原有浮標首次攻擊倍率改為 25%。']),
   card('GOLD-02','靜電放電',1,0,[
-   '對1名敵人造成115% ATK法術傷害；本回合末浮標倍率+5個百分點。',
-   '對1名敵人造成130% ATK法術傷害；本回合末浮標倍率+5個百分點。',
-   '對1名敵人造成140% ATK法術傷害；本回合末浮標倍率+10個百分點；主要浮標已連續命中該敵≥3次時，本牌傷害+10%。',
-   '對1名敵人造成165% ATK法術傷害；本回合末浮標倍率+10個百分點；主要浮標已連續命中該敵≥3次時，本牌傷害+15%。',
-   '對1名敵人造成125% ATK法術傷害；本回合末浮標倍率+5個百分點；主要浮標本回合末的自爆檢定至少視為第5次（40%）。']),
+   '造成 115% ATK 法傷；本回合浮標倍率 +5%。',
+   '造成 130% ATK 法傷；本回合浮標倍率 +5%。',
+   '造成 140% ATK 法傷；本回合浮標倍率 +10%；浮標已連續 3 回合命中目標時，此牌傷害 +10%。',
+   '造成 165% ATK 法傷；本回合浮標倍率 +10%；浮標已連續 3 回合命中目標時，此牌傷害 +15%。',
+   '造成 125% ATK 法傷；本回合浮標倍率 +5%；本回合 1 個浮標的自爆機率至少 40%。']),
   card('GOLD-03','偏轉電弧',1,0,[
-   '對1名敵人造成90% ATK法術傷害；命令1個浮標再造成50% ATK法術傷害。',
-   '對1名敵人造成100% ATK法術傷害；命令1個浮標再造成55% ATK法術傷害。',
-   '對1名敵人造成110% ATK法術傷害；命令1個浮標再造成65% ATK法術傷害；該敵下次被浮標普通攻擊時額外受到2點法術傷害。',
-   '對1名敵人造成125% ATK法術傷害；命令1個浮標再造成85% ATK法術傷害；該敵下次被浮標普通攻擊時額外受到2點法術傷害。',
-   '對1名敵人造成105% ATK法術傷害；命令1個浮標對另一名敵人造成70% ATK法術傷害，並使其法抗-10點至下個己方回合結束。']),
+   '造成 90% ATK 法傷，並指揮 1 個浮標追加 50% ATK 法傷。',
+   '造成 100% ATK 法傷，並指揮 1 個浮標追加 55% ATK 法傷。',
+   '造成 110% ATK 法傷，並指揮 1 個浮標追加 65% ATK 法傷；浮標下次攻擊該敵人時，傷害 +20。',
+   '造成 125% ATK 法傷，並指揮 1 個浮標追加 85% ATK 法傷；浮標下次攻擊該敵人時，傷害 +20。',
+   '造成 105% ATK 法傷，並指揮 1 個浮標對另一名敵人追加 70% ATK 法傷，使其 RES -10 至下回合結束。']),
   card('GOLD-04','電流翻湧',2,1,[
-   '對1名敵人造成120% ATK法術傷害；浮標上限+1並追加1個追加浮標；1個浮標分流攻擊第二名敵人。',
-   '對1名敵人造成130% ATK法術傷害；浮標上限+1並追加1個追加浮標；1個分流浮標倍率+5個百分點。',
-   '對1名敵人造成145% ATK法術傷害；浮標上限+1並追加1個追加浮標；1個分流浮標倍率+10個百分點。',
-   '對1名敵人造成160% ATK法術傷害；浮標上限+1並追加1個追加浮標；1個分流浮標倍率+15個百分點。',
-   '對1名敵人造成130% ATK法術傷害；浮標上限+1並追加1個追加浮標；最多2個浮標各分流不同敵人。']),
+   '造成 120% ATK 法傷；浮標上限 +1，並獲得 1 個浮標；1 個浮標改為攻擊其他敵人。',
+   '造成 130% ATK 法傷；浮標上限 +1，並獲得 1 個浮標；1 個浮標改為攻擊其他敵人，倍率 +5%。',
+   '造成 145% ATK 法傷；浮標上限 +1，並獲得 1 個浮標；1 個浮標改為攻擊其他敵人，倍率 +10%。',
+   '造成 160% ATK 法傷；浮標上限 +1，並獲得 1 個浮標；1 個浮標改為攻擊其他敵人，倍率 +15%。',
+   '造成 130% ATK 法傷；浮標上限 +1，並獲得 1 個浮標；至多 2 個浮標分別攻擊其他敵人。']),
   card('GOLD-05','電位協同',1,2,[
-   '對1名敵人造成100% ATK法術傷害並施加2層導電；其他兩名不同幹員的普通攻擊牌首次命中時各消耗1層，追加40%澄閃ATK法術傷害。',
-   '對1名敵人造成110% ATK法術傷害並施加2層導電；每層追加40%澄閃ATK法術傷害。',
-   '對1名敵人造成115% ATK法術傷害並施加2層導電；每層追加50%澄閃ATK法術傷害。',
-   '對1名敵人造成135% ATK法術傷害並施加2層導電；每層追加55%澄閃ATK法術傷害。',
-   '對1名敵人造成105% ATK法術傷害並施加2層導電；每層追加40%澄閃ATK法術傷害；兩層都被消耗時額外+1破韌。'])
+   '造成 100% ATK 法傷，並附加 2 層導電：其他幹員以攻擊牌命中時消耗 1 層（每人 1 次），追加 40% 自身 ATK 法傷。',
+   '造成 110% ATK 法傷，並附加 2 層導電：其他幹員以攻擊牌命中時消耗 1 層（每人 1 次），追加 40% 自身 ATK 法傷。',
+   '造成 115% ATK 法傷，並附加 2 層導電：其他幹員以攻擊牌命中時消耗 1 層（每人 1 次），追加 50% 自身 ATK 法傷。',
+   '造成 135% ATK 法傷，並附加 2 層導電：其他幹員以攻擊牌命中時消耗 1 層（每人 1 次），追加 55% 自身 ATK 法傷。',
+   '造成 105% ATK 法傷，並附加 2 層導電：其他幹員以攻擊牌命中時消耗 1 層（每人 1 次），追加 40% 自身 ATK 法傷；2 層皆消耗時失衡 +1。'])
  ];
- const sig={E0:'2行動點。本回合與下回合結束時：臨時浮標+2（從第1階起），浮標普通攻擊傷害+25%；期間澄閃自己的牌直接法傷-25%。',E1:'同E0，浮標普通攻擊傷害+35%。',E2:'同E0，浮標普通攻擊傷害+50%。'};
+ const sigText=x=>'持續至下回合結束：獲得 2 個臨時浮標，浮標傷害 +'+x+'%，自身卡牌傷害 -25%。',sig={E0:sigText(25),E1:sigText(35),E2:sigText(50)};
  const form={operatorId:ID,operatorName:NAME,rarity:6,profession:'術師',id:'standard',designHint:NAME,
-  stats:{E0:{hp:44,atk:13,def:2,res:10},E1:{hp:55,atk:16,def:3,res:15},E2:{hp:68,atk:20,def:4,res:20}},statsSource:'goldenglow-v2.4',stages:['E0','E1','E2'],
-  signature:{name:'澄淨閃耀',sourceTiers:sig,sourceText:'### 澄閃 — 澄淨閃耀\n\n**充能：** 浮標累計 8 次回合末自主攻擊命中。**行動點：** 2。每場 1 次。\n\n- **E0：** '+sig.E0+'\n- **E1：** '+sig.E1+'\n- **E2：** '+sig.E2},
+  stats:{E0:{hp:44,atk:13,def:2,res:10},E1:{hp:55,atk:16,def:3,res:15},E2:{hp:68,atk:20,def:4,res:20}},statsSource:'goldenglow-v2.4',sourceTextUnit163:61,stages:['E0','E1','E2'],
+  signature:{name:'澄淨閃耀',sourceTiers:sig,sourceText:sig.E2},
   eventPatches:{},cards,implementation:'authored',
   abilities:{sourceFormat:'data-arrays',
-   mechanic:'浮標：開戰2個，常態上限2。每個己方回合結束，各浮標對鎖定目標自主攻擊1次；連續回合命中同一敵人，倍率依序14／25／36／47／58／68% ATK。GOLD-04追加的浮標在它自爆時移除，上限回到2，其餘追加浮標同時自爆。',
+   mechanic:'浮標：開戰時 2 個，上限 2 個。回合結束時各攻擊鎖定目標 1 次；連續攻擊同一名敵人時，倍率依序為 14／25／36／47／58／68% ATK。',
    talents:[
-    {unlock:'E1',name:'信標的憤怒',stages:{E0:{sourceText:'未解鎖。'},E1:{sourceText:'浮標每次自主攻擊後檢定自爆（自上次自爆起第1～6次：0／0／12／24／40／100%）。自爆對主目標追加125% ATK法術傷害，另1名隨機敵人50%。每回合最多2次。'},E2:{sourceText:'自爆改為主目標180% ATK、另1名隨機敵人70% ATK法術傷害。'}}},
-    {unlock:'E2',name:'精準導流',stages:{E2:{sourceText:'自身卡牌、浮標與自爆忽略目標10點法抗（不低於0）。'}}}],
-   signature:{name:'澄淨閃耀',stages:Object.fromEntries(['E0','E1','E2'].map(k=>[k,{sourceText:sig[k]}])),chargeSource:'浮標累計 8 次回合末自主攻擊命中',costSource:'2 行動點',limitSource:'每場 1 次；招牌不算出牌，不能自我充能。'},
-   backpack:{rows:['··■■','·■■·','■■··','■···'],cells:7},
-   logistics:['基建・幹員補給站：普通戰術補給工單效率 E0 +6%、E2 +10%（同名不疊加）。','基建・外勤調度室（E2）：普通派遣成功率 +5%。']}};
+    {unlock:'E1',name:'信標的憤怒',stages:{E0:{sourceText:'未解鎖。'},E1:{sourceText:'浮標攻擊後有機率自爆（連續未自爆越久機率越高，第 6 次必定），對目標造成 125% ATK 法傷、另一名敵人 50%。每回合最多 2 次。「電流翻湧」追加的浮標自爆後，所有追加浮標一併自爆並移除。'},E2:{sourceText:'浮標攻擊後有機率自爆（連續未自爆越久機率越高，第 6 次必定），對目標造成 180% ATK 法傷、另一名敵人 70%。每回合最多 2 次。「電流翻湧」追加的浮標自爆後，所有追加浮標一併自爆並移除。'}}},
+    {unlock:'E2',name:'精準導流',stages:{E2:{sourceText:'自身造成的傷害無視 10 RES。'}}}],
+   signature:{name:'澄淨閃耀',stages:Object.fromEntries(['E0','E1','E2'].map(k=>[k,{sourceText:sig[k]}])),chargeSource:'8，浮標攻擊 +1',costSource:'2 AP',limitSource:'每戰 1 次'},
+   backpack:{rows:['··■■','·■■·','■■··','■···'],cells:7}}};
  const catalog=window.FrontierOperatorCatalogV113;
  if(!catalog||catalog.forms.some(f=>f.operatorId===ID))return;
  catalog.forms.push(form);
@@ -62,7 +61,7 @@
  for(const c of cards)prog.effects[c.id]=Object.fromEntries(stagesM.map(s=>[s,true]));
  const d=window.FrontierTacticsData;d.stats??={};d.cards??={};
  d.stats[ID]={...form.stats.E0,type:'arts',skill:form.signature.name,cost:1,cooldown:3,personal:cards.slice(0,3).map(c=>c.id)};
- for(const c of cards)d.cards[c.id]={name:c.name,owner:ID,cost:c.cost,kind:'attack',text:c.sourceEffects.M0,operatorVersion:113};
+ for(const c of cards)d.cards[c.id]={name:c.name,owner:ID,cost:c.cost,kind:'attack',text:c.sourceEffects.M0,operatorVersion:113,sourceTextUnit163:61};
  const O=window.FrontierOperatorData;if(!O.pool.includes(ID))O.pool.push(ID);
  O.units[ID]={name:NAME,kind:'operator',rarity:6,image:ID,card:'GOLD-01',profession:'CASTER',role:'術師'};
  if(Array.isArray(window.FrontierActiveOperatorIdsV14)&&!window.FrontierActiveOperatorIdsV14.includes(ID))window.FrontierActiveOperatorIdsV14.push(ID);
@@ -143,7 +142,7 @@
  (window.FrontierOperatorSignatureExtensionsV113??=[]).push(definitions=>{
   definitions[ID]={standard:{id:'signature:'+ID+':standard',name:form.signature.name,type:'arts',threshold:8,cost:2,maxBattle:1,
    onBattleEvent(s,a,e){if(e.type!=='playerTurnCompleted'||!a.gg)return 0;const n=a.gg.charge||0;a.gg.charge=0;return n},
-   validate(s,a){if(![0,1,2].includes(a.elite||0))throw Error('Invalid elite stage');if(!legal(s).length)throw Error('No enemy for floats')},
+   validate(s,a){if(![0,1,2].includes(a.elite||0))throw Error('幹員階段資料錯誤');if(!legal(s).length)throw Error('場上沒有可攻擊的敵人')},
    execute(s,a){const g=gg(s,a),lv=elite(a);g.sig={until:s.turn+1,bonus:[.25,.35,.5][lv]};for(let i=0;i<2&&g.floats.length<CAP;i++)add(a,{temp:true});s.cardBuffs??=[];s.cardBuffs.push({source:a.uid,filter:{owner:ID,damageType:'arts'},amount:-.25,remaining:null,expiresTurn:s.turn+1,group:'goldenglow-signature'});sync(a)}
   }};
  });

@@ -26,7 +26,7 @@
  });
  (window.FrontierOperatorSignatureExtensionsV113??=[]).push(defs=>{
   const charge=(s,a,e)=>e.type==='ordinaryCardPlayed'&&e.actor===a.uid&&e.attack&&e.hitTargets?.length?1:0;
-  defs[APR]={standard:{id:'signature:'+APR+':standard',name:'獵手就位',type:'physical',threshold:(s,a)=>[4,4,3][L(a)],cost:1,maxBattle:2,cardCountChargeEligible:true,onOrdinaryEvent:charge,validate(s,a){if(Q(a).lastEntry===s.turn-1)throw Error('需間隔一個非入場回合')},execute(s,a){enter(s,a);Q(a).ignoreDef=[30,40,50][L(a)];Q(a).ignoreUntil=s.turn}}};
+  defs[APR]={standard:{id:'signature:'+APR+':standard',name:'獵手就位',type:'physical',threshold:(s,a)=>[4,4,3][L(a)],cost:1,maxBattle:2,cardCountChargeEligible:true,onOrdinaryEvent:charge,validate(s,a){if(Q(a).lastEntry===s.turn-1)throw Error('需間隔一回合才能再次施放')},execute(s,a){enter(s,a);Q(a).ignoreDef=[30,40,50][L(a)];Q(a).ignoreUntil=s.turn}}};
   defs[LUN]={standard:{id:'signature:'+LUN+':standard',name:'暗影伏擊',type:'physical',threshold:(s,a)=>[4,4,3][L(a)],cost:2,maxBattle:1,cardCountChargeEligible:true,onOrdinaryEvent:charge,validate(){},execute(s,a){const q=Q(a);q.ambushUsed=true;q.ambushUntil=s.turn+1;q.ambushKill=false;q.camouflage=s.turn}}};
  });
 })();

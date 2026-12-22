@@ -69,7 +69,7 @@ window.FrontierFieldDock=(()=>{
   const slot=(zone,i)=>{const limit=z.cap[zone],list=z[zone];if(i>=limit)return '<span class="fd-slot fd-locked" aria-label="尚未解鎖">'+lock+'</span>';const u=list[i];return '<span class="fd-slot" data-fd-zone="'+zone+'" data-fd-index="'+i+'">'+(u?'<img src="'+esc(portrait(u))+'" alt="'+esc(units()[u.id].name)+'" data-fd-op="'+u.id+'" draggable="false"><i>E'+u.elite+'</i><em>'+esc(units()[u.id].name)+'</em>':'')+'</span>'};
   const block=(zone,label,count,cls='')=>'<div class="fd-zone '+cls+'" data-fd-zone="'+zone+'"><b>'+label+' '+z[zone].length+'/'+z.cap[zone]+'</b><div class="fd-slots" style="--n:'+count+'">'+Array.from({length:count},(_,i)=>slot(zone,i)).join('')+'</div></div>';
   return '<div class="fd-team-zones">'+block('active','出戰',5)+block('support','支援',3,'fd-zone-support')+'</div>'+(z.f?block('reserve','候補',4,'fd-zone-reserve fd-zone-wide'):'')+
-   '<p class="fd-hint">'+(canEdit?'拖曳頭像即可換位。所有本局已招募的幹員都提供背包格，包含候補與先行探索中的幹員。':'戰鬥中無法調整編隊。')+'</p>'+
+   '<p class="fd-hint">'+(canEdit?'拖曳頭像即可換位。候補幹員也會提供背包格。':'戰鬥中無法調整編隊。')+'</p>'+
    (st.roster.length?'':'<p class="fd-empty">尚未招募幹員，請使用招募券。</p>');
  }
  /* 把 id 放到 zone 的第 index 格；若該格已有幹員則兩人互換區塊與位置。 */
@@ -106,7 +106,7 @@ window.FrontierFieldDock=(()=>{
  function curioView(){
   const owned=R().curios?.owned||[],D=FrontierCurioData.forRun(R()),f=curioFocus&&D[curioFocus];
   return (f?'<div class="fd-curio-detail"><b>'+esc(f.name)+'</b><p>'+esc(f.effect||'')+'</p></div>':'')+
-   (owned.length?'<div class="fd-curio-grid">'+owned.map(o=>{const d=D[o.id];return d?'<button type="button" data-fd-curio="'+o.id+'" aria-pressed="'+(curioFocus===o.id)+'">'+FrontierCurios.icon(o.id)+'<span>'+esc(d.name)+'</span></button>':''}).join('')+'</div>':'<p class="fd-empty">本局尚未取得收藏品。</p>');
+   (owned.length?'<div class="fd-curio-grid">'+owned.map(o=>{const d=D[o.id];return d?'<button type="button" data-fd-curio="'+o.id+'" aria-pressed="'+(curioFocus===o.id)+'">'+FrontierCurios.icon(o.id)+'<span>'+esc(d.name)+'</span></button>':''}).join('')+'</div>':'<p class="fd-empty">尚未取得收藏品。</p>');
  }
 
  /* ---------- 招募券：左完整券（點擊直接招募）、右殘頁，最右合成 ---------- */
@@ -122,7 +122,7 @@ window.FrontierFieldDock=(()=>{
   return '<div class="fd-ticket-layout"><div class="fd-ticket-col"><b>完整券 '+tickets.length+'</b><div class="fd-ticket-list">'+(tickets.map(t=>'<button type="button" data-fd-ticket="'+t.id+'">'+FrontierRecruit152.art(t)+'<span>'+esc(t.name||(t.kind==='universal'||t.roles.length>=8?'通用招募券':t.roles.map(r=>roleName[r]||r).join('／')))+'</span></button>').join('')||'<p class="fd-empty">無</p>')+'</div></div>'+
    '<div class="fd-ticket-col"><b>殘頁 '+frags.length+(picked.size?' · 已選 '+picked.size+'/2':'')+'</b><div class="fd-ticket-list">'+(frags.map(f=>'<button type="button" class="fd-frag" data-fd-frag="'+f.id+'" aria-pressed="'+picked.has(f.id)+'">'+FrontierRecruit152.art(f,true)+'<span>'+f.roles.map(r=>roleName[r]||r).join('')+'</span></button>').join('')||'<p class="fd-empty">無</p>')+'</div></div>'+
    '<div class="fd-synth">'+synth+'</div></div>'+
-   '<p class="fd-hint">'+(R()?.grayDepth156?'點完整券查看職業；波次之間可招募。':picked.size?'選兩張殘頁，合成兩張共同職業的招募券。':'點完整券直接招募；點殘頁開始合成。')+'</p>';
+   '<p class="fd-hint">'+(R()?.grayDepth156?'點招募券查看職業；波次之間可招募。':picked.size?'選兩張殘頁，合成兩張共同職業的招募券。':'點招募券即可招募；點殘頁開始合成。')+'</p>';
  }
  async function onTicket(e){
   const t=e.target.closest('[data-fd-ticket]');if(t){picked.clear();close(true);decorate();FrontierRecruitUI144.ticket(t.dataset.fdTicket);return}
@@ -209,27 +209,27 @@ window.FrontierFieldDock=(()=>{
   for(const row of document.querySelectorAll('.v113-actor-row[data-operator-uid]')){const a=r.team.find(x=>x.uid===row.dataset.operatorUid);row.querySelector('.fd-lock')?.remove();const why=a&&lockReason(b,a);if(!why)continue;const id=row.querySelector('.v113-actor-identity');if(!id)continue;const mark=document.createElement('div');mark.className='fd-lock';mark.dataset.battleStatus=why;mark.setAttribute('aria-label',why);mark.innerHTML=chains;const img=id.querySelector('img.avatar')||id.querySelector('img');id.append(mark);if(img){const ir=img.getBoundingClientRect(),pr=(mark.offsetParent||id).getBoundingClientRect();Object.assign(mark.style,{left:(ir.left-pr.left)+'px',top:(ir.top-pr.top)+'px',width:img.offsetWidth+'px',height:img.offsetHeight+'px',right:'auto',bottom:'auto'})}}
   const last=[...document.querySelectorAll('.v113-actor-row')].at(-1);document.querySelectorAll('.fd-allies-row,.fd-ally-row').forEach(n=>n.remove());
   const allies=(b.friendly75||[]).filter(a=>!a.exited&&a.hp>0);if(!last||!allies.length)return;
-  const group=document.createElement('div');group.className='fd-allies-row';last.after(group);for(const f of allies){const row=document.createElement('section');row.className='fd-ally-row';const tip='尼盧火（我方機構）：HP '+f.hp+'/'+f.max+'。用治療牌治到滿即可熄滅；第 '+f.expires75+' 回合仍未熄滅會爆炸，全隊受傷並削弱攻擊最高的幹員。場上每盞尼盧火使奎隆受到的物法傷害降低 20%。';row.dataset.battleStatus=tip;row.setAttribute('aria-label',tip);const pct=f.hp<=1?0:Math.round(f.hp/f.max*100),left=Math.max(0,f.expires75-b.turn);row.innerHTML='<img src="assets/trap_779_skzth.png" alt=""><span class="fd-ally-bar" aria-label="治療進度 '+pct+'%"><i style="width:'+pct+'%"></i></span><b>尼盧火 '+(f.hp<=1?0:f.hp)+'/'+f.max+'</b><small>'+(left<=0?'本回合結束爆炸':'剩 '+left+' 回合爆炸')+'<br><em>拖治療牌治滿即熄滅</em></small>';group.append(row)}}
+  const group=document.createElement('div');group.className='fd-allies-row';last.after(group);for(const f of allies){const row=document.createElement('section');row.className='fd-ally-row';const tip='尼盧火：HP '+f.hp+'/'+f.max+'。以治療牌補滿即可熄滅，否則第 '+f.expires75+' 回合爆炸，使全隊受傷並降低 ATK 最高幹員的 ATK。存在時，每盞使奎隆受到的物傷與法傷 -20%。';row.dataset.battleStatus=tip;row.setAttribute('aria-label',tip);const pct=f.hp<=1?0:Math.round(f.hp/f.max*100),left=Math.max(0,f.expires75-b.turn);row.innerHTML='<img src="assets/trap_779_skzth.png" alt=""><span class="fd-ally-bar" aria-label="治療進度 '+pct+'%"><i style="width:'+pct+'%"></i></span><b>尼盧火 '+(f.hp<=1?0:f.hp)+'/'+f.max+'</b><small>'+(left<=0?'本回合結束爆炸':'剩 '+left+' 回合爆炸')+'<br><em>治療補滿即熄滅</em></small>';group.append(row)}}
  /* Boss 機制單位：卡片下方說明「這是什麼、該怎麼處理」，首領無敵時標出原因。
     回傳 [標題, 完整說明, 短說明]；敵人多時只顯示短說明，完整內容在長按與 title。 */
  const r333=()=>R()?.team||[];
   function mechTag(b,e){const m=b.region75||{},boss=b.enemies.find(x=>x.uid===m.bossUid),bn=boss?.name?.split(/[，,・「」“”]/).filter(Boolean)[0]||'首領',left=n=>Math.max(0,(n||0)-b.turn);
-  if(e.pilotDue75)return['大祭司','第'+e.pilotDue75+'回合自爆：全隊受 90 法術傷害，之前擊倒',left(e.pilotDue75)+' 回合後自爆'];
-  if(e.uid!==m.bossUid&&boss&&e.regionBoss&&m.kind==='duet')return[e.name,boss.hp>0?'與'+bn+'並存：任一方倒下，另一方攻擊 +50%':'搭檔已倒下：攻擊 +50%',boss.hp>0?'搭檔倒下會暴怒':'暴怒 攻擊+50%'];
-  if(e.bloodblade75)return['凝血之刃','回流倒數 '+left(e.bladeDue)+' 回合：擊破可阻止'+bn+'回復 10%',left(e.bladeDue)+' 回合後回血'];
-  if(e.device75){const d=e.device75,act=d.litUntil>=b.turn;if(d.kind==='sage')return[e.name,'無敵，不攻擊；技力 '+d.charge+'/100，滿時發動【意志震蕩】','技力 '+d.charge+'/100'];if(d.kind==='ballista')return[e.name,'無敵；每回合結束射擊最前方幹員','無敵 · 射擊'];const verb=window.FrontierRegionsUI75?.verb344?.(d.kind)||'啟動';if(act)return[e.name,'已'+verb+'，持續到第'+d.litUntil+'回合','已'+verb];return d.kind==='dukare'?[e.name,'攻擊它推進 '+d.charge+'/'+d.threshold+'（每回合也會自動 +1）','攻擊推進 '+d.charge+'/'+d.threshold]:[e.name,'攻擊它累積充能 '+d.charge+'/'+d.threshold+'，充滿後'+verb,'攻擊充能']}
+  if(e.pilotDue75)return['大祭司','第 '+e.pilotDue75+' 回合自爆，全隊受到 90 法傷；擊倒可阻止',left(e.pilotDue75)+' 回合後自爆'];
+  if(e.uid!==m.bossUid&&boss&&e.regionBoss&&m.kind==='duet')return[e.name,boss.hp>0?'與'+bn+'並存：任一方倒下時，另一方 ATK +50%':'搭檔已倒下：ATK +50%',boss.hp>0?'搭檔倒下會暴怒':'暴怒 ATK +50%'];
+  if(e.bloodblade75)return['凝血之刃',left(e.bladeDue)+' 回合後使'+bn+'恢復 10% HP；擊破可阻止',left(e.bladeDue)+' 回合後回血'];
+  if(e.device75){const d=e.device75,act=d.litUntil>=b.turn;if(d.kind==='sage')return[e.name,'無敵，不攻擊。技力 '+d.charge+'/100，滿時施放【意志震蕩】','技力 '+d.charge+'/100'];if(d.kind==='ballista')return[e.name,'無敵。回合結束時射擊最前方的幹員','無敵 · 射擊'];const verb=window.FrontierRegionsUI75?.verb344?.(d.kind)||'啟動';if(act)return[e.name,'已'+verb+'，持續至第 '+d.litUntil+' 回合','已'+verb];return d.kind==='dukare'?[e.name,'受到攻擊時推進 '+d.charge+'/'+d.threshold+'（每回合自動 +1）','攻擊推進 '+d.charge+'/'+d.threshold]:[e.name,'受到攻擊時充能 '+d.charge+'/'+d.threshold+'，充滿時'+verb,'攻擊充能']}
   /* 第三層首領的裝置：顯示官方名稱與處理方式。 */
-  if(e.t333){const due=e.due333?left(e.due333):0,act={c4:['拆除，否則引爆',due?due+' 回合後引爆':'本回合引爆'],trap:['拆除，否則暈眩目標',due?due+' 回合後觸發':'本回合觸發'],cube:['擊破可中止擾動','推進 '+(m.push||0)+'/4'],gear:['每回合結束時活化',({frontier333_gear_wand:'法術射擊並削弱',frontier333_gear_vest:'首領 +40 格擋'})[e.species]||'射擊生命最低者'],ice:['擊破解除'+bn+'的無敵',due?due+' 回合後爆裂':'本回合爆裂'],crystal:['擊破可減少法術傷害與寒冷','週期性寒潮'],flaw:['圍困幹員，擊破解圍','每回合傷害目標'],food:['擊破以免被吃掉恢復生命','首領會吃掉它']}[e.t333];if(act)return[e.name,window.FrontierRegional75?.detail?.({...b,team:r333()},e)||act[0],act[1]];}
+  if(e.t333){const due=e.due333?left(e.due333):0,act={c4:['拆除，否則引爆',due?due+' 回合後引爆':'本回合引爆'],trap:['拆除，否則暈眩目標',due?due+' 回合後觸發':'本回合觸發'],cube:['擊破可中止擾動','推進 '+(m.push||0)+'/4'],gear:['每回合結束時活化',({frontier333_gear_wand:'法術射擊並削弱',frontier333_gear_vest:'首領獲得 40 護盾'})[e.species]||'射擊 HP 最低的幹員'],ice:['擊破解除'+bn+'的無敵',due?due+' 回合後爆裂':'本回合爆裂'],crystal:['擊破可減少法術傷害與寒冷','週期性寒潮'],flaw:['圍困幹員，擊破解圍','每回合傷害目標'],food:['擊破以免被吃掉恢復生命','首領會吃掉它']}[e.t333];if(act)return[e.name,window.FrontierRegional75?.detail?.({...b,team:r333()},e)||act[0],act[1]];}
   const x=e.extra75;if(!x)return null;
-  const map={afterimage:['尊主的殘影','【揮砍】時同步追加劍氣：可提前擊破','揮砍追加劍氣'],lotus:['托生蓮座','存活時'+bn+'無敵：擊破解除','擊破解除無敵'],portal:['幽影門扉','擊破：'+bn+'損失 10% HP','擊破 首領-10%'],limb:['子代','擊破：'+bn+'損失 6% HP','擊破 首領-6%'],cage:['繭縛','囚禁幹員無法出牌：擊破解救','擊破解救幹員'],vortex:['魂靈渦流',(e.extraDue75?'第'+e.extraDue75+'回合':'')+'回流：'+bn+'回復 8%，先擊破',(e.extraDue75?left(e.extraDue75)+' 回合後':'')+'回血'],crystal:['結晶','每塊使'+bn+'減傷 25%：擊破或用結晶消除樁清除','首領減傷25%'],experiment:m.kind==='carnival'?['家族士兵','擊殺計分：搶在首領前擊殺','搶先擊殺']:['Dor-1號失敗品','分擔'+bn+'一半受傷：先清除再集火','分擔首領傷害']};
+  const map={afterimage:['尊主的殘影','【揮砍】時追加劍氣，擊破可阻止','揮砍追加劍氣'],lotus:['托生蓮座','存在時'+bn+'無敵','擊破解除無敵'],portal:['幽影門扉','擊破：'+bn+'損失 10% HP','擊破 首領-10%'],limb:['子代','擊破：'+bn+'損失 6% HP','擊破 首領-6%'],cage:['繭縛','被囚禁的幹員無法出牌，擊破可解救','擊破解救幹員'],vortex:['魂靈渦流',(e.extraDue75?'第'+e.extraDue75+'回合':'')+'使'+bn+'恢復 8% HP；擊破可阻止',(e.extraDue75?left(e.extraDue75)+' 回合後':'')+'回血'],crystal:['結晶','每塊使'+bn+'受到的傷害 -25%；可擊破或用結晶消除樁清除','首領減傷25%'],experiment:m.kind==='carnival'?['家族士兵','搶在首領之前擊倒可得分','搶先擊殺']:['Dor-1號失敗品','為'+bn+'分擔一半傷害','分擔首領傷害']};
   return map[x]||[e.name,'機制單位','機制單位']}
  function mechTags(){const r=R(),b=r?.battle;if(!b?.region75||page!=='run')return;const cards=[...document.querySelectorAll('.enemy-card[data-enemy-id]')],crowded=true;/* 卡片一律只放短說明，完整內容看長按。 */
   for(const card of cards){const e=b.enemies.find(x=>x.id===card.dataset.enemyId);card.querySelector('.fd-mech-tag')?.remove();if(!e||e.hp<=0)continue;
    let tag=mechTag(b,e),warn=false;const isBoss=e.uid===b.region75.bossUid;
    if(!tag&&isBoss){const k=b.region75.kind,blocked=FrontierRegional75.blocked({...b},e),stRaw=window.FrontierRegionStatus75?.(b,b.region75),st=stRaw&&!/^第 \d+ 回合$/.test(stRaw)?stRaw:'';
-    if(blocked){warn=true;const why={quilon:'先擊破托生蓮座',faust:'第 1 回合隱匿，先處理護衛',soul:'無法直接傷害：擊破門扉',sami:'等充能露出破綻'}[k]||(it=>/^無敵 · /.test(it)?it.slice(5):'先處理場上機制')(String(intentText(e)));tag=['無敵',why+(st?'（'+st+'）':''),why]}
+    if(blocked){warn=true;const why={quilon:'先擊破托生蓮座',faust:'第 1 回合隱匿',soul:'需擊破門扉',sami:'充能後露出破綻'}[k]||(it=>/^無敵 · /.test(it)?it.slice(5):'需先解除場上機制')(String(intentText(e)));tag=['無敵',why+(st?'（'+st+'）':''),why]}
     else{const alive=b.enemies.filter(x=>x.hp>0&&!x.exited),half=e.hp/e.max<=.5;
-     const hint={awaken:'失敗品 '+alive.filter(x=>x.extra75==='experiment').length+' 隻存活時本體只受一半傷害',bigugly:'倒下後彈出大祭司，兩回合內須擊倒',deer:half?'已過半血：物理／法術再減半，改用真傷':'半血後物理／法術傷害減半',degen:'突進命中者下回合繳械；先破韌可阻止',faust:'每 3 回合紫箭強化：留護盾與減傷',kazimierz:'公布的裁決類型減傷 55%：改用另一類型或挑戰反轉',mouse:'沙塵輪流瞄準 HP 上限最高／最低的幹員',pursuer:'每損 25% HP 預告自我泯滅：跨血線前先上盾',saint:'單發重擊後下一回合換彈'}[k];
+     const hint={awaken:'失敗品 '+alive.filter(x=>x.extra75==='experiment').length+' 隻存活時，本體受到的傷害 -50%',bigugly:'倒下後彈出大祭司，需在 2 回合內擊倒',deer:half?'物傷與法傷減半，真傷不受影響':'HP 低於 50% 後，物傷與法傷減半',degen:'被突進命中的幹員下回合繳械；破韌可阻止',faust:'每 3 回合強化一次紫箭',kazimierz:'裁決公布的傷害類型 -55%',mouse:'沙塵輪流瞄準最大 HP 最高／最低的幹員',pursuer:'每失去 25% HP 施放自我泯滅',saint:'單發重擊後下一回合換彈'}[k];
      if(st)tag=['首領機制',st+(hint?'：'+hint:''),st];else if(hint)tag=['首領機制',hint,hint.split(/[：，；]/)[0]]}}
    if(!tag)continue;const el=document.createElement('div');el.className='fd-mech-tag'+(warn?' is-warn':'')+(crowded?' is-short':'');el.title=tag[0]+'：'+tag[1];el.setAttribute('aria-label',el.title);el.innerHTML='<b>'+esc(tag[0])+'</b><span>'+esc(crowded?tag[2]:tag[1])+'</span>';(card.querySelector('.v113-enemy-vital')?.parentNode||card).append(el)}} /* 2026-11-22：移除沒有官方模型的「積雪銀凇」，名冊改由「爪獸」遞補；舊存檔中的收容／研究／圖鑑紀錄一併移除（只執行一次）。 */
  const removedSpecies=['enemy_2047_smtree'];
@@ -291,7 +291,7 @@ window.FrontierFieldDock=(()=>{
  // 交戰：普通 +1、緊急 +2、首領 +3
  if(typeof startBattle==='function'){const sb=startBattle;startBattle=function(type,...rest){const out=sb(type,...rest);const r=R();if(r?.battle&&r.expedition){addAlert(r,(r.expedition.current||'start')+':battle:'+(r.number||0),{battle:2,ambush:2,elite:4,boss:5}[type]||2,'交戰')}return out}}
  // 消耗勘察點數：每點 +3
- if(window.FrontierSurveyIndex16?.change){const ch=FrontierSurveyIndex16.change;FrontierSurveyIndex16.change=function(r,amount,reason,key){const out=ch(r,amount,reason,key);if(out&&amount<0)addAlert(r,'survey:'+key,-amount*3,'消耗勘察：'+reason);return out}}
+ if(window.FrontierSurveyIndex16?.change){const ch=FrontierSurveyIndex16.change;FrontierSurveyIndex16.change=function(r,amount,reason,key){const out=ch(r,amount,reason,key);if(out&&amount<0)addAlert(r,'survey:'+key,-amount*3,'消耗勘探點數：'+reason);return out}}
  // 不期而遇：部分選項接受時多一個警戒代價
  const eventAlert={sealed_lab:6,abandoned_cart:3,broken_bridge:4,quiet_market:3,battlefield:5,wounded_runner:2};
  if(window.FrontierAdventure?.select){const sel=FrontierAdventure.select;FrontierAdventure.select=function(accept){const r=R(),e=r?.event,cost=accept&&e?.type==='frontierEvent'&&!e.claimed?eventAlert[e.id]:0;const out=sel(accept);if(cost&&R()===r)addAlert(r,(r.expedition?.current||'')+':event:'+e.id,cost,'事件：'+(FrontierAdventure.events?.[e.id]?.title||e.id));return out}}
@@ -299,7 +299,7 @@ window.FrontierFieldDock=(()=>{
   const r=R(),delta=Math.min(100-alertOf(r),Math.floor(eventAlert[e.id]*(globalThis.FrontierAlert310?.mult(r)??1)+(r.alertCarry310||0)+1e-9));
   if(delta>0)btn.insertAdjacentHTML('beforeend','<small class="fd-alert-cost">警戒 +'+delta+'</small>')}
  // 安全的角落：隱蔽休整（警戒 -25，取代本次休整；v310 調整）
- function campAlertOption(){const r=R();if(r?.event?.type!=='camp'||!r.expedition||r.event.campChoicesVersion154||r.event.surveyGate16||r.event.surveyAdvance16||r.event.surveySupply16)return;const host=document.querySelector('#app .screen-workspace-body')||document.querySelector('#app');if(!host||host.querySelector('.fd-camp-alert'))return;const v=alertOf(r);const b=document.createElement('button');b.type='button';b.className='fd-camp-alert';const used310=(r.alertLedger||[]).some(x=>x.key==='hide310:'+r.expedition.layer);b.disabled=v<=0||used310;b.innerHTML='隱蔽休整<small>'+(used310?'本層已隱蔽過':'警戒 '+v+' → '+Math.max(0,v-25)+'（不進行其他休整，每層一次）')+'</small>';b.setAttribute('onclick','FrontierCampHide312()');globalThis.FrontierCampHide312=()=>FrontierRuntime.perform('camp-alert',()=>{const r=R();if(r?.event?.type!=='camp'||!r.expedition)return false;if(!addAlert(r,'hide310:'+r.expedition.layer,-25,'安全的角落：隱蔽休整'))return false;completeNode();save();render();return true});const anchor=[...host.querySelectorAll('button')].pop();if(anchor)anchor.after(b);else host.append(b)}
+ function campAlertOption(){const r=R();if(r?.event?.type!=='camp'||!r.expedition||r.event.campChoicesVersion154||r.event.surveyGate16||r.event.surveyAdvance16||r.event.surveySupply16)return;const host=document.querySelector('#app .screen-workspace-body')||document.querySelector('#app');if(!host||host.querySelector('.fd-camp-alert'))return;const v=alertOf(r);const b=document.createElement('button');b.type='button';b.className='fd-camp-alert';const used310=(r.alertLedger||[]).some(x=>x.key==='hide310:'+r.expedition.layer);b.disabled=v<=0||used310;b.innerHTML='隱蔽休整<small>'+(used310?'本層已隱蔽過':'警戒 '+v+' → '+Math.max(0,v-25)+'（取代休整效果，每層 1 次）')+'</small>';b.setAttribute('onclick','FrontierCampHide312()');globalThis.FrontierCampHide312=()=>FrontierRuntime.perform('camp-alert',()=>{const r=R();if(r?.event?.type!=='camp'||!r.expedition)return false;if(!addAlert(r,'hide310:'+r.expedition.layer,-25,'安全的角落：隱蔽休整'))return false;completeNode();save();render();return true});const anchor=[...host.querySelectorAll('button')].pop();if(anchor)anchor.after(b);else host.append(b)}
  /* 招募／晉升成功後的短暫轉場（仿集成戰略招募）：立繪滑入、星級與職業、名稱；約 2.4 秒自動結束，右上角可跳過。 */
  let lastRoster=null;
  function recruitFx(){const r=R(),st=r?.recruitment144;if(!st){lastRoster=null;return}const key=r.number,now=Object.fromEntries(st.roster.map(u=>[u.id,u.elite]));
@@ -413,7 +413,7 @@ window.FrontierFieldDock=(()=>{
      refresh();busy=false;close();
      return
     }
-    status.textContent='未能調整編隊，請確認人數與幹員狀態。'
+    status.textContent='無法調整編隊，請確認人數與幹員狀態。'
    }catch{status.textContent='無法儲存編隊，請重試。'}
    finally{busy=false;apply.disabled=cancel.disabled=false}
   }
@@ -468,7 +468,7 @@ window.FrontierFieldDock=(()=>{
    '<div class="sb319-heading"><b>出戰編隊</b><span>'+count+' / 5</span>'+(node&&g()?'<button type="button" data-sb-edit>調整編隊</button>':'')+'</div>'+
    '<div class="sb319-grid">'+faces.join('')+'<button type="button" data-sb-go><em></em><b>開始<br>行動</b><small>OPERATION START</small></button></div>'+
    '<div class="sb319-heading"><b>支援幹員</b><span>'+total+' / 3</span></div><div class="sb319-support">'+assists+'</div>'+
-   '<div class="sb319-bottom">'+(node?'<button type="button" data-sb-back>‹ 返回地圖</button>':'')+'<span role="status">'+(node?'開始後，本場編隊將鎖定。':'已進入遭遇，本場編隊已鎖定。')+'</span></div></div>';
+   '<div class="sb319-bottom">'+(node?'<button type="button" data-sb-back>‹ 返回地圖</button>':'')+'<span role="status">'+(node?'開始後無法調整編隊。':'遭遇戰無法調整編隊。')+'</span></div></div>';
   const go=dialog.querySelector('[data-sb-go]'),note=dialog.querySelector('[role=status]');
   let locked=false;
   function back(edit){

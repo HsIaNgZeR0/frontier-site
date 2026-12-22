@@ -51,25 +51,25 @@ window.FrontierEnemyTactics=(()=>{
   const custom={enemy_1528_manfri:'manfred',enemy_1524_bldkgt:'bloodknight',enemy_1523_mandra:'mandragora',enemy_1532_minima:'minimalist'}[id];
   if(custom&&globalThis.FrontierRegional75)return FrontierRegional75.legacyNotices[custom];
   const data=bosses[id];if(!data)return '';
-  const [name,p]=data,parts=['末段首領在生命降至 50% 時切換第二形態。'];
-  if(p.rings)parts.push('開場有 2 顆星環，每兩回合補 1 顆，上限 4。每顆使本體減傷 15%。進入第二形態時先發動【熱寂】：引爆場上所有星環，每顆對全隊造成攻擊 40% 的法術傷害（星環引爆後重組留在場上）。第二形態立即補最多 2 顆，之後停止補充，普攻波及 1 人。第二形態擊破星環會使下回合初始 AP 減 1，最低 1，同一回合最多扣 1。');
+  const [name,p]=data,parts=['半血進入第二形態。'];
+  if(p.rings)parts.push('【星環】開場 2 顆，每 2 回合 +1 顆，最多 4 顆，每顆使受到的傷害 -15%。進入第二形態時發動【熱寂】：每顆對全隊造成攻擊 40% 的法傷，並補充最多 2 顆，之後不再補充。第二形態普通攻擊波及 1 人；擊破星環時，下回合 AP -1（不疊加）。');
   else{
-   if(p.shield)parts.push('轉換時取得 '+p.shield+' 點護盾。');
-   if(p.attack)parts.push('轉換時攻擊永久 +'+p.attack+'。');
-   if(p.rally)parts.push('轉換時在場其他敵人攻擊永久 +'+p.rally+'。');
-   if(p.recover)parts.push('第二形態每次自身行動前恢復 '+p.recover+' HP，最多回到半血。');
-   if(p.ward)parts.push('第二形態'+(p.dodge?'每回合首次受擊':'')+'受到的物理及法術傷害降低 '+Math.round(p.ward*100)+'%。'+(p.siege?'每次成功破韌後失去減傷，直到下一個出牌回合結束。':''));
-   if(p.target)parts.push('第二形態優先瞄準'+(p.target==='weakest'?'生命比例最低':'攻擊最高')+'者，嘲諷可轉移。');
-   if(p.splash)parts.push('第二形態普攻波及 '+(p.splash-1)+' 人，副目標原始傷害減半。');
-   if(p.second)parts.push('第二形態在偶數回合切換優先目標。');
-   if(p.damage)parts.push('第二形態攻擊為'+tierNames[p.damage]+'傷害。');
-   if(p.status)parts.push('第二形態攻擊扣除 HP 時施加 1 層'+ailment[p.status]+'。');
-   if(p.weaken)parts.push('第二形態特殊攻擊扣除 HP 時，使目標下一張攻擊牌傷害降低 20%。');
-   if(p.special)parts.push('第二形態特殊攻擊原始傷害額外提高 '+Math.round((p.special-1)*100)+'%。');
-   if(p.tax)parts.push('第二形態成功施放特殊攻擊後，下回合初始 AP 減 1，最低 1。');
-   if(p.fear)parts.push('第二形態特殊攻擊造成生命損失時，受傷幹員的卡牌 +1 AP。再對扎羅造成相當於其最大 HP 20% 的傷害後解除全隊恐懼。');
+   if(p.shield)parts.push('獲得 '+p.shield+' 護盾。');
+   if(p.attack)parts.push('攻擊永久 +'+p.attack+'。');
+   if(p.rally)parts.push('其他敵人攻擊永久 +'+p.rally+'。');
+   if(p.recover)parts.push('每次行動前恢復 '+p.recover+' HP，最多恢復至半血。');
+   if(p.ward)parts.push((p.dodge?'每回合首次':'')+'受到的物傷與法傷 -'+Math.round(p.ward*100)+'%。'+(p.siege?'被破韌時失去減傷，至下回合結束。':''));
+   if(p.target)parts.push('優先攻擊 '+(p.target==='weakest'?'HP 比例最低':'ATK 最高')+'的幹員。');
+   if(p.splash)parts.push('普通攻擊波及 '+(p.splash-1)+' 人，副目標傷害減半。');
+   if(p.second)parts.push('偶數回合切換優先目標。');
+   if(p.damage)parts.push('攻擊改為'+tierNames[p.damage]+'傷害。');
+   if(p.status)parts.push('攻擊造成 HP 損失時，附加 1 層'+ailment[p.status]+'。');
+   if(p.weaken)parts.push('特殊攻擊造成 HP 損失時，使目標下一張攻擊牌傷害 -20%。');
+   if(p.special)parts.push('特殊攻擊傷害 +'+Math.round((p.special-1)*100)+'%。');
+   if(p.tax)parts.push('施放特殊攻擊後，下回合 AP -1。');
+   if(p.fear)parts.push('特殊攻擊造成 HP 損失時，使目標的卡牌 +1 AP；對扎羅造成最大 HP 20% 的傷害後解除。');
   }
-  return name+'：'+parts.join('');
+  return parts[0]+'\n'+parts.slice(1).join('\n');
  }
  function addRings(s,boss,count){
   let n=Math.min(count,4-rings(s,boss).length);
@@ -136,9 +136,9 @@ window.FrontierEnemyTactics=(()=>{
  const formationTraits={armor:'護衛陣形',heal:'宿主互援',rally:'掩護指揮',artillery:'交叉砲火'};
  function formationDetail(e){
   const title=formationTraits[e.regionalTrait];if(!title||e.boss)return '';
-  if(e.regionalTrait==='heal')return title+'：每個敵方階段結束時，回復另一名受傷敵人 40 HP。';
-  if(e.regionalTrait==='artillery')return title+'：第 3 回合起，每 3 回合的普通攻擊多波及 1 人。';
-  return title+'：第 1 回合敵方階段結束時，為另一名生命比例最低的敵人提供 50 點護盾。';
+  if(e.regionalTrait==='heal')return '【'+title+'】每回合結束時，使另一名受傷的敵人恢復 40 HP。';
+  if(e.regionalTrait==='artillery')return '【'+title+'】每第 3 回合的普通攻擊再波及 1 人。';
+  return '【'+title+'】第 1 回合結束時，使另一名 HP 比例最低的敵人獲得 50 護盾。';
  }
  function splash(e,s){return s.enemyTacticsVersion&&!e.boss&&e.regionalTrait==='artillery'&&s.turn%3===0?3:0}
  function afterRound(s){
@@ -171,7 +171,7 @@ window.FrontierEnemyTactics=(()=>{
   return team.filter(a=>a.operator!=='flow').reduce((best,a)=>!best||(mode==='weakest'?a.hp/a.max<best.hp/best.max:a.atk>best.atk)?a:best,null);
  }
  function detail(e){
-  if(e.regionalFragment)return '行星碎屑：被克麗斯騰奪取後化為「星環」環繞著她，本身不攻擊。存活時替克麗斯騰減傷 15%。第二形態擊破後，下一回合初始 AP 減 1。';
+  if(e.regionalFragment)return '不攻擊。在場時，克麗斯騰受到的傷害 -15%。第二形態時擊破，下回合 AP -1（不疊加）。';
   if(!e.tacticsBoss)return '';
   const p=profile(e);
   return '目前形態 '+e.tacticsBoss+'／2'+(p?.rings?' · 星環 '+rings(R().battle,e).length+'／4':'')+'\n'+describeBoss(e.species);

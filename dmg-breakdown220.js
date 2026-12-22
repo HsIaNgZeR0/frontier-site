@@ -73,7 +73,7 @@
 
  function curiosFor(type){
   const r=R();const list=(r?.curios?.owned||[]).filter(x=>{try{return FrontierCurioEngine.active(r.curios,x.id)}catch(e){return false}}).map(x=>FrontierCurioData.entries[x.id]).filter(Boolean);
-  const re=type==='arts'?/法術傷害|造成的傷害|傷害提升|傷害 ?\+|ATK ?\+|攻擊力/:type==='true'?/真實傷害|造成的傷害|傷害提升|傷害 ?\+/:/物理傷害|造成的傷害|傷害提升|傷害 ?\+|ATK ?\+|攻擊力/;
+  const re=type==='arts'?/法傷|法術傷害|造成的傷害|傷害提升|傷害 ?\+|ATK ?\+|攻擊力/:type==='true'?/真傷|真實傷害|造成的傷害|傷害提升|傷害 ?\+/:/物傷|物理傷害|造成的傷害|傷害提升|傷害 ?\+|ATK ?\+|攻擊力/;
   return list.filter(d=>re.test(d.effect||''));
  }
 
@@ -112,7 +112,7 @@
   if(power>0)ordered.push({ico:img(portrait),name:'自身強化',kind:'幹員自身 ATK 提升',op:'+',v:power});
   if(flats.links)ordered.push({ico:mates.map(x=>img(portraitOf(x))).join('')||'<span>連</span>',name:'隊友連結',kind:'隊友提供的加成',op:'+',v:flats.links});
   if(flats.medicine)ordered.push({ico:mates.map(x=>img(portraitOf(x))).join('')||'<span>醫</span>',name:'醫療增益',kind:'醫療幹員提供',op:'+',v:flats.medicine});
-  if(flats.adventure)ordered.push({ico:'<span>冒</span>',name:'冒險加成',kind:'本局冒險效果',op:'+',v:flats.adventure});
+  if(flats.adventure)ordered.push({ico:'<span>冒</span>',name:'冒險加成',kind:'本趟冒險效果',op:'+',v:flats.adventure});
   const eq=steps.find(s=>s.name==='裝備');if(eq)ordered.push(eq);
   const ar=steps.find(s=>s.name==='專屬裝備');if(ar)ordered.push(ar);
   // 校正：技能列取「剩下的部分」，讓收藏品前的累計正好等於 raw（天賦等未記錄的平值併入技能列）。

@@ -17,7 +17,7 @@
  /* ---------- 凜冬 ---------- */
  const ZIM='char_115_headbr';
  B.register(ZIM,{
-  validate(s,a,d,p,c){if(d.id==='ZIM-02')B.limit(a,'zim02',[2,2,2,1,2][rk(c)],'衝鋒號令本場次數已用完')},
+  validate(s,a,d,p,c){if(d.id==='ZIM-02')B.limit(a,'zim02',[2,2,2,1,2][rk(c)],'「衝鋒號令」次數已用完')},
   otherCost(s,a,other,d){if(other.profession!=='先鋒'||d.cost<2)return 0;return Q(a).leader?.[other.uid]?0:-1},
   observeCard(s,a,other,d,p,c){const q=Q(a);if(other.profession==='先鋒'&&d.cost>=2){q.leader??={};q.leader[other.uid]=true}if(q.sigUntil>=s.turn&&other.profession==='先鋒'&&p.attack&&c.facts.kills.length&&q.sigKill!==s.turn){q.sigKill=s.turn;B.nextAP(s,1)}}
  });
@@ -81,7 +81,7 @@
  const WHI='char_265_sophia';
  function lash(s,a,t,c,scale){if(!A(t))return null;const tgt=t.action?.target||t.operatorTarget;const r=c.damage(t,scale*(tgt!==a.uid?1.15:1));if(Q(a).sigUntil>=s.turn&&!c.facts.whiSig){c.facts.whiSig=true;for(const e of B.byHp(s,[t]).slice(0,2))B.hit(s,a,e,a.atk*.6,'physical',null,{operator163:'whi-sig'})}return r}
  B.aura(s=>{const rows=[];let pct=0;for(const a of X.allies(s).filter(x=>x.operator===WHI))pct=Math.max(pct,E(a,[.06,.08,.1]));const sp=B.supportLevel(s,WHI);if(sp)pct=Math.max(pct,[.04,.06,.08][sp.e]);if(pct)for(const t of X.allies(s).filter(x=>x.profession==='近衛'||x.profession==='重裝'))rows.push({target:t,key:'scold',def:pct});for(const a of X.allies(s).filter(x=>x.operator===WHI)){const q=Q(a);for(const t of meleeAllies(s)){if(q.inspire?.turn===s.turn)rows.push({target:t,key:'whiInspire',atk:q.inspire.pct});if(q.sigUntil>=s.turn)rows.push({target:t,key:'whiSig',atk:E(a,[.15,.18,.22]),def:E(a,[.15,.18,.22])})}}return rows});
- B.register(WHI,{validate(s,a,d,p,c,t){if(d.id==='WHI-02'&&!B.melee.includes(t?.profession))throw Error('請選擇近戰隊友')}});
+ B.register(WHI,{validate(s,a,d,p,c,t){if(d.id==='WHI-02'&&!B.melee.includes(t?.profession))throw Error('請選擇近戰幹員')}});
  reg('WHI-01','enemy',(s,a,t,c)=>{lash(s,a,t,c,T(c,[1.05,1.15,1.25,1.4,1.2]));const top=topMelee(s,a);if(top)B.buff(s,a,top.operator,T(c,[.1,.12,.15,.2,.15]),{expiresTurn:s.turn,group:'whi01'});if(c.rank===4)c.draw(1)});
  reg('WHI-02','ally',(s,a,t,c)=>{X.def(s,a,t,Math.floor((t.def||0)*T(c,[.15,.2,.25,.35,.2])));if(c.rank===4){c.cleanse(t,1);B.buff(s,a,t.operator,.1,{group:'whi02'})}},{attack:false});
  reg('WHI-03','self',(s,a,t,c)=>{Q(a).inspire={turn:s.turn,pct:T(c,[.06,.08,.1,.15,.1])};if(c.rank===4&&!B.uses(a,'whi03')){const o=meleeAllies(s).find(x=>x!==a&&X.compatibleCharge?.(s,x));if(o){B.use(a,'whi03');X.charge(s,o,1)}}},{attack:false});
@@ -94,7 +94,7 @@
  const NEA='char_148_nearl';
  B.healBonus((s,a,t)=>{let pct=0;for(const n of X.allies(s).filter(x=>x.operator===NEA))pct=Math.max(pct,E(n,[.08,.1,.12])*(Q(n).sigUntil>=s.turn?2:1));const sp=B.supportLevel(s,NEA);if(sp)pct=Math.max(pct,[.05,.07,.1][sp.e]);return pct?{key:'pegasus',pct}:null});
  B.register(NEA,{
-  validate(s,a,d,p){if(p.attack&&Q(a).mode?.until>=s.turn)throw Error('急救模式期間不能使用臨光攻擊牌')},
+  validate(s,a,d,p){if(p.attack&&Q(a).mode?.until>=s.turn)throw Error('「急救模式」期間無法打出攻擊牌')},
   afterIncoming(s,a,e,c,r,ad){const q=Q(a);if(q.healHit===s.turn&&(r?.absorbed||0)+(r?.hpLoss||0)>0){q.healHit=-1;B.heal(s,a,a,a.max*.08,ad,{direct:false,sourceKind:'talent'})}},
   afterCard(s,a,d,p,c){if(healedSomeone(c))X.charge(s,a,1)},
   startPlayerTurn(s,a,ad){const q=Q(a);if(q.modeHeal?.turn===s.turn){healAll(s,a,q.modeHeal.rate,ad);if(q.modeHeal.extra){const low=B.lowestAllies(s,1)[0];if(low)B.heal(s,a,low,a.atk*.3,ad,{direct:false,sourceKind:'talent'})}delete q.modeHeal}if(q.sigHeal===s.turn){healAll(s,a,E(a,[.5,.6,.7]),ad);X.def(s,a,a,60)}}
@@ -112,7 +112,7 @@
  const art=(s,a)=>1+(Q(a).guardTurn!==s.turn?E(a,[.1,.12,.14]):E(a,[.06,.08,.1]));
  B.aura(s=>X.allies(s).filter(a=>a.operator===ASH&&Q(a).sigUntil>=s.turn).map(a=>({target:a,key:'ashSig',def:-.3})));
  B.register(ASH,{
-  validate(s,a,d){const q=Q(a);if(d.id==='ASH-02'&&(q.noGuard===s.turn||q.sigUntil>=s.turn))throw Error('本輪不能架盾');if(d.id==='ASH-04'&&q.guardTurn===s.turn)throw Error('本輪已架盾')},
+  validate(s,a,d){const q=Q(a);if(d.id==='ASH-02'&&(q.noGuard===s.turn||q.sigUntil>=s.turn))throw Error('本回合無法架盾');if(d.id==='ASH-04'&&q.guardTurn===s.turn)throw Error('本回合已架盾')},
   afterIncoming(s,a,e,c,r,ad){const q=Q(a);if(q.counter===s.turn&&(r?.absorbed||0)+(r?.hpLoss||0)>0&&A(e)){q.counter=-1;B.hit(s,a,e,a.atk*.8,'physical',ad,{operator163:'ash-counter'})}}
  });
  reg('ASH-01','enemy',(s,a,t,c)=>{const m=art(s,a),open=fort(s,a),others=B.byHp(s,[t]).slice(0,2);c.damage(t,T(c,[.85,.95,1.05,1.2,1])*m);if(open)for(const e of others)if(A(e))c.damage(e,T(c,[.4,.45,.5,.6,.5])*m);if(c.rank===4&&A(t))B.brk(t)});
@@ -167,7 +167,7 @@
  B.aura(s=>{const rows=[];for(const a of X.allies(s).filter(x=>x.operator===BEE)){const q=Q(a);if(q.atkTurn!==s.turn||q.sigUntil>=s.turn)rows.push({target:a,key:'phalanx',defFlat:E(a,[50,50,70]),resFlat:E(a,[20,20,25])});if(q.wall?.turn===s.turn)rows.push({target:a,key:'beeWall',resFlat:q.wall.res})}for(const t of X.allies(s))if(t.b25SupRes?.turn===s.turn)rows.push({target:t,key:'beeSupport',resFlat:t.b25SupRes.amount});return rows});
  B.intercept((s,a,e)=>{for(const b of X.allies(s).filter(x=>x.operator===BEE)){const p=obelisk(b);if(!p||p.until<s.turn||p.interceptTurn===s.turn)continue;return X.petIntercept(s,b,p,a,e,1)}return null});
  B.register(BEE,{
-  validate(s,a,d,p,c){if(d.id==='BEE-05')B.limit(a,'bee05',[1,1,2,1,2][rk(c)],'守衛尖碑本場次數已用完')},
+  validate(s,a,d,p,c){if(d.id==='BEE-05')B.limit(a,'bee05',[1,1,2,1,2][rk(c)],'「守衛尖碑」次數已用完')},
   afterCard(s,a,d,p){if(p.attack)Q(a).atkTurn=s.turn},
   afterIncoming(s,a,e,c,r,ad){const q=Q(a);if(q.healHit===s.turn&&(r?.absorbed||0)+(r?.hpLoss||0)>0){q.healHit=-1;B.heal(s,a,a,a.max*.08,ad,{direct:false,sourceKind:'talent'})}},
   startPlayerTurn(s,a,ad){const q=Q(a);if(q.atkTurn!==s.turn-1&&a.hp<a.max)B.heal(s,a,a,a.max*E(a,[.04,.05,.06]),ad,{direct:false,sourceKind:'talent'});const p=obelisk(a);if(p&&p.until<s.turn)p.hp=0},
@@ -214,7 +214,7 @@
  /* ---------- 格勞克斯 ---------- */
  const GLC='char_326_glacus';
  const amp=(a,t)=>B.flying(t)?E(a,[1.4,1.5,1.55]):1;
- B.register(GLC,{validate(s,a,d,p,c){if(d.id==='GLC-04')B.limit(a,'glc04',rk(c)===4?2:1,'反制電磁脈衝本場次數已用完')}});
+ B.register(GLC,{validate(s,a,d,p,c){if(d.id==='GLC-04')B.limit(a,'glc04',rk(c)===4?2:1,'「反制電磁脈衝」次數已用完')}});
  reg('GLC-01','enemy',(s,a,t,c)=>{c.damage(t,(T(c,[.95,1.05,1.15,1.35,1.1])+(c.rank===4&&B.flying(t)?.3:0))*amp(a,t),0,'arts');B.slow(s,a,t)},{damageType:'arts'});
  reg('GLC-02','enemy',(s,a,t,c)=>{const o=B.byHp(s,[t])[0];for(const e of [t,o].filter(Boolean))c.damage(e,T(c,[.65,.72,.8,.95,.8])*amp(a,e),0,'arts');B.slow(s,a,t);if(c.rank===4&&o)B.slow(s,a,o)},{damageType:'arts'});
  reg('GLC-03','enemy',(s,a,t,c)=>{B.weaken(t,T(c,[.15,.2,.25,.35,.2]));if((B.slowed(t)||c.rank===4)&&B.uses(a,'glc03bind')<2){B.use(a,'glc03bind');B.bind(s,a,t)}},{attack:false});

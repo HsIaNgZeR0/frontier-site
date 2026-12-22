@@ -1,25 +1,25 @@
 'use strict';
 window.FrontierEnvironment=(()=>{
- const definitions={chernobog:{id:'originium_pollution',name:'源石污染',max:6,thresholds:[3,5],counter:'營地去污、淨化戰術補給；污染3以上治療效率降低10%。'},lungmen:{id:'wanted',name:'通緝',max:5,thresholds:[3,5],counter:'情報交涉可降低通緝；3星起盤查，4星起行商限制交易。'},siesta:{id:'heat',name:'火山熱壓',max:6,thresholds:[3,5],counter:'營地冷卻、抗灼戰術補給；熱壓3起戰鬥出現灼熱地形。'},sargon:{id:'water',name:'飲水補給',max:6,thresholds:[2,0],counter:'每3站消耗1份；缺水使部分未知支線暫不可辨識，可在營地補水，不會封死主路。'},kazimierz:{id:'exposure',name:'賽事曝光',max:5,thresholds:[3,5],counter:'可選擇公開挑戰或保持低調；曝光3以上勝利額外外勤點，也吸引挑戰者。'},kjerag:{id:'cold',name:'寒冷',max:6,thresholds:[3,5],counter:'3起首回合少1能量；5起每回合上限少1，最低2。營地取暖與抗寒戰術補給可降低。'},siracusa:{id:'families',name:'家族關係',max:5,thresholds:[3],counter:'幫助家族累積信任、得罪則累積敵意；信任影響行商價格，敵意3起敵方先鋒必定出手，攻擊提高2。'},columbia:{id:'interference',name:'設施干擾',max:3,thresholds:[2,3],counter:'干擾2以上，敵方先鋒開場獲得4點護盾；營地駭入或淨化可解除。'},victoria:{id:'frontline',name:'戰線',max:2,thresholds:[-1,1],counter:'支援物資使戰線前進，撤離危地則後退；戰線影響補給和敵人意圖。'},iberia:{id:'tide',name:'潮汐',max:3,thresholds:[1,3],counter:'每2次探索行動推進潮汐；2～3階段封閉右側可選淺灘，主路保留。高潮戰鬥施加神經損傷；燈塔、營地可處理，暫停不推進。'},sami:{id:'collapse',name:'坍縮',max:12,thresholds:[4,8,12],counter:'4起未知節點，8起首回合卡牌干擾，12起追擊意圖。營地穩定與淨化可降低。'},kazdel:{id:'echoes',name:'戰場殘響',max:6,thresholds:[2,4],counter:'契約由事件自願接受：獲得15%出牌傷害加成並加入負面牌。普通通關不必簽約。'},yan:{id:'suimeng',name:'歲夢',max:6,thresholds:[3,5],counter:'交戰與未知路線使歲夢加深；營地與明處事件可回落。3起敵方先鋒開場墨痕護盾，5起敵方全體攻擊提高。'}};
+ const definitions={chernobog:{id:'originium_pollution',name:'源石污染',max:6,thresholds:[3,5],counter:'污染 3 起，受到的治療 -10%。營地與淨化補給可降低。'},lungmen:{id:'wanted',name:'通緝',max:5,thresholds:[3,5],counter:'3 星起遭到盤查，4 星起行商限制交易。交涉可降低。'},siesta:{id:'heat',name:'火山熱壓',max:6,thresholds:[3,5],counter:'熱壓 3 起，戰鬥出現灼熱地形。營地與抗灼補給可降低。'},sargon:{id:'water',name:'飲水補給',max:6,thresholds:[2,0],counter:'每 3 站消耗 1 份；缺水時部分支線無法辨識。營地可補水。'},kazimierz:{id:'exposure',name:'賽事曝光',max:5,thresholds:[3,5],counter:'曝光 3 起，勝利獲得額外源石錠，但會吸引挑戰者。'},kjerag:{id:'cold',name:'寒冷',max:6,thresholds:[3,5],counter:'3 起首回合 AP -1，5 起每回合 AP -1（最低 2）。營地與抗寒補給可降低。'},siracusa:{id:'families',name:'家族關係',max:5,thresholds:[3],counter:'信任降低行商價格；敵意 3 起，敵方先鋒攻擊提高。'},columbia:{id:'interference',name:'設施干擾',max:3,thresholds:[2,3],counter:'干擾 2 起，敵方先鋒開場獲得護盾。營地與淨化補給可降低。'},victoria:{id:'frontline',name:'戰線',max:2,thresholds:[-1,1],counter:'交付物資使戰線前進，撤離則後退；影響補給與敵人行動。'},iberia:{id:'tide',name:'潮汐',max:3,thresholds:[1,3],counter:'每 2 次行動推進潮汐；2～3 階段封閉右側淺灘，高潮時戰鬥附加神經損傷。燈塔與營地可重設。'},sami:{id:'collapse',name:'坍縮',max:12,thresholds:[4,8,12],counter:'4 起節點被遮蔽，8 起首回合卡牌費用增加，12 起敵人攻擊提高。營地與淨化補給可降低。'},kazdel:{id:'echoes',name:'戰場殘響',max:6,thresholds:[2,4],counter:'接受契約時，出牌傷害 +15%，但牌組加入負面牌。'},yan:{id:'suimeng',name:'歲夢',max:6,thresholds:[3,5],counter:'3 起敵方先鋒開場獲得護盾，5 起所有敵人攻擊提高。營地與已知事件可降低。'}};
  function current(){const r=R(),s=r?.environment;return s&&(!r.expedition||s.region===r.expedition.regionId)?s:undefined}
  function create(region){return{version:1,rulesVersion:3,region,id:definitions[region].id,value:region==='sargon'?4:['chernobog','siesta','kjerag'].includes(region)?1:0,actions:0,trust:0,hostility:0,front:0,forecasts:[],flags:{}}}
  function adjust(n,reason){const s=current();if(!s)return;s.value=Math.max(0,Math.min(definitions[s.region].max,s.value+n));s.forecasts.push({at:Date.now(),action:s.actions,value:s.value,reason});if(s.forecasts.length>40)s.forecasts.shift()}
  const tideNames=['低潮','漲潮','滿潮','退潮'];
  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
  const regionalRules={
-  chernobog:'交戰與搜查累積污染，緊急作戰＋2，明處事件與營地可減少污染。污染 3 起治療 −20%，5 起 −30%，且開場前兩人各中毒 3 層、每輪另有一人中毒 2 層。',
-  lungmen:'交戰和搜查提高通緝，明處事件、營地與交涉可降低。3 星起先鋒 ATK＋25，4 星起行商停售封存箱，5 星起其餘敵人 ATK＋15。',
-  siesta:'搜查、緊急作戰和每兩次行動累積熱壓，營地和行商降低。3 起全隊開場灼燒 2 層，5 起每輪另有一人灼燒 2 層。',
-  sargon:'每兩次行動消耗 1 份水，開箱搜索額外耗水，營地和行商可補水。剩 1 份時開場少抽 1 張，缺水時少抽 2 張且勘察視野縮短。',
-  kazimierz:'交戰提高曝光，緊急作戰＋2，明處事件與營地降低。3 起先鋒 ATK＋25、勝利多 8 源石錠；5 起先鋒另有 60 護盾、勝利多 12 源石錠。',
-  kjerag:'長時間移動、搜查和緊急作戰累積寒冷，行商與營地可取暖。3 起首回合 −1 AP，5 起每回合 −1 AP，最低 2 AP。',
-  siracusa:'交戰增加敵意，明處事件與營地可降低。交涉增加信任，每層信任使商價 −5%；敵意 3 起先鋒 ATK＋30、商價＋20%。',
-  columbia:'交戰及搜查提高干擾，營地、行商和明處事件可降低。干擾 2 時先鋒開場有 80 護盾，3 時全體敵人各有 100 護盾。',
-  victoria:'緊急作戰與首領使戰線後退，明處事件及營地推進戰線。推進開場全隊獲得 40／60 護盾，勝利額外取得物資。退卻時先鋒 ATK＋30，最低戰線全體敵人 ATK＋30。',
-  iberia:'每兩次行動切換潮段，搜查深水與緊急作戰加速，營地或燈塔重設潮段。低潮我方全隊開場各有 40 護盾。滿潮封閉部分淺灘，敵方先鋒有 100 護盾，每輪前排累積 2 層神經損傷，滿 3 層使下輪 −1 AP。',
-  sami:'緊急作戰、未知節點與長時間移動增加坍縮，營地與行商降低。4 起勘察視野縮短，8 起開場兩張牌各＋1 AP，12 起敵方全體 ATK＋25。',
-  kazdel:'交戰和緊急作戰提高殘響，明處事件與營地可降低。4 起先鋒 ATK＋25，6 時先鋒另有 80 護盾。接受契約可用負面牌換取出牌傷害＋15%。',
-  yan:'交戰及未知路線提高歲夢，緊急作戰＋2，明處事件、行商和營地可降低。3 起先鋒開場有 80 墨痕護盾、ATK＋20；5 起敵方全體 ATK＋20。'
+  chernobog:'戰鬥與搜索提高污染（緊急作戰 +2），已知事件與營地降低。\n3 起：受到的治療 -20%。\n5 起：受到的治療 -30%，開場時前 2 名幹員附加 3 層中毒，每回合再使 1 人附加 2 層中毒。',
+  lungmen:'戰鬥與搜索提高通緝，已知事件、營地與交涉降低。\n3 星起：先鋒 ATK +25。\n4 星起：行商停售封存箱。\n5 星：其餘敵人 ATK +15。',
+  siesta:'搜索、緊急作戰與每 2 次行動提高熱壓，營地和行商降低。\n3 起：開場時全隊附加 2 層灼燒。\n5 起：每回合再使 1 人附加 2 層灼燒。',
+  sargon:'每 2 次行動與開箱搜索消耗飲水，營地和行商可補水。\n剩 1 份：開場少抽 1 張。\n缺水：開場少抽 2 張，視野縮短。',
+  kazimierz:'戰鬥提高曝光（緊急作戰 +2），已知事件與營地降低。\n3 起：先鋒 ATK +25，勝利多得 8 源石錠。\n5 起：先鋒再獲得 60 護盾，勝利多得 12 源石錠。',
+  kjerag:'移動、搜索與緊急作戰提高寒冷，行商與營地降低。\n3 起：首回合 AP -1。\n5 起：每回合 AP -1（最低 2）。',
+  siracusa:'戰鬥提高敵意，已知事件與營地降低；交涉提高信任。\n信任每層：行商價格 -5%。\n敵意 3 起：先鋒 ATK +30，行商價格 +20%。',
+  columbia:'戰鬥與搜索提高干擾，營地、行商與已知事件降低。\n2：先鋒開場獲得 80 護盾。\n3：所有敵人開場獲得 100 護盾。',
+  victoria:'緊急作戰與首領使戰線後退，已知事件與營地使其推進。\n推進：開場時全隊獲得 40／60 護盾，勝利獲得額外物資。\n後退：先鋒 ATK +30；退至最低時改為所有敵人 ATK +30。',
+  iberia:'每 2 次行動切換潮段，搜索與緊急作戰會加速，營地與燈塔可重設。\n低潮：開場時全隊獲得 40 護盾。\n滿潮：封閉部分淺灘，先鋒獲得 100 護盾，每回合使最前方的幹員附加 2 層神經損傷。',
+  sami:'緊急作戰、未知節點與移動提高坍縮，營地與行商降低。\n4 起：視野縮短。\n8 起：開場 2 張手牌費用 +1。\n12 起：所有敵人 ATK +25。',
+  kazdel:'戰鬥與緊急作戰提高殘響，已知事件與營地降低。\n4 起：先鋒 ATK +25。\n6：先鋒再獲得 80 護盾。\n接受契約：牌組加入負面牌，出牌傷害 +15%。',
+  yan:'戰鬥與未知路線提高歲夢（緊急作戰 +2），已知事件、行商與營地降低。\n3 起：先鋒開場獲得 80 護盾，ATK +20。\n5 起：所有敵人 ATK +20。'
  };
  function travelPlan(s,node){
   const combat=['battle','elite','boss','ambush'].includes(node.type),heavy=['elite','boss','ambush'].includes(node.type);
@@ -68,7 +68,7 @@ window.FrontierEnvironment=(()=>{
   if(!plan.delta||next===s.value)return;
   const draining=s.region==='sargon'?plan.delta<0:plan.delta>0&&['chernobog','siesta','kjerag'].includes(s.region);
   if(s.region==='kjerag'&&draining&&s.actions%4===0&&r.story?.relics?.includes('thermal_core'))return;
-  if(draining&&r.staminaWard){r.staminaWard=0;adjust(next-s.value-Math.sign(plan.delta),'行軍應變包減少1點消耗');return}
+  if(draining&&r.staminaWard){r.staminaWard=0;adjust(next-s.value-Math.sign(plan.delta),'行軍應變包抵銷 1 點消耗');return}
   adjust(plan.delta,node.type==='camp'?'營地環境緩解':node.searchAction?'開箱搜尋':'路線環境變化');
  }
  function rules(s=current()){return s&&(s.rulesVersion>=3?regionalRules[s.region]:definitions[s.region].counter)||'';}
@@ -76,7 +76,7 @@ window.FrontierEnvironment=(()=>{
   const s=r?.environment;
   return s?.rulesVersion>=3&&s.region===r.expedition?.regionId&&((s.region==='sami'&&s.value>=4)||(s.region==='sargon'&&!s.value))?1:0;
  }
- function enterBase(node){const s=current();if(!s)return;s.actions++;const r=R(),d=definitions[s.region];if(window.FrontierExplorer?.mitigation(s.region))return;if(bagSize()/capacity()>(window.FrontierExplorer?.has(13)? .935:.85)){if(r.weightWard)r.weightWard--;else r.alarm++;}if(s.rulesVersion>=3){travel(node,s,r);if(s.region==='sargon'&&s.value===0&&r.fatigueConvert){r.fatigueConvert=0;FrontierCombat.heal(20);FrontierMedicine.scout(2)}return}if(['kjerag','siesta','chernobog'].includes(s.region)&&s.actions%2===0){const insulated=s.region==='kjerag'&&R().story?.relics?.includes('thermal_core')&&Math.floor(s.actions/2)%2===0;if(!insulated){if(r.staminaWard){r.staminaWard=0;adjust(0,'耐力補給抵銷暴露')}else adjust(1,'環境暴露')}}if(s.region==='sami'&&(node.hidden||node.type==='elite'||s.actions%2===0))adjust(node.type==='elite'?2:1,'異常接觸');if(s.region==='sargon'&&s.actions%3===0){if(r.staminaWard){r.staminaWard=0;adjust(0,'耐力補給節水')}else adjust(-1,'沙海行軍')}if(s.region==='iberia')s.value=Math.floor(s.actions/2)%4;const combat=['battle','elite','boss','ambush'].includes(node.type);
+ function enterBase(node){const s=current();if(!s)return;s.actions++;const r=R(),d=definitions[s.region];if(window.FrontierExplorer?.mitigation(s.region))return;if(bagSize()/capacity()>(window.FrontierExplorer?.has(13)? .935:.85)){if(r.weightWard)r.weightWard--;else r.alarm++;}if(s.rulesVersion>=3){travel(node,s,r);if(s.region==='sargon'&&s.value===0&&r.fatigueConvert){r.fatigueConvert=0;FrontierCombat.heal(20);FrontierMedicine.scout(2)}return}if(['kjerag','siesta','chernobog'].includes(s.region)&&s.actions%2===0){const insulated=s.region==='kjerag'&&R().story?.relics?.includes('thermal_core')&&Math.floor(s.actions/2)%2===0;if(!insulated){if(r.staminaWard){r.staminaWard=0;adjust(0,'耐力補給抵銷環境暴露')}else adjust(1,'環境暴露')}}if(s.region==='sami'&&(node.hidden||node.type==='elite'||s.actions%2===0))adjust(node.type==='elite'?2:1,'異常接觸');if(s.region==='sargon'&&s.actions%3===0){if(r.staminaWard){r.staminaWard=0;adjust(0,'耐力補給節水')}else adjust(-1,'沙海行軍')}if(s.region==='iberia')s.value=Math.floor(s.actions/2)%4;const combat=['battle','elite','boss','ambush'].includes(node.type);
  if(s.region==='columbia'&&(combat||node.type==='container'))adjust(1,'機械干擾');
  if(s.region==='lungmen'&&combat)adjust(1,'公開交戰');
  if(s.region==='kazimierz'&&combat)adjust(1,'賽事轉播');
@@ -180,16 +180,16 @@ window.FrontierEnvironment=(()=>{
    switch(s.region){
     case 'chernobog':return s.value>=5?'毒霧 · 治療 −30%':s.value>=3?'治療 −20%':'';
     case 'lungmen':return s.value>=3?'先鋒 ATK＋25'+(s.value>=5?' · 其餘敵人 ATK＋15':'')+(s.value>=4?' · 封存箱停售':''):'';
-    case 'siesta':return s.value>=3?'全隊開場灼燒 2 層'+(s.value>=5?' · 各輪另有一人灼燒':''):'';
-    case 'sargon':return s.value===0?'缺水 · 開場最多少抽 2 張':s.value===1?'開場少抽 1 張':'';
-    case 'kazimierz':return s.value>=5?'先鋒 ATK＋25／60 盾 · 勝利＋12 源石錠':s.value>=3?'先鋒 ATK＋25 · 勝利＋8 源石錠':'';
-    case 'siracusa':return s.hostility>=3?'先鋒 ATK＋30 · 商價受敵意影響':s.trust>0?'行商折扣':'';
-    case 'columbia':return s.value===3?'敵方全體開場＋100 盾':s.value===2?'敵方先鋒開場＋80 盾':'';
-    case 'victoria':return s.front>0?'開場全隊＋'+(s.front===2?60:40)+' 盾':s.front<0?(s.front===-2?'敵方全體':'敵方先鋒')+' ATK＋30':'';
-    case 'iberia':return ['我方開場＋40 盾','','敵方先鋒＋100 盾 · 神經損傷',''][s.value];
-    case 'sami':return s.value>=12?'敵方全體 ATK＋25 · 首手兩牌各＋1 AP':s.value>=8?'首手兩牌各＋1 AP':s.value>=4?'勘察視野縮短':'';
-    case 'kazdel':return [s.value>=4?'先鋒 ATK＋25'+(s.value===6?'／80 盾':''):'',R().story?.flags.pact?'契約 · 出牌傷害＋15%':''].filter(Boolean).join(' · ');
-    case 'yan':return s.value>=5?'先鋒＋80 盾 · 敵方全體 ATK＋20':s.value>=3?'先鋒＋80 盾 · ATK＋20':'';
+    case 'siesta':return s.value>=3?'開場全隊灼燒 2 層'+(s.value>=5?' · 每回合再使 1 人灼燒':''):'';
+    case 'sargon':return s.value===0?'缺水 · 開場少抽 2 張':s.value===1?'開場少抽 1 張':'';
+    case 'kazimierz':return s.value>=5?'先鋒 ATK +25、60 護盾 · 勝利 +12 源石錠':s.value>=3?'先鋒 ATK +25 · 勝利 +8 源石錠':'';
+    case 'siracusa':return s.hostility>=3?'先鋒 ATK +30 · 行商價格 +20%':s.trust>0?'行商折扣':'';
+    case 'columbia':return s.value===3?'所有敵人開場 +100 護盾':s.value===2?'先鋒開場 +80 護盾':'';
+    case 'victoria':return s.front>0?'開場全隊 +'+(s.front===2?60:40)+' 護盾':s.front<0?(s.front===-2?'所有敵人':'先鋒')+' ATK +30':'';
+    case 'iberia':return ['開場全隊 +40 護盾','','先鋒 +100 護盾 · 神經損傷',''][s.value];
+    case 'sami':return s.value>=12?'所有敵人 ATK +25 · 開場 2 張手牌費用 +1':s.value>=8?'開場 2 張手牌費用 +1':s.value>=4?'視野縮短':'';
+    case 'kazdel':return [s.value>=4?'先鋒 ATK +25'+(s.value===6?'、80 護盾':''):'',R().story?.flags.pact?'契約 · 出牌傷害 +15%':''].filter(Boolean).join(' · ');
+    case 'yan':return s.value>=5?'先鋒 +80 護盾 · 所有敵人 ATK +20':s.value>=3?'先鋒 +80 護盾 · ATK +20':'';
    }
   }
   const effects={chernobog:()=>s.value>=5?'毒霧 · 治療−10%':s.value>=3?'治療−10%':'',
@@ -202,8 +202,8 @@ window.FrontierEnvironment=(()=>{
    columbia:()=>s.value>=2?'先鋒開場＋4盾':'',
    victoria:()=>s.front>0?'開場全隊＋2盾':s.front<0?'敵方先鋒強攻':'',
    iberia:()=>s.value===3?'高潮 · 神經損傷':s.value===2?'淺灘封鎖':'',
-   sami:()=>s.value>=12?'追擊與卡牌干擾':s.value>=8?'首手一張牌＋1 AP':s.value>=4?'後續節點遮蔽':'',
-   kazdel:()=>R().story?.flags.pact?'契約 · 出牌傷害＋15%':'',
+   sami:()=>s.value>=12?'追擊與卡牌干擾':s.value>=8?'開場 1 張手牌費用 +1':s.value>=4?'後續節點遮蔽':'',
+   kazdel:()=>R().story?.flags.pact?'契約 · 出牌傷害 +15%':'',
    yan:()=>s.value>=3?'先鋒墨痕護盾':''};
   return effects[s.region]();
  }
@@ -212,8 +212,8 @@ window.FrontierEnvironment=(()=>{
   const d=definitions[s.region],state=s.region==='siracusa'?'信任 '+s.trust+'／敵意 '+s.hostility:s.region==='victoria'?['退卻','僵持','推進'][Math.sign(s.front)+1]:s.region==='iberia'&&s.rulesVersion>=3?tideNames[s.value]:s.value+'/'+d.max;
   return d.name+' · '+state;
  }
- function view(){const s=current();if(!s)return'';const active=effect(s);return `<section class="panel environment-panel"><b>${label(s)}${active?' · '+active:''}</b><p class="tiny muted">${rules(s)}</p>${s.region==='sami'&&s.value>=4?'<p>坍縮範式：遮蔽'+(s.value>=8?'／認知干擾':'')+(s.value>=12?'／追擊':'')+'</p>':''}</section>`}
- function forecast(region){const d=definitions[region],level=db.exploration?.regions[region]?.level||0,brief={chernobog:['工業污染','抗毒／淨化戰術補給；持續治療'],lungmen:['都市盤查','降低通緝的情報事件；預留源石錠'],siesta:['火山熱流','抗灼戰術補給；灼傷減免防護'],sargon:['乾燥沙海','耐力補給；降低負重，營地補水'],kazimierz:['公開賽事','穿甲與破盾攻擊；選擇低調路線'],kjerag:['持續降雪','抗寒戰術補給；防凍護具，注意首回合能量'],siracusa:['家族巡查','交涉情報；避免不必要敵意'],columbia:['設施干擾','淨化與技能冷卻管理'],victoria:['交錯戰線','支援物資；防護與續航'],iberia:['週期潮汐','神經穩定戰術補給；留意高潮接敵'],sami:['異常坍縮','淨化與情報工具；預留營地穩定'],kazdel:['戰場殘響','自願契約的負面牌整理與保命戰術補給'],yan:['歲夢侵擾','護盾與灼燒防護；預留營地平復歲夢']}[region];return `<h3>${d.name}</h3><p>${regionalRules[region]}</p>${level>=2?`<section class="forecast-detail"><b>Lv.2 行前詳報</b><p>預測環境：${brief[0]}<br>建議整備：${brief[1]}</p><p class="tiny">環境依實際探索行動推進，開箱搜索也計入；暫停不推進。營地與戰術補給可處理風險，不會加金紅掉率。</p></section>`:'<p class="tiny muted">地區探索Lv.2可讀取整備與行動規則詳報。</p>'}${level>=5?'<p class="tiny">Lv.5：可尋找高階地區調查，完成後保存專屬觀測檔案。</p>':''}<p class="tiny muted">預報提供環境規則，不揭露寶箱內容或完整隱藏結局條件。</p>`}
+ function view(){const s=current();if(!s)return'';const active=effect(s);return `<section class="panel environment-panel"><b>${label(s)}${active?' · '+active:''}</b><p class="tiny muted">${rules(s)}</p>${s.region==='sami'&&s.value>=4?'<p>坍縮範式：'+(s.value>=12?'遮蔽、認知干擾、追擊':s.value>=8?'遮蔽、認知干擾':'遮蔽')+'</p>':''}</section>`}
+ function forecast(region){const d=definitions[region],level=db.exploration?.regions[region]?.level||0,brief={chernobog:['工業污染','抗毒、淨化補給與治療'],lungmen:['都市盤查','優先走事件節點，預留源石錠'],siesta:['火山熱流','抗灼補給'],sargon:['乾燥沙海','耐力補給，減輕負重'],kazimierz:['公開賽事','破盾攻擊'],kjerag:['持續降雪','抗寒補給、低費用卡牌'],siracusa:['家族巡查','優先走事件節點，減少戰鬥'],columbia:['設施干擾','淨化補給、破盾攻擊'],victoria:['交錯戰線','護盾與治療'],iberia:['週期潮汐','神經穩定補給，避開滿潮時戰鬥'],sami:['異常坍縮','淨化補給與情報工具'],kazdel:['戰場殘響','急救補給；簽約後記得移除負面牌'],yan:['歲夢侵擾','護盾與抗灼補給']}[region];return `<h3>${d.name}</h3><p style="white-space:pre-line">${regionalRules[region]}</p>${level>=2?`<section class="forecast-detail"><b>建議整備</b><p>${brief[1]}</p></section>`:'<p class="tiny muted">地區探索 Lv.2 解鎖整備建議。</p>'}${level>=5?'<p class="tiny">可能出現高階地區調查。</p>':''}`}
 
  function enter(node){return window.FrontierCurios?FrontierCurios.withEnvironment(()=>enterBase(node)):enterBase(node)}
 
@@ -222,7 +222,7 @@ window.FrontierEnvironment=(()=>{
  function turn(){return window.FrontierCurios?FrontierCurios.withEnvironment(()=>turnBase()):turnBase()}
  const oldStart=startRun;startRun=function(){const before=R();oldStart();if(R()&&R()!==before&&R().expedition){R().environment=create(R().expedition.regionId);save();render()}};
  const oldEnter=FrontierExpedition.enterNode;FrontierExpedition.enterNode=function(id){const e=R()?.expedition,n=e?.layers[e.layer].rows[e.row]?.find(n=>n.id===id);if(n&&FrontierExpedition.available(n)&&current())enter(n);return oldEnter(id)};
- const oldPreview=FrontierExpedition.preview;FrontierExpedition.preview=function(id){const exp=R()?.expedition,node=exp?.layers[exp.layer].rows[exp.row]?.find(n=>n.id===id);if(node&&!routeAccessible(node)){modal('高潮封鎖 · 淺灘路線','<p>目前潮汐不適合通行右側可選淺灘。左側與中央主路保持可通行；潮汐隨探索行動改變，原地等待不會退潮。</p>','');return}return oldPreview(id)};
+ const oldPreview=FrontierExpedition.preview;FrontierExpedition.preview=function(id){const exp=R()?.expedition,node=exp?.layers[exp.layer].rows[exp.row]?.find(n=>n.id===id);if(node&&!routeAccessible(node)){modal('淺灘封閉','<p>滿潮時無法通過右側淺灘，請改走其他路線。</p>','');return}return oldPreview(id)};
  const oldHeader=runHeader;runHeader=function(){return oldHeader()+view()};
  const oldBattle=battleView;battleView=function(){battle();oldBattle()};
  const oldStats=cardStats;cardStats=function(c){const d=oldStats(c);if(c.environmentCost)d.cost+=c.environmentCost;return d};
@@ -237,7 +237,7 @@ window.FrontierEnvironment=(()=>{
  function marketAvailable(row,s=current()){return !(s?.region==='lungmen'&&s.value>=4&&row?.type==='container')}
  const oldBuy=FrontierTrading.fieldBuy;FrontierTrading.fieldBuy=function(id){
   const row=R()?.event?.rows?.find(row=>row.id===id);
-  if(!marketAvailable(row)){toast('通緝 4 星以上：行商停售封存箱。');return}
+  if(!marketAvailable(row)){toast('通緝 4 星以上，行商停售封存箱。');return}
   return oldBuy(id);
  };
  const oldSkill=FrontierCombat.skill;FrontierCombat.skill=function(id){const b=R()?.battle,before=b?.energy;oldSkill(id);if(b&&R()?.battle===b&&b.energy<before&&current()?.region==='columbia'&&current().value>=2){const a=R().team.find(a=>a.id===id);if(a)a.cooldown++;save();render()}};

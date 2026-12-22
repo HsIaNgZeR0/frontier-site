@@ -170,10 +170,10 @@ function register(definitions,recipes){
   const kind=accessKind(id);
   definitions[key]={id:key,name:item.name,category:'searchTool',accessKind:kind,rarity:item.rarity,
    description:{
-    scout:'偵查裝置：在開門前使用，顯示門後每個容器需要的開鎖裝置等級，讓你判斷要不要開、有沒有帶對裝置。共 '+maxPoints(id)+' 點，每次使用消耗 普通1／困難2／極限4／折磨5／高危5 點。',
-    keycard:'房卡：開啟對應的探索房間，容器全數保全（不另給物資）。共 '+maxPoints(id)+' 點，每次開啟消耗 普通1／困難2／極限4／折磨5／高危5 點。',
-    lockpick:'開鎖裝置：開啟上鎖的容器並取得權限獎勵素材。共 '+maxPoints(id)+' 點，每次開啟消耗 普通1／困難2／極限4／折磨5／高危5 點。',
-    explosive:id==='B1'?'炸藥：沒有房卡時炸開房門。代價：房內只留下 1～2 個容器，優先炸毀較稀有的，警戒 +25（第二次 +40）。':'炸藥：沒有房卡時切開房門。代價：自選 1 個容器犧牲，40% 機率再多損毀 1 個，警戒 +18（第二次 +30）；每局限用一次。'
+    scout:'開門前使用，顯示門後容器需要的開鎖裝置等級。共 '+maxPoints(id)+' 點，每次消耗：普通 1／困難 2／極限 4／折磨、高危 5。',
+    keycard:'開啟對應的房門，容器全數保全。共 '+maxPoints(id)+' 點，每次消耗：普通 1／困難 2／極限 4／折磨、高危 5。',
+    lockpick:'開啟上鎖的容器，並獲得額外素材。共 '+maxPoints(id)+' 點，每次消耗：普通 1／困難 2／極限 4／折磨、高危 5。',
+    explosive:id==='B1'?'沒有房卡時炸開房門。只留下 1～2 個容器，較稀有的先炸毀；警戒 +25（第二次 +40）。':'沒有房卡時切開房門。犧牲自選的 1 個容器，40% 機率再損失 1 個；警戒 +18（第二次 +30）。每趟 1 次。'
    }[kind],effect:{type:'searchAccess',id},
    sources:['container.exploration'],recipe:null,gridSize:{w:item.size[0],h:item.size[1]},stack:1,rv:0,dropDisabled141:true};
   if(recipes&&recipeInput[id]){

@@ -431,7 +431,7 @@ globalThis.FrontierOperatorEffectsV113=(()=>{
    }
    return s;
   }
-  for(const ext of globalThis.FrontierOperatorEffectExtensionsV113||[])ext({register,nextBuff,definitions,catalog});globalThis.FrontierEquipmentEvents139?.registerCards(card=>{const d=definitions.get(card.id),p=d&&programs[d.designId],text=d?.sourceEffects.M0||'';return{owner:d?.owner,attack:!!p?.attack,category:p?.attack?'attack':/治療|恢復.*HP/.test(text)?'heal':/護盾/.test(text)?'shield':'support',type:p?.damageType||'physical',cost:d?.cost||0}});
+  for(const ext of globalThis.FrontierOperatorEffectExtensionsV113||[])ext({register,nextBuff,definitions,catalog});globalThis.FrontierEquipmentEvents139?.registerCards(card=>{const d=definitions.get(card.id),p=d&&programs[d.designId],text=d?.sourceEffects.M0||'';return{owner:d?.owner,attack:!!p?.attack,category:p?.attack?'attack':d?.category139?d.category139:/治療|恢復.*HP/.test(text)?'heal':/護盾/.test(text)?'shield':'support',type:p?.damageType||'physical',cost:d?.cost||0}});
   return {execute,definitions,targetCount,implementedStages:id=>programs[definitions.get(id)?.designId]?stages.slice():[],describe(id,stage='M0'){const p=programs[definitions.get(id)?.designId];if(!p)return null;const maxTargets=targetCount(id,stage);return {target:p.target,attack:p.attack,allowSleep:!!p.allowSleep,damageType:p.damageType||'physical',maxTargets,aoe:maxTargets>1,secondary:secondarySelection(id,stage)}},resolve};
  }
  return {create};

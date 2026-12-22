@@ -28,7 +28,7 @@ globalThis.FrontierAlert310=(()=>{
  function describe(r){
   const v=value(r),b=band(r),m=mult(r),next=bands.find(x=>x.min>v);
   return '警戒 '+v+'/100（'+b.name+'）：'+b.text+(next?' 到 '+next.min+' 進入「'+next.name+'」。':'')+
-   ' 本難度累積倍率 ×'+m+'。來源：交戰、搜索容器、消耗勘察、部分事件與開門手段。'+(cool(r)?'換層時警戒 −'+cool(r)+'；':'本模式換層不會降低警戒；')+'安全的角落可「隱蔽休整」大幅降低。';
+   ' 本難度累積倍率 ×'+m+'。交戰、搜索容器、消耗勘探點數與部分事件會提高警戒。'+(cool(r)?'換層時警戒 -'+cool(r)+'；':'')+'在安全的角落選擇「隱蔽休整」可大幅降低。';
  }
  // 搜索房間：每個容器的搜索方式都會留下痕跡。
  const S=globalThis.FrontierSearch141;
@@ -69,7 +69,7 @@ globalThis.FrontierAlert310=(()=>{
  const HIDE=25;
  function hideUsed(r){return (r.alertLedger||[]).some(x=>x.key==='hide310:'+r.expedition.layer)}
  function hide(){const r=R(),s=r?.event?.camp215;if(!live(r)||r.event?.type!=='camp'||!s||s.done||s.selecting||hideUsed(r)||!(value(r)>0))return false;add(r,'hide310:'+r.expedition.layer,-HIDE,'安全的角落：隱蔽休整');s.done=true;completeNode();save();render();toast('警戒已降低。');return true}
- function campNote(){const r=R(),s=r?.event?.camp215;const host=document.querySelector('.screen-shell .reward139-stage .event135-options, .screen-shell .reward139-stage .reward139-options');if(!host||!live(r)||r.event?.type!=='camp'||!s||s.done||s.selecting)return;if(host.querySelector('.alert310-hide')||document.querySelector('.fd-camp-alert'))return;const v=value(r),used=hideUsed(r),b=document.createElement('button');b.className='alert310-hide'+(host.classList.contains('event135-options')?' event135-choice':'');b.disabled=used||v<=0;b.innerHTML='<b class="event135-choice-title">隱蔽休整</b><small class="event135-choice-effect">'+(used?'本層已隱蔽過':'警戒 '+v+' → '+Math.max(0,v-HIDE)+'；取代本次休整增益，每層一次')+'</small>';b.setAttribute('onclick','FrontierAlert310.hide()');const skip=[...host.children].find(x=>/不休整/.test(x.textContent));if(skip)skip.before(b);else host.append(b)}
+ function campNote(){const r=R(),s=r?.event?.camp215;const host=document.querySelector('.screen-shell .reward139-stage .event135-options, .screen-shell .reward139-stage .reward139-options');if(!host||!live(r)||r.event?.type!=='camp'||!s||s.done||s.selecting)return;if(host.querySelector('.alert310-hide')||document.querySelector('.fd-camp-alert'))return;const v=value(r),used=hideUsed(r),b=document.createElement('button');b.className='alert310-hide'+(host.classList.contains('event135-options')?' event135-choice':'');b.disabled=used||v<=0;b.innerHTML='<b class="event135-choice-title">隱蔽休整</b><small class="event135-choice-effect">'+(used?'本層已隱蔽過':'警戒 '+v+' → '+Math.max(0,v-HIDE)+'；取代休整效果，每層 1 次')+'</small>';b.setAttribute('onclick','FrontierAlert310.hide()');const skip=[...host.children].find(x=>/不休整/.test(x.textContent));if(skip)skip.before(b);else host.append(b)}
  const app=document.getElementById('app');if(app)new MutationObserver(()=>{storeNote();battleNote();campNote()}).observe(app,{childList:true,subtree:true});
  return{hide,bands,mult,band,value,scale,add,describe,preview:(r,n)=>n>0?Math.max(1,Math.round(n*mult(r))):n,searchGain,evac:r=>band(r).evac,LAYER_COOL,cool};
 })();

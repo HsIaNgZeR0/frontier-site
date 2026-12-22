@@ -10,7 +10,7 @@
  function arrow(s,a,t,c,rate,opts={}){const q=Q(a),bonus=firstPlatinum(s,a);q.arrowTurn=s.turn;q.attackTurn=s.turn;return c.damage(t,rate+bonus,0,'physical',opts)}
  X.register(PLA,{
   cost(s,a,d){const q=Q(a);return d.cost===2&&d.id.startsWith('PLA-')&&q.discount?.turn===s.turn&&!q.discount.used?-1:0},
-  validate(s,a,d,p){const q=Q(a);if(d.id==='PLA-03'&&q.attackTurn===s.turn)throw Error('本輪已攻擊，不能屏息觀測');if(p.attack&&q.scopeStart<=s.turn&&q.attackTurn===s.turn)throw Error('天馬視域每輪只可打一張攻擊牌')},
+  validate(s,a,d,p){const q=Q(a);if(d.id==='PLA-03'&&q.attackTurn===s.turn)throw Error('本回合已攻擊，無法使用');if(p.attack&&q.scopeStart<=s.turn&&q.attackTurn===s.turn)throw Error('「天馬視域」期間每回合限用 1 張攻擊牌')},
   afterCard(s,a,d){if(d.cost===2&&Q(a).discount?.turn===s.turn)Q(a).discount.used=true},
   leave(s,a){delete Q(a).scopeStart}
  });
@@ -25,7 +25,7 @@
  function beamHit(s,a,t,c,rate,volley=false,extraRate=.55){const q=Q(a);let n=volley?q.beams||0:0;if(volley)beams(a,-n);const usedTalent=volley&&q.volleyTalentTurn!==s.turn;if(usedTalent)q.volleyTalentTurn=s.turn;const chance=[0,.15,.22][L(a)]+(q.labyrinth>=s.turn?.1:0);let all=0;for(let i=0;i<=n&&A(t);i++){const r=c.damage(t,i?extraRate:rate,0,'arts');if(r?.damage>0){all++;q.attackTurn=s.turn;if(usedTalent&&L(a)>=1&&q.bindTurn!==s.turn&&X.seed(s,a,c.command.id+':'+i)<chance){q.bindTurn=s.turn;bind(s,a,t)}}}return{n,hits:all}}
  X.register(LUX,{
   init(s,a){beams(a,0)},
-  validate(s,a,d,p,c,t){if(p.attack&&d.id!=='LUX-04'&&bound(t))throw Error('深靛不能以普通攻擊指定已束縛目標');if(d.id==='LUX-04'&&!bound(t)&&!windowed(t))throw Error('目標須束縛或處於破招窗口');if(d.id==='LUX-03'&&Q(a).attackTurn===s.turn)throw Error('本輪已攻擊，不能聚光等待')},
+  validate(s,a,d,p,c,t){if(p.attack&&d.id!=='LUX-04'&&bound(t))throw Error('無法選擇已被束縛的敵人');if(d.id==='LUX-04'&&!bound(t)&&!windowed(t))throw Error('請選擇被束縛或蓄力中的敵人');if(d.id==='LUX-03'&&Q(a).attackTurn===s.turn)throw Error('本回合已攻擊，無法使用')},
   startPlayerTurn(s,a){const q=Q(a);if(s.turn>1&&q.attackTurn!==s.turn-1)beams(a,1);if(q.load?.turn===s.turn){beams(a,q.load.n);delete q.load}},
   beginEnemyPhase(s,a,ad){if(Q(a).labyrinth>=s.turn)for(const t of X.enemies(s).filter(bound).sort((a,b)=>String(a.uid).localeCompare(String(b.uid))).slice(0,2))X.hit(s,a,t,a.atk*[.65,.8,.95][L(a)],'arts',ad,{operator163:'labyrinth'})}
  });
@@ -51,6 +51,6 @@
   const base=(id,name,threshold,cost,maxBattle,execute,opts={})=>{defs[id]={standard:{id:'signature:'+id+':standard',name,threshold,cost,maxBattle,type:'physical',onOrdinaryEvent:ordinary,validate(){},execute,...opts}}};
   base(PLA,'天馬視域',(s,a)=>[4,4,3][L(a)],2,1,(s,a)=>{Q(a).scopeStart=s.turn+1},{cardCountChargeEligible:true,onOrdinaryEvent:(s,a,e)=>ordinary(s,a,e)&&e.attack&&e.hitTargets?.length?1:0});
   base(UTA,'落地斬・破門',3,1,1,(s,a)=>{FrontierOperatorDamageV113.spendHP(a,Math.floor(a.hp*.5));Q(a).utageSignature=s.turn+1});
-  base(LUX,'光影迷宮',3,2,2,(s,a,c)=>{const t=X.enemies(s).find(x=>x.uid===c.target);if(!t||bound(t))throw Error('選擇清醒且未束縛的敵人');beams(a,1);bind(s,a,t);Q(a).labyrinth=s.turn+1},{type:'arts',validate(s,a,c){const t=X.enemies(s).find(x=>x.uid===c.target);if(!t||bound(t))throw Error('選擇清醒且未束縛的敵人')}});
+  base(LUX,'光影迷宮',3,2,2,(s,a,c)=>{const t=X.enemies(s).find(x=>x.uid===c.target);if(!t||bound(t))throw Error('請選擇未睡眠且未被束縛的敵人');beams(a,1);bind(s,a,t);Q(a).labyrinth=s.turn+1},{type:'arts',validate(s,a,c){const t=X.enemies(s).find(x=>x.uid===c.target);if(!t||bound(t))throw Error('請選擇未睡眠且未被束縛的敵人')}});
  });
 })();

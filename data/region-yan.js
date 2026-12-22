@@ -20,24 +20,24 @@
   enemy_10054_cjhot:unit('enemy_10054_cjhot','鼎沸','鼎沸',3,[15000,140,250,60],{ranged:true,text:'持續對周圍造成法術傷害與灼燃損傷。',stage:'相見歡'}),
   enemy_1128_spmage:unit('enemy_1128_spmage','「妒」','“妒”',3,[10000,500,200,60],{ranged:true,text:'蓄力攻擊未被打斷時造成法術傷害並使目標屬性變化。',stage:'畫中人'}),
   enemy_10052_cjshld:unit('enemy_10052_cjshld','「果腹」','“果腹”',3,[5000,550,4000,90],{text:'厚實得難以撼動，卻更容易被攻擊命中要害。',stage:'相見歡'}),
-  enemy_1526_sfsui:unit('enemy_1526_sfsui','歲相','岁相',4,[55000,1400,550,30],{boss:true,text:'歲獸陰影，古奧巍峨。三個形態，受來自上下兩側的傷害降低，吸收磷火恢復。',stage:'登臨意'}),
+  enemy_1526_sfsui:unit('enemy_1526_sfsui','歲相','岁相',4,[55000,1400,550,30],{boss:true,text:'歲獸陰影，古奧巍峨。擁有三個形態。',stage:'登臨意'}),
   enemy_1538_ymmons:unit('enemy_1538_ymmons','「睚」','“睚”',4,[65000,600,450,50],{boss:true,ranged:true,text:'巨獸「睚」的代理人，「裁錯春秋」；經過之處生成無念之冬。',stage:'將進酒'}),
-  enemy_1550_dhnzzh:unit('enemy_1550_dhnzzh','「祟」','“祟”',4,[40000,3000,4000,80],{boss:true,text:'自甦醒的巨獸之心中誕生的化物；混沌時蛻皮污染田地，化入水中後重生為明識。',stage:'懷黍離'}),
+  enemy_1550_dhnzzh:unit('enemy_1550_dhnzzh','「祟」','“祟”',4,[40000,3000,4000,80],{boss:true,text:'自甦醒的巨獸之心中誕生的化物；化入水中後會重生。',stage:'懷黍離'}),
   enemy_1583_suizzh:unit('enemy_1583_suizzh','歲・左爪','岁·左爪',4,[300000,800,2000,60],{boss:true,text:'與歲共享生命；【掩月】高額物理爪擊。',stage:'歲的界園志異'}),
   enemy_1584_suiyzh:unit('enemy_1584_suiyzh','歲・右爪','岁·右爪',4,[300000,800,2000,60],{boss:true,text:'與歲共享生命；【蔽日】高額物理爪擊。',stage:'歲的界園志異'}),
   enemy_1585_suiwei:unit('enemy_1585_suiwei','歲・尾','岁·尾',4,[300000,800,2000,60],{boss:true,text:'與歲共享生命；【天傾地陷】連續戳擊三次。',stage:'歲的界園志異'}),
-  enemy_1211_msfsui:unit('enemy_1211_msfsui','磷火','磷火',1,[10,0,0,0],{text:'無法被阻擋；需要多次傷害擊倒（本作3次）；與歲相接觸後使其恢復或為【十方吐納】充能。',stage:'登臨意'}),
+  enemy_1211_msfsui:unit('enemy_1211_msfsui','磷火','磷火',1,[10,0,0,0],{text:'無法被阻擋，需命中 3 次擊破。被歲相吸收後使其恢復，或強化【十方吐納】。',stage:'登臨意'}),
   enemy_10172_sheart:unit('enemy_10172_sheart','「未熄」','“未熄”',2,[10000,700,550,20],{text:'被【十方懟怒】引爆後，對周圍造成法術傷害。',stage:'歲的界園志異'}),
-  frontier75_yan_emerge:unit('frontier75_yan_emerge','山海眾散兵','山海众散兵',2,[4500,400,200,20],{image:'enemy_1296_ymknif',source:'enemy_1296_ymknif',stage:'邊境紀行・大炎',text:'首回合自戰場暗處現身，受到的傷害降低60%；偶數回合佔據天災工事，攻擊波及1名額外幹員。',frontier75:{region:'yan',type:'emerge',role:'common'}}),
-  frontier75_yan_scholar:unit('frontier75_yan_scholar','皮書生','皮书生',2,[13000,350,50,10],{image:'enemy_2102_dytmbr',source:'enemy_2102_dytmbr',stage:'邊境紀行・大炎',text:'首次生命低於50%時吸收便符，恢復25%最大HP；先控制可阻止。',frontier75:{region:'yan',type:'scholar',role:'common'}}),
-  frontier75_yan_peeper:unit('frontier75_yan_peeper','山海眾窺魅人','山海众窥魅人',3,[10000,400,200,40],{image:'enemy_1300_ymmir',source:'enemy_1300_ymmir',ranged:true,stage:'邊境紀行・大炎',text:'每兩回合鎖定攻擊最高的幹員並蓄力，可破韌；蓄力命中後攻擊永久＋20%。',frontier75:{region:'yan',type:'peeper',role:'elite'}}),
-  frontier75_yan_eight:unit('frontier75_yan_eight','小八界','小八界',3,[25000,500,200,30],{image:'enemy_2125_dylnpp',source:'enemy_2125_dylnpp',stage:'邊境紀行・大炎',text:'近地懸浮；每受到5次傷害，對全隊造成法術傷害並暈眩攻擊最高的幹員一回合。',frontier75:{region:'yan',type:'eight',role:'elite'}}),
-  frontier75_yan_fourth:unit('frontier75_yan_fourth','歲','岁',4,[300000,800,1600,50],{image:'enemy_1582_suisho',source:'enemy_1582_suisho',boss:true,ranged:true,stage:'歲的界園志異',text:'大炎最後射落的神明。首、左爪、右爪、尾四部位共享生命並依序施放技能；鎮歲柱可削弱對應部位。',frontier75:{region:'yan',type:'fourth',role:'boss'}}),
-  frontier75_yan_mirage:unit('frontier75_yan_mirage','蜃景','“睚”',1,[1,0,0,0],{image:'enemy_1538_ymmons',source:'enemy_1538_ymmons',text:'【春生】留下的蜃景；兩回合內未擊破，「睚」便傳送至此並恢復6%最大HP。'}),
-  frontier75_yan_wangjing:unit('frontier75_yan_wangjing','妄境','“睚”',3,[1,0,0,0],{image:'enemy_1538_ymmons',source:'enemy_1538_ymmons',ranged:true,text:'【秋榮】召出的妄境，與「睚」相似；「睚」倒下時消散，妄境被擊破時「睚」失去部分最大生命。'})
+  frontier75_yan_emerge:unit('frontier75_yan_emerge','山海眾散兵','山海众散兵',2,[4500,400,200,20],{image:'enemy_1296_ymknif',source:'enemy_1296_ymknif',stage:'邊境紀行・大炎',text:'第 1 回合受到的傷害 -60%；偶數回合攻擊波及 1 人。',frontier75:{region:'yan',type:'emerge',role:'common'}}),
+  frontier75_yan_scholar:unit('frontier75_yan_scholar','皮書生','皮书生',2,[13000,350,50,10],{image:'enemy_2102_dytmbr',source:'enemy_2102_dytmbr',stage:'邊境紀行・大炎',text:'HP 首次低於一半時，恢復 25% 最大 HP；受控制時不會觸發。',frontier75:{region:'yan',type:'scholar',role:'common'}}),
+  frontier75_yan_peeper:unit('frontier75_yan_peeper','山海眾窺魅人','山海众窥魅人',3,[10000,400,200,40],{image:'enemy_1300_ymmir',source:'enemy_1300_ymmir',ranged:true,stage:'邊境紀行・大炎',text:'每 2 回合鎖定 ATK 最高的幹員並蓄力，命中後攻擊永久 +20%。破韌可取消。',frontier75:{region:'yan',type:'peeper',role:'elite'}}),
+  frontier75_yan_eight:unit('frontier75_yan_eight','小八界','小八界',3,[25000,500,200,30],{image:'enemy_2125_dylnpp',source:'enemy_2125_dylnpp',stage:'邊境紀行・大炎',text:'每受到 5 次傷害，對全隊造成 35 法傷，並使 ATK 最高的幹員下回合無法出牌。',frontier75:{region:'yan',type:'eight',role:'elite'}}),
+  frontier75_yan_fourth:unit('frontier75_yan_fourth','歲','岁',4,[300000,800,1600,50],{image:'enemy_1582_suisho',source:'enemy_1582_suisho',boss:true,ranged:true,stage:'歲的界園志異',text:'大炎最後射落的神明。首、左爪、右爪、尾共享 HP，依序施放技能。',frontier75:{region:'yan',type:'fourth',role:'boss'}}),
+  frontier75_yan_mirage:unit('frontier75_yan_mirage','蜃景','“睚”',1,[1,0,0,0],{image:'enemy_1538_ymmons',source:'enemy_1538_ymmons',text:'【春生】留下的蜃景。'}),
+  frontier75_yan_wangjing:unit('frontier75_yan_wangjing','妄境','“睚”',3,[1,0,0,0],{image:'enemy_1538_ymmons',source:'enemy_1538_ymmons',ranged:true,text:'【秋榮】召出的妄境，與「睚」相似。'})
  };
  for(const[id,name,wiki,hits]of [['enemy_1196_msfyin','木製瑞印','木制瑞印',2],['enemy_1196_msfyin_2','紅木瑞印','红木瑞印',3],['enemy_1198_msfshu','小說卷軸','小说卷轴',2],['enemy_1198_msfshu_2','詩畫卷軸','诗画卷轴',3],['enemy_1200_msfjin','青銅鏡','青铜镜',3],['enemy_1200_msfjin_2','黃銅鏡','黄铜镜',4],['enemy_1202_msfzhi','木製鎮紙','木制镇纸',2],['enemy_1202_msfzhi_2','紅木鎮紙','红木镇纸',3],['enemy_1204_msfhu','青瓷茶器','青瓷茶器',2],['enemy_1204_msfhu_2','彩瓷茶器','彩瓷茶器',3],['enemy_1206_msfpin','青瓷花瓶','青瓷花瓶',3],['enemy_1206_msfpin_2','彩瓷花瓶','彩瓷花瓶',4],['enemy_1208_msfji','銅矛頭','铜矛头',3],['enemy_1208_msfji_2','鐵矛頭','铁矛头',4],['enemy_1210_msfden','銅燈盤','铜灯盘',3],['enemy_1210_msfden_2','鐵燈盤','铁灯盘',4],['enemy_10059_cjgfod','飲啄','饮啄',2],['enemy_10060_cjbfod','無謂','无谓',3]])
-  u[id]=unit(id,name,wiki,1,[hits,0,0,0],{text:'器倀倒下後散落的器物（原作攻擊為0）。不攻擊，需 '+hits+' 次命中擊破，兩回合後自行散去。'});
+  u[id]=unit(id,name,wiki,1,[hits,0,0,0],{text:'器倀倒下後散落的器物。不攻擊，需命中 '+hits+' 次擊破，2 回合後消失。'});
  for(const[k,v]of Object.entries(u))E.units[k]=v;
  RO.yan={source:'將進酒 / 登臨意 / 懷黍離 / 歲的界園志異',
   common:['enemy_1298_ymmonk','enemy_1123_spsbr','enemy_1124_spbow','enemy_1195_sfyin','enemy_2103_dykens','enemy_2104_dycast','enemy_10053_cjman'],

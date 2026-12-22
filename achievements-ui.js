@@ -18,11 +18,11 @@ window.FrontierAchievements=(()=>{
  function basic(){
   const data=A.walletHistory(db),created=FrontierIdentity.account?.createdAt;
   const date=Number.isFinite(created)&&created>0?new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',dateStyle:'medium',timeStyle:'short'}).format(created):'未記錄';
-  return '<h3>博士檔案</h3>'+tiles([['帳號創立時間',date],['遠征出發次數',fmt(db.runs)]])+'<h3>累計獲得</h3>'+tiles([['龍門幣',fmt(data.earned.lmd)],['合成玉',fmt(data.earned.synth)],['初期憑證（綠票）',fmt(data.earned.green)],['資深憑證（黃票）',fmt(data.earned.yellow)],['調查點數',fmt(db.survey27?.totalEarned??0)]])+'<p class="tiny muted">貨幣按每筆已保存操作的正向入帳累計。'+(data.partial?'舊帳號只補算仍可查到的流水，顯示的是已知累計。':'')+'</p>';
+  return '<h3>博士檔案</h3>'+tiles([['帳號創立時間',date],['遠征出發次數',fmt(db.runs)]])+'<h3>累計獲得</h3>'+tiles([['龍門幣',fmt(data.earned.lmd)],['合成玉',fmt(data.earned.synth)],['初期憑證（綠票）',fmt(data.earned.green)],['資深憑證（黃票）',fmt(data.earned.yellow)],['調查點數',fmt(db.survey27?.totalEarned??0)]])+'<p class="tiny muted">'+(data.partial?'早期紀錄不完整，僅統計可查到的部分。':'')+'</p>';
  }
  function combat(){
   const best=A.combat(db);
-  return '<h3>單次最高紀錄</h3>'+tiles([['物理傷害',fmt(best.physical)],['法術傷害',fmt(best.arts)],['真實傷害',fmt(best.true)],['有效治療',fmt(best.maxHealing)],['承受傷害',fmt(best.maxTaken)]])+'<p class="tiny muted">以單次結算的實際生命值變動計算。護盾吸收、溢出治療及未標記類型的舊傷害不計入分項最高值。</p>';
+  return '<h3>單次最高紀錄</h3>'+tiles([['物理傷害',fmt(best.physical)],['法術傷害',fmt(best.arts)],['真實傷害',fmt(best.true)],['有效治療',fmt(best.maxHealing)],['承受傷害',fmt(best.maxTaken)]])+'<p class="tiny muted">以實際 HP 變化計算，不含護盾吸收與溢出治療。</p>';
  }
  function score(rows){
   return '<div class="achievements-difficulty">'+rows.map((x,i)=>'<div class="achievement-score '+colors[i]+'"><b>'+diff[i]+'</b><strong>'+x.clears+' <small>通關</small></strong><span>'+(x.attempts?(100*x.clears/x.attempts).toFixed(1)+'%':'—')+' <small>勝率</small></span><small>'+x.attempts+' 次計入</small></div>').join('')+'</div>';
@@ -33,7 +33,7 @@ window.FrontierAchievements=(()=>{
  }
  function explore(){
   const regions=FrontierExpedition.regions,data=A.explore(db,regions.map(r=>r.id));
-  return '<h3>全區通關總覽</h3>'+score(data.all)+'<p class="tiny muted">勝率＝完整通關 ÷ 計入遠征。第三層撤離（'+data.early+' 次）、短程偵察及模擬不計入。'+(data.ambiguous?'另有 '+data.ambiguous+' 筆舊紀錄無法區分短程偵察，未計入。':'')+'</p><h3>地區與結局</h3>'+regions.map(r=>{
+  return '<h3>全區通關總覽</h3>'+score(data.all)+'<p class="tiny muted">勝率不計入第三層撤離（'+data.early+' 次）、短程偵察與模擬作戰。</p><h3>地區與結局</h3>'+regions.map(r=>{
    const row=data.rows[r.id],badges=['normal','fate','exchange','fourth',...(row.badges.hidden!==undefined?['hidden']:[])];
    return '<details class="achievement-region"><summary><b>'+escape(r.name)+'</b><span>'+row.counts.reduce((n,x)=>n+x.clears,0)+' 次通關</span></summary>'+score(row.counts)+'<div class="achievement-badges">'+badges.map(k=>badge(k,row.badges[k])).join('')+'</div></details>';
   }).join('');
@@ -49,7 +49,7 @@ window.FrontierAchievements=(()=>{
     ['真實傷害',combatValue(totals.true)],['破韌傷害',combatValue(totals.poise)],
     ['承受傷害',combatValue(totals.taken)],['護盾＋有效治療',combatValue(totals.care)],
     ['累計出牌',fmt(totals.cards||0)],['額外抽牌＋行動點',fmt(totals.support||0)]
-   ])+'<p class="tiny muted">出戰與通關依可查的遠征紀錄統計。戰鬥與支援從本次更新起累計，傷害以實際扣血計算，抽牌只計成功加入手牌的張數。</p>';
+   ])+'<p class="tiny muted">傷害以實際扣除的 HP 計算。早期遠征沒有戰鬥紀錄。</p>';
  }
  function operator(){
   const known=new Set([...Object.keys(db.personnel?.units||{}),...(db.squad||[]),...Object.keys(db.operatorMetricsV1||{})]);

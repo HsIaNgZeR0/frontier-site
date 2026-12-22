@@ -63,7 +63,7 @@ window.FrontierOffline=(()=>{
   return downloadPack();
  }
  const oldSettings=FrontierMobile.settings;FrontierMobile.settings=function(){return oldSettings()+view()};
- function view(){return `<section class="panel" data-offline-readiness><h3>離線遊玩</h3><p data-offline-label>${navigator.onLine?'目前已連線':'目前離線'} · ${navigator.serviceWorker?.controller?'可以離線開啟':'離線資源準備中'}</p><p class="tiny muted">在有網路時開啟一次，等上方顯示「可以離線開啟」。之後即使完全斷網，也能用同一個瀏覽器或主畫面圖示重新開啟。遊戲進度存於本機；未快取的圖片會顯示替代圖示。</p><button type="button" class="full" style="min-height:44px" data-offline-download onclick="FrontierOffline.download()">下載完整離線版</button><progress data-offline-progress aria-label="離線下載進度" hidden></progress><p class="tiny" data-offline-download-status role="status"></p></section>`}
+ function view(){return `<section class="panel" data-offline-readiness><h3>離線遊玩</h3><p data-offline-label>${navigator.onLine?'目前已連線':'目前離線'} · ${navigator.serviceWorker?.controller?'可以離線開啟':'離線資源準備中'}</p><p class="tiny muted">顯示「可以離線開啟」後，沒有網路也能遊玩。未下載的圖片會顯示替代圖示。</p><button type="button" class="full" style="min-height:44px" data-offline-download onclick="FrontierOffline.download()">下載完整離線版</button><progress data-offline-progress aria-label="離線下載進度" hidden></progress><p class="tiny" data-offline-download-status role="status"></p></section>`}
  const oldRender=render;render=function(){oldRender();if(page==='settings'){$('#app').insertAdjacentHTML('beforeend',view());refreshLabel();if(!pack.manifest)inspect()}};
  function refreshLabel(){
   const controlled=!!navigator.serviceWorker?.controller;

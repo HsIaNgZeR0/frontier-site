@@ -112,9 +112,9 @@ globalThis.FrontierKanot268=(()=>{
  /* ---------- 說明 ---------- */
  const baseDetail=X.detail;
  X.detail=function(s,e){const m=mine(s);
-  if(isKanot(e)){const st=STAGES[s?.kanot268?.stage||'trial'],next=s?.turn<2?2:s.turn%2?s.turn+1:s.turn+2;return '坎諾特：無敵，無法阻擋，不進行攻擊。\n【藥劑噴灑】第2回合起每兩回合於敵方階段開始時隨機施放其一：\n①場上所有敵方單位沉睡：本回合不行動，直到下一個敵方階段前無敵，並恢復40%最大生命。\n②場上2名敵方單位獲得「不死」：施放的敵方階段攻擊力＋100%並攻擊兩次，直到下一個敵方階段開始前生命不低於1。\n擊倒所有其他敵人即可勝利，坎諾特會離開。'+(m?'\n下次施放：第'+next+'回合。':'')+(st?'\n'+st.code+' '+st.name+'：'+st.text:'');}
-  if(m&&e?.sleep268)return '沉睡（坎諾特【藥劑噴灑】）：不行動且無敵，下一個敵方階段醒來。';
-  if(m&&e?.undying268)return '不死（坎諾特【藥劑噴灑】）：施放的敵方階段攻擊力＋100%並攻擊兩次；直到下一個敵方階段開始前生命不低於1。';
+  if(isKanot(e)){const st=STAGES[s?.kanot268?.stage||'trial'],next=s?.turn<2?2:s.turn%2?s.turn+1:s.turn+2;return '無敵，不攻擊。擊倒所有其他敵人即可勝利。\n【藥劑噴灑】第 2 回合起，每 2 回合隨機施放一種：\n沉睡：所有敵人本回合不行動並恢復 40% 最大 HP，至下回合前無敵。\n不死：2 名敵人本回合攻擊 +100% 並攻擊 2 次，至下回合前不會倒下。'+(m?'\n下次施放：第 '+next+' 回合。':'')+(st?'\n'+st.code+' '+st.name+'：'+st.text:'');}
+  if(m&&e?.sleep268)return '【沉睡】不行動且無敵，下回合醒來。';
+  if(m&&e?.undying268)return '【不死】攻擊 +100% 並攻擊 2 次，至下回合前不會倒下。';
   return baseDetail(s,e);};
 
  /* 商店介面樣式：左下角「試探性碰碰商品」、激怒對話、洗劫後與離開後的畫面。 */

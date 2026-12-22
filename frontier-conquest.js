@@ -17,11 +17,11 @@ window.FrontierConquest=(()=>{
     種族值只決定資質基準（1→100%、10→145%，與收容管理場顯示一致），差距刻意不大：喜歡哪隻就帶哪隻。
     資料缺漏時以 uid＋物種雜湊決定固定暫行值（不寫入存檔；正式模組會在下次存檔時補上）。 */
  const PERSONALITIES=[
-  {id:'bloodthirsty',name:'嗜戰',role:'追擊',color:'#ef7f5f',stat:{hp:.9,atk:1.3,def:.8},desc:'攻擊高、身板薄。擊倒敵人後立刻追擊下一個目標。'},
-  {id:'protective',name:'護群',role:'嘲諷',color:'#78b4e0',stat:{hp:1.3,atk:.8,def:1.5},desc:'生命與防禦高。守軍會優先攻擊護群成員，替隊友擋下傷害。'},
-  {id:'cunning',name:'狡黠',role:'破綻',color:'#93d37a',stat:{hp:.95,atk:1.05,def:.9},desc:'攻擊時無視目標一半防禦，專門對付重甲。'},
-  {id:'proud',name:'孤傲',role:'獨行',color:'#c79bff',stat:{hp:1.1,atk:1.1,def:1},desc:'分隊每少 1 人，自身攻擊與生命 +20%。少數精銳也能出戰。'},
-  {id:'gluttonous',name:'貪食',role:'吞噬',color:'#f2c230',stat:{hp:1.2,atk:.95,def:.9},desc:'每次攻擊回復造成傷害 35% 的生命，越打越穩。'}
+  {id:'bloodthirsty',name:'嗜戰',role:'追擊',color:'#ef7f5f',stat:{hp:.9,atk:1.3,def:.8},desc:'擊倒敵人後，追擊下一個目標。'},
+  {id:'protective',name:'護群',role:'嘲諷',color:'#78b4e0',stat:{hp:1.3,atk:.8,def:1.5},desc:'守軍優先攻擊護群成員。'},
+  {id:'cunning',name:'狡黠',role:'破綻',color:'#93d37a',stat:{hp:.95,atk:1.05,def:.9},desc:'攻擊無視目標 50% 防禦。'},
+  {id:'proud',name:'孤傲',role:'獨行',color:'#c79bff',stat:{hp:1.1,atk:1.1,def:1},desc:'分隊每少 1 人，自身攻擊與生命 +20%。'},
+  {id:'gluttonous',name:'貪食',role:'吞噬',color:'#f2c230',stat:{hp:1.2,atk:.95,def:.9},desc:'攻擊時回復造成傷害 35% 的生命。'}
  ];
  const P_BY_ID=Object.fromEntries(PERSONALITIES.map(p=>[p.id,p]));
  const EMPTY_COUNT=()=>Object.fromEntries(PERSONALITIES.map(p=>[p.id,0]));
@@ -115,10 +115,10 @@ window.FrontierConquest=(()=>{
  ];
  const BUILD={
   outpost:{name:'前哨站',icon:'dorm',color:'#6fb6ea',desc:'領地上限 +2。',cost:{build:400},where:t=>t.kind!=='hq'},
-  fortress:{name:'堡壘',icon:'control',color:'#e0645d',desc:'領地上限 +4；可攻擊堡壘 2 格內的地塊（越過山嶺與空隙）。最多 4 座，前哨 Lv2 解鎖。',cost:{build:1200},where:t=>t.kind!=='hq'&&t.kind!=='resource',max:4,hq:2},
+  fortress:{name:'堡壘',icon:'control',color:'#e0645d',desc:'領地上限 +4，可攻擊 2 格內的地塊（可越過山嶺）。最多 4 座，前哨 Lv2 解鎖。',cost:{build:1200},where:t=>t.kind!=='hq'&&t.kind!=='resource',max:4,hq:2},
   extractor:{name:'採集站',icon:'manu',color:'#f2c230',desc:'此資源點的建材與材料產量 ×1.6。',cost:{build:500},where:t=>t.kind==='resource'},
   lure:{name:'收容誘捕器',icon:'meet',color:'#c79bff',desc:'每 8 小時在此捕獲點產生 1 次捕獲機會（最多累積 2 次）。',cost:{build:900},where:t=>t.kind==='capture'},
-  depot:{name:'補給站',icon:'power',color:'#8fd19e',desc:'徵兵所需糧草 −10%（最多 3 座生效）。',cost:{build:700},where:t=>t.kind!=='hq'}
+  depot:{name:'補給站',icon:'power',color:'#8fd19e',desc:'徵兵所需糧草 -10%（最多 3 座生效）。',cost:{build:700},where:t=>t.kind!=='hq'}
  };
  const buildIcon=d=>'assets/conquest/room-'+d.icon+'.png';
  const buildBadge=(d,cls='')=>'<span class="cq-bicon '+cls+'" style="--bc:'+d.color+'"><img src="'+buildIcon(d)+'" alt=""></span>';
@@ -153,7 +153,7 @@ window.FrontierConquest=(()=>{
 
  /* ---------- 數值：每個個體只有 生命／攻擊／防禦 ----------
     基礎 1000／200／80 × 性格配比 × 資質基準（種族值）× 征戰階級 × 好感 × 收容前哨。
-    傷害沿用主模式物理公式：max(10, ⌈攻擊×5%⌉, ⌈攻擊−防禦⌉)。 */
+    傷害沿用主模式物理公式：max(10, ⌈攻擊×5%⌉, ⌈攻擊-防禦⌉)。 */
  function rankOf(uid){const xp=state()?.vet[uid]||0;let r=0;for(let k=1;k<RANKS.length;k++)if(xp>=RANKS[k])r=k;return r}
  function affinity(i){try{return window.FrontierBaseEngine?.affinityOf(i)||0}catch{return 0}}
  const BASE={hp:1000,atk:200,def:80},RANK_BONUS=.06,HQ_BONUS=.05,ROUNDS=15,RECOVER=.25,SOLO=.2,FULL_SET=.1;
@@ -241,25 +241,25 @@ window.FrontierConquest=(()=>{
  }
  /* 守軍：每格依 seed 固定編成與物種；等級越高越強，地形提高生命與防禦 */
  const ARCH={
-  balanced:{name:'均衡守軍',n:0,hp:1,atk:1,def:1,tip:'沒有明顯弱點。'},
-  armored:{name:'重甲守軍',n:0,hp:.95,atk:.8,def:1.7,tip:'防禦極高，攻擊力不足的個體只能造成 5% 傷害——狡黠的破綻能無視一半防禦。'},
-  swarm:{name:'群集守軍',n:2,hp:.62,atk:.8,def:.6,tip:'數量多但單體脆弱——嗜戰擊倒後會立刻追擊。'},
-  brute:{name:'強攻守軍',n:-1,hp:1.35,atk:1.5,def:.8,tip:'攻擊力很高——護群會吸引火力，貪食能邊打邊回復。'}
+  balanced:{name:'均衡守軍',n:0,hp:1,atk:1,def:1,tip:''},
+  armored:{name:'重甲守軍',n:0,hp:.95,atk:.8,def:1.7,tip:'防禦極高。'},
+  swarm:{name:'群集守軍',n:2,hp:.62,atk:.8,def:.6,tip:'數量多，生命與防禦低。'},
+  brute:{name:'強攻守軍',n:-1,hp:1.35,atk:1.5,def:.8,tip:'攻擊力高，數量較少。'}
  };
  /* 戰術：出擊時選一種，改變整場戰鬥的打法 */
  const TACTICS={
   none:{name:'標準',desc:'不使用戰術。'},
   assault:{name:'強攻',desc:'造成傷害 +30%，受到傷害 +30%。',out:1.3,in:1.3},
-  guard:{name:'固守',desc:'受到傷害 −30%，造成傷害 −15%。',out:.85,in:.7},
-  ambush:{name:'突襲',desc:'第 1 回合造成傷害 ×1.9，之後 −8%。',out:.92,first:1.9/.92},
-  snipe:{name:'斬首',desc:'改為優先攻擊攻擊力最高的守軍，不理會站位。',snipe:true}
+  guard:{name:'固守',desc:'受到傷害 -30%，造成傷害 -15%。',out:.85,in:.7},
+  ambush:{name:'突襲',desc:'第 1 回合造成傷害 ×1.9，之後 -8%。',out:.92,first:1.9/.92},
+  snipe:{name:'斬首',desc:'優先攻擊守軍中攻擊力最高者。',snipe:true}
  };
  /* 守軍詞綴：Lv3 以上約半數地塊帶一個（據點必定有），各有對應的解法 */
  const MODS={
   regen:{name:'再生',color:'#7cf0a8',v:.1,desc:'守軍每回合結束回復 10% 最大生命。',tip:'拖越久越難打，用強攻或突襲速戰速決'},
   first:{name:'先制',color:'#ffb35c',desc:'每回合守軍先行動。',tip:'第一波很痛，固守或讓護群擋在前面'},
-  thorns:{name:'荊棘',color:'#d98cff',v:.4,desc:'我方每次攻擊承受造成傷害 40% 的反彈。',tip:'反彈算受到傷害，固守能減輕，強攻會加重；貪食可抵銷'},
-  wall:{name:'鐵壁',color:'#9fc3d6',v:.5,desc:'第 1–2 回合守軍受到的傷害 −50%。',tip:'突襲會被擋下，固守撐過前兩回合'},
+  thorns:{name:'荊棘',color:'#d98cff',v:.4,desc:'我方攻擊時，受到造成傷害 40% 的反彈。',tip:'反彈算受到傷害，固守能減輕，強攻會加重；貪食可抵銷'},
+  wall:{name:'鐵壁',color:'#9fc3d6',v:.5,desc:'第 1～2 回合守軍受到的傷害 -50%。',tip:'突襲會被擋下，固守撐過前兩回合'},
   rage:{name:'狂暴',color:'#ff6b6b',v:1.6,desc:'守軍生命低於一半時攻擊 +60%。',tip:'殘血最危險，突襲一口氣收掉或固守硬吃'},
   elite:{name:'指揮',color:'#f2c230',hp:1.1,atk:1.2,v:1.45,desc:'後排有一名指揮官；指揮官存活時其他守軍攻擊 +45%。',tip:'斬首會直接鎖定指揮官'}
  };
@@ -270,7 +270,7 @@ window.FrontierConquest=(()=>{
  const REGION_BUFF=[{k:'atk',v:.05,label:'攻擊 +5%'},{k:'hp',v:.06,label:'生命 +6%'},{k:'def',v:.08,label:'防禦 +8%'},{k:'food',v:.1,label:'糧草產量 +10%'}],CONTROL=5;
  /* 前線網路：佔領格數＋該區建設數決定等級；等級越高，羅德島遠征該地區時獲得的支援越多 */
  const FRONT=[{name:'未立足',en:'—'},{name:'立足',en:'FOOTHOLD'},{name:'前線據點',en:'OUTPOST',pct:.25,b:1},{name:'區域網路',en:'NETWORK',pct:.5,b:3}];
- const FRONT_FX=['','分隊加成・前線補給線','危急時可在「不期而遇」求援 ×1（傷員後送／環境處理）','危急求援 ×2、費用較低；此區有駐紮分隊時可調派掩護'];
+ const FRONT_FX=['','分隊加成・前線補給線','可求援 1 次','可求援 2 次，費用較低'];
  let passCache=null;
  function passCount(){const seed=state()?.seed??0;if(passCache?.seed===seed)return passCache.v;const v={};for(const t of map().values())if(t.kind!=='hq'&&!TERRAIN[t.terrain].block)v[t.region]=(v[t.region]||0)+1;passCache={seed,v};return v}
  function frontNext(x){return x.tier>=3?'已達最高等級':x.tier===2?'區域網路：佔領 '+x.n+'/'+x.need[3]+'、建設 '+x.b+'/'+FRONT[3].b:x.tier===1?'前線據點：佔領 '+x.n+'/'+x.need[2]+'、建設 '+x.b+'/'+FRONT[2].b:'立足：佔領 '+x.n+'/'+CONTROL}
@@ -792,8 +792,8 @@ window.FrontierConquest=(()=>{
   if(ter.block){h+='<p class="cq-note">山嶺無法通行。堡壘可攻擊 2 格內的地塊，能越過山嶺。</p>'}
   else if(!seen){h+='<p class="cq-note">尚未偵察。佔領周邊地塊後會揭露 2 格內的區域。</p>'}
   else{
-   {const rc=regionControl().list.find(x=>x.id===t.region);if(rc&&t.kind!=='hq')h+='<p class="cq-note cq-ctrl-note">'+esc(rc.name)+'・前線網路「'+FRONT[rc.tier].name+'」｜'+frontNext(rc)+(rc.tier>=2?'<br>遠征此區：'+FRONT_FX[rc.tier]:'')+'</p>'}
-   {const il=intelLeft(t.region);if(il&&!own&&t.kind!=='stronghold')h+='<p class="cq-note cq-intel-note">前線情報（遠征帶回）：守軍生命 −20%、攻擊 −10%，剩 '+fmtLeft(il)+'</p>'}
+   {const rc=regionControl().list.find(x=>x.id===t.region);if(rc&&t.kind!=='hq')h+='<p class="cq-note cq-ctrl-note">'+esc(rc.name)+'・前線網路「'+FRONT[rc.tier].name+'」｜'+frontNext(rc)+(rc.tier>=2?'<br>遠征此區時'+FRONT_FX[rc.tier]:'')+'</p>'}
+   {const il=intelLeft(t.region);if(il&&!own&&t.kind!=='stronghold')h+='<p class="cq-note cq-intel-note">前線情報：守軍生命 -20%、攻擊 -10%，剩 '+fmtLeft(il)+'</p>'}
    {const y=yieldOf(t,own);h+='<p class="cq-note cq-yield">'+(own?'每小時產出':'佔領後每小時產出')+'：糧草 +'+fmtN(y.food)+'、建材 +'+fmtN(y.build)+(own&&raidOn(s,t.id)?'（反撲中暫停）':'')+'</p>'}
    if(t.kind==='resource'){const id=matId(t.family,t.tier),r=rateOf(t,own)[id];h+='<div class="cq-res"><img src="'+matIcon(id)+'" alt=""><div><b class="cq-rar-'+t.tier+'">'+esc(matName(id))+(t.rich?' · 富礦':'')+'</b><small>產量 '+fmtRate(r)+'／小時'+(own?.b==='extractor'?'（採集站 ×1.6）':'')+'</small></div></div>'}
    if(t.kind==='capture'&&t.species){const u=FrontierCapture.units[t.species];h+='<div class="cq-res"><img src="assets/'+u.image+'.png" alt=""><div><b>'+esc(u.name)+'</b><small>佔領後獲得捕獲機會；閃光 3%／色違 1.5%</small></div></div>'}
@@ -805,12 +805,12 @@ window.FrontierConquest=(()=>{
     const p=pendingOf(t.id),list=Object.entries(p).filter(([,v])=>v>=.01);
     h+='<div class="cq-own"><span>已佔領</span>'+(own.b?'<b>'+buildBadge(BUILD[own.b],'is-sm')+BUILD[own.b].name+'</b>':'')+(list.length?'<small>待收取：'+list.map(([k,v])=>esc(k==='lmd'?'龍門幣':matName(k))+' '+(Math.floor(v*10)/10)).join('、')+'</small>':'')+'</div>';
     const station=s.squads.find(q=>q.station===t.id);if(station)h+='<p class="cq-note">'+esc(station.name)+' 駐紮中：產量 ×'+stationBoost(t.id).toFixed(2)+'</p>';
-    if(raidOn(s,t.id))h+='<div class="cq-raid-box"><b>遭到敵勢反撲</b><span>產出已凍結（剩 '+fmtLeft(s.raid.until-now())+'）。擊退後恢復產出並取得獎勵；放著不管則期間產出流失，不會失去地塊。</span><button class="is-primary" data-cq-attack="'+t.id+'">迎擊（糧草 '+defendCost(t)+'）</button></div>';
+    if(raidOn(s,t.id))h+='<div class="cq-raid-box"><b>遭到敵勢反撲</b><span>產出已凍結（剩 '+fmtLeft(s.raid.until-now())+'）。擊退後恢復產出並取得獎勵，逾時則失去期間產出。</span><button class="is-primary" data-cq-attack="'+t.id+'">迎擊（糧草 '+defendCost(t)+'）</button></div>';
     h+='<div class="cq-actions">'+(t.kind!=='hq'?'<button data-cq-build="'+t.id+'">'+(own.b?'設施':'建設')+'</button>':'<button data-cq-panel="hq">前哨升級</button>')+(t.kind==='resource'?'<button data-cq-station="'+t.id+'">駐紮</button>':'')+(t.kind!=='hq'?'<button class="is-danger" data-cq-abandon="'+t.id+'">放棄</button>':'')+'</div>';
    }else{
     const how=reachAny(t),full=!!how&&ownedCount()>=capacity();
     h+=window.FrontierConquestOps288?.targetHTML(t,seen,own)||'';h+=garrisonHtml(t,true);
-    h+='<div class="cq-actions"><button class="is-primary" data-cq-attack="'+t.id+'" '+(how&&!full?'':'disabled')+'>'+(full?'領地已滿 '+ownedCount()+'/'+capacity():'出擊')+'</button></div>'+(!how?'<p class="cq-note">只能攻擊與領地相鄰的地塊（或堡壘 2 格內）。</p>':full?'<p class="cq-note cq-warn-note">領地已達上限：升級收容前哨、建設前哨站／堡壘，或放棄低級地塊後再出擊。</p>':'');
+    h+='<div class="cq-actions"><button class="is-primary" data-cq-attack="'+t.id+'" '+(how&&!full?'':'disabled')+'>'+(full?'領地已滿 '+ownedCount()+'/'+capacity():'出擊')+'</button></div>'+(!how?'<p class="cq-note">只能攻擊與領地相鄰的地塊（或堡壘 2 格內）。</p>':full?'<p class="cq-note cq-warn-note">領地已達上限，可升級收容前哨、建設前哨站／堡壘或放棄地塊。</p>':'');
    }
   }
   el.innerHTML=h;el.hidden=false;
@@ -833,8 +833,8 @@ window.FrontierConquest=(()=>{
   const g=garrisonNow(t),a=ARCH[archOf(t)],ratio=garrisonRatio(t),hurt=ratio<.999;
   const head='<div class="cq-def"><span>'+a.name+' × '+g.length+'</span><b>'+Math.round(ratio*100)+'%</b>'+bar(ratio,'is-red')+'<small>'+(hurt?'受挫後殘存，每小時回復 25%':'兵力完整')+' · '+TERRAIN[t.terrain].name+(TERRAIN[t.terrain].def>1?' 生命／防禦 ×'+TERRAIN[t.terrain].def:'')+'</small></div>';
   const rows=(compact?[g[0]]:g).map(u=>{const un=FrontierCapture.units[u.species];return '<li><img src="assets/'+un.image+'.png" alt="" loading="lazy"><span><b>'+esc(un.name)+(u.lead?' · 首領':'')+(u.cmd?' · 指揮官':'')+'</b>'+statsHtml({hp:u.max,atk:u.atk,def:u.def})+'</span>'+(compact?'':'<em>'+Math.round(u.hp/u.max*100)+'%</em>')+'</li>'}).join('');
-  const md=modOf(t),mh=md?'<div class="cq-mod" style="--mc:'+MODS[md].color+'"><b>'+MODS[md].name+'</b><span>'+MODS[md].desc+'</span><small>'+MODS[md].tip+'</small></div>':'';
-  return head+mh+'<ul class="cq-foes">'+rows+'</ul><p class="cq-note">'+a.tip+'</p>';
+  const md=modOf(t),mh=md?'<div class="cq-mod" style="--mc:'+MODS[md].color+'"><b>'+MODS[md].name+'</b><span>'+MODS[md].desc+'</span></div>':'';
+  return head+mh+'<ul class="cq-foes">'+rows+'</ul>'+(a.tip?'<p class="cq-note">'+a.tip+'</p>':'');
  }
  function panel(name,refresh){
   if(!root?.isConnected)return;ui.panel=name;const s=state();
@@ -842,7 +842,7 @@ window.FrontierConquest=(()=>{
   if(name==='hq')return hqPanel(s,refresh);
   if(name==='opps')return oppsPanel(s);
   if(name==='goals')return goalsPanel(s);
-  if(name==='choice'){const c=s.choice;return overlay('戰地補給',c?'<p class="cq-note">勝利後取得的補給，選一項立即生效。</p>'+choiceHtml(c):'<p class="cq-note">目前沒有待選的補給。</p>')}
+  if(name==='choice'){const c=s.choice;return overlay('戰地補給',c?'<p class="cq-note">選擇一項，立即生效。</p>'+choiceHtml(c):'<p class="cq-note">目前沒有待選的補給。</p>')}
   if(name==='link')return linkPanel(s);
   if(name==='log')return overlay('作戰日誌',s.log.length?'<ol class="cq-log">'+s.log.map(l=>'<li><time>'+new Date(l.at).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+'</time>'+esc(l.text)+'</li>').join('')+'</ol>':'<p class="cq-note">尚無紀錄。</p>');
   if(name==='help')return overlay('荒域征拓 · 作戰說明',helpHtml(),true);
@@ -858,17 +858,17 @@ window.FrontierConquest=(()=>{
   const ico=k=>'<img class="cq-rimg" src="assets/conquest/res-'+k+'.webp" alt="">';
   let x='';
   x+=window.FrontierConquestOps288?.boardHTML()||'';
-  x+=linkSection294('logistics','遠征後勤','近期 '+L.recent.length+' 次')+'<p class="cq-note">每完成一次主模式遠征（灰域與模擬作戰除外），下次開啟征拓時送達<b>後勤補給</b>：糧草 300、建材 150，普通 ×1、突襲 ×1.4、險境 ×1.8、磨難 ×2.2、全探索 ×1.5；撤離失敗只有 30%。成功時同時帶回該地區的<b>前線情報</b> 48 小時：該區守軍生命 −20%、攻擊 −10%（敵方據點除外）。</p>';
-  x+=L.recent.length?'<ul class="cq-link-list">'+L.recent.map(r=>'<li><b>#'+r.n+' '+esc(r.name)+'</b><span class="'+(r.ok?'is-ok':'is-bad')+'">'+(r.ok?(r.full?'全探索':'成功'):'失敗')+'</span><em>'+ico('food')+'+'+fmtN(r.food)+' '+ico('build')+'+'+fmtN(r.build)+'</em></li>').join('')+'</ul>':'<p class="cq-note">尚無紀錄。完成一次遠征後，補給會在下次開啟征拓時送達。</p>';
+  x+=linkSection294('logistics','遠征後勤','近期 '+L.recent.length+' 次')+'<p class="cq-note">完成遠征後送達糧草 300、建材 150，隨難度與全探索提高，失敗時為 30%（灰域與模擬作戰除外）。成功時取得該地區 48 小時的<b>前線情報</b>：守軍生命 -20%、攻擊 -10%，敵方據點除外。</p>';
+  x+=L.recent.length?'<ul class="cq-link-list">'+L.recent.map(r=>'<li><b>#'+r.n+' '+esc(r.name)+'</b><span class="'+(r.ok?'is-ok':'is-bad')+'">'+(r.ok?(r.full?'全探索':'成功'):'失敗')+'</span><em>'+ico('food')+'+'+fmtN(r.food)+' '+ico('build')+'+'+fmtN(r.build)+'</em></li>').join('')+'</ul>':'<p class="cq-note">尚無紀錄。</p>';
   const intel=Object.entries(L.intel).filter(([,u])=>u>now());
   if(intel.length)x+='<ul class="cq-ctrl">'+intel.map(([id,u])=>'<li class="is-on is-intel"><b>'+esc(regions().find(g=>g.id===id)?.name||id)+'</b><span>前線情報</span><em>'+fmtLeft(u-now())+'</em></li>').join('')+'</ul>';
-  x+='</div></details>'+linkSection294('supply','調撥與採購','今日採購 '+bought+'/'+BUY.max)+'<h4>基建調撥</h4><p class="cq-note">把基建加工站做出的碳系物資與加固建材運到前線，換成征拓建材（可超過儲存上限）。</p><div class="cq-xfer">'+TRANSFER.map(([id,v])=>{const have=Math.floor(db.progress.materials?.[id]||0);return '<article><img src="'+matIcon(id)+'" alt="" loading="lazy"><div><b>'+esc(matName(id))+'</b><small>持有 '+have+' · 每個 '+ico('build')+v+'</small></div><button data-cq-transfer="'+id+'" '+(have?'':'disabled')+'>調撥 1</button><button class="is-primary" data-cq-transfer="'+id+'" data-cq-all '+(have?'':'disabled')+'>全部</button></article>'}).join('')+'</div>';
+  x+='</div></details>'+linkSection294('supply','調撥與採購','今日採購 '+bought+'/'+BUY.max)+'<h4>基建調撥</h4><p class="cq-note">將基建素材換成征拓建材，可超過儲存上限。</p><div class="cq-xfer">'+TRANSFER.map(([id,v])=>{const have=Math.floor(db.progress.materials?.[id]||0);return '<article><img src="'+matIcon(id)+'" alt="" loading="lazy"><div><b>'+esc(matName(id))+'</b><small>持有 '+have+' · 每個 '+ico('build')+v+'</small></div><button data-cq-transfer="'+id+'" '+(have?'':'disabled')+'>調撥 1</button><button class="is-primary" data-cq-transfer="'+id+'" data-cq-all '+(have?'':'disabled')+'>全部</button></article>'}).join('')+'</div>';
   x+='<h4>龍門幣採購</h4><div class="cq-xfer"><article>'+lmdIcon()+'<div><b>採購糧草</b><small>'+BUY.lmd.toLocaleString()+' 龍門幣 → '+ico('food')+BUY.food+'（今日 '+bought+'/'+BUY.max+'）</small></div><button class="is-primary cq-span2" data-cq-buyfood '+(bought<BUY.max&&(db.wallet.lmd||0)>=BUY.lmd?'':'disabled')+'>採購</button></article></div>';
-  x+='</div></details>'+linkSection294('line','前線補給線',readyCount294?'可領 '+fmtN(readyCount294)+' 件':'尚無可領')+'<p class="cq-note">每個立足地區每天送回羅德島：作戰紀錄（中級）×2、白階收容裝置 ×1；每座敵方據點每天再加高級作戰紀錄 ×1。按「收取」領取，最多累積 3 天。</p>';
+  x+='</div></details>'+linkSection294('line','前線補給線',readyCount294?'可領 '+fmtN(readyCount294)+' 件':'尚無可領')+'<p class="cq-note">每個立足地區每天提供中級作戰紀錄 ×2、白階收容裝置 ×1；每座敵方據點每天提供高級作戰紀錄 ×1。最多累積 3 天。</p>';
   x+='<div class="cq-line"><div><small>立足地區</small><b>'+c+'</b></div><div><small>敵方據點</small><b>'+h+'</b></div><div><small>最長累積</small><b>'+(c||h?days+' 天':'—')+'</b></div></div>';
-  if(c||h)x+=ready294.length?'<p class="cq-note">目前可領：</p>'+gainsHtml(ready294):'<p class="cq-note">尚未累積完整一天，之後再來領取。</p>';
+  if(c||h)x+=ready294.length?'<p class="cq-note">目前可領：</p>'+gainsHtml(ready294):'<p class="cq-note">累積滿一天後即可領取。</p>';
   x+='</div></details>';
-  {const fl=regionControl().list.filter(g=>g.tier>=1);x+=linkSection294('network','前線網路','立足 '+fl.length+' 區')+'<p class="cq-note">地區經營到「前線據點」以上，羅德島遠征該地區遇到危急情況（傷員、環境惡化）時，可在「不期而遇」事件向據點求援，費用從征拓糧草／建材扣除；「區域網路」次數更多、更便宜，還能調派駐紮分隊掩護。不是每局固定加成。</p>'+(fl.length?frontList(fl):'<p class="cq-note">尚無立足地區。</p>')}
+  {const fl=regionControl().list.filter(g=>g.tier>=1);x+=linkSection294('network','前線網路','立足 '+fl.length+' 區')+'<p class="cq-note">達到「前線據點」後，遠征該地區時可在「不期而遇」事件求援，消耗征拓糧草或建材。</p>'+(fl.length?frontList(fl):'<p class="cq-note">尚無立足地區。</p>')}
   x+='</div></details><button class="cq-wide" data-cq-panel="log">作戰日誌</button>';
   overlay('羅德島聯動',x,true);
  }
@@ -884,7 +884,7 @@ window.FrontierConquest=(()=>{
   let pool=instances().filter(i=>!q.members.includes(i.uid)&&(ui.filter==='all'||traitsOf(i).personality===ui.filter));
   if(ui.sort==='total'){const pw=new Map(pool.map(i=>[i.uid,unitPower(i)]));pool.sort((a,b)=>pw.get(b.uid)-pw.get(a.uid))}else pool.sort((a,b)=>unitName(a).localeCompare(unitName(b),'zh-Hant'));
   const roster=pool.length?'<div class="cq-roster">'+pool.map(i=>{const other=used.get(i.uid),busy=busyOf(i);return unitCard(i,'data-cq-add="'+i.uid+'" '+(busy||q.station?'disabled':''),other||busy?'<span class="cq-tag">'+esc(busy||other.name)+'</span>':'')}).join('')+'</div>':'<p class="cq-note">'+(instances().length?'沒有符合條件的個體。':'尚無收容個體。於遠征中收容敵人，或在稀有捕獲點捕獲。')+'</p>';
-  overlay('分隊編成',tabs+summary+recruitBtn(q,info)+'<div class="cq-row"><small>第 1 位站前排、最先承受攻擊。點成員調整站位或移出；點下方個體加入</small><button data-cq-auto="'+q.id+'" '+(q.members.length>=SIZE||q.station?'disabled':'')+'>自動補滿</button></div>'+slots+filters+roster,true);
+  overlay('分隊編成',tabs+summary+recruitBtn(q,info)+'<div class="cq-row"><small>第 1 位最先承受攻擊。點選成員可調整站位或移出</small><button data-cq-auto="'+q.id+'" '+(q.members.length>=SIZE||q.station?'disabled':'')+'>自動補滿</button></div>'+slots+filters+roster,true);
  }
  function hqPanel(s){
   const cur=HQ[s.hq-1],next=HQ[s.hq],v=resNow(s),r=resRate(s),cap=storeCap(s);
@@ -893,13 +893,13 @@ window.FrontierConquest=(()=>{
   if(next){h+='<h4>升級至 Lv'+(s.hq+1)+'：領地上限 '+next.cap+'、分隊 '+next.squads+'、設施上限 Lv'+(s.hq+1)*2+'</h4>'+resCostHtml(next.cost)+(next.cost.build>cap||next.cost.food>cap?'<p class="cq-note cq-hurt-note">所需資源超過儲存上限，請先升級糧倉。</p>':'')+'<button class="cq-wide is-primary" data-cq-hq '+(affordNow(next.cost)?'':'disabled')+'>升級收容前哨</button>'}
   else h+='<p class="cq-note">收容前哨已達最高等級。</p>';
   h+='<h4>內政設施</h4><div class="cq-facs">'+Object.entries(FAC).map(([k,d])=>{const lv=facLv(s,k),c=facCost(lv),full=lv>=facMax(s);return '<article class="cq-build"><header>'+buildBadge(d)+'<b>'+d.name+' Lv'+lv+'</b><small>上限 Lv'+facMax(s)+'</small></header><p>'+d.desc+'</p>'+(full?'<p class="cq-note">已達目前上限，提升收容前哨後可再升級。</p>':resCostHtml(c))+'<button class="is-primary" data-cq-fac="'+k+'" '+(full||!affordNow(c)?'disabled':'')+'>'+(full?'已達上限':'升級')+'</button></article>'}).join('')+'</div>';
-  const rc=regionControl();h+='<h4>前線網路</h4><p class="cq-note">同一地區佔領 '+CONTROL+' 格為<b>立足</b>：全分隊獲得該區加成並開通前線補給線。再佔領該區約 1/4 可通行地塊並建設 1 座，升級<b>前線據點</b>；佔領約一半並建設 3 座，升級<b>區域網路</b>——羅德島遠征該地區遇到危急情況時可向據點求援。</p>'+frontList(rc.list);
+  const rc=regionControl();h+='<h4>前線網路</h4><p class="cq-note">同一地區佔領 '+CONTROL+' 格為<b>立足</b>，全分隊獲得該區加成並開通前線補給線。繼續佔領與建設，可升級為<b>前線據點</b>與<b>區域網路</b>，遠征該地區時可求援。</p>'+frontList(rc.list);
   overlay('內政',h,true);
  }
  function oppsPanel(s){
   const c=FrontierContainment.ensure();
-  const body=(s.opps.length?s.opps.map(o=>{const u=FrontierCapture.units[o.species],t=tileOf(o.tile);return '<article class="cq-opp"><img src="assets/'+u.image+'.png" alt=""><div><b>'+esc(u.name)+(o.variant?' <span class="cq-variant is-'+o.variant+'">'+FrontierVariants.label(o.variant)+'</span>':'')+'</b><small>'+esc(t?.regionName||'')+' · '+(o.wander?'流浪個體':'捕獲點')+' · 剩 '+(2-o.tries)+' 次'+'</small><div class="cq-devices">'+Object.entries(FrontierContainment.devices).map(([key,d])=>{const p=captureChance(o,key);return '<button data-cq-capture="'+o.id+'" data-cq-device="'+key+'" '+(!(c.devices[key]>0)||p<=0?'disabled':'')+'><span class="cq-dev is-'+key+'"></span>'+(p>0?Math.round(p*100)+'%':'—')+'<small>×'+(c.devices[key]||0)+'</small></button>'}).join('')+'</div><button class="cq-link" data-cq-release="'+o.id+'">放走</button></div></article>'}).join(''):'<p class="cq-note">目前沒有捕獲機會。佔領稀有捕獲點、建設收容誘捕器，或在戰後遭遇流浪個體時會出現。</p>')+(lureReady(s)?'<p class="cq-note cq-bounty-note">收容誘捕器有 '+lureReady(s)+' 次捕獲機會待領取：按「收取」即可加入。</p>':'');
-  overlay('捕獲機會',body+'<p class="cq-note">使用基建製造的五階收容裝置（白／綠／藍／銀／金）。閃光／色違需藍階以上；精英個體成功率 −12%。</p>',true);
+  const body=(s.opps.length?s.opps.map(o=>{const u=FrontierCapture.units[o.species],t=tileOf(o.tile);return '<article class="cq-opp"><img src="assets/'+u.image+'.png" alt=""><div><b>'+esc(u.name)+(o.variant?' <span class="cq-variant is-'+o.variant+'">'+FrontierVariants.label(o.variant)+'</span>':'')+'</b><small>'+esc(t?.regionName||'')+' · '+(o.wander?'流浪個體':'捕獲點')+' · 剩 '+(2-o.tries)+' 次'+'</small><div class="cq-devices">'+Object.entries(FrontierContainment.devices).map(([key,d])=>{const p=captureChance(o,key);return '<button data-cq-capture="'+o.id+'" data-cq-device="'+key+'" '+(!(c.devices[key]>0)||p<=0?'disabled':'')+'><span class="cq-dev is-'+key+'"></span>'+(p>0?Math.round(p*100)+'%':'—')+'<small>×'+(c.devices[key]||0)+'</small></button>'}).join('')+'</div><button class="cq-link" data-cq-release="'+o.id+'">放走</button></div></article>'}).join(''):'<p class="cq-note">目前沒有捕獲機會。可由稀有捕獲點、收容誘捕器與戰後的流浪個體取得。</p>')+(lureReady(s)?'<p class="cq-note cq-bounty-note">收容誘捕器有 '+lureReady(s)+' 次捕獲機會待收取。</p>':'');
+  overlay('捕獲機會',body+'<p class="cq-note">閃光／色違個體需使用藍階以上的裝置；精英個體成功率 -12%。</p>',true);
  }
  function goalsPanel(s){
   const done=GOALS.filter(g=>s.goals?.[g.id]).length,list=[...GOALS].sort((a,b)=>{const r=g=>s.goals?.[g.id]?2:goalDone(s,g)?0:1;return r(a)-r(b)});
@@ -914,7 +914,7 @@ window.FrontierConquest=(()=>{
   const rows=s.squads.slice(0,unlocked).map(q=>{const info=squadInfo(q),how=defend?'defend':reach(t),ok=how&&(defend||ownedCount()<capacity())&&info.active.length&&!q.station&&food>=c&&!info.active.some(busyOf),p=info.active.length?(defend?raidOdds(info,t,tac):odds(info,t,tac)):0;
    const why=!defend&&ownedCount()>=capacity()?'領地已滿':!info.members.length?'未編成':!info.active.length?'兵力耗盡':q.station?'駐紮中':!how?'距離過遠':food<c?'糧草不足':info.active.some(busyOf)?'成員支援中':'';
    return '<article class="cq-attack-row"><div><b>'+esc(q.name)+'</b><small>兵力 '+fmtN(info.troops)+'/'+fmtN(info.maxTroops)+' · 攻擊 '+info.atk.toLocaleString()+' · 糧草 '+c+(info.hurt?' · <em class="cq-hurt-t">歸零 '+info.hurt+'</em>':'')+(info.morale?' · <em class="cq-morale-t">士氣 +20%</em>':'')+'</small>'+(info.missing?'<button class="cq-link cq-recruit-link" data-cq-recruit="'+q.id+'">補兵（糧草 '+fmtN(Math.ceil(info.missing*recruitRate()))+'）</button>':'')+'<span class="cq-comp">'+PERSONALITIES.filter(p=>info.count[p.id]).map(p=>pchip(p.id)+'×'+info.count[p.id]).join(' ')+'</span></div><div class="cq-odds"><b class="'+(p>=.8?'is-good':p>=.4?'is-mid':'is-bad')+'">'+(info.members.length?Math.round(p*100)+'%':'—')+'</b><small>佔領率</small></div><button class="is-primary" data-cq-go="'+t.id+'" data-cq-squad="'+q.id+'" '+(ok?'':'disabled')+'>'+(why||'出擊')+'</button></article>'}).join('');
-  overlay((defend?'迎擊反撲 · ':'出擊 · ')+KIND[t.kind]+' Lv'+t.level,(defend?'<p class="cq-note cq-raid-note">反撲部隊：此地原守軍滿編再加 1 名。擊退後恢復產出並取得獎勵。</p>':'')+gTop+tactics+rows+'<h4 class="cq-sub">守軍編成</h4>'+gRest+'<p class="cq-note">回合制自動戰鬥，最多 '+ROUNDS+' 回合。分隊第 1 位站前排，最先承受攻擊（護群會主動擋在前面）。傷害與主模式相同：攻擊 − 防禦，最低為攻擊的 5%。未能全滅時守軍保留剩餘生命，可多隊輪番進攻；兵力越少攻擊越低，損失的兵力要用糧草徵兵補回（個體本身不會流失）。</p>',true);
+  overlay((defend?'迎擊反撲 · ':'出擊 · ')+KIND[t.kind]+' Lv'+t.level,(defend?'<p class="cq-note cq-raid-note">擊退後恢復產出並取得獎勵。</p>':'')+gTop+tactics+rows+'<h4 class="cq-sub">守軍編成</h4>'+gRest+'<p class="cq-note">回合制自動戰鬥，最多 '+ROUNDS+' 回合。未能全滅時守軍保留剩餘生命；損失的兵力需以糧草徵兵補回。</p>',true);
  }
  /* ----- 戰鬥動畫：直接播放敵人 Spine 模型的攻擊動作；沒有模型時用立繪與位移 ----- */
  let battleRun=null;
@@ -970,8 +970,8 @@ window.FrontierConquest=(()=>{
   h+='<p class="cq-note cq-econ-note">損失兵力 '+fmtN(r.lost||0)+(r.lost?'（徵兵約需糧草 '+fmtN(r.recruitCost)+'）':'')+(r.loot&&(r.loot.food||r.loot.build)?'<br>繳獲：糧草 +'+fmtN(r.loot.food)+'、建材 +'+fmtN(r.loot.build):'')+'</p>';
   if(r.hurt?.length)h+='<p class="cq-note cq-hurt-note">兵力歸零（徵兵後才能再戰）：'+r.hurt.map(esc).join('、')+'</p>';
   if(r.choice&&state()?.choice)h+=choiceHtml(state().choice);
-  if(r.win){if(!r.defend&&r.first===false)h+='<p class="cq-note">此地的首次佔領獎勵已領取；本次保留征拓物資繳獲與符合條件的懸賞。</p>';if(r.bounty)h+='<p class="cq-note cq-bounty-note">今日懸賞達成！</p>';h+=gainsHtml(r.gains);if(r.opps.length)h+='<button class="cq-wide is-primary" data-cq-panel="opps">出現捕獲機會 →</button>'}
-  else h+=r.defend?'<p class="cq-note">反撲仍在持續，可換其他分隊再次迎擊。</p>':'<p class="cq-note">守軍保留剩餘生命（每小時回復 25%），可換其他分隊接力進攻。糧草消耗 '+r.cost+'。</p>';
+  if(r.win){if(!r.defend&&r.first===false)h+='<p class="cq-note">此地的首次佔領獎勵已領取。</p>';if(r.bounty)h+='<p class="cq-note cq-bounty-note">今日懸賞達成！</p>';h+=gainsHtml(r.gains);if(r.opps.length)h+='<button class="cq-wide is-primary" data-cq-panel="opps">出現捕獲機會 →</button>'}
+  else h+=r.defend?'<p class="cq-note">反撲仍在持續，可再次迎擊。</p>':'<p class="cq-note">守軍保留剩餘生命，每小時回復 25%。糧草消耗 '+r.cost+'。</p>';
   h+='<button class="cq-wide" data-cq-replay>重播戰鬥</button>';
   overlay('作戰報告 · '+KIND[t.kind]+' Lv'+t.level,h+'</div>');
  }
@@ -983,27 +983,24 @@ window.FrontierConquest=(()=>{
  }
  function stationPanel(tileId){
   const s=state(),unlocked=HQ[s.hq-1].squads;
-  overlay('駐紮資源點','<p class="cq-note">駐紮分隊無法出擊，但每名成員使此地產量 +10%。</p>'+s.squads.slice(0,unlocked).map(q=>{const info=squadInfo(q),here=q.station===tileId;return '<article class="cq-attack-row"><div><b>'+esc(q.name)+'</b><small>'+info.members.length+' 人'+(q.station&&!here?' · 駐紮他處':'')+'</small></div><button '+(here?'data-cq-unstation="'+q.id+'"':'class="is-primary" data-cq-set-station="'+tileId+'" data-cq-squad="'+q.id+'"')+' '+(!info.members.length?'disabled':'')+'>'+(here?'撤回':'駐紮')+'</button></article>'}).join(''));
+  overlay('駐紮資源點','<p class="cq-note">駐紮的分隊無法出擊，每名成員使此地產量 +10%。</p>'+s.squads.slice(0,unlocked).map(q=>{const info=squadInfo(q),here=q.station===tileId;return '<article class="cq-attack-row"><div><b>'+esc(q.name)+'</b><small>'+info.members.length+' 人'+(q.station&&!here?' · 駐紮他處':'')+'</small></div><button '+(here?'data-cq-unstation="'+q.id+'"':'class="is-primary" data-cq-set-station="'+tileId+'" data-cq-squad="'+q.id+'"')+' '+(!info.members.length?'disabled':'')+'>'+(here?'撤回':'駐紮')+'</button></article>'}).join(''));
  }
- function helpHtml(){
-  return '<div class="cq-help"><p>以收容個體組成分隊，從中央的<b>收容前哨</b>向外擴張。只能攻擊與領地<b>相鄰</b>的地塊；越往外圍等級越高，地區也從切爾諾伯格一路延伸到大炎。</p>'
-  +'<h4>核心循環</h4><p><b>佔地 → 產出糧草與建材 → 徵兵、建設 → 打更高級的地</b>。征拓的資源只在本模式流通；龍門幣與主模式材料是帶回羅德島的「上繳」。</p><ul class="cq-klist"><li><b>產出</b>：每塊領地每小時自動產出糧草與建材（一般地塊偏糧草、資源點偏建材，等級越高越多），存進糧倉，上限 '+STORE_BASE+'，糧倉每級 +'+STORE_STEP+'。</li><li><b>出征</b>：消耗糧草，地塊等級 ×10（據點 150）；勝利會繳獲糧草與建材。</li><li><b>兵力</b>：生命就是兵力。戰鬥中損失的生命就是損失的兵力；兵力越少攻擊越低（最低 50%），歸零就不能出戰。用糧草<b>徵兵</b>補回（每兵 0.05 糧草，補給站每座 −10%）。</li><li><b>內政</b>：用建材與糧草升級收容前哨（領地上限、分隊數、設施上限）、糧倉、屯田、工坊、兵營（兵力上限 +8%/級）。</li><li><b>領地設施</b>：用建材在地塊上建造前哨站、堡壘、採集站、收容誘捕器、補給站。</li></ul>'
-  +'<h4>與羅德島的循環</h4><ul class="cq-klist"><li><b>遠征 → 征拓</b>：遠征捕獲的敵人是分隊兵源；每次完成主模式遠征（灰域與模擬作戰除外）都會送來後勤補給（糧草、建材），成功時再帶回該地區 48 小時的前線情報（守軍生命 −20%、攻擊 −10%）。想打哪一區，就先去那一區遠征。</li><li><b>基建 → 征拓</b>：加工站做的碳、碳素、加固建材可以調撥成征拓建材；龍門幣每天可採購 5 次糧草。</li><li><b>征拓 → 羅德島</b>：每個立足地區每天送回中級作戰紀錄 ×2 與白階收容裝置 ×1，每座敵方據點再送高級作戰紀錄 ×1；一般地塊與資源點持續上繳龍門幣和材料。作戰紀錄讓幹員變強，收容裝置讓遠征捕獲更多敵人。</li></ul>'
-  +'<h4>戰鬥：生命 × 攻擊 × 防禦</h4><p>每個個體只有<b>生命、攻擊、防禦</b>三項數值，來自「性格」與「種族值」，與主模式技能、原作數值、稀有度無關——喜歡哪隻就帶哪隻。基礎 1000／200／80，乘上性格配比、資質基準（種族值 1 為 100%，每點 +5%）、征戰階級（每階 +6%）、好感（最多 +20%）與收容前哨（每級 +5%）。</p>'
-  +'<p>出擊後自動進行回合制戰鬥：我方依序攻擊最前方的守軍，之後守軍反擊。傷害與主模式物理傷害相同：<b>攻擊 − 防禦，最低為攻擊的 5%</b>。15 回合內全滅守軍即佔領；否則撤退，守軍保留剩餘生命。</p>'
-  +'<ul class="cq-plist">'+PERSONALITIES.map(p=>'<li>'+pchip(p.id)+'<b>'+p.role+'</b><span>'+p.desc+'<small>生命 ×'+p.stat.hp+' · 攻擊 ×'+p.stat.atk+' · 防禦 ×'+p.stat.def+'</small></span></li>').join('')+'</ul>'
-  +'<p>五名成員性格各不相同時觸發<b>五性俱全</b>：全員攻擊 +10%。守軍分為均衡、重甲、群集、強攻四種，出擊前可查看編成，選擇克制的性格。</p>'
-  +'<h4>站位</h4><p>分隊第 1 位站<b>前排</b>：守軍總是攻擊最前方的存活成員（隊中有護群時改打護群）。在分隊編成點選成員可前移／後移。</p>'
-  +'<h4>戰術（出擊時選一種）</h4><ul class="cq-klist">'+Object.values(TACTICS).map(x=>'<li><b>'+x.name+'</b>'+x.desc+'</li>').join('')+'</ul>'
-  +'<h4>守軍詞綴</h4><p>Lv3 以上的地塊約半數帶有一個詞綴（敵方據點必定有），地圖上以地塊左下的彩色圓點標示。詞綴地塊首次佔領額外 +50% 龍門幣。</p><ul class="cq-klist">'+Object.values(MODS).map(x=>'<li><b style="color:'+x.color+'">'+x.name+'</b>'+x.desc+'——'+x.tip+'。</li>').join('')+'</ul>'
-  +'<h4>戰地補給</h4><p>勝利後有機會（遺跡與據點必定）從三個選項中挑一個：糧草、建材、補滿兵員、龍門幣、材料、偵察或下一戰士氣 +20%。</p>'
-  +'<h4>敵勢反撲</h4><p>領地達 6 格後，每 6 小時會有一格邊境地塊遭到反撲（地圖紅色「!」）。反撲期間該地的糧草、建材與上繳全部暫停；派分隊<b>迎擊</b>（糧草＝等級 ×8，對手為該地原守軍滿編再加 1 名），獲勝可恢復產出並取得獎勵。12 小時內未擊退則期間產出流失，但不會失去地塊。</p>'
-  +'<h4>前線網路</h4><p>荒域分為 13 個地區：收容前哨周圍是切爾諾伯格，內圈與外圈各 6 區，地圖上以白線分界。每區依佔領格數與建設數分三級：</p><ul class="cq-klist"><li><b>立足</b>佔領 '+CONTROL+' 格：全分隊獲得該區加成（攻擊、生命、防禦或糧草產量，可疊加），並開通前線補給線。</li><li><b>前線據點</b>佔領約 1/4 可通行地塊＋建設 1 座：羅德島遠征該地區遇到危急情況時，可在「不期而遇」事件向據點求援（每局 1 次）。</li><li><b>區域網路</b>佔領約一半＋建設 3 座：求援每局 2 次、費用較低，並多一種求援方式。</li></ul><p><b>前線求援不是固定加成</b>：只有符合情況時才會出現，選了就放棄該事件原本的選項，費用從征拓的糧草／建材扣除。</p><ul class="cq-klist"><li><b>傷員後送</b>有幹員生命低於 50%：存活幹員恢復 25%（網路 35%）最大生命；糧草 200（網路 120）。</li><li><b>據點工兵處理環境</b>地區環境負擔已需要處理：緩解一次；建材 150（網路 90）。</li><li><b>調派駐紮分隊</b>區域網路，且有征拓分隊駐紮在該區：下一場戰鬥全隊開場護盾；糧草 100，該分隊結束駐紮。</li></ul><p>領地上限有限，要在「每區都立足」與「把常跑的地區經營成網路」之間取捨；征拓存下的糧草建材，也就是遠征時的後備。</p>'
-  +'<h4>地塊</h4><ul class="cq-klist"><li><b>資源點</b>持續產出材料，等級越高稀有度越高（綠→藍→銀→金），★為富礦。</li><li><b>稀有捕獲點</b>佔領後可用收容裝置捕獲該地物種，閃光／色違機率高於遠征。</li><li><b>遺跡</b>一次性獎勵。</li><li><b>敵方據點</b>位於六個角落的 ★10 地塊。</li><li><b>山嶺</b>不可通行；灰色「?」為未偵察區域。</li></ul>'
-  +'<h4>消耗戰</h4><p>未能佔領時守軍保留剩餘生命，每小時回復 25%，可多隊輪番進攻。</p>'
-  +'<h4>上繳主模式</h4><p>一般地塊產出龍門幣、資源點產出主模式材料，最多累積 24 小時，按「收取」領取。領地滿了可放棄低級地塊，把位置留給高級地。</p>'
-  +'<h4>任務與懸賞</h4><p>「任務」列出 16 個一次性征拓目標，達成後領取龍門幣、材料、收容裝置等獎勵。每天會在可出擊的地塊中指定一格<b>今日懸賞</b>（地圖上標「懸」），攻下時額外獲得獎勵；點右上角的懸賞標籤可直接跳到該地塊。</p></div>';
- }
+  function helpHtml(){
+   return '<div class="cq-help"><p>以收容個體組成分隊，從中央的<b>收容前哨</b>向外佔領相鄰地塊。越外圍的地塊等級越高。</p>'
+   +'<h4>基本流程</h4><ul class="cq-klist"><li><b>產出</b>：地塊每小時產出糧草與建材，等級越高越多。儲存上限 '+STORE_BASE+'，糧倉每級 +'+STORE_STEP+'。</li><li><b>出擊</b>：消耗糧草（地塊等級 ×10，據點 150），勝利可繳獲糧草與建材。</li><li><b>兵力</b>：生命即兵力。兵力越少攻擊越低（最低 50%），歸零時無法出擊；以糧草徵兵補回。</li><li><b>內政</b>：升級收容前哨與各項設施，提高領地、分隊數與產量。</li><li><b>建設</b>：以建材在地塊上建造設施。</li><li><b>收取</b>：地塊產出的龍門幣與材料最多累積 24 小時。</li></ul>'
+   +'<h4>與羅德島的聯動</h4><ul class="cq-klist"><li><b>遠征</b>：完成遠征後送達糧草與建材；成功時取得該地區 48 小時的前線情報，守軍生命 -20%、攻擊 -10%。灰域與模擬作戰除外。</li><li><b>基建</b>：碳、碳素與加固建材可換成征拓建材；每天可用龍門幣採購 5 次糧草。</li><li><b>補給線</b>：立足地區與敵方據點每天提供作戰紀錄與收容裝置。</li></ul>'
+   +'<h4>戰鬥</h4><p>回合制自動戰鬥，15 回合內全滅守軍即佔領。傷害為<b>攻擊 - 防禦，最低為攻擊的 5%</b>。未能佔領時守軍保留剩餘生命，每小時回復 25%。</p><p>個體的生命、攻擊、防禦由性格與種族值決定，並隨征戰階級（每階 +6%）、好感（最多 +20%）與收容前哨（每級 +5%）提高。</p>'
+   +'<ul class="cq-plist">'+PERSONALITIES.map(p=>'<li>'+pchip(p.id)+'<b>'+p.role+'</b><span>'+p.desc+'<small>生命 ×'+p.stat.hp+' · 攻擊 ×'+p.stat.atk+' · 防禦 ×'+p.stat.def+'</small></span></li>').join('')+'</ul>'
+   +'<p><b>五性俱全</b>：五名成員性格各不相同時，全員攻擊 +10%。</p>'
+   +'<p><b>站位</b>：守軍攻擊最前方的成員；隊中有護群時優先攻擊護群。</p>'
+   +'<h4>戰術</h4><ul class="cq-klist">'+Object.values(TACTICS).map(x=>'<li><b>'+x.name+'</b>'+x.desc+'</li>').join('')+'</ul>'
+   +'<h4>守軍詞綴</h4><p>Lv3 以上的地塊可能帶有詞綴，敵方據點必定帶有。首次佔領時龍門幣 +50%。</p><ul class="cq-klist">'+Object.values(MODS).map(x=>'<li><b style="color:'+x.color+'">'+x.name+'</b>'+x.desc+'</li>').join('')+'</ul>'
+   +'<h4>戰地補給</h4><p>勝利後可能出現，從 3 項中選 1 項。遺跡與敵方據點必定出現。</p>'
+   +'<h4>敵勢反撲</h4><p>領地達 6 格後，每 6 小時有一格邊境地塊遭到反撲，該地停止產出。迎擊獲勝可恢復並取得獎勵；12 小時內未擊退則失去期間產出，不會失去地塊。</p>'
+   +'<h4>前線網路</h4><ul class="cq-klist"><li><b>立足</b>：同一地區佔領 '+CONTROL+' 格。全分隊獲得該區加成，並開通前線補給線。</li><li><b>前線據點</b>：佔領約 1/4 地塊並建設 1 座。遠征該地區時可求援 1 次。</li><li><b>區域網路</b>：佔領約一半地塊並建設 3 座。可求援 2 次，費用較低。</li></ul><p>求援在「不期而遇」事件中使用，消耗征拓資源並取代該事件的其他選項：</p><ul class="cq-klist"><li><b>傷員後送</b>：有幹員 HP 低於 50% 時，存活幹員恢復 25%（區域網路 35%）最大 HP。</li><li><b>據點工兵處理環境</b>：地區環境惡化時，改善一次。</li><li><b>調派駐紮分隊</b>：需區域網路且該區有分隊駐紮。下一場戰鬥開場全隊獲得護盾，該分隊結束駐紮。</li></ul>'
+   +'<h4>地塊</h4><ul class="cq-klist"><li><b>資源點</b>：持續產出材料，★ 為富礦。</li><li><b>稀有捕獲點</b>：可用收容裝置捕獲該地物種。</li><li><b>遺跡</b>：首次佔領時取得獎勵。</li><li><b>敵方據點</b>：位於六個角落的 ★10 地塊。</li><li><b>山嶺</b>：不可通行。</li></ul>'
+   +'<h4>今日懸賞</h4><p>每天指定一格地塊（地圖上標「懸」），攻下時取得額外獎勵。</p></div>';
+  }
  /* ----- 事件 ----- */
  async function run(p,after){const ok=await p;if(!root?.isConnected)return ok;refreshHud();revealCache=null;dirty=true;schedule();if(sel)sheet();if(ok&&after)after();return ok}
  function onClick(e){
@@ -1015,7 +1012,7 @@ window.FrontierConquest=(()=>{
   if('cqClose'in d){closeOverlay();return}
   if('cqCloseSheet'in d){select(null);return}
   if(d.cqPanel){panel(d.cqPanel);return}
-  if('cqCollect'in d){run(collectAll(),()=>{overlay('收取領地產出',lastCollect?.length?gainsHtml(lastCollect):'<p class="cq-note">目前沒有可收取的產出（未滿 1 單位的部分會保留累積）。</p>')});return}
+  if('cqCollect'in d){run(collectAll(),()=>{overlay('收取領地產出',lastCollect?.length?gainsHtml(lastCollect):'<p class="cq-note">目前沒有可收取的產出。</p>')});return}
   if(d.cqAttack){attackPanel(d.cqAttack);return}
   if(d.cqGo){el.disabled=true;run(attack(d.cqGo,d.cqSquad,ui.tactic||'none'),()=>{closeOverlay();playBattle()});return}
   if('cqReplay'in d){closeOverlay();playBattle();return}
@@ -1094,9 +1091,9 @@ window.FrontierConquest=(()=>{
     選了支援就放棄該事件原本的選項，並用征拓的糧草／建材或駐紮分隊支付。次數：據點每局 1、網路每局 2（開局鎖定）。模擬作戰不適用。 */
  function frontline(region){const s=state();if(!s)return{tier:0,uses:0};const x=regionControl().list.find(g=>g.id===region);const tier=x?.tier||0;return{tier,name:FRONT[tier].name,uses:[0,0,1,2][tier]}}
  const AID={
-  medevac:{name:'傷員後送',need:'有幹員生命低於 50%',cost:t=>({food:t>=3?120:200}),text:t=>'據點派車接走重傷員：存活幹員恢復 '+(t>=3?35:25)+'% 最大生命'},
-  relief:{name:'據點工兵處理環境',need:'地區環境負擔已需要處理',cost:t=>({build:t>=3?90:150}),text:()=>'工兵到場清理：緩解地區環境負擔'},
-  garrison:{name:'調派駐紮分隊',need:'區域網路，且此區有征拓分隊駐紮',cost:()=>({food:100}),text:q=>'「'+q.name+'」離開駐地前來掩護：下一場戰鬥全隊開場護盾（便攜路障）；該分隊結束駐紮'}
+  medevac:{name:'傷員後送',need:'有幹員 HP 低於 50%',cost:t=>({food:t>=3?120:200}),text:t=>'據點派車支援傷員：存活幹員恢復 '+(t>=3?35:25)+'% 最大 HP'},
+  relief:{name:'據點工兵處理環境',need:'地區環境惡化',cost:t=>({build:t>=3?90:150}),text:()=>'工兵到場清理：改善一次地區環境'},
+  garrison:{name:'調派駐紮分隊',need:'區域網路，且此區有征拓分隊駐紮',cost:()=>({food:100}),text:q=>'「'+q.name+'」離開駐地前來掩護：下一場戰鬥開場全隊獲得護盾，該分隊結束駐紮'}
  };
  function frontBar(){const r=typeof R==='function'?R():null,f=r?.cqFront,h=document.querySelector('#app .ui-route-summary');document.querySelectorAll('#app .cq-front-run').forEach(x=>x.remove());if(!f||!h||r.result||r.expedition?.regionId!==f.region)return;const d=document.createElement('div');d.className='cq-front-run';d.style.cssText='margin:0 0 6px;padding:3px 8px;border-left:3px solid '+(f.tier>=3?'#ffd000':'#0098dc')+';background:rgba(0,0,0,.35);font-size:12px;line-height:1.5;color:#cfd8dc';d.textContent='前線網路「'+FRONT[f.tier].name+'」・危急支援 '+(f.uses-f.used)+'/'+f.uses;h.insertAdjacentElement('afterend',d)}
  if(typeof render==='function'){const old=render;render=function(){const out=old.apply(this,arguments);try{frontBar()}catch(_){}return out}}
@@ -1119,9 +1116,9 @@ window.FrontierConquest=(()=>{
   e.claimed=true;try{FrontierAdventure.note(e.id,txt,{choice:'cqFront:'+id})}catch(_){}try{FrontierGrid.sync();FrontierCombat.sync()}catch(_){}
   toast('PRTS｜'+txt);completeNode();
  }
- function prepNote(region){if(!state())return'';const f=frontline(region),g=regions().find(x=>x.id===region);const head='荒域征拓・'+esc(g?.name||'')+'：前線網路「'+f.name+'」';if(f.tier<2)return head+'。經營到前線據點後，遠征遇到危急情況時可向據點求援。';return head+'——傷員危急或環境惡化時，「不期而遇」事件可求援 ×'+f.uses+(f.tier>=3?'；此區有駐紮分隊時還能調派掩護':'')+'，費用由征拓糧草／建材支付。'}
+ function prepNote(region){if(!state())return'';const f=frontline(region),g=regions().find(x=>x.id===region);const head='荒域征拓・'+esc(g?.name||'')+'：前線網路「'+f.name+'」';if(f.tier<2)return head+'。達到前線據點後，遠征時可求援。';return head+'。可在「不期而遇」事件求援 '+f.uses+' 次。'}
  if(typeof startRun==='function'){const old=startRun;startRun=function(){const before=typeof R==='function'?R():null;const out=old.apply(this,arguments);try{const r=R();if(r&&r!==before&&!globalThis.FrontierGrayLaunch156&&!r.grayDepth156&&!r.recruitment144?.snapshot?.grayDepth156&&r.expedition&&!r.cqFront&&r.contract?.mode!=='simulation'){const f=frontline(r.expedition.regionId);if(f.tier>=2){r.cqFront={region:r.expedition.regionId,tier:f.tier,uses:f.uses,used:0};save();render()}}}catch(err){console.warn('conquest frontline',err)}return out}}
- if(typeof eventView==='function'){const old=eventView;eventView=function(){const out=old.apply(this,arguments);try{const r=R(),list=aidList(r);if(list.length&&!document.querySelector('#app .cq-front-aid')){const leave=document.querySelector('#app [onclick="FrontierAdventure.chooseRegional(\'leave\')"],#app [onclick="FrontierAdventure.select(false)"]');if(leave){const f=r.cqFront,have=resNow(state());for(const x of list){const b=document.createElement('button');b.className='cq-front-aid';b.style.cssText='border-left:3px solid '+(f.tier>=3?'#ffd000':'#0098dc');if(!x.afford)b.disabled=true;b.setAttribute('onclick',"FrontierConquest.frontAid('"+x.id+"')");b.innerHTML='<b>前線求援：'+AID[x.id].name+'</b><small>'+esc(x.text)+'。支付征拓'+costText(x.cost)+'（現有 糧草 '+fmtN(have.food)+'、建材 '+fmtN(have.build)+'）；放棄本事件其他選項，本局剩 '+(f.uses-f.used)+' 次</small>';leave.before(b)}}}}catch(err){console.warn('conquest aid',err)}return out}}
+ if(typeof eventView==='function'){const old=eventView;eventView=function(){const out=old.apply(this,arguments);try{const r=R(),list=aidList(r);if(list.length&&!document.querySelector('#app .cq-front-aid')){const leave=document.querySelector('#app [onclick="FrontierAdventure.chooseRegional(\'leave\')"],#app [onclick="FrontierAdventure.select(false)"]');if(leave){const f=r.cqFront,have=resNow(state());for(const x of list){const b=document.createElement('button');b.className='cq-front-aid';b.style.cssText='border-left:3px solid '+(f.tier>=3?'#ffd000':'#0098dc');if(!x.afford)b.disabled=true;b.setAttribute('onclick',"FrontierConquest.frontAid('"+x.id+"')");b.innerHTML='<b>前線求援：'+AID[x.id].name+'</b><small>'+esc(x.text)+'。消耗征拓'+costText(x.cost)+'（現有 糧草 '+fmtN(have.food)+'、建材 '+fmtN(have.build)+'）；取代此事件的其他選項，剩餘 '+(f.uses-f.used)+' 次</small>';leave.before(b)}}}}catch(err){console.warn('conquest aid',err)}return out}}
  function prepMount(){const sel=document.querySelector('#exp-region');if(!sel||!state())return;const name=document.querySelector('.atlas-copy h3')?.textContent?.trim(),region=regions().find(g=>g.name===name)?.id||sel.value;let p=document.querySelector('.cq-front-prep');if(!p){p=document.createElement('p');p.className='tiny cq-front-prep';p.style.cssText='border-left:3px solid #0098dc;padding:2px 0 2px 8px;margin:6px 0;font-size:12px;line-height:1.5;color:#cfd8dc'}const anchor=document.querySelector('.atlas-copy')||sel;if(p.previousElementSibling!==anchor)anchor.insertAdjacentElement('afterend',p);p.innerHTML=prepNote(region)}
  if(typeof prepare==='function'){const old=prepare;prepare=function(){const out=old.apply(this,arguments);try{prepMount()}catch(err){console.warn('conquest prep',err)}setTimeout(()=>{try{prepMount()}catch(_){}},0);return out}}
  if(window.FrontierRegionAtlas?.focus){const old=FrontierRegionAtlas.focus;FrontierRegionAtlas.focus=function(){const out=old.apply(this,arguments);try{prepMount()}catch(err){console.warn('conquest prep',err)}return out}}

@@ -9,7 +9,7 @@
   }return r}
  X.register(ID,{
   init(s,a){ammo(a,1)},
-  validate(s,a,d,p){if(d.id==='BAG-02'&&!Q(a).ammo)throw Error('沒有存彈');if(d.id==='BAG-03'&&Q(a).handoffUsed)throw Error('交回前線每場一次');if(p.attack&&Q(a).lockedUntil>=s.turn&&Q(a).attackTurn===s.turn)throw Error('閉鎖連發期間每輪限一張攻擊牌')},
+  validate(s,a,d,p){if(d.id==='BAG-02'&&!Q(a).ammo)throw Error('沒有存彈');if(d.id==='BAG-03'&&Q(a).handoffUsed)throw Error('「交回前線」每場限用 1 次');if(p.attack&&Q(a).lockedUntil>=s.turn&&Q(a).attackTurn===s.turn)throw Error('「閉鎖連發」期間每回合限用 1 張攻擊牌')},
   cost(s,a,d){return Q(a).discountTurn===s.turn&&Q(a).discountUsed!==s.turn&&d.cost>=1&&FrontierTacticsData.cards[d.id]?.kind==='attack'?-1:0},
   afterCard(s,a,d,p){if(p.attack&&Q(a).discountTurn===s.turn)Q(a).discountUsed=s.turn},
   startPlayerTurn(s,a){const q=Q(a);if(s.turn%2===0)ammo(a,1);if(q.nextAP===s.turn){s.energy=Math.min(10,s.energy+q.nextAPAmount);delete q.nextAP}if(q.lockedUntil>=s.turn){X.def(s,a,a,[70,90,110][L(a)]);const t=s.team.find(x=>x.uid===q.guardTarget&&A(x)&&x!==a);if(t)X.guard(s,a,t)}},
@@ -22,5 +22,5 @@
   register('BAG-04','enemy',(s,a,t,c)=>{const was=Q(a).ammo;const r=strike(s,a,t,c,[1.05,1.15,1.3,1.45,1.2][c.rank]);if(r?.damage>0&&X.once(a,'bag04Ammo',s.turn))ammo(a,c.rank===3&&!was?2:1);if(c.rank===4&&Q(a).lockedUntil<s.turn||c.rank===4&&Q(a).lockedUntil==null){const other=c.enemies.find(e=>e!==t&&A(e));if(other)c.damage(other,.6,0,'physical')}});
   register('BAG-05','enemy',(s,a,t,c)=>{strike(s,a,t,c,[1.85,2,2.15,2.35,1.95][c.rank]);X.def(s,a,a,[50,60,70,90,70][c.rank]);if(c.rank===4){const other=c.allies.find(x=>x.uid===c.command.secondaryTarget&&x!==a);if(other)X.guard(s,a,other)}});
  });
- (window.FrontierOperatorSignatureExtensionsV113??=[]).push(defs=>{defs[ID]={standard:{id:'signature:'+ID+':standard',name:'閉鎖連發',type:'physical',threshold:4,cost:2,maxBattle:1,cardCountChargeEligible:true,onOrdinaryEvent:(s,a,e)=>e.type==='ordinaryCardPlayed'&&e.actor===a.uid&&e.attack&&e.hitTargets?.length?1:0,validate(s,a,c){if(!X.allies(s).some(t=>t.uid===c.target&&t!==a))throw Error('選擇受護隊友')},execute(s,a,c){const q=Q(a);q.lockedUntil=s.turn+1;q.guardTarget=c.target;X.def(s,a,a,[70,90,110][L(a)]);X.guard(s,a,s.team.find(t=>t.uid===c.target))}}}});
+ (window.FrontierOperatorSignatureExtensionsV113??=[]).push(defs=>{defs[ID]={standard:{id:'signature:'+ID+':standard',name:'閉鎖連發',type:'physical',threshold:4,cost:2,maxBattle:1,cardCountChargeEligible:true,onOrdinaryEvent:(s,a,e)=>e.type==='ordinaryCardPlayed'&&e.actor===a.uid&&e.attack&&e.hitTargets?.length?1:0,validate(s,a,c){if(!X.allies(s).some(t=>t.uid===c.target&&t!==a))throw Error('請選擇隊友')},execute(s,a,c){const q=Q(a);q.lockedUntil=s.turn+1;q.guardTarget=c.target;X.def(s,a,a,[70,90,110][L(a)]);X.guard(s,a,s.team.find(t=>t.uid===c.target))}}}});
 })();

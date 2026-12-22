@@ -1,7 +1,7 @@
 'use strict';
 window.FrontierCommandHUD148=(()=>{
  const E=FrontierExpeditionRecruit144;
- function details(){const g=R()?.recruitment144,c=g?.commander148;if(!c)return;modal('指揮等級','<section class="command148-details"><p>首次戰勝：'+(g.snapshot?.tuning149>=2?'普通 +2／緊急 +4／首領 +6':'普通 +3／緊急 +5／首領 +7')+' EXP。遠征結束後重置。</p>'+(E.thresholdsFor?E.thresholdsFor(g):E.commandThresholds).map((xp,i)=>'<div class="'+(c.level===i+1?'current':'')+'"><b>Lv.'+(i+1)+'</b><span>'+xp+' EXP</span><span>'+(i?'希望 +'+(g.snapshot?.tuning149>=2?[0,3,3,4,4,4,3,2]:E.commandHope)[i]:'初始希望 6')+'</span><span>出戰 '+E.commandCapacity[i][0]+'／候補 '+E.commandCapacity[i][1]+'</span></div>').join('')+'</section>','<button onclick="closeModal()">關閉</button>')}
+ function details(){const g=R()?.recruitment144,c=g?.commander148;if(!c)return;modal('指揮等級','<section class="command148-details"><p>首次勝利：'+(g.snapshot?.tuning149>=2?'普通 +2／緊急 +4／首領 +6':'普通 +3／緊急 +5／首領 +7')+' EXP。</p>'+(E.thresholdsFor?E.thresholdsFor(g):E.commandThresholds).map((xp,i)=>'<div class="'+(c.level===i+1?'current':'')+'"><b>Lv.'+(i+1)+'</b><span>'+xp+' EXP</span><span>'+(i?'希望 +'+(g.snapshot?.tuning149>=2?[0,3,3,4,4,4,3,2]:E.commandHope)[i]:'初始希望 6')+'</span><span>出戰 '+E.commandCapacity[i][0]+'／候補 '+E.commandCapacity[i][1]+'</span></div>').join('')+'</section>','<button onclick="closeModal()">關閉</button>')}
  const prior=render;render=function(...args){const out=prior(...args),r=R(),g=r?.recruitment144,c=g?.commander148;const active=page==='run'&&!!r?.expedition&&!r.result;
  document.body.classList.toggle('expedition-active',active);
  if(!active||!c)return out;
