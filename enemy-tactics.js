@@ -1,7 +1,7 @@
 'use strict';
 window.FrontierEnemyTactics=(()=>{
  const fragment='frontier_planetary_fragment';
- const fragmentDef={name:'行星碎屑・星環',kind:'enemy',rarity:3,image:fragment,boss:true,archetype:'guard',wiki:'行星碎屑'};
+ const fragmentDef={name:'行星碎屑',kind:'enemy',rarity:3,image:fragment,boss:true,archetype:'guard',wiki:'行星碎屑'};
  FrontierEnemyData.units[fragment]=fragmentDef;
  FrontierCapture.units[fragment]=fragmentDef;
  // The effects translate lane, deployment and attack-speed mechanics into card-battle rules.
@@ -171,7 +171,7 @@ window.FrontierEnemyTactics=(()=>{
   return team.filter(a=>a.operator!=='flow').reduce((best,a)=>!best||(mode==='weakest'?a.hp/a.max<best.hp/best.max:a.atk>best.atk)?a:best,null);
  }
  function detail(e){
-  if(e.regionalFragment)return '星環：本身不攻擊。存活時替克麗斯騰減傷 15%。第二形態擊破後，下一回合初始 AP 減 1。';
+  if(e.regionalFragment)return '行星碎屑：被克麗斯騰奪取後化為「星環」環繞著她，本身不攻擊。存活時替克麗斯騰減傷 15%。第二形態擊破後，下一回合初始 AP 減 1。';
   if(!e.tacticsBoss)return '';
   const p=profile(e);
   return '目前形態 '+e.tacticsBoss+'／2'+(p?.rings?' · 星環 '+rings(R().battle,e).length+'／4':'')+'\n'+describeBoss(e.species);

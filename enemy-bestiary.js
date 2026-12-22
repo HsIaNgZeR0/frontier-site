@@ -11,11 +11,12 @@ window.FrontierBestiary=(()=>{
    ...['1196_msfyin','1198_msfshu','1200_msfjin','1202_msfzhi','1204_msfhu','1206_msfpin','1208_msfji','1210_msfden'].flatMap(k=>['enemy_'+k,'enemy_'+k+'_2'])].map(id=>['yan','special',id])
  ];
  // 263：首領在戰鬥中召出的單位，歸到該首領所在地區（尼盧火是我方裝置、戰場裝置不算敵人，不列入）。
- const SUMMONS263={enemy_1513_dekght:['enemy_1513_dekght_2'],enemy_1521_dslily:['frontier75_limb'],enemy_1552_mmamiy:['frontier75_portal'],enemy_1554_lrtsia:['frontier75_cage','frontier75_vortex'],enemy_2089_skzjkl:['frontier75_lotus'],enemy_1558_sgactr:['frontier75_crystal'],enemy_1531_bbrain:['frontier75_experiment'],enemy_1560_cnvlap:['frontier75_reveler'],enemy_2081_skztxs:['frontier75_afterimage']};
+ const SUMMONS263={enemy_1512_mcmstr:['frontier75_pilot'],enemy_1513_dekght:['enemy_1513_dekght_2'],enemy_1521_dslily:['frontier75_limb'],enemy_1552_mmamiy:['frontier75_portal'],enemy_1554_lrtsia:['frontier75_cage','frontier75_vortex'],enemy_2089_skzjkl:['frontier75_lotus'],enemy_1558_sgactr:['frontier75_crystal'],enemy_1531_bbrain:['frontier75_experiment'],enemy_1560_cnvlap:['frontier75_reveler'],enemy_2081_skztxs:['frontier75_afterimage']};
  // 264：圖鑑顯示與戰鬥長按同一來源的機制說明（首領機制、地區特化敵人、召喚物、大炎器物）。
  const EXTRA_KIND264={frontier75_limb:['limb','quintus'],frontier75_portal:['portal','soul'],frontier75_crystal:['crystal','crystals'],frontier75_lotus:['lotus','quilon'],frontier75_cage:['cage','theresa'],frontier75_vortex:['vortex','theresa'],frontier75_experiment:['experiment','awaken'],frontier75_reveler:['experiment','carnival'],frontier75_afterimage:['afterimage','regent']};
  const PART264={enemy_1583_suizzh:'歲・左爪',enemy_1584_suiyzh:'歲・右爪',enemy_1585_suiwei:'歲・尾'};
  const FIXED264={
+   frontier75_pilot:'大祭司：「巨大的醜東西」倒下時彈出的駕駛員（14%最大HP）。2回合後的敵方階段自爆，使全隊受到90法術原始傷害；在倒數內擊倒可阻止。',
   enemy_1211_msfsui:'磷火：場上沒有磷火時，歲相每兩回合召出一團；需3次命中擊破（任何傷害只算1次）。未擊破會在下個敵方階段被吸收：第一／二形態歲相恢復5%最大HP，第三形態使【十方吐納】增強25%。',
   frontier75_yan_mirage:'蜃景：「睚」第一形態每四回合留下；兩回合內未擊破，「睚」便傳送過去並恢復6%最大HP。',
   frontier75_yan_wangjing:'妄境：「睚」進入第二形態時召出，與「睚」相似的法術攻擊；擊破使「睚」失去25%最大生命，「睚」倒下時消散。【裁剪春秋】時與「睚」交換位置，妄境存活時下一回合「睚」無法被攻擊。',
@@ -74,7 +75,7 @@ window.FrontierBestiary=(()=>{
   }
  }
  function portrait(id){
-  const d=FrontierCapture.units[id],src=id===tactics.fragment?'planetary-fragment.svg':d.asset?d.image+'.png':null;
+  const d=FrontierCapture.units[id],src=({[tactics.fragment]:'planetary-fragment.svg',frontier75_crystal:'battle-crystal75.svg',frontier75_cage:'battle-cage75.svg'})[id]||(d.asset?d.image+'.png':null);
   return src?'<img class="enemy-index-art" src="assets/'+esc(src)+'" alt="" loading="lazy">':'<span class="enemy-index-unknown" aria-hidden="true">◇</span>';
  }
  function names(){return Object.fromEntries([...FrontierExpedition.regions.map(x=>[x.id,x.name]),['legacy','舊版收容檔案']])}

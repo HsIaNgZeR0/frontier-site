@@ -6,7 +6,8 @@
  const E=window.FrontierEnemyData,RO=window.FrontierRegionalRoster;if(!E||!RO)return;
  const P='https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/enemy/';
  const unit=(id,name,wiki,stats,o={})=>({name,wiki,kind:'enemy',rarity:o.rarity??4,image:o.image||id,card:o.ranged?'pierce':'strike',boss:o.boss??true,sourceId:o.source||id,prefab:o.source||id,originalDescription:o.text||'',archetype:o.archetype||(o.ranged?'ranged':'fighter'),sourceStats:{hp:stats[0],atk:stats[1],def:stats[2],res:stats[3]},captureSize:{w:2,h:2},asset:o.asset??true,sourceStage:o.stage||'PRTS 敵人圖鑑',ranged:!!o.ranged,...(o.asset===false?{}:{portraitSource:P+(o.image||o.source||id)+'.png'})});
- const token=(id,name,text)=>({name,wiki:name,kind:'enemy',rarity:1,image:'rhodes-logo',card:'strike',boss:false,sourceId:id,prefab:id,originalDescription:text,archetype:'guard',sourceStats:{hp:3,atk:0,def:0,res:0},captureSize:{w:1,h:1},asset:false,sourceStage:'本作機制',ranged:false});
+ /* claude344official：裝置一律用官方名稱與官方圖；「寒意」官方沒有公開圖檔，維持示意圖。 */
+ const token=(id,name,text,image)=>({name,wiki:name,kind:'enemy',rarity:1,image:image||'rhodes-logo',card:'strike',boss:false,sourceId:id,prefab:id,originalDescription:text,archetype:'guard',sourceStats:{hp:3,atk:0,def:0,res:0},captureSize:{w:1,h:1},asset:!!image,sourceStage:'本作機制',ranged:false});
  const u={
   enemy_1506_patrt:unit('enemy_1506_patrt','愛國者','爱国者',[45000,1600,500,45],{text:'整合運動的薩卡茲戰士，率領遊擊隊；倒下後以毀滅形態再起。',stage:'7-18'}),
   enemy_1503_talula:unit('enemy_1503_talula','塔露拉','塔露拉',[50000,1500,700,50],{text:'整合運動領袖。日冕焚燒四周，烈焚灼息持續灼燒目標。',stage:'JT8-2'}),
@@ -23,17 +24,17 @@
   enemy_1182_flasrt_3:unit('enemy_1182_flasrt_3','青金，莫妮克','青金，莫妮克',[9000,600,200,40],{ranged:true,text:'腐蝕弩手，每隔幾次攻擊射出強力一擊。',stage:'NL-5'}),
   enemy_2038_sydonq:unit('enemy_2038_sydonq','最後的騎士','最后的骑士',[100000,2000,4000,70],{archetype:'guard',text:'童話裡的最後一名騎士。受傷時寒冷侵襲攻擊者，倒下後化為無法阻擋的衝鋒。'}),
   enemy_1575_xdmon:unit('enemy_1575_xdmon','耶拉岡德','耶拉冈德',[125000,600,600,40],{ranged:true,text:'雪山的神祇，以霜護庇佑同伴，白寂吹雪凍結一切。',stage:'OS-10'}),
-  enemy_1574_xdagt:unit('enemy_1574_xdagt','披掛冰雪的少女','披挂冰雪的少女',[125000,600,600,40],{ranged:true,text:'冰稜環繞的少女，久戰越強；寒潮侵襲時召出更多冰稜。',stage:'OS-10'}),
+  enemy_1574_xdagt:unit('enemy_1574_xdagt','披掛冰雪的少女','披挂冰雪的少女',[125000,600,600,40],{ranged:true,text:'凜冽寒意環繞的少女，久戰越強；寒潮侵襲時凝聚更多「寒意」。',stage:'OS-10'}),
   enemy_6033_skagod:unit('enemy_6033_skagod','冰滾獸','冰滚兽',[80000,800,1000,20],{text:'越滾越快的雪原巨獸，翻滾衝撞暈眩所經之處的目標。'}),
   enemy_1284_sgprst:unit('enemy_1284_sgprst','阿格尼爾神父','阿格尼尔神父',[22000,900,500,40],{text:'敘拉古秩序的建立者之一。清算時刻無視距離，聖銃彈藥削弱護甲。',stage:'IS-9'}),
   frontier333_sgkill:unit('frontier333_sgkill','家族暗影滅跡人','家族暗影灭迹人',[18000,1050,800,45],{image:'enemy_1283_sgkill_2',source:'enemy_1283_sgkill_2',text:'家族的頂尖殺手，暗影是他的僕從；清算時刻逐漸增強。',stage:'IS-S-1'}),
   enemy_2008_flking:unit('enemy_2008_flking','「墓碑」','“墓碑”',[60000,2000,330,55],{text:'窮追不捨的殘忍殺手，壓制對手的力量並定期刷新護盾。'}),
-  enemy_1257_lydrty:unit('enemy_1257_lydrty','多蘿西','多萝西',[37500,650,600,0],{ranged:true,text:'萊茵生命的研究員，部署共振陷阱暈眩並傷害目標。',stage:'DV-5'}),
+  enemy_1257_lydrty:unit('enemy_1257_lydrty','多蘿西','多萝西',[37500,650,600,0],{ranged:true,text:'萊茵生命的研究員，部署共振裝置暈眩並傷害目標。',stage:'DV-5'}),
   enemy_2147_shophm:unit('enemy_2147_shophm','洛倫茨，擾動之謬','洛伦茨，扰动之谬',[100000,550,700,50],{ranged:true,text:'源階方的首席研究者，以冰盾自保並以象限封鎖擾亂戰場。'}),
   enemy_7075_xbthdr:unit('enemy_7075_xbthdr','被通緝的研究員','被通缉的研究员',[800000,2500,700,20],{text:'受擊時召來雷暴，向攻擊最高的目標射出避雷針。'}),
   enemy_1540_wdncr:unit('enemy_1540_wdncr','愛布拉娜','爱布拉娜',[50000,1500,800,50],{ranged:true,text:'深池的領袖，焚盡偽裝的德拉克。',stage:'12-16'}),
   enemy_1542_wdslm:unit('enemy_1542_wdslm','「變形者集群」','“变形者集群”',[100000,550,750,50],{text:'游離於王庭之外的長生者，分裂出同構碎片同步攻擊。',stage:'12-20'}),
-  enemy_1559_vtlionk:unit('enemy_1559_vtlionk','阿利斯泰爾，帝國餘暉','阿利斯泰尔，帝国余晖',[81000,920,1030,20],{text:'王權號令標記目標並部署帝國裝備，莫非王土啟動全部裝備。',stage:'GO-9'}),
+  enemy_1559_vtlionk:unit('enemy_1559_vtlionk','阿利斯泰爾，帝國餘暉','阿利斯泰尔，帝国余晖',[81000,920,1030,20],{text:'王權號令標記目標並生成帝國軍備，莫非王土使場上的裝備活化。',stage:'GO-9'}),
   enemy_1594_presaint:unit('enemy_1594_presaint','聖徒瓦列里奧','圣徒瓦列里奥',[90000,650,1700,20],{ranged:true,text:'累積火種增強自身；審判連射、報償暈眩，過載時陷入停頓。',stage:'YW-8'}),
   enemy_1556_dsbish:unit('enemy_1556_dsbish','瑪利圖斯，「海嗣」','玛利图斯，“海嗣”',[80000,100,0,90],{ranged:true,text:'不再為人的主教。不親自攻擊也無法被傷害，海怪倒下時一同失去生命。',stage:'BP-8'}),
   enemy_2039_syskad:unit('enemy_2039_syskad','伊莎瑪拉，腐化之心','伊莎玛拉，腐化之心',[90000,1600,1200,70],{text:'治療同伴並腐化出衝鋒的海嗣，轉化後以真實傷害攻擊。'}),
@@ -48,13 +49,15 @@
   enemy_2120_dywqgs:unit('enemy_2120_dywqgs','「望」','“望”',[200000,800,1200,60],{ranged:true,text:'謀臣、罪人，於歲陵置下的一手。以「瑕」圍困目標。'}),
   enemy_2073_skzrck:unit('enemy_2073_skzrck','飲泣之刺','饮泣之刺',[50000,0,1000,50],{boss:false,rarity:2,text:'菈瑪蓮召出的荊刺，死亡後掉落數縷構想。'}),
   frontier333_fragment:unit('frontier333_fragment','同構碎片','同构碎片',[20000,550,750,50],{boss:false,rarity:2,image:'enemy_1542_wdslm',source:'enemy_1542_wdslm_2',text:'變形者自分成的萬千碎片之一，與本體同步攻擊。',stage:'12-20'}),
-  frontier333_c4:token('frontier333_c4','活性源石炸藥','W 安置的炸藥，未拆除便會引爆。'),
-  frontier333_trap:token('frontier333_trap','共振陷阱','多蘿西部署的陷阱，觸發時暈眩目標。'),
-  frontier333_cube:token('frontier333_cube','源階方','洛倫茨試圖帶走的研究物。'),
-  frontier333_gear:token('frontier333_gear','帝國裝備','阿利斯泰爾部署的帝國裝備。'),
-  frontier333_ice:token('frontier333_ice','冰稜','少女的冰稜，存在時保護她。'),
-  frontier333_crystal:token('frontier333_crystal','源石冰晶','「寒災」啟動的冰晶。'),
-  frontier333_flaw:token('frontier333_flaw','「瑕」','「望」落下的棋子，圍困目標。')
+  frontier333_c4:token('frontier333_c4','炸藥包','W 安置的炸藥包，未拆除便會引爆。','device344/cqbw'),
+  frontier333_trap:token('frontier333_trap','共振裝置','多蘿西部署的陷阱，觸發時暈眩目標。','device344/recttp'),
+  frontier333_cube:token('frontier333_cube','源階方','兩代洛倫茨研究的最終成果，啟動後會造成不可估量的擾動。','enemy_2148_shorbb'),
+  frontier333_gear:token('frontier333_gear','未裝配刀片','倫蒂尼姆軍工廠生產的制式近戰武器組件，還沒有運輸到裝配車間。','enemy_10028_vtswd'),
+  frontier333_gear_wand:token('frontier333_gear_wand','衝擊式施術單元','倫蒂尼姆軍工廠生產的制式法杖組件，容易出現故障。','enemy_10030_vtwand'),
+  frontier333_gear_vest:token('frontier333_gear_vest','防護背心','倫蒂尼姆軍工廠生產的制式防護服面料，尺寸只夠防護身體的一面。','enemy_10029_vtshld'),
+  frontier333_ice:token('frontier333_ice','「寒意」','一陣凜然的寒意，凝聚成形後便會爆裂。'),
+  frontier333_crystal:token('frontier333_crystal','源石冰晶','「寒災」啟動的冰晶。','device344/frosts'),
+  frontier333_flaw:token('frontier333_flaw','「瑕」','「望」落下的棋子，圍困目標。','device344/dychss')
  };
  for(const[k,v]of Object.entries(u))if(!E.units[k])E.units[k]=v;
  /* 每區三隻：鍵名 mid333a/b/c；第三層由 layer3-bosses333.js 依遠征序號抽選，選單只看 normal 的預設行為維持不變。 */

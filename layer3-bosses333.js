@@ -33,10 +33,13 @@ globalThis.FrontierMidBoss333=(()=>{
  const A=b=>b.baseAtk333||b.atk;
  const scaleAtk=(b,k)=>{b.atk=Math.max(1,Math.floor(A(b)*k));};
  const TOKEN={c4:'frontier333_c4',trap:'frontier333_trap',cube:'frontier333_cube',gear:'frontier333_gear',ice:'frontier333_ice',crystal:'frontier333_crystal',flaw:'frontier333_flaw',food:'enemy_10059_cjgfod'};
- const TOKEN_ART={c4:'device',trap:'device',cube:'experiment',gear:'ballista',ice:'crystal',crystal:'crystal',flaw:'cage'};
+ const TOKEN_ART={ice:'crystal'};/* 其餘裝置由單位本身的官方圖或 Spine 模型顯示 */
  function push(s,e){Object.assign(e,{icon:e.icon||'◇',block:e.block||0,poison:e.poison||0,vuln:e.vuln||0,captureTries:0});s.enemies.push(e);return e;}
- function place(s,b,k,o={}){if(s.enemies.filter(living).length>=8)return null;const uid=newUid(s),species=TOKEN[k],def=units()[species],hp=o.hits||o.hp||1;
+ function place(s,b,k,o={}){if(s.enemies.filter(living).length>=8)return null;const uid=newUid(s),species=o.species||TOKEN[k],def=units()[species],hp=o.hits||o.hp||1;
   return push(s,{id:uid,uid,species,name:o.name||def?.name||'裝置',t333:k,hits333:!!o.hits,owner333:b.uid,target333:o.target,due333:o.due,summoned75:true,regionBoss:true,boss:false,elite:false,hp,max:hp,atk:0,def:0,res:0,intent:'defend',damageType:'none',action:{kind:'defend',damageType:'none'},mechanicTier:b.mechanicTier||0});}
+ /* 阿利斯泰爾的裝備：三種官方裝備輪流生成，活化效果各不相同。 */
+ const GEAR344=['frontier333_gear','frontier333_gear_wand','frontier333_gear_vest'];
+ const dropGear=(s,b,m)=>{if(tokens(s,'gear').length<3&&place(s,b,'gear',{hits:3,species:GEAR344[(m.gearSeq||0)%3]}))m.gearSeq=(m.gearSeq||0)+1;};
  function minion(s,b,species,o={},cap=3){const def=units()[species];if(!def||!living(b))return null;if(s.enemies.filter(e=>e.minion333&&living(e)&&e.species===species).length>=cap)return null;if(s.enemies.filter(e=>living(e)&&!e.t333&&!e.device75).length>=5)return null;
   const uid=newUid(s),hp=Math.max(80,Math.floor(b.max*(o.hp||.1))),dmg=o.dmg||(def.ranged&&def.sourceStats.res>0?'arts':'physical');
   return push(s,{id:uid,uid,species,name:o.name||def.name,minion333:true,owner333:b.uid,summoned75:true,boss:false,elite:false,regionBoss:false,hp,max:hp,atk:Math.max(25,Math.floor(A(b)*(o.atk||.4))),def:def.sourceStats.def>300?15:0,res:Math.min(25,Math.round(def.sourceStats.res/3)),intent:'attack',damageType:dmg,action:{kind:'attack',damageType:dmg,breakable:false,breakWindow:false},mechanicTier:b.mechanicTier||0,...(o.charge?{charge333:o.charge}:{})});}
@@ -62,11 +65,11 @@ globalThis.FrontierMidBoss333=(()=>{
    round(s,b,m){for(const a of team(s)){const k=m.fire?.[a.uid]||0;if(k>0){hurtOne(s,a,6*k,'true');m.fire[a.uid]=k-1;}}},
    phase2(s,b,m){b.def=(b.def||0)+20;b.res=Math.min(60,(b.res||0)+10);},
    status:(s,m)=>'龍焰 '+Object.values(m.fire||{}).reduce((n,x)=>n+x,0)+' 層'},
-  enemy_1504_cqbw:{label:'活性源石炸藥',dmg:'physical',
-   text:'W：【活性源石炸藥】偶數回合的敵方階段結束時，在生命最高的幹員身上安置1枚炸藥（第二階段每回合安置，最多同時2枚）。炸藥需2次命中拆除（任何傷害只算1次）；未拆除會在下一個敵方階段結束時引爆，對目標造成攻擊120%的物理傷害，其他幹員受到一半。\n半血起第二階段：炸藥用量增加，每回合安置。',
+  enemy_1504_cqbw:{label:'炸藥包',dmg:'physical',
+   text:'W：【炸藥包】偶數回合的敵方階段結束時，在生命最高的幹員身上安置1個炸藥包（第二階段每回合安置，最多同時2個）。炸藥包需2次命中拆除（任何傷害只算1次）；未拆除會在下一個敵方階段結束時引爆，對目標造成攻擊120%的物理傷害，其他幹員受到一半。\n半血起第二階段：炸藥包用量增加，每回合安置。',
    round(s,b,m){for(const t of tokens(s,'c4'))if(t.due333<=s.turn){kill(t);const v=opBy(s,t.target333);if(v){hurtOne(s,v,b.atk*1.2,'physical');for(const o of team(s))if(o.uid!==v.uid)hurtOne(s,o,b.atk*.6,'physical');}}
     const cap=m.phase===2?2:1;if((m.phase===2||s.turn%2===0)&&tokens(s,'c4').length<cap){const used=new Set(tokens(s,'c4').map(t=>t.target333)),v=team(s).filter(a=>!used.has(a.uid)).sort((x,y)=>y.hp-x.hp)[0];if(v)place(s,b,'c4',{hits:2,due:s.turn+1,target:v.uid});}},
-   status:(s,m)=>'炸藥 '+tokens(s,'c4').length},
+   status:(s,m)=>'炸藥包 '+tokens(s,'c4').length},
   /* ---------- 龍門：都市追擊與情報 ---------- */
   enemy_1507_mephi:{label:'宿主再生',dmg:'arts',
    text:'梅菲斯特：開戰時召喚1名宿主士兵組長。\n【宿主再生】其他敵人每個敵方階段開始時恢復4%最大生命。\n【指揮】行動時先治療生命比例最低的同伴（含自己）5%最大生命，攻擊本身只造成60%傷害。\n特殊攻擊【號令】：其他敵人攻擊永久＋10%（最多3次），並召喚1名宿主士兵（最多同時3名）。\n半血起第二階段：治療提高為8%，攻擊恢復完整傷害。',
@@ -160,16 +163,16 @@ globalThis.FrontierMidBoss333=(()=>{
    round(s,b,m){if(s.turn%3===0)for(const e of others(s,b))e.block=(e.block||0)+60;},
    phase2(s,b,m){scaleAtk(b,1.1);for(let i=0;i<2;i++)minion(s,b,'enemy_1067_snslime_2',{hp:.06,atk:.35},2);},
    status:(s,m)=>s.turn%3===0?'霜護展開':'下次霜護：第'+(Math.ceil((s.turn+1)/3)*3)+'回合'},
-  enemy_1574_xdagt:{label:'冰稜',dmg:'arts',
-   text:'披掛冰雪的少女：開戰時被2枚冰稜環繞；只要場上有冰稜，她便無法被攻擊。冰稜需3次命中擊破（任何傷害只算1次）；出現兩回合後會在敵方階段結束時爆裂，對全隊造成25法術傷害並附加1層寒冷。\n【成長】每第2回合攻擊＋6%、防禦＋5（最多5次）。\n【凜冽】第12回合起，每個敵方階段結束時全隊受到真實傷害，第12回合10點，之後每回合再加10。\n半血起第二階段【寒潮侵襲】：再召出2枚冰稜。',
+  enemy_1574_xdagt:{label:'凜冽寒意',dmg:'arts',
+   text:'披掛冰雪的少女：【凜冽寒意】開戰時凝聚2道「寒意」；只要場上有「寒意」，她便無法被攻擊。「寒意」需3次命中擊破（任何傷害只算1次）；凝聚兩回合後會在敵方階段結束時爆裂，對全隊造成25法術傷害並附加1層寒冷。\n每第2回合攻擊＋6%、防禦＋5（最多5次）。\n戰鬥拖長時風雪加劇：第12回合起，每個敵方階段結束時全隊受到真實傷害，第12回合10點，之後每回合再加10。\n半血起第二階段【寒潮侵襲】：再凝聚2道「寒意」。',
    start(s,b,m){for(let i=0;i<2;i++)place(s,b,'ice',{hits:3,due:s.turn+2});},
    blocked(s,b,m){return tokens(s,'ice').length>0;},
-   blockedText:'無敵 · 擊破冰稜',
+   blockedText:'無敵 · 擊破「寒意」',
    round(s,b,m){for(const t of tokens(s,'ice'))if(t.due333<=s.turn){kill(t);for(const a of team(s)){hurtOne(s,a,25,'arts');inflict(a,'cold',1);}}
     if(s.turn%2===0&&(m.grow||0)<5){m.grow=(m.grow||0)+1;b.atk=Math.floor(b.atk*1.06);b.def=(b.def||0)+5;}
     if(s.turn>=12)hurtAll(s,10*(s.turn-11),'true');},
    phase2(s,b,m){for(let i=0;i<2;i++)place(s,b,'ice',{hits:3,due:s.turn+2});},
-   status:(s,m)=>'冰稜 '+tokens(s,'ice').length+' · 成長 '+(m.grow||0)+'/5'},
+   status:(s,m)=>'寒意 '+tokens(s,'ice').length+' · 成長 '+(m.grow||0)+'/5'},
   enemy_6033_skagod:{label:'翻滾',dmg:'physical',
    text:'冰滾獸：【翻滾】累積速度（最多5層），每回合首次受到的直接傷害降低（每層10%）。\n特殊攻擊【滾動衝撞】：撞擊全隊並暈眩主目標，之後速度＋1。\n半血起第二階段：速度歸零，但攻擊＋20%。',
    before(s,b,m,t,f){if(t!==b)return f;if(m.dodgeTurn!==s.turn){m.dodgeTurn=s.turn;return f*(1-.1*(m.speed||0));}return f;},
@@ -190,15 +193,15 @@ globalThis.FrontierMidBoss333=(()=>{
    phase2(s,b,m){scaleAtk(b,1.15);},
    status:(s,m)=>(m.reckon>=s.turn?'清算時刻':'血債 '+(m.debt||0)+'/3')+' · 彈藥 '+(m.ammo??6)+'/6'},
   frontier333_sgkill:{label:'清算時刻',dmg:'physical',
-   text:'家族暗影滅跡人：開戰時召出2名暗影（家族滅跡人）。\n【隱匿】他與暗影每回合首次受到的傷害降低60%——先以小傷害揭露，再集中火力。\n【清算時刻】每個敵方階段結束時累積1層（最多5層），每層攻擊＋8%、防禦＋5。\n特殊攻擊【處決】：對生命比例最低的幹員兩連擊並附加流血。\n半血起第二階段：再召出1名暗影，清算時刻每回合累積2層。',
-   start(s,b,m){for(let i=0;i<2;i++)minion(s,b,'enemy_1283_sgkill',{hp:.09,atk:.4,name:'暗影'},3);},
+   text:'家族暗影滅跡人：開戰時召出2名家族滅跡人。\n【隱匿】他與家族滅跡人每回合首次受到的傷害降低60%——先以小傷害揭露，再集中火力。\n【清算時刻】每個敵方階段結束時累積1層（最多5層），每層攻擊＋8%、防禦＋5。\n特殊攻擊【處決】：對生命比例最低的幹員兩連擊並附加流血。\n半血起第二階段：再召出1名家族滅跡人，清算時刻每回合累積2層。',
+   start(s,b,m){for(let i=0;i<2;i++)minion(s,b,'enemy_1283_sgkill',{hp:.09,atk:.4},3);},
    before(s,b,m,t,f){if(t!==b&&!(t.minion333&&t.owner333===b.uid))return f;if(t.veil333!==s.turn){t.veil333=s.turn;return f*.4;}return f;},
    target(s,b,m,list,sp){if(sp)return list.slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];},
    incoming(s,b,m,v,raw,sp){if(sp)return {raw:Math.floor(raw*.55),hits75:2};},
    afterHit(s,b,m,a,sp){if(sp)inflict(a,'bleed',1);},
    round(s,b,m){for(let i=0;i<(m.phase===2?2:1);i++)if((m.stack||0)<5){m.stack=(m.stack||0)+1;b.atk=Math.floor(b.atk*1.08);b.def=(b.def||0)+5;}},
-   phase2(s,b,m){minion(s,b,'enemy_1283_sgkill',{hp:.09,atk:.4,name:'暗影'},3);},
-   status:(s,m)=>'清算 '+(m.stack||0)+'/5 · 暗影 '+s.enemies.filter(e=>living(e)&&e.minion333).length},
+   phase2(s,b,m){minion(s,b,'enemy_1283_sgkill',{hp:.09,atk:.4},3);},
+   status:(s,m)=>'清算 '+(m.stack||0)+'/5 · 滅跡人 '+s.enemies.filter(e=>living(e)&&e.minion333).length},
   enemy_2008_flking:{label:'追獵',dmg:'physical',
    text:'「墓碑」：【恐怖的追獵】壓制我方力量，受到的傷害降低25%；偶數回合敵方階段結束時壓縮補給，隊伍下回合初始AP－1。\n【刷新護盾】每第3回合敵方階段結束時取得最大生命10%的格擋。\n特殊攻擊【追殺】：對上一回合對他造成最多傷害的幹員單體重擊。\n半血起第二階段：攻擊＋15%。',
    before(s,b,m,t,f){return t===b?f*.75:f;},
@@ -209,12 +212,12 @@ globalThis.FrontierMidBoss333=(()=>{
    phase2(s,b,m){scaleAtk(b,1.15);},
    status:(s,m)=>s.turn%2===1?'本回合結束時壓縮補給':'減傷25%'},
   /* ---------- 哥倫比亞：機械、科研與改裝 ---------- */
-  enemy_1257_lydrty:{label:'共振陷阱',dmg:'arts',
-   text:'多蘿西：【共振陷阱】偶數回合敵方階段結束時，對攻擊最高的幹員部署1個陷阱（第二階段每回合部署，最多同時2個）。陷阱需2次命中拆除（任何傷害只算1次）；未拆除會在下一個敵方階段結束時觸發，造成40法術傷害並使該幹員下一回合無法出牌。\n半血起第二階段：攻擊＋10%。',
+  enemy_1257_lydrty:{label:'共振裝置',dmg:'arts',
+   text:'多蘿西：【部署陷阱】偶數回合敵方階段結束時，對攻擊最高的幹員部署1個共振裝置（第二階段每回合部署，最多同時2個）。共振裝置需2次命中拆除（任何傷害只算1次）；未拆除會在下一個敵方階段結束時觸發，造成40法術傷害並使該幹員下一回合無法出牌。\n半血起第二階段：攻擊＋10%。',
    round(s,b,m){for(const t of tokens(s,'trap'))if(t.due333<=s.turn){kill(t);const v=opBy(s,t.target333);if(v){hurtOne(s,v,40,'arts');stun(s,v);}}
     const cap=m.phase===2?2:1;if((m.phase===2||s.turn%2===0)&&tokens(s,'trap').length<cap){const used=new Set(tokens(s,'trap').map(t=>t.target333)),v=team(s).filter(a=>!used.has(a.uid)).sort((x,y)=>y.atk-x.atk)[0];if(v)place(s,b,'trap',{hits:2,due:s.turn+1,target:v.uid});}},
    phase2(s,b,m){scaleAtk(b,1.1);},
-   status:(s,m)=>'陷阱 '+tokens(s,'trap').length},
+   status:(s,m)=>'共振裝置 '+tokens(s,'trap').length},
   enemy_2147_shophm:{label:'源階方',dmg:'arts',
    text:'洛倫茨，擾動之謬：開戰時放出源階方（最大生命15%，不攻擊）。源階方存活時每個敵方階段結束時推進1格，滿4格引發【擾動】：全隊受到35法術傷害、下回合初始AP－1，之後重新推進。擊破源階方後3回合才會重新出現。\n【冰盾】持有3層冰盾，每層完全抵銷一次直接攻擊；偶數回合恢復1層（第二階段每回合）。\n特殊攻擊【象限封鎖】：未被破解時隊伍下回合初始AP－1。',
    start(s,b,m){m.ice=3;m.push=0;place(s,b,'cube',{hp:Math.max(100,Math.floor(b.max*.15))});},
@@ -244,12 +247,12 @@ globalThis.FrontierMidBoss333=(()=>{
    before(s,b,m,t,f){if(t!==b)return f;return f*(1-.15*Math.min(3,minions(s,b).length));},
    incoming(s,b,m,v,raw,sp){if(sp){const n=minions(s,b).length;if(n)hurtOne(s,v,20*n,'true');}},
    status:(s,m)=>'碎片 '+s.enemies.filter(e=>living(e)&&e.minion333).length},
-  enemy_1559_vtlionk:{label:'帝國裝備',dmg:'physical',
-   text:'阿利斯泰爾，帝國餘暉：特殊攻擊【王權號令】命中後部署1具帝國裝備（需3次命中擊破，最多同時3具）。\n【莫非王土】每個敵方階段結束時，每具帝國裝備對生命最低的幹員射擊，造成25物理傷害。\n【斥退】第10回合起，每個敵方階段結束時全隊受到20物理傷害。\n半血起第二階段：防禦＋20、法抗＋10，並立刻部署2具帝國裝備。',
-   incoming(s,b,m,v,raw,sp){if(sp&&tokens(s,'gear').length<3)place(s,b,'gear',{hits:3});},
-   round(s,b,m){for(const g of tokens(s,'gear')){const v=team(s).sort((x,y)=>x.hp-y.hp)[0];if(v)hurtOne(s,v,25,'physical');}if(s.turn>=10)hurtAll(s,20,'physical');},
-   phase2(s,b,m){b.def=(b.def||0)+20;b.res=Math.min(60,(b.res||0)+10);for(let i=0;i<2&&tokens(s,'gear').length<3;i++)place(s,b,'gear',{hits:3});},
-   status:(s,m)=>'帝國裝備 '+tokens(s,'gear').length+'/3'},
+  enemy_1559_vtlionk:{label:'莫非王土',dmg:'physical',
+   text:'阿利斯泰爾，帝國餘暉：特殊攻擊【王權號令】命中後生成1件裝備（未裝配刀片、衝擊式施術單元、防護背心輪流出現；需3次命中擊破，最多同時3件）。\n【莫非王土】每個敵方階段結束時，場上的裝備全部活化：未裝配刀片對生命最低的幹員造成25物理傷害；衝擊式施術單元對其造成20法術傷害，並使其下一張攻擊牌傷害降低20%；防護背心使他獲得40格擋。\n【斥退】第10回合起，每個敵方階段結束時全隊受到20物理傷害。\n半血起第二階段：防禦＋20、法抗＋10，並立刻生成2件裝備。',
+   incoming(s,b,m,v,raw,sp){if(sp)dropGear(s,b,m);},
+   round(s,b,m){for(const g of tokens(s,'gear')){if(g.species===GEAR344[2]){b.block=(b.block||0)+40;continue;}const v=team(s).sort((x,y)=>x.hp-y.hp)[0];if(!v)continue;if(g.species===GEAR344[1]){hurtOne(s,v,20,'arts');weaken(v);}else hurtOne(s,v,25,'physical');}if(s.turn>=10)hurtAll(s,20,'physical');},
+   phase2(s,b,m){b.def=(b.def||0)+20;b.res=Math.min(60,(b.res||0)+10);for(let i=0;i<2;i++)dropGear(s,b,m);},
+   status:(s,m)=>'裝備 '+tokens(s,'gear').length+'/3'},
   /* ---------- 伊比利亞：海嗣與神經損傷 ---------- */
   enemy_1594_presaint:{label:'火種',dmg:'physical',
    text:'聖徒瓦列里奧：【火種】每個敵方階段開始時＋1層（最多5層），每層使他受到的傷害降低6%、攻擊原始傷害＋6%。破解他的特殊攻擊會熄滅2層火種。\n【過載】火種已滿仍再增加時陷入過載：該回合停頓不行動，火種降為2層。\n【絕罰】幹員倒下時火種＋2。\n特殊攻擊【審判】：暈眩主目標並對其三連擊。\n半血起第二階段：改為法術攻擊，攻擊＋10%。',
@@ -359,7 +362,7 @@ globalThis.FrontierMidBoss333=(()=>{
    tokenDown(s,b,m,t){if(t.t333==='flaw'&&m.phase===2&&!tokens(s,'flaw').length&&living(b)){b.hp=Math.max(1,b.hp-Math.floor(b.max*.15));m.exposed=s.turn+2;}},
    status:(s,m)=>'瑕 '+tokens(s,'flaw').length+'/4'+(m.exposed>=s.turn?' · 退場破綻':'')}
  };
- const NEW_SPINE=['enemy_1506_patrt','enemy_1503_talula','enemy_1504_cqbw','enemy_1507_mephi','enemy_1501_demonk','enemy_1115_embald','enemy_1546_cliff','enemy_1522_captan','enemy_1519_bgball','enemy_2058_smlion','enemy_7031_ghking','enemy_1185_nmekgt_3','enemy_1182_flasrt_3','enemy_2038_sydonq','enemy_1575_xdmon','enemy_1574_xdagt','enemy_6033_skagod','enemy_1284_sgprst','enemy_2008_flking','enemy_1257_lydrty','enemy_2147_shophm','enemy_7075_xbthdr','enemy_1540_wdncr','enemy_1542_wdslm','enemy_1559_vtlionk','enemy_1594_presaint','enemy_1556_dsbish','enemy_2039_syskad','enemy_2048_smgrd','enemy_2053_smgia2','enemy_2007_flwitch','enemy_2071_skzdny','enemy_2074_skzgly','enemy_2080_skzlwy','enemy_1517_xi','enemy_1562_cjtaot','enemy_2120_dywqgs','enemy_2073_skzrck'];
+ const NEW_SPINE=['enemy_1506_patrt','enemy_1503_talula','enemy_1504_cqbw','enemy_1507_mephi','enemy_1501_demonk','enemy_1115_embald','enemy_1546_cliff','enemy_1522_captan','enemy_1519_bgball','enemy_2058_smlion','enemy_7031_ghking','enemy_1185_nmekgt_3','enemy_1182_flasrt_3','enemy_2038_sydonq','enemy_1575_xdmon','enemy_1574_xdagt','enemy_6033_skagod','enemy_1284_sgprst','enemy_2008_flking','enemy_1257_lydrty','enemy_2147_shophm','enemy_7075_xbthdr','enemy_1540_wdncr','enemy_1542_wdslm','enemy_1559_vtlionk','enemy_1594_presaint','enemy_1556_dsbish','enemy_2039_syskad','enemy_2048_smgrd','enemy_2053_smgia2','enemy_2007_flwitch','enemy_2071_skzdny','enemy_2074_skzgly','enemy_2080_skzlwy','enemy_1517_xi','enemy_1562_cjtaot','enemy_2120_dywqgs','enemy_2073_skzrck','enemy_2148_shorbb','enemy_10028_vtswd','enemy_10029_vtshld','enemy_10030_vtwand'];
  const index=window.FrontierEnemySpineIndex||(window.FrontierEnemySpineIndex={});for(const id of NEW_SPINE)index[id]??=1;
  const dmgOf=(D,m)=>D.dmgOf?.(m)||D.dmg||'physical';
  /* 原作分形態的模型（如「望」的 A 形態是全黑墨影）：指定每個階段用哪一組待機動作。 */
@@ -463,7 +466,7 @@ globalThis.FrontierMidBoss333=(()=>{
  function status(s,m){const D=SPEC[m.id];let text='';try{text=D?.status?.call(D,s,m)||'';}catch{text='';}return (m.hideTurn===s.turn?'隱去 · ':'')+'第'+m.phase+'階段'+(text?' · '+text:'');}
  function label(m){return SPEC[m?.id]?.label||'首領機制';}
  function tokenText(s,e){const who=e.target333&&(s?.team||run()?.team||[]).find(a=>a.uid===e.target333),target=who?'目標：'+opName(who)+'。':'',hits=e.hits333?'剩餘 '+e.hp+' 次命中（任何傷害只算1次）。':'',when=e.due333?'第'+e.due333+'回合敵方階段結束時':'';
-  return ({c4:'活性源石炸藥：'+target+when+'引爆，目標受到重創、其他幹員受到一半。',trap:'共振陷阱：'+target+when+'觸發，造成40法術傷害並使目標下一回合無法出牌。',cube:'源階方：不攻擊。存活時每回合推進，滿4格引發擾動；擊破後3回合重新出現。',gear:'帝國裝備：每個敵方階段結束時對生命最低的幹員射擊。',ice:'冰稜：存在時少女無法被攻擊；'+when+'爆裂。',crystal:'源石冰晶：「寒災」啟動時對全隊造成法術傷害並附加寒冷。',flaw:'「瑕」：'+target+'每回合造成10法術傷害；同一名幹員被2枚以上圍住會失氣。',food:'飲啄：'+when+'若仍在，無饜會吃掉它恢復生命。'})[e.t333]+hits;}
+  return ({c4:'炸藥包：'+target+when+'引爆，目標受到重創、其他幹員受到一半。',trap:'共振裝置：'+target+when+'觸發，造成40法術傷害並使目標下一回合無法出牌。',cube:'源階方：不攻擊。存活時每回合推進，滿4格引發擾動；擊破後3回合重新出現。',gear:({frontier333_gear_wand:'衝擊式施術單元：每個敵方階段結束時活化，對生命最低的幹員造成20法術傷害，並使其下一張攻擊牌傷害降低20%。',frontier333_gear_vest:'防護背心：每個敵方階段結束時活化，使阿利斯泰爾獲得40格擋。'})[e.species]||'未裝配刀片：每個敵方階段結束時活化，對生命最低的幹員造成25物理傷害。',ice:'「寒意」：存在時少女無法被攻擊；'+when+'爆裂。',crystal:'源石冰晶：「寒災」啟動時對全隊造成法術傷害並附加寒冷。',flaw:'「瑕」：'+target+'每回合造成10法術傷害；同一名幹員被2枚以上圍住會失氣。',food:'飲啄：'+when+'若仍在，無饜會吃掉它恢復生命。'})[e.t333]+hits;}
  const baseDetail=X.detail;
  X.detail=function(s,e){const m=mine(s);if(e?.t333)return tokenText(s,e);
   if(e?.minion333&&m){const d=units()[e.species];return (e.name||d?.name||'召喚物')+'：首領召出的部隊；首領倒下時一併消散。'+(e.charge333?'第一次攻擊原始傷害＋50%。':'')+(e.evo333?'已進化 '+e.evo333+' 次。':'');}
