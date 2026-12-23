@@ -212,7 +212,7 @@ window.FrontierOperatorGameV113=(()=>{
    }
    FrontierRegionalEnemies.prepareAction(enemy,s);
    if(enemy.intent==='attack'||due){
-    let victim=slots({team:s.team}).find(a=>a.uid===enemy.operatorTarget||a.id===enemy.target)||s.team.find(a=>a.hp>0&&!a.exited);victim=globalThis.FrontierOperators163?FrontierOperators163.retarget(s,victim,enemy):victim;if(!victim)break;
+    let victim=slots({team:s.team}).find(a=>a.uid===enemy.operatorTarget||a.id===enemy.target)||s.team.find(a=>a.hp>0&&!a.exited);const intended347=victim;victim=globalThis.FrontierOperators163?FrontierOperators163.retarget(s,victim,enemy):victim;if(!victim)break;const evaded347=victim!==intended347&&intended347.supportCamouflage163>=s.turn?intended347.camouflageOwner:null;
     const special=!!enemy.special&&enemy.special.due<=s.turn;enemy.action={...enemy.action,kind:'attack',damageType:enemy.damageType,special,breakable:special,breakWindow:special,breakRequired:FrontierBreaks.points(enemy)};
     const incoming=bound(s,()=>FrontierBreaks?.incoming(enemy,enemy.atk)||{raw:enemy.atk},preview);
     if(incoming.cancel)continue;
@@ -228,6 +228,7 @@ window.FrontierOperatorGameV113=(()=>{
      s=B.incoming(s,{id,actionId,enemy:enemy.uid,target:target.uid,raw:adapted.equalShare75?Math.floor(adapted.raw/targets.length):adapted.splash&&target!==victim?Math.max(1,Math.floor(adapted.raw/2)):adapted.raw,damageCap,damageType:(target!==victim&&adapted.secondaryType75)||enemy.damageType||'physical',single:new Set(targets.map(a=>a.uid)).size===1,interceptable:new Set(targets.map(a=>a.uid)).size===1,special},ad);
      const event=s.events.findLast(e=>e.id===id&&e.type==='enemyDamage');if(event)s=S.emit(s,{...event,sourceKind:'enemy'});
     }
+    if(evaded347)s=S.emit(s,{id:identity(s,'camouflage'),type:'camouflageEvaded347',sourceKind:'enemy',owner:evaded347,actionId,turn:s.turn});
    }else if(enemy.intent==='defend')enemy.block=70;else enemy.atk+=20;
   }
   window.FrontierEnemyTactics?.afterRound(s);

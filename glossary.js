@@ -36,6 +36,7 @@ window.FrontierGlossary=(()=>{
   {id:'texasMark',name:'劍雨印記',aliases:['劍雨印記'],side:'幹員 → 敵人',effect:'德克薩斯的標記，使部分卡牌產生額外效果。'},
   {id:'ambrielLock',name:'遠距鎖定',aliases:['遠距鎖定'],side:'幹員 → 敵人',effect:'安比爾的標記，使部分卡牌產生額外效果。'},
   {id:'adnaLock',name:'弱點鎖定',aliases:['弱點鎖定'],side:'幹員 → 敵人',effect:'安德切爾的標記，部分攻擊牌會消耗 1 層以提高傷害。'},
+  {id:'tacticalMark',name:'戰術鎖定',aliases:['戰術鎖定'],side:'幹員 → 敵人',effect:'銀灰對其造成的傷害每層 +5%，最多 3 層，持續 2 回合。'},
   {id:'control',name:'控制狀態',aliases:['控制狀態'],side:'幹員 → 敵人',effect:'暈眩、束縛、睡眠等限制行動的狀態。'}
  ];
  for(const term of window.FrontierOperatorTerms163||[])if(!T.some(t=>t.id===term.id))T.push(term);const byAlias=new Map();for(const t of T)for(const a of t.aliases)byAlias.set(a,t);

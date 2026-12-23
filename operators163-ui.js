@@ -14,7 +14,7 @@
   if(id==='DEE-01'&&rank==='M3B'||id==='DEE-04'&&rank==='M3B'||id==='DEE-02'&&rank==='M3B'&&petList(owner).length>=(owner.elite?2:1))secondary={companion:true,optional:true};
   if(id==='DEE-03'){meta.target='ally';meta.companionPrimary=true;if(rank==='M3B')secondary={otherOwner:false,optional:true}};
   if(id==='KAL-01')meta.companionMixed=true;
-  if(['ELY-03','ELY-05','SHA-04','SHA-05','BKN-05','HOL-03'].includes(id)&&(meta.maxTargets>1||rank==='M3B'))secondary={enemy:true,optional:true};
+  if(['ELY-03','ELY-05','SHA-04','SHA-05','BKN-05','HOL-03'].includes(id)&&(meta.maxTargets>1||rank==='M3B')||id==='SKH-04'&&rank==='M3B'&&Q(owner).tide?.until>=R().battle.turn)secondary={enemy:true,optional:true};
   return{owner,meta,secondary,stage:rank};
  }
  X.planForGesture=plan;X.gestureChoices=state=>{const p=plan(state);return p&&state.card.id==='LEM-03'&&Q(p.owner).quickTurn===R().battle.turn?[{key:'mode163',title:'架槍瞄準',labels:['依傷勢瞄準','立即速射']}]:[]};
@@ -51,7 +51,7 @@
   if(p.meta.companionPrimary){if(!pet)throw Error('請拖到觸手身上。');command.target=owner.uid;command.companionTarget=pet.uid}
   if(p.meta.companionMixed&&pet){command.target=owner.uid;command.companionTarget=pet.uid}
   if(p.secondary?.companion&&secondary)command.companionTarget=secondary;
-  if(p.secondary?.enemy&&secondary){command.targets=[command.target,secondary];command.secondaryTarget=secondary}
+  if(p.secondary?.enemy&&secondary){if(!['ally','otherAlly'].includes(p.meta.target))command.targets=[command.target,secondary];command.secondaryTarget=secondary}if(p.secondary?.enemy&&['ally','otherAlly'].includes(p.meta.target)&&!R().team.some(a=>a.uid===command.target&&A(a)))throw Error('請拖到隊友身上。');
   if(p.secondary&&!p.secondary.optional&&!secondary)throw Error('請先點選第二名隊友，再放開卡牌。');
   return G.play(index,command);
  };
