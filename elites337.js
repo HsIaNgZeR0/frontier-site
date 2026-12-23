@@ -450,13 +450,13 @@ globalThis.FrontierElite337=(()=>{
    incoming:(s,e,z,victim,raw)=>z.cloud?undefined:{raw:Math.floor(raw*1.25)}
   },
   enemy_1349_rckshp:{
-   text:'【噴出“小個子”】吃飽時（開場即吃飽）普通攻擊傷害 +50%，並噴出 1 隻溫泉“淘氣包”（HP 18%、攻擊 50%）。\n【從不挑食】2 回合後“淘氣包”仍在場，會被吃回：恢復 12% 最大 HP 並再次吃飽，每場最多 2 次。',
+   text:'【噴出「小個子」】吃飽時（開場即吃飽）普通攻擊傷害 +50%，並噴出 1 隻溫泉「淘氣包」（HP 18%、攻擊 50%）。\n【從不挑食】2 回合後「淘氣包」仍在場，會被吃回：恢復 12% 最大 HP 並再次吃飽，每場最多 2 次。',
    damage:()=>'physical',
    init:()=>({full:true}),
-   status:(s,e,z)=>z.full?'吃飽了 · 下次普通攻擊噴出“淘氣包”':z.kid&&(z.ate||0)<2?'第'+z.eat+'回合敵方階段結束時吃回“淘氣包”':'肚子空空',
+   status:(s,e,z)=>z.full?'吃飽了 · 下次普通攻擊噴出「淘氣包」':z.kid&&(z.ate||0)<2?'第'+z.eat+'回合敵方階段結束時吃回「淘氣包」':'肚子空空',
    incoming(s,e,z,victim,raw,special){if(special||!z.full)return;z.spit=true;return {raw:Math.floor(raw*1.5)};},
-   round(s,e,z){if(z.spit){delete z.spit;const id=call(s,e,'enemy_1344_ddlamb',1,1,{hp:.18,atk:.5})[0];if(id){z.full=false;z.kid=id;z.eat=s.turn+2;say(e.name+' 噴出了一隻“淘氣包”。');}return;}
-    if(!z.kid)return;const k=s.enemies.find(x=>x.uid===z.kid);if(!living(k)){delete z.kid;return;}if(s.turn<z.eat||(z.ate||0)>=2)return;z.ate=(z.ate||0)+1;k.hp=0;k.mechanicRemoved=true;delete z.kid;z.full=true;e.hp=Math.min(e.max,e.hp+Math.floor(e.max*.12));say(e.name+' 把“淘氣包”吃了回去，恢復 HP。');}
+   round(s,e,z){if(z.spit){delete z.spit;const id=call(s,e,'enemy_1344_ddlamb',1,1,{hp:.18,atk:.5})[0];if(id){z.full=false;z.kid=id;z.eat=s.turn+2;say(e.name+' 噴出了一隻「淘氣包」。');}return;}
+    if(!z.kid)return;const k=s.enemies.find(x=>x.uid===z.kid);if(!living(k)){delete z.kid;return;}if(s.turn<z.eat||(z.ate||0)>=2)return;z.ate=(z.ate||0)+1;k.hp=0;k.mechanicRemoved=true;delete z.kid;z.full=true;e.hp=Math.min(e.max,e.hp+Math.floor(e.max*.12));say(e.name+' 把「淘氣包」吃了回去，恢復 HP。');}
   },
   enemy_17002_flgshp:{
    text:'【集合地點】每回合標記 HP 比例最高的幹員，所有非首領敵人該回合都攻擊該幹員。',
@@ -853,7 +853,7 @@ globalThis.FrontierElite337=(()=>{
    plan(s,e,z){born(s,z);},
    incoming:(s,e,z,victim,raw)=>z.heat?{raw:Math.floor(raw*(1+.15*z.heat)+1e-6)}:undefined,
    afterHit(s,e,z,a,special,loss){if(loss>0)inflict(a,'bleed',1);},
-   round(s,e,z){const t=this.host(s,e);if(!t){z.heat=Math.min(3,(z.heat||0)+1);return;}if(s.turn<born(s,z)+1)return;t.hp=Math.min(t.max,t.hp+Math.floor(t.max*(bossy(t)?.06:.2)));leave(e);say(e.name+' 融入 '+t.name+'，使其回復生命。');}
+   round(s,e,z){const t=this.host(s,e);if(!t){z.heat=Math.min(3,(z.heat||0)+1);return;}if(s.turn<born(s,z)+1)return;t.hp=Math.min(t.max,t.hp+Math.floor(t.max*(bossy(t)?.06:.2)));leave(e);say(e.name+' 融入 '+t.name+'，使其恢復生命。');}
   },
 
   /* 汐斯塔 */
@@ -861,7 +861,7 @@ globalThis.FrontierElite337=(()=>{
    text:'【若隱若現】不攻擊。被擊倒時或第 3 回合結束時爆炸。\n【洋紅蒸汽】最後受到的是物傷或從未受傷：對全隊造成攻擊 70% 的法傷。\n【純白水汽】最後受到的是法傷或真傷：全隊恢復 10% 最大 HP。',
    idleText:'若隱若現 · 不攻擊',
    color:z=>z.last&&z.last!=='physical',
-   status(s,e,z){return '第'+(born(s,z)+2)+'回合爆炸 · '+(this.color(z)?'純白水汽（回復）':'洋紅蒸汽（傷害）');},
+   status(s,e,z){return '第'+(born(s,z)+2)+'回合爆炸 · '+(this.color(z)?'純白水汽（恢復）':'洋紅蒸汽（傷害）');},
    plan(s,e,z){born(s,z);drop(s,e,9999);},
    idle:()=>true,
    act:(s,e)=>controlled(e),

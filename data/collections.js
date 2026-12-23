@@ -6,7 +6,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 7,
   "artReference": {
-   "name": "未叙魔王残片",
+   "name": "未敘魔王殘片",
    "source": "https://prts.wiki/w/%E6%9C%AA%E5%8F%99%E9%AD%94%E7%8E%8B%E6%AE%8B%E7%89%87",
    "note": "魔王與黑冠題材的原作殘片"
   }
@@ -18,7 +18,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 7,
   "artReference": {
-   "name": "数据黑盒",
+   "name": "數據黑盒",
    "source": "https://prts.wiki/w/%E6%95%B0%E6%8D%AE%E9%BB%91%E7%9B%92",
    "note": "同為記錄戰況的資料黑盒，外觀參照"
   }
@@ -30,7 +30,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 7,
   "artReference": {
-   "name": "“国王的水晶”",
+   "name": "「國王的水晶」",
    "source": "https://prts.wiki/w/%E2%80%9C%E5%9B%BD%E7%8E%8B%E7%9A%84%E6%B0%B4%E6%99%B6%E2%80%9D",
    "note": "同是伊比利亞接觸海嗣留下的晶質物件"
   }
@@ -42,7 +42,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 7,
   "artReference": {
-   "name": "“永夜的窥视”",
+   "name": "「永夜的窺視」",
    "source": "https://prts.wiki/w/%E2%80%9C%E6%B0%B8%E5%A4%9C%E7%9A%84%E7%AA%A5%E8%A7%86%E2%80%9D",
    "note": "薩米探索的永夜與凝視意象"
   }
@@ -54,7 +54,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 7,
   "artReference": {
-   "name": "特锦赛冠军奖章",
+   "name": "特錦賽冠軍獎章",
    "source": "https://prts.wiki/w/%E9%95%B7%E5%A4%9C%E8%87%A8%E5%85%89",
    "note": "卡西米爾特錦賽冠軍的原作獎章"
   }
@@ -66,7 +66,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 7,
   "artReference": {
-   "name": "维多利亚王冠",
+   "name": "維多利亞王冠",
    "source": "https://prts.wiki/w/%E7%BB%B4%E5%A4%9A%E5%88%A9%E4%BA%9A%E7%8E%8B%E5%86%A0",
    "note": "同屬維多利亞王權象徵"
   }
@@ -78,7 +78,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 7,
   "artReference": {
-   "name": "立体艺术装置",
+   "name": "立體藝術裝置",
    "source": "https://prts.wiki/w/%E7%AB%8B%E4%BD%93%E8%89%BA%E6%9C%AF%E8%A3%85%E7%BD%AE",
    "note": "萊茵生命題材的複層裝置"
   }
@@ -90,7 +90,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 7,
   "artReference": {
-   "name": "火山历险奖章",
+   "name": "火山歷險獎章",
    "source": "https://prts.wiki/w/%E7%81%AB%E5%B1%B1%E6%97%85%E6%A2%A6",
    "note": "汐斯塔火山實地考察的紀念圖案"
   }
@@ -102,7 +102,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 7,
   "artReference": {
-   "name": "友谊之证",
+   "name": "友誼之證",
    "source": "https://prts.wiki/w/%E5%8F%8B%E8%B0%8A%E4%B9%8B%E8%AF%81",
    "note": "家族間結盟的信物意象，圖源為血魔家族禮物"
   }
@@ -114,7 +114,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 7,
   "artReference": {
-   "name": "一号项目决定版",
+   "name": "一號項目決定版",
    "source": "https://prts.wiki/w/%E4%B8%80%E5%8F%B7%E9%A1%B9%E7%9B%AE%E5%86%B3%E5%AE%9A%E7%89%88",
    "note": "謝拉格人物署名，附有蔓珠院標記的原作紀念模型"
   }
@@ -138,7 +138,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 6,
   "artReference": {
-   "name": "32h战略配给",
+   "name": "32h戰略配給",
    "source": "https://prts.wiki/w/32h%E6%88%98%E7%95%A5%E9%85%8D%E7%BB%99",
    "note": "原作配給內含核心城戰事資料"
   }
@@ -150,7 +150,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 6,
   "artReference": {
-   "name": "切尔诺伯格清剿奖章",
+   "name": "切爾諾伯格清剿獎章",
    "source": "https://prts.wiki/w/%E5%85%89%E8%8D%A3%E4%B9%8B%E8%B7%AF/%E5%AD%98%E6%A1%A3",
    "note": "核心城地區徽章參照，圖源是切城清剿獎章"
   }
@@ -162,7 +162,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 6,
   "artReference": {
-   "name": "“齐心”",
+   "name": "「齊心」",
    "source": "https://prts.wiki/w/%E5%85%89%E8%8D%A3%E4%B9%8B%E8%B7%AF/%E5%AD%98%E6%A1%A3",
    "note": "龍門近衛局聯合作戰徽章"
   }
@@ -174,7 +174,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 6,
   "artReference": {
-   "name": "被撬开的道具箱",
+   "name": "被撬開的道具箱",
    "source": "https://prts.wiki/w/%E8%A2%AB%E6%92%AC%E5%BC%80%E7%9A%84%E9%81%93%E5%85%B7%E7%AE%B1",
    "note": "帶鎖道具箱的外觀參照，圖源為猩紅劇團"
   }
@@ -186,7 +186,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 6,
   "artReference": {
-   "name": "“难行长路”",
+   "name": "「難行長路」",
    "source": "https://prts.wiki/w/%E5%85%89%E8%8D%A3%E4%B9%8B%E8%B7%AF/%E5%AD%98%E6%A1%A3",
    "note": "反覆塗改的手繪路線圖作外觀參照"
   }
@@ -198,7 +198,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 6,
   "artReference": {
-   "name": "光谱分析仪",
+   "name": "光譜分析儀",
    "source": "https://prts.wiki/w/%E5%85%89%E8%B0%B1%E5%88%86%E6%9E%90%E4%BB%AA",
    "note": "原作光譜分析儀作為火山測溫設備外觀"
   }
@@ -210,7 +210,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 6,
   "artReference": {
-   "name": "古旧乐谱残章",
+   "name": "古舊樂譜殘章",
    "source": "https://prts.wiki/w/%E5%8F%A4%E6%97%A7%E4%B9%90%E8%B0%B1%E6%AE%8B%E7%AB%A0",
    "note": "原作樂譜殘章，作為汐斯塔音樂節曲譜外觀"
   }
@@ -222,7 +222,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 6,
   "artReference": {
-   "name": "高卢银行支票",
+   "name": "高盧銀行支票",
    "source": "https://prts.wiki/w/%E5%82%80%E5%BD%B1%E4%B8%8E%E7%8C%A9%E7%BA%A2%E5%AD%A4%E9%92%BB/%E9%95%BF%E7%94%9F%E8%80%85%E5%AE%9D%E7%9B%92#%E9%AB%98%E5%8D%A2%E9%93%B6%E8%A1%8C%E6%94%AF%E7%A5%A8",
    "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
@@ -234,7 +234,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 6,
   "artReference": {
-   "name": "远见者之示",
+   "name": "遠見者之示",
    "source": "https://prts.wiki/w/%E8%BF%9C%E8%A7%81%E8%80%85%E4%B9%8B%E7%A4%BA",
    "note": "手持指路物件的參照，原作屬薩米獨眼巨人"
   }
@@ -246,7 +246,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 6,
   "artReference": {
-   "name": "赤金的远征",
+   "name": "赤金的遠征",
    "source": "https://prts.wiki/w/%E8%B5%A4%E9%87%91%E7%9A%84%E8%BF%9C%E5%BE%81",
    "note": "原作圖像關聯薩爾貢古老君王"
   }
@@ -258,7 +258,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 6,
   "artReference": {
-   "name": "“刀舞”",
+   "name": "「刀舞」",
    "source": "https://prts.wiki/w/%E2%80%9C%E5%88%80%E8%88%9E%E2%80%9D",
    "note": "原作薩爾貢戰士的遺物"
   }
@@ -279,7 +279,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 6,
   "artReference": {
-   "name": "卷宗管理员的钥匙",
+   "name": "卷宗管理員的鑰匙",
    "source": "https://prts.wiki/w/%E5%8D%B7%E5%AE%97%E7%AE%A1%E7%90%86%E5%91%98%E7%9A%84%E9%92%A5%E5%8C%99",
    "note": "原作為長夜臨光卷宗管理員的鑰匙"
   }
@@ -291,7 +291,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 6,
   "artReference": {
-   "name": "骑士爱好者奖章",
+   "name": "騎士愛好者獎章",
    "source": "https://prts.wiki/w/%E7%8E%9B%E8%8E%89%E5%A8%85%C2%B7%E4%B8%B4%E5%85%89",
    "note": "瑪莉婭・臨光騎士活動獎章"
   }
@@ -312,7 +312,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 6,
   "artReference": {
-   "name": "路线说明图",
+   "name": "路線說明圖",
    "source": "https://prts.wiki/w/%E5%82%80%E5%BD%B1%E4%B8%8E%E7%8C%A9%E7%BA%A2%E5%AD%A4%E9%92%BB/%E9%95%BF%E7%94%9F%E8%80%85%E5%AE%9D%E7%9B%92#%E8%B7%AF%E7%BA%BF%E8%AF%B4%E6%98%8E%E5%9B%BE",
    "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
@@ -324,7 +324,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 6,
   "artReference": {
-   "name": "应急救援包",
+   "name": "應急救援包",
    "source": "https://prts.wiki/w/%E5%BA%94%E6%80%A5%E6%95%91%E6%8F%B4%E5%8C%85",
    "note": "原作謝拉格應急救援物資"
   }
@@ -336,7 +336,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 6,
   "artReference": {
-   "name": "“一个没有家主的家族”",
+   "name": "「一個沒有家主的家族」",
    "source": "https://prts.wiki/w/%E5%85%89%E8%8D%A3%E4%B9%8B%E8%B7%AF/%E5%AD%98%E6%A1%A3",
    "note": "原作敘拉古家族故事的紀念圖案"
   }
@@ -348,7 +348,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 6,
   "artReference": {
-   "name": "为五秒前准备的锚",
+   "name": "為五秒前準備的錨",
    "source": "https://prts.wiki/w/%E4%B8%BA%E4%BA%94%E7%A7%92%E5%89%8D%E5%87%86%E5%A4%87%E7%9A%84%E9%94%9A",
    "note": "原作的時間物件作為古董外觀參照"
   }
@@ -360,7 +360,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 6,
   "artReference": {
-   "name": "伥物房账簿",
+   "name": "倀物房賬簿",
    "source": "https://prts.wiki/w/%E4%BC%A5%E7%89%A9%E6%88%BF%E8%B4%A6%E7%B0%BF",
    "note": "原作帳簿外觀，圖源是伥物房帳簿"
   }
@@ -381,7 +381,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 6,
   "artReference": {
-   "name": "全自动维修台",
+   "name": "全自動維修台",
    "source": "https://prts.wiki/w/%E5%85%A8%E8%87%AA%E5%8A%A8%E7%BB%B4%E4%BF%AE%E5%8F%B0",
    "note": "機械工場的原作維修裝置外觀"
   }
@@ -393,7 +393,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 6,
   "artReference": {
-   "name": "特殊作战许可·α",
+   "name": "特殊作戰許可·α",
    "source": "https://prts.wiki/w/%E7%89%B9%E6%AE%8A%E4%BD%9C%E6%88%98%E8%AE%B8%E5%8F%AF%C2%B7%CE%B1",
    "note": "孤星作戰許可的憑證外觀"
   }
@@ -405,7 +405,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 6,
   "artReference": {
-   "name": "维多利亚“废铁”勋章",
+   "name": "維多利亞「廢鐵」勛章",
    "source": "https://prts.wiki/w/%E7%BB%B4%E5%A4%9A%E5%88%A9%E4%BA%9A%E2%80%9C%E5%BA%9F%E9%93%81%E2%80%9D%E5%8B%8B%E7%AB%A0",
    "note": "原作維多利亞騎士勳章"
   }
@@ -417,7 +417,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 6,
   "artReference": {
-   "name": "议会事务响应奖章",
+   "name": "議會事務響應獎章",
    "source": "https://prts.wiki/w/%E5%85%89%E8%8D%A3%E4%B9%8B%E8%B7%AF/%E5%AD%98%E6%A1%A3",
    "note": "原作倫蒂尼姆議會火漆信件主題"
   }
@@ -438,7 +438,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 6,
   "artReference": {
-   "name": "布雷奥甘肖像",
+   "name": "布雷奧甘肖像",
    "source": "https://prts.wiki/w/%E5%B8%83%E9%9B%B7%E5%A5%A5%E7%94%98%E8%82%96%E5%83%8F",
    "note": "原作伊比利亞航海史人物布雷奧甘"
   }
@@ -450,7 +450,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 6,
   "artReference": {
-   "name": "古老壁画",
+   "name": "古老壁畫",
    "source": "https://prts.wiki/w/%E5%8F%A4%E8%80%81%E5%A3%81%E7%94%BB",
    "note": "薩米探索的古老石質圖像"
   }
@@ -471,7 +471,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "originalSource": "https://prts.wiki/w/%E6%B8%B8%E5%87%BB%E9%98%9F%E5%91%98%E5%BE%BD%E7%AB%A0",
-  "originalEvent": "切爾諾柏格核心城"
+  "originalEvent": "切爾諾伯格核心城"
  },
  {
   "id": "collection_t5_02",
@@ -480,7 +480,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 5,
   "artReference": {
-   "name": "无名的识别牌",
+   "name": "無名的識別牌",
    "source": "https://prts.wiki/w/%E6%97%A0%E5%90%8D%E7%9A%84%E8%AF%86%E5%88%AB%E7%89%8C",
    "note": "原作識別牌外觀，圖源是卡茲戴爾軍牌"
   }
@@ -492,7 +492,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "空白遗书",
+   "name": "空白遺書",
    "source": "https://prts.wiki/w/%E5%82%80%E5%BD%B1%E4%B8%8E%E7%8C%A9%E7%BA%A2%E5%AD%A4%E9%92%BB/%E9%95%BF%E7%94%9F%E8%80%85%E5%AE%9D%E7%9B%92#210",
    "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
@@ -516,7 +516,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 5,
   "artReference": {
-   "name": "罗德岛战术电台",
+   "name": "羅德島戰術電台",
    "source": "https://prts.wiki/w/%E7%BD%97%E5%BE%B7%E5%B2%9B%E6%88%98%E6%9C%AF%E7%94%B5%E5%8F%B0",
    "note": "羅德島原作支援通訊設備"
   }
@@ -537,7 +537,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "通关票券",
+   "name": "通關票券",
    "source": "https://prts.wiki/w/%E9%80%9A%E5%85%B3%E7%A5%A8%E5%88%B8",
    "note": "原作票券外觀參照"
   }
@@ -549,7 +549,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 5,
   "artReference": {
-   "name": "《杜林地上环游记》",
+   "name": "《杜林地上環遊記》",
    "source": "https://prts.wiki/w/%E5%82%80%E5%BD%B1%E4%B8%8E%E7%8C%A9%E7%BA%A2%E5%AD%A4%E9%92%BB/%E9%95%BF%E7%94%9F%E8%80%85%E5%AE%9D%E7%9B%92#%E3%80%8A%E6%9D%9C%E6%9E%97%E5%9C%B0%E4%B8%8A%E7%8E%AF%E6%B8%B8%E8%AE%B0%E3%80%8B",
    "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
@@ -561,7 +561,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 5,
   "artReference": {
-   "name": "鲍老板的凭证",
+   "name": "鮑老闆的憑證",
    "source": "https://prts.wiki/w/%E9%B2%8D%E8%80%81%E6%9D%BF%E7%9A%84%E5%87%AD%E8%AF%81",
    "note": "原作憑證外觀，圖源為炎國行商"
   }
@@ -573,7 +573,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "龙门外环清剿奖章",
+   "name": "龍門外環清剿獎章",
    "source": "https://prts.wiki/w/%E5%85%89%E8%8D%A3%E4%B9%8B%E8%B7%AF/%E5%AD%98%E6%A1%A3",
    "note": "龍門外環行動的原作徽章"
   }
@@ -594,7 +594,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 5,
   "artReference": {
-   "name": "寻乡旅人奖章",
+   "name": "尋鄉旅人獎章",
    "source": "https://prts.wiki/w/%E7%81%AB%E5%B1%B1%E6%97%85%E6%A2%A6",
    "note": "原作汐斯塔火山灰與舊城記憶題材"
   }
@@ -606,7 +606,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "猩红剧团票根",
+   "name": "猩紅劇團票根",
    "source": "https://prts.wiki/w/%E7%8C%A9%E7%BA%A2%E5%89%A7%E5%9B%A2%E7%A5%A8%E6%A0%B9",
    "note": "演出入場票外觀，圖源是猩紅劇團票根"
   }
@@ -618,7 +618,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 5,
   "artReference": {
-   "name": "未知仪器",
+   "name": "未知儀器",
    "source": "https://prts.wiki/w/%E6%9C%AA%E7%9F%A5%E4%BB%AA%E5%99%A8",
    "note": "原作探測儀器作為採樣工作的圖像參照"
   }
@@ -639,7 +639,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 5,
   "artReference": {
-   "name": "古地树实",
+   "name": "古地樹實",
    "source": "https://prts.wiki/w/%E5%8F%A4%E5%9C%B0%E6%A0%91%E5%AE%9E",
    "note": "以原作樹果圖示表現植物樣本，圖源屬薩米"
   }
@@ -651,7 +651,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 5,
   "artReference": {
-   "name": "古旧钱币",
+   "name": "古舊錢幣",
    "source": "https://prts.wiki/w/%E5%8F%A4%E6%97%A7%E9%92%B1%E5%B8%81",
    "note": "荒地貿易古錢的外觀參照"
   }
@@ -663,7 +663,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "失落之钥",
+   "name": "失落之鑰",
    "source": "https://prts.wiki/w/%E5%A4%B1%E8%90%BD%E4%B9%8B%E9%92%A5",
    "note": "戰地遺落的金屬信物外觀，圖源是卡茲戴爾失落之鑰"
   }
@@ -684,7 +684,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "企业优惠奖章",
+   "name": "企業優惠獎章",
    "source": "https://prts.wiki/w/%E9%95%BF%E5%A4%9C%E4%B8%B4%E5%85%89",
    "note": "原作卡西米爾騎士賽事相關活動徽章"
   }
@@ -696,7 +696,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 5,
   "artReference": {
-   "name": "联合会ID卡",
+   "name": "聯合會ID卡",
    "source": "https://prts.wiki/w/%E8%81%94%E5%90%88%E4%BC%9AID%E5%8D%A1",
    "note": "原作騎士賽事聯合會證件"
   }
@@ -708,7 +708,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 5,
   "artReference": {
-   "name": "有效沟通奖章",
+   "name": "有效溝通獎章",
    "source": "https://prts.wiki/w/%E9%95%BF%E5%A4%9C%E4%B8%B4%E5%85%89",
    "note": "原作卡西米爾與組織達成協議的紀念圖案"
   }
@@ -729,7 +729,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 5,
   "artReference": {
-   "name": "雪地用多功能探测器",
+   "name": "雪地用多功能探測器",
    "source": "https://prts.wiki/w/%E9%9B%AA%E5%9C%B0%E7%94%A8%E5%A4%9A%E5%8A%9F%E8%83%BD%E6%8E%A2%E6%B5%8B%E5%99%A8",
    "note": "原作謝拉格環境考察與採樣工具"
   }
@@ -741,7 +741,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "“终点站月台”",
+   "name": "「終點站月台」",
    "source": "https://prts.wiki/w/%E9%93%B6%E5%BF%83%E6%B9%96%E5%88%97%E8%BD%A6",
    "note": "原作銀心湖車站的紀念圖案"
   }
@@ -753,7 +753,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 5,
   "artReference": {
-   "name": "教堂救济餐券",
+   "name": "教堂救濟餐券",
    "source": "https://prts.wiki/w/%E6%B0%B4%E6%9C%88%E4%B8%8E%E6%B7%B1%E8%93%9D%E4%B9%8B%E6%A0%91/%E7%94%9F%E7%89%A9%E5%88%B6%E5%93%81%E9%99%88%E8%AE%BE#%E6%95%99%E5%A0%82%E6%95%91%E6%B5%8E%E9%A4%90%E5%88%B8",
    "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
@@ -774,7 +774,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "匿名邀请函",
+   "name": "匿名邀請函",
    "source": "https://prts.wiki/w/%E5%8C%BF%E5%90%8D%E9%82%80%E8%AF%B7%E5%87%BD",
    "note": "原作沃爾西尼狂歡節的印刷物"
   }
@@ -786,7 +786,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 5,
   "artReference": {
-   "name": "第一法则",
+   "name": "第一法則",
    "source": "https://prts.wiki/w/%E7%AC%AC%E4%B8%80%E6%B3%95%E5%88%99",
    "note": "原作敘拉古酒品的商業意象"
   }
@@ -798,7 +798,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 5,
   "artReference": {
-   "name": "“影子”",
+   "name": "「影子」",
    "source": "https://prts.wiki/w/%E2%80%9C%E5%BD%B1%E5%AD%90%E2%80%9D",
    "note": "原作敘拉古舞台魔術師的神秘手法意象"
   }
@@ -819,7 +819,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "特殊作战许可·β",
+   "name": "特殊作戰許可·β",
    "source": "https://prts.wiki/w/%E7%89%B9%E6%AE%8A%E4%BD%9C%E6%88%98%E8%AE%B8%E5%8F%AF%C2%B7%CE%B2",
    "note": "原作孤星的特殊作戰許可"
   }
@@ -831,7 +831,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 5,
   "artReference": {
-   "name": "全局作战文件",
+   "name": "全局作戰文件",
    "source": "https://prts.wiki/w/%E5%82%80%E5%BD%B1%E4%B8%8E%E7%8C%A9%E7%BA%A2%E5%AD%A4%E9%92%BB/%E9%95%BF%E7%94%9F%E8%80%85%E5%AE%9D%E7%9B%92#%E5%85%A8%E5%B1%80%E4%BD%9C%E6%88%98%E6%96%87%E4%BB%B6",
    "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
@@ -843,7 +843,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 5,
   "artReference": {
-   "name": "“应急物资”蓝图芯片",
+   "name": "「應急物資」藍圖晶片",
    "source": "https://prts.wiki/w/%E2%80%9C%E5%BA%94%E6%80%A5%E7%89%A9%E8%B5%84%E2%80%9D%E8%93%9D%E5%9B%BE%E8%8A%AF%E7%89%87",
    "note": "原作物資藍圖晶片作為電路資料載體的外觀參照"
   }
@@ -857,7 +857,7 @@ window.FrontierCollectionData=[
   "originalSource": "https://prts.wiki/w/%E5%87%AF%E7%91%9F%E7%90%B3%E7%9A%84%E7%A7%81%E4%BA%BA%E4%BF%A1%E4%BB%B6",
   "originalEvent": "倫蒂尼姆",
   "artReference": {
-   "name": "地区行动方案",
+   "name": "地區行動方案",
    "source": "https://prts.wiki/w/%E6%B0%B4%E6%9C%88%E4%B8%8E%E6%B7%B1%E8%93%9D%E4%B9%8B%E6%A0%91/%E7%94%9F%E7%89%A9%E5%88%B6%E5%93%81%E9%99%88%E8%AE%BE#%E5%9C%B0%E5%8C%BA%E8%A1%8C%E5%8A%A8%E6%96%B9%E6%A1%88",
    "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
@@ -869,7 +869,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 5,
   "artReference": {
-   "name": "战后物资保障奖章",
+   "name": "戰後物資保障獎章",
    "source": "https://prts.wiki/w/%E5%85%89%E8%8D%A3%E4%B9%8B%E8%B7%AF/%E5%AD%98%E6%A1%A3",
    "note": "原作倫蒂尼姆物資援助紀念圖案"
   }
@@ -881,7 +881,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "古旧的蒸汽甲胄",
+   "name": "古舊的蒸汽甲冑",
    "source": "https://prts.wiki/w/%E5%8F%A4%E6%97%A7%E7%9A%84%E8%92%B8%E6%B1%BD%E7%94%B2%E8%83%84",
    "note": "同為維多利亞蒸汽工藝的原作物件"
   }
@@ -893,7 +893,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 5,
   "artReference": {
-   "name": "工厂铁片",
+   "name": "工廠鐵片",
    "source": "https://prts.wiki/w/%E5%B7%A5%E5%8E%82%E9%93%81%E7%89%87",
    "note": "曼斯菲爾德工廠金屬票片外觀參照，圖源屬哥倫比亞"
   }
@@ -914,7 +914,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "便携经书",
+   "name": "便攜經書",
    "source": "https://prts.wiki/w/%E6%B0%B4%E6%9C%88%E4%B8%8E%E6%B7%B1%E8%93%9D%E4%B9%8B%E6%A0%91/%E7%94%9F%E7%89%A9%E5%88%B6%E5%93%81%E9%99%88%E8%AE%BE#%E4%BE%BF%E6%90%BA%E7%BB%8F%E4%B9%A6",
    "note": "使用原作集成戰略道具圖示作為此收藏品的視覺參照"
   }
@@ -926,7 +926,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "“小格兰法洛”",
+   "name": "「小格蘭法洛」",
    "source": "https://prts.wiki/w/%E2%80%9C%E5%B0%8F%E6%A0%BC%E5%85%B0%E6%B3%95%E6%B4%9B%E2%80%9D",
    "note": "原作仿照伊比利亞之眼的警戒裝置"
   }
@@ -938,7 +938,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 5,
   "artReference": {
-   "name": "三钥协定",
+   "name": "三鑰協定",
    "source": "https://prts.wiki/w/%E4%B8%89%E9%92%A5%E5%8D%8F%E5%AE%9A",
    "note": "原作伊比利亞海岸燈塔的三鑰協定"
   }
@@ -959,7 +959,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "范式中和仪",
+   "name": "範式中和儀",
    "source": "https://prts.wiki/w/%E8%8C%83%E5%BC%8F%E4%B8%AD%E5%92%8C%E4%BB%AA",
    "note": "原作薩米坍縮研究裝置"
   }
@@ -971,7 +971,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "移云者图腾",
+   "name": "移雲者圖騰",
    "source": "https://prts.wiki/w/%E7%A7%BB%E4%BA%91%E8%80%85%E5%9B%BE%E8%85%BE",
    "note": "原作薩米移雲者圖騰"
   }
@@ -983,7 +983,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 5,
   "artReference": {
-   "name": "警戒篱木",
+   "name": "警戒籬木",
    "source": "https://prts.wiki/w/%E8%AD%A6%E6%88%92%E7%AF%B1%E6%9C%A8",
    "note": "薩米雪地原作警戒標記"
   }
@@ -1004,7 +1004,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 5,
   "artReference": {
-   "name": "遭诅战史集",
+   "name": "遭詛戰史集",
    "source": "https://prts.wiki/w/%E9%81%AD%E8%AF%85%E6%88%98%E5%8F%B2%E9%9B%86",
    "note": "原作薩卡茲戰史書冊，作為軍械紀錄外觀"
   }
@@ -1016,7 +1016,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 5,
   "artReference": {
-   "name": "魔王的旗帜",
+   "name": "魔王的旗幟",
    "source": "https://prts.wiki/w/%E9%AD%94%E7%8E%8B%E7%9A%84%E6%97%97%E5%B8%9C",
    "note": "原作薩卡茲魔王旗幟"
   }
@@ -1028,7 +1028,7 @@ window.FrontierCollectionData=[
   "kind": "貿",
   "rarity": 5,
   "artReference": {
-   "name": "巴别塔誓言",
+   "name": "巴別塔誓言",
    "source": "https://prts.wiki/w/%E5%B7%B4%E5%88%AB%E5%A1%94%E8%AA%93%E8%A8%80",
    "note": "原作巴別塔的組織誓約文件"
   }
@@ -1040,7 +1040,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 7,
   "artReference": {
-   "name": "龙门市区清剿奖章",
+   "name": "龍門市區清剿獎章",
    "source": "https://prts.wiki/w/%E5%85%89%E8%8D%A3%E4%B9%8B%E8%B7%AF/%E5%AD%98%E6%A1%A3"
   }
  },
@@ -1051,7 +1051,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 7,
   "artReference": {
-   "name": "无瑕宝玉",
+   "name": "無瑕寶玉",
    "source": "https://prts.wiki/w/%E6%97%A0%E7%91%95%E5%AE%9D%E7%8E%89"
   }
  },
@@ -1062,7 +1062,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 6,
   "artReference": {
-   "name": "剧作家手稿：维多利亚",
+   "name": "劇作家手稿：維多利亞",
    "source": "https://prts.wiki/w/%E5%89%A7%E4%BD%9C%E5%AE%B6%E6%89%8B%E7%A8%BF%EF%BC%9A%E7%BB%B4%E5%A4%9A%E5%88%A9%E4%BA%9A"
   }
  },
@@ -1073,7 +1073,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 6,
   "artReference": {
-   "name": "大教堂拼图",
+   "name": "大教堂拼圖",
    "source": "https://prts.wiki/w/%E5%A4%A7%E6%95%99%E5%A0%82%E6%8B%BC%E5%9B%BE"
   }
  },
@@ -1084,7 +1084,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 6,
   "artReference": {
-   "name": "岩角号",
+   "name": "岩角號",
    "source": "https://prts.wiki/w/%E5%B2%A9%E8%A7%92%E5%8F%B7"
   }
  },
@@ -1095,7 +1095,7 @@ window.FrontierCollectionData=[
   "kind": "研",
   "rarity": 6,
   "artReference": {
-   "name": "彩虹瓮",
+   "name": "彩虹甕",
    "source": "https://prts.wiki/w/%E5%BD%A9%E8%99%B9%E7%93%AE"
   }
  },
@@ -1106,7 +1106,7 @@ window.FrontierCollectionData=[
   "kind": "紀",
   "rarity": 6,
   "artReference": {
-   "name": "城墙之子",
+   "name": "城牆之子",
    "source": "https://prts.wiki/w/%E5%9F%8E%E5%A2%99%E4%B9%8B%E5%AD%90"
   }
  },

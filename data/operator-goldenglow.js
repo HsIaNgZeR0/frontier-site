@@ -49,7 +49,7 @@
    talents:[
     {unlock:'E1',name:'信標的憤怒',stages:{E0:{sourceText:'未解鎖。'},E1:{sourceText:'浮標攻擊後有機率自爆（連續未自爆越久機率越高，第 6 次必定），對目標造成 125% ATK 法傷、另一名敵人 50%。每回合最多 2 次。「電流翻湧」追加的浮標自爆後，所有追加浮標一併自爆並移除。'},E2:{sourceText:'浮標攻擊後有機率自爆（連續未自爆越久機率越高，第 6 次必定），對目標造成 180% ATK 法傷、另一名敵人 70%。每回合最多 2 次。「電流翻湧」追加的浮標自爆後，所有追加浮標一併自爆並移除。'}}},
     {unlock:'E2',name:'精準導流',stages:{E2:{sourceText:'自身造成的傷害無視 10 RES。'}}}],
-   signature:{name:'澄淨閃耀',stages:Object.fromEntries(['E0','E1','E2'].map(k=>[k,{sourceText:sig[k]}])),chargeSource:'8，浮標攻擊 +1',costSource:'2 AP',limitSource:'每戰 1 次'},
+   signature:{name:'澄淨閃耀',stages:Object.fromEntries(['E0','E1','E2'].map(k=>[k,{sourceText:sig[k]}])),chargeSource:'8，浮標攻擊 +1',costSource:'2 AP',limitSource:'每場 1 次'},
    backpack:{rows:['··■■','·■■·','■■··','■···'],cells:7}}};
  const catalog=window.FrontierOperatorCatalogV113;
  if(!catalog||catalog.forms.some(f=>f.operatorId===ID))return;

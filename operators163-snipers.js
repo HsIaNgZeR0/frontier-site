@@ -18,7 +18,7 @@
   register('APR-03','self',(s,a,t,c)=>{c.shield(a,[60,75,90,120,75][c.rank]);advance(s,a,'apr03Advance',[1,1,2,2,2][c.rank]);if(c.rank===4)c.drawDiscard(1,1)},{attack:false});
   register('APR-04','enemy',(s,a,t,c)=>{shot(s,a,t,c,[.95,1.05,1.2,Q(a).window===s.turn?1.55:1.35,1.1][c.rank]);if(Q(a).window===s.turn||c.rank===4&&X.once(a,'apr04Camo','battle'))Q(a).camouflage=s.turn});
   register('APR-05','enemy',(s,a,t,c)=>{shot(s,a,t,c,[1.75,1.9,2.05,2.2,1.9][c.rank],{ignoreDef:c.rank===3&&Q(a).window===s.turn?60:0});if(c.rank===4&&Q(a).window===s.turn&&!A(t)){const other=c.enemies.filter(e=>e!==t&&A(e)).sort((a,b)=>a.hp-b.hp||String(a.uid).localeCompare(String(b.uid)))[0];if(other)c.damage(other,1,0,'physical')}});
-  register('LUN-01','enemy',(s,a,t,c)=>{const out=shot(s,a,t,c,[1.1,1.2,1.3,lowDef(s,t)?1.55:1.4,1.25][c.rank]);if(c.rank===4&&out?.damage>0&&A(t)){t.intentRevealed=true;if(X.once(a,'lun01Draw',s.turn))c.drawDiscard(1,1)}});
+  register('LUN-01','enemy',(s,a,t,c)=>{const out=shot(s,a,t,c,[1.1,1.2,1.3,lowDef(s,t)?1.55:1.4,1.25][c.rank]);if(c.rank===4&&out?.damage>0&&A(t)&&X.once(a,'lun01Draw',s.turn))c.drawDiscard(1,1)});
   register('LUN-02','enemy',(s,a,t,c)=>{shot(s,a,t,c,[1.65,1.8,1.95,2.1,1.85][c.rank]);Q(a).nextBoost={until:s.turn+1,amount:[.15,.2,.25,.3,.25][c.rank]};if(c.rank===4)Q(a).nextKillDraw={until:s.turn+1}});
   register('LUN-03','self',(s,a,t,c)=>{Q(a).camouflage=s.turn+(c.rank===4?1:0);c.drawDiscard([1,1,2,2,1][c.rank],1);if(c.rank===3){Q(a).ignoreDef=30;Q(a).ignoreUntil=s.turn+1}},{attack:false});
   register('LUN-04','enemy',(s,a,t,c)=>{shot(s,a,t,c,[1.85,2,2.15,lowDef(s,t)&&t.hp/t.max<.5?2.55:2.3,2.05][c.rank]);if(c.rank===4&&!A(t))Q(a).camouflage=s.turn+1});

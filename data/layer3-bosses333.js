@@ -45,7 +45,7 @@
   enemy_2074_skzgly:unit('enemy_2074_skzgly','歌利亞','歌利亚',[80000,2350,1000,25],{text:'蓄力後的下一擊造成重創；擊倒目標會立刻再次蓄力。'}),
   enemy_2080_skzlwy:unit('enemy_2080_skzlwy','弗萊蒙特，諸思之解答','弗莱蒙特，诸思之解答',[100000,1250,1500,80],{ranged:true,text:'凝聚思緒能量球減傷，傾瀉而出強化攻擊；痴愚懲戒打亂陣形。'}),
   enemy_1517_xi:unit('enemy_1517_xi','「自在」','“自在”',[30000,500,750,50],{ranged:true,text:'緯地經天翻轉晦明，破桎而出時護盾未被擊破便會爆發。',stage:'WR-10'}),
-  enemy_1562_cjtaot:unit('enemy_1562_cjtaot','無饜','无餍',[45000,900,500,40],{text:'銅皮鐵骨受擊時剝落；吞食飲啄回復並加快技能。',stage:'OR-9'}),
+  enemy_1562_cjtaot:unit('enemy_1562_cjtaot','無饜','无餍',[45000,900,500,40],{text:'銅皮鐵骨受擊時剝落；吞食飲啄恢復並加快技能。',stage:'OR-9'}),
   enemy_2120_dywqgs:unit('enemy_2120_dywqgs','「望」','“望”',[200000,800,1200,60],{ranged:true,text:'謀臣、罪人，於歲陵置下的一手。以「瑕」圍困目標。'}),
   enemy_2073_skzrck:unit('enemy_2073_skzrck','飲泣之刺','饮泣之刺',[50000,0,1000,50],{boss:false,rarity:2,text:'菈瑪蓮召出的荊刺，死亡後掉落數縷構想。'}),
   frontier333_fragment:unit('frontier333_fragment','同構碎片','同构碎片',[20000,550,750,50],{boss:false,rarity:2,image:'enemy_1542_wdslm',source:'enemy_1542_wdslm_2',text:'變形者自分成的萬千碎片之一，與本體同步攻擊。',stage:'12-20'}),

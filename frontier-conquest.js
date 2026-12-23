@@ -21,7 +21,7 @@ window.FrontierConquest=(()=>{
   {id:'protective',name:'護群',role:'嘲諷',color:'#78b4e0',stat:{hp:1.3,atk:.8,def:1.5},desc:'守軍優先攻擊護群成員。'},
   {id:'cunning',name:'狡黠',role:'破綻',color:'#93d37a',stat:{hp:.95,atk:1.05,def:.9},desc:'攻擊無視目標 50% 防禦。'},
   {id:'proud',name:'孤傲',role:'獨行',color:'#c79bff',stat:{hp:1.1,atk:1.1,def:1},desc:'分隊每少 1 人，自身攻擊與生命 +20%。'},
-  {id:'gluttonous',name:'貪食',role:'吞噬',color:'#f2c230',stat:{hp:1.2,atk:.95,def:.9},desc:'攻擊時回復造成傷害 35% 的生命。'}
+  {id:'gluttonous',name:'貪食',role:'吞噬',color:'#f2c230',stat:{hp:1.2,atk:.95,def:.9},desc:'攻擊時恢復造成傷害 35% 的生命。'}
  ];
  const P_BY_ID=Object.fromEntries(PERSONALITIES.map(p=>[p.id,p]));
  const EMPTY_COUNT=()=>Object.fromEntries(PERSONALITIES.map(p=>[p.id,0]));
@@ -256,9 +256,9 @@ window.FrontierConquest=(()=>{
  };
  /* 守軍詞綴：Lv3 以上約半數地塊帶一個（據點必定有），各有對應的解法 */
  const MODS={
-  regen:{name:'再生',color:'#7cf0a8',v:.1,desc:'守軍每回合結束回復 10% 最大生命。',tip:'拖越久越難打，用強攻或突襲速戰速決'},
+  regen:{name:'再生',color:'#7cf0a8',v:.1,desc:'守軍每回合結束恢復 10% 最大生命。',tip:'拖越久越難打，用強攻或突襲速戰速決'},
   first:{name:'先制',color:'#ffb35c',desc:'每回合守軍先行動。',tip:'第一波很痛，固守或讓護群擋在前面'},
-  thorns:{name:'荊棘',color:'#d98cff',v:.4,desc:'我方攻擊時，受到造成傷害 40% 的反彈。',tip:'反彈算受到傷害，固守能減輕，強攻會加重；貪食可抵銷'},
+  thorns:{name:'荊棘',color:'#d98cff',v:.4,desc:'我方攻擊時，反彈 40% 傷害。',tip:'反彈算受到傷害，固守能減輕，強攻會加重；貪食可抵銷'},
   wall:{name:'鐵壁',color:'#9fc3d6',v:.5,desc:'第 1～2 回合守軍受到的傷害 -50%。',tip:'突襲會被擋下，固守撐過前兩回合'},
   rage:{name:'狂暴',color:'#ff6b6b',v:1.6,desc:'守軍生命低於一半時攻擊 +60%。',tip:'殘血最危險，突襲一口氣收掉或固守硬吃'},
   elite:{name:'指揮',color:'#f2c230',hp:1.1,atk:1.2,v:1.45,desc:'後排有一名指揮官；指揮官存活時其他守軍攻擊 +45%。',tip:'斬首會直接鎖定指揮官'}
@@ -454,10 +454,10 @@ window.FrontierConquest=(()=>{
    if(res.perk.taunt)perks.push('護群嘲諷：承受 '+res.perk.taunt+' 次攻擊');
    if(res.perk.pierce)perks.push('狡黠破綻 ×'+res.perk.pierce);
    if(info.count.proud&&info.empty)perks.push('孤傲獨行：攻擊與生命 +'+Math.round(SOLO*100*info.empty)+'%');
-   if(res.perk.drain)perks.push('貪食吞噬：回復 '+res.perk.drain.toLocaleString()+' 生命');
+   if(res.perk.drain)perks.push('貪食吞噬：恢復 '+res.perk.drain.toLocaleString()+' 生命');
    if(info.balanced)perks.push('五性俱全：攻擊 +10%');
    if(res.perk.reflect)perks.push('荊棘反彈：承受 '+res.perk.reflect.toLocaleString()+' 傷害');
-   if(res.perk.regen)perks.push('守軍再生：回復 '+res.perk.regen.toLocaleString()+' 生命');
+   if(res.perk.regen)perks.push('守軍再生：恢復 '+res.perk.regen.toLocaleString()+' 生命');
    if(tac!=='none')perks.unshift('戰術「'+TACTICS[tac].name+'」');
    lastBattle={tile:t.id,squad:q.id,win,how,first,gains,opps:opps.map(o=>o.id),cost:c,remain,perks,bounty,allies:units,foes,res,tactic:tac,mod,hurt,choice:!!choice,defend,lost,loot,recruitCost:Math.ceil(lost*recruitRate())};
   });
@@ -831,7 +831,7 @@ window.FrontierConquest=(()=>{
  function statsHtml(s){return '<span class="cq-stats"><span><small>生命</small>'+s.hp+'</span><span><small>攻擊</small>'+s.atk+'</span><span><small>防禦</small>'+s.def+'</span></span>'}
  function garrisonHtml(t,compact){
   const g=garrisonNow(t),a=ARCH[archOf(t)],ratio=garrisonRatio(t),hurt=ratio<.999;
-  const head='<div class="cq-def"><span>'+a.name+' × '+g.length+'</span><b>'+Math.round(ratio*100)+'%</b>'+bar(ratio,'is-red')+'<small>'+(hurt?'受挫後殘存，每小時回復 25%':'兵力完整')+' · '+TERRAIN[t.terrain].name+(TERRAIN[t.terrain].def>1?' 生命／防禦 ×'+TERRAIN[t.terrain].def:'')+'</small></div>';
+  const head='<div class="cq-def"><span>'+a.name+' × '+g.length+'</span><b>'+Math.round(ratio*100)+'%</b>'+bar(ratio,'is-red')+'<small>'+(hurt?'受挫後殘存，每小時恢復 25%':'兵力完整')+' · '+TERRAIN[t.terrain].name+(TERRAIN[t.terrain].def>1?' 生命／防禦 ×'+TERRAIN[t.terrain].def:'')+'</small></div>';
   const rows=(compact?[g[0]]:g).map(u=>{const un=FrontierCapture.units[u.species];return '<li><img src="assets/'+un.image+'.png" alt="" loading="lazy"><span><b>'+esc(un.name)+(u.lead?' · 首領':'')+(u.cmd?' · 指揮官':'')+'</b>'+statsHtml({hp:u.max,atk:u.atk,def:u.def})+'</span>'+(compact?'':'<em>'+Math.round(u.hp/u.max*100)+'%</em>')+'</li>'}).join('');
   const md=modOf(t),mh=md?'<div class="cq-mod" style="--mc:'+MODS[md].color+'"><b>'+MODS[md].name+'</b><span>'+MODS[md].desc+'</span></div>':'';
   return head+mh+'<ul class="cq-foes">'+rows+'</ul>'+(a.tip?'<p class="cq-note">'+a.tip+'</p>':'');
@@ -971,7 +971,7 @@ window.FrontierConquest=(()=>{
   if(r.hurt?.length)h+='<p class="cq-note cq-hurt-note">兵力歸零（徵兵後才能再戰）：'+r.hurt.map(esc).join('、')+'</p>';
   if(r.choice&&state()?.choice)h+=choiceHtml(state().choice);
   if(r.win){if(!r.defend&&r.first===false)h+='<p class="cq-note">此地的首次佔領獎勵已領取。</p>';if(r.bounty)h+='<p class="cq-note cq-bounty-note">今日懸賞達成！</p>';h+=gainsHtml(r.gains);if(r.opps.length)h+='<button class="cq-wide is-primary" data-cq-panel="opps">出現捕獲機會 →</button>'}
-  else h+=r.defend?'<p class="cq-note">反撲仍在持續，可再次迎擊。</p>':'<p class="cq-note">守軍保留剩餘生命，每小時回復 25%。糧草消耗 '+r.cost+'。</p>';
+  else h+=r.defend?'<p class="cq-note">反撲仍在持續，可再次迎擊。</p>':'<p class="cq-note">守軍保留剩餘生命，每小時恢復 25%。糧草消耗 '+r.cost+'。</p>';
   h+='<button class="cq-wide" data-cq-replay>重播戰鬥</button>';
   overlay('作戰報告 · '+KIND[t.kind]+' Lv'+t.level,h+'</div>');
  }
@@ -989,7 +989,7 @@ window.FrontierConquest=(()=>{
    return '<div class="cq-help"><p>以收容個體組成分隊，從中央的<b>收容前哨</b>向外佔領相鄰地塊。越外圍的地塊等級越高。</p>'
    +'<h4>基本流程</h4><ul class="cq-klist"><li><b>產出</b>：地塊每小時產出糧草與建材，等級越高越多。儲存上限 '+STORE_BASE+'，糧倉每級 +'+STORE_STEP+'。</li><li><b>出擊</b>：消耗糧草（地塊等級 ×10，據點 150），勝利可繳獲糧草與建材。</li><li><b>兵力</b>：生命即兵力。兵力越少攻擊越低（最低 50%），歸零時無法出擊；以糧草徵兵補回。</li><li><b>內政</b>：升級收容前哨與各項設施，提高領地、分隊數與產量。</li><li><b>建設</b>：以建材在地塊上建造設施。</li><li><b>收取</b>：地塊產出的龍門幣與材料最多累積 24 小時。</li></ul>'
    +'<h4>與羅德島的聯動</h4><ul class="cq-klist"><li><b>遠征</b>：完成遠征後送達糧草與建材；成功時取得該地區 48 小時的前線情報，守軍生命 -20%、攻擊 -10%。灰域與模擬作戰除外。</li><li><b>基建</b>：碳、碳素與加固建材可換成征拓建材；每天可用龍門幣採購 5 次糧草。</li><li><b>補給線</b>：立足地區與敵方據點每天提供作戰紀錄與收容裝置。</li></ul>'
-   +'<h4>戰鬥</h4><p>回合制自動戰鬥，15 回合內全滅守軍即佔領。傷害為<b>攻擊 - 防禦，最低為攻擊的 5%</b>。未能佔領時守軍保留剩餘生命，每小時回復 25%。</p><p>個體的生命、攻擊、防禦由性格與種族值決定，並隨征戰階級（每階 +6%）、好感（最多 +20%）與收容前哨（每級 +5%）提高。</p>'
+   +'<h4>戰鬥</h4><p>回合制自動戰鬥，15 回合內全滅守軍即佔領。傷害為<b>攻擊 - 防禦，最低為攻擊的 5%</b>。未能佔領時守軍保留剩餘生命，每小時恢復 25%。</p><p>個體的生命、攻擊、防禦由性格與種族值決定，並隨征戰階級（每階 +6%）、好感（最多 +20%）與收容前哨（每級 +5%）提高。</p>'
    +'<ul class="cq-plist">'+PERSONALITIES.map(p=>'<li>'+pchip(p.id)+'<b>'+p.role+'</b><span>'+p.desc+'<small>生命 ×'+p.stat.hp+' · 攻擊 ×'+p.stat.atk+' · 防禦 ×'+p.stat.def+'</small></span></li>').join('')+'</ul>'
    +'<p><b>五性俱全</b>：五名成員性格各不相同時，全員攻擊 +10%。</p>'
    +'<p><b>站位</b>：守軍攻擊最前方的成員；隊中有護群時優先攻擊護群。</p>'

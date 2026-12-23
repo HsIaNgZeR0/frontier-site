@@ -1,7 +1,7 @@
 'use strict';
 globalThis.FrontierOperationsEngine=(()=>{
  const clone=x=>structuredClone(x),integer=x=>Number.isSafeInteger(x)&&x>=0;
- const daily=[['nodes',5,'完成5個探索節點'],['battles',3,'贏得3場戰鬥'],['extractions',1,'成功撤離1次'],['elites',1,'戰勝1個精英據點'],['captures',1,'成功帶回1個收容個體'],['baseClaims',1,'領取基建產物1次'],['factoryClaims',1,'領取製造站產物1次'],['tradeClaims',1,'領取貿易站收益1次'],['dispatches',1,'派出外勤小隊1次'],['publicRecruitments',1,'開始公開招募1次']];
+ const daily=[['nodes',5,'完成 5 個探索節點'],['battles',3,'贏得 3 場戰鬥'],['extractions',1,'成功撤離 1 次'],['elites',1,'戰勝 1 個精英據點'],['captures',1,'成功帶回 1 個收容個體'],['baseClaims',1,'領取基建產物 1 次'],['factoryClaims',1,'領取製造站產物 1 次'],['tradeClaims',1,'領取貿易站收益 1 次'],['dispatches',1,'派出外勤小隊 1 次'],['publicRecruitments',1,'開始公開招募 1 次']];
  const weekDefinitions=[...([5,10,20,35,50].map(n=>['nodes',n,'完成'+n+'個探索節點'])),...([3,6,10,15].map(n=>['battles',n,'贏得'+n+'場戰鬥'])),...([1,2,3].map(n=>['extractions',n,'成功撤離'+n+'次'])),...([1,3].map(n=>['elites',n,'戰勝'+n+'個精英據點'])),...([1,2].map(n=>['bosses',n,'擊敗'+n+'名首領'])),...([1,3].map(n=>['captures',n,'帶回'+n+'個收容個體'])),...([10,20].map(n=>['dailyCompleted',n,'完成'+n+'項每日任務']))];
  function metrics(state){return {...state.metrics,baseClaims:state.base151?.activity70?.baseClaims||0,factoryClaims:state.base151?.activity70?.factoryClaims||0,tradeClaims:state.base151?.activity70?.tradeClaims||0,dispatches:Math.max(0,(state.dispatch?.next||1)-1),publicRecruitments:state.recruitment?.jobs?.length||0}}
  function periods(at){if(!Number.isFinite(at))throw Error('PRTS｜任務時間無效。');const date=new Date(at),day=date.toISOString().slice(0,10);date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);return{day,week:date.toISOString().slice(0,10)}}

@@ -7,15 +7,15 @@ globalThis.FrontierExpeditionRecruit144=(()=>{
  const clone=x=>structuredClone(x),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  function random(seed){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
  const squads143={
- command:{name:'指揮分隊',icon:1,effect:'戰鬥中全隊最大 HP +8%；每場勝利後，存活幹員各恢復最大 HP 的 5%。',hp:.08,victoryHeal:.05},
- group:{name:'集群分隊',icon:2,effect:'指揮等級對應的出戰、支援名額各 +1；最多仍為 5 位出戰、3 位支援。',capacity:1},
+ command:{name:'指揮分隊',icon:1,effect:'戰鬥中全隊最大 HP +8%；每場勝利後，存活幹員各恢復 5% 最大 HP。',hp:.08,victoryHeal:.05},
+ group:{name:'集群分隊',icon:2,effect:'指揮等級對應的出戰、支援名額各 +1，最多 5 位出戰、3 位支援。',capacity:1},
  logistics:{name:'後勤分隊',icon:3,effect:'初始源石錠 +12、希望 +2。',coins:12,hope:2},
- spear:{name:'矛頭分隊',icon:4,effect:'戰鬥中全隊 ATK、最大 HP +15%；原有敵人 ATK +12%。',atk:.15,hp:.15,enemyAtk:.12},
+ spear:{name:'矛頭分隊',icon:4,effect:'戰鬥中全隊 ATK、最大 HP +15%；敵人 ATK +12%（召喚物除外）。',atk:.15,hp:.15,enemyAtk:.12},
  assault:{name:'突擊戰術分隊',icon:5,effect:'先鋒、近衛招募希望 -2，晉升希望 -1；已解鎖精二者招募時有 20% 機率直接精二。',roles:['PIONEER','WARRIOR'],discount:2,promotion:1,direct:.2},
  fortress:{name:'堡壘戰術分隊',icon:6,effect:'重裝、輔助招募希望 -2，晉升希望 -1；已解鎖精二者招募時有 20% 機率直接精二。',roles:['TANK','SUPPORT'],discount:2,promotion:1,direct:.2},
  ranged:{name:'遠程戰術分隊',icon:7,effect:'醫療、狙擊招募希望 -2，晉升希望 -1；已解鎖精二者招募時有 20% 機率直接精二。',roles:['MEDIC','SNIPER'],discount:2,promotion:1,direct:.2},
  destruction:{name:'破壞戰術分隊',icon:8,effect:'術師、特種招募希望 -2，晉升希望 -1；已解鎖精二者招募時有 20% 機率直接精二。',roles:['CASTER','SPECIAL'],discount:2,promotion:1,direct:.2},
- training:{name:'特訓分隊',icon:9,effect:'晉升精二不消耗希望，仍需已解鎖精二及同職業招募券；開戰獲得最大 HP 5% 的護盾。',freePromotion:true,shield:.05},
+ training:{name:'特訓分隊',icon:9,effect:'晉升精二不消耗希望，仍需已解鎖精二及同職業招募券；開戰獲得 5% 最大 HP 的護盾。',freePromotion:true,shield:.05},
  science:{name:'科學主義分隊',icon:13,effect:'初始勘探點數歸零；每進入下一主樓層，勘探點數 +2（最多 6）。',surveyFloor:2}
  };
  function price143(g,id,catalog,promote=false,form){const u=catalog[id],d=squads143[g.squad143],role=eligibleRole(g,id,form??g.roster.find(x=>x.id===id)?.form,catalog),base=(promote?promoteCost:recruitCost)[u?.rarity];if(base==null)return base;if(promote&&d?.freePromotion)return 0;return Math.max(0,base-(d?.roles?.includes(role)?promote?d.promotion||0:d.discount||0:0))}
