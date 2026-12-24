@@ -1,7 +1,7 @@
 'use strict';
 window.FrontierBestiary=(()=>{
  const enemies=FrontierEnemyData.units,regional=FrontierRegionalEnemies,tactics=FrontierEnemyTactics;
- const roles={common:'普通怪',elite:'菁英怪',boss:'首領',special:'特殊'};
+ const roles={common:'普通怪',elite:'精英怪',boss:'首領',special:'特殊'};
  const ranks={normal:'普通',hard:'突襲',extreme:'險境',torment:'磨難'};
  let region='',role='common',viewed=null;
  const EXTRA263=[
@@ -17,15 +17,15 @@ window.FrontierBestiary=(()=>{
  const PART264={enemy_1583_suizzh:'歲・左爪',enemy_1584_suiyzh:'歲・右爪',enemy_1585_suiwei:'歲・尾'};
  const FIXED264={
    frontier75_pilot:'「巨大的醜東西」倒下時出現，HP 為其 14%。2 回合後自爆，全隊受到 90 法傷；擊倒可阻止。',
-  enemy_1211_msfsui:'歲相每兩回合召喚一團，需命中 3 次擊破。未擊破時於下回合被吸收：第一、二形態使歲相恢復 5% 最大 HP，第三形態使【十方吐納】傷害 +25%。',
-  frontier75_yan_mirage:'「睚」第一形態每四回合留下。2 回合內未擊破時，「睚」傳送至此並恢復 6% 最大 HP。',
+  enemy_1211_msfsui:'歲相每 2 回合召喚一團，需命中 3 次擊破。未擊破時於下回合被吸收：第一、二形態使歲相恢復 5% 最大 HP，第三形態使【十方吐納】傷害 +25%。',
+  frontier75_yan_mirage:'「睚」第一形態每 4 回合留下。2 回合內未擊破時，「睚」傳送至此並恢復 6% 最大 HP。',
   frontier75_yan_wangjing:'「睚」進入第二形態時出現，以法術攻擊。擊破使「睚」失去 25% 最大 HP；「睚」倒下時消失。【裁剪春秋】時與「睚」交換位置，妄境存在時，「睚」下一回合無法被攻擊。',
   enemy_1513_dekght_2:'與腐敗騎士一同作戰，其中一方倒下時，另一方 ATK +50%。'
  };
  function mechanics(id){
   const X=window.FrontierRegional75,Y=window.FrontierYan,d=FrontierCapture.units[id],out=[];
   if(FIXED264[id])out.push(FIXED264[id]);
-  else if(PART264[id])out.push('與歲共享 HP。施放技能的回合無法被攻擊；單一部位一回合內受到超過 8% 最大 HP 的傷害時，至回合結束前無法被攻擊。');
+  else if(PART264[id])out.push('與歲共享 HP。施放技能的回合無法被攻擊；單一部位一回合內受到 8% 最大 HP 以上的傷害時，至回合結束無法被攻擊。');
   else if(X?.detail){
    const e={uid:'codex264',id:'codex264',species:id,hp:1,max:1,atk:0},s={turn:0,enemies:[e],team:[],region75:null};
    const kind=Y?.KINDS?.[id]||X.bossKind?.(id),extra=EXTRA_KIND264[id],src=FrontierEnemyData.units[id],mob=src?.frontier75&&src.frontier75.role!=='boss'?src.frontier75.type:X.oldElite?.[id];

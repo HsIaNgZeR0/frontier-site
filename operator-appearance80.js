@@ -88,7 +88,7 @@ window.FrontierAppearance80=(()=>{
   const hasElite=unlocked(id)&&!!r.e2Portrait&&!r.singleArt;
   if(!available.length&&!hasElite&&!(r.singleArt&&unlocked(id)))return null;
   const host=document.createElement('div');host.className='appearance80-picker';host.setAttribute('aria-label','幹員立繪');
-  if(!available.length&&!hasElite){host.classList.add('appearance80-single');host.textContent='此升變型態使用專屬立繪。';return host}
+  if(!available.length&&!hasElite){host.classList.add('appearance80-single');host.textContent='此升變形態使用專屬立繪。';return host}
   const options=[['base',r.singleArt?'專屬立繪':'初始立繪',r.singleArt?r.e2Portrait:r.basePortrait]];
   if(hasElite)options.push(['e2','精二立繪',r.e2Portrait]);
   for(const outfit of available)options.push([outfit.id,outfit.name,outfit.portrait]);

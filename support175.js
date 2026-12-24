@@ -46,7 +46,7 @@ window.FrontierSupport175=(()=>{
   char_128_plosis:{name:'隨機援護',type:'P',val:[.15,.2,.25],text:e=>'每回合開始時，隨機 1 名受傷的出戰幹員恢復 '+pct(v([.15,.2,.25],e))+' ATK'+(e===2?'，並淨化 1 層負面':'')+'。'},
   operator_v31_projektred:{name:'狩獵',type:'A',ap:1,cd:2,uses:[1,1,2],target:'enemy',val:[.3,.35,.4],text:e=>'指定 HP ≤'+pct(v([.3,.35,.4],e))+' 的敵人：我方下一擊必定擊倒；對首領改為下一次受到的傷害 +30%。每場 '+v([1,1,2],e)+' 次。'},
   operator_v31_heavyrain:{name:'雨幕',type:'P',val:[.1,.15,.2],text:e=>'受到群體攻擊的傷害 -'+pct(v([.1,.15,.2],e))+'。'},
-  operator_v31_warfarin:{name:'緊急輸血',type:'A',ap:1,cd:3,target:'ally',val:[.2,.25,.3],text:e=>'指定 1 名出戰幹員失去 20% 當前 HP，本回合攻擊牌傷害 +'+pct(v([.2,.25,.3],e))+(e===2?'；若擊倒敵人，恢復失去的 HP':'')+'。'},
+  operator_v31_warfarin:{name:'緊急輸血',type:'A',ap:1,cd:3,target:'ally',val:[.2,.25,.3],text:e=>'指定 1 名出戰幹員失去 20% 目前 HP，本回合攻擊牌傷害 +'+pct(v([.2,.25,.3],e))+(e===2?'；若擊倒敵人，恢復失去的 HP':'')+'。'},
   operator_v31_specter:{name:'不死之軀',type:'P',runUses:[1,2,3],text:e=>'每場第一名將倒下的出戰幹員保留 10 HP、傷害 +20%，下回合結束時才倒下'+(e===2?'（期間擊倒敵人則不倒下）':'')+'。每趟 '+v([1,2,3],e)+' 次。'},
   char_103_angel:{name:'彈藥補給',type:'P',val:[.3,.35,.4],text:e=>'每回合第一張多段攻擊牌後，追加一次 '+pct(v([.3,.35,.4],e))+' ATK 物傷。'},
   char_202_demkni:{name:'鈣化弱點',type:'A',ap:1,cd:3,uses:2,target:'none',val:[.1,.12,.15],text:e=>'2 回合內，全體敵人受到的法傷 +'+pct(v([.1,.12,.15],e))+'，且無法保留護盾。每場 2 次。'},
@@ -182,7 +182,7 @@ window.FrontierSupport175=(()=>{
   for(const m of list){const e=m.e;switch(m.key){
    case 'char_123_fang':if(s.turn===1||e&&s.turn===2)gainAP(s,1,'先遣調度 · +1 AP');break;
    case 'char_102_texas':if(s.turn===1){gainAP(s,1,'企鵝物流 · +1 AP');if(e)draw(s,e===2?2:1)}break;
-   case 'operator_v31_vanilla':if(prev&&prevEnd>0){const n=Math.min(v(m.def.cap,e),prevEnd);gainAP(s,n,'節約部署 · +'+n+' 行動點')}break;
+   case 'operator_v31_vanilla':if(prev&&prevEnd>0){const n=Math.min(v(m.def.cap,e),prevEnd);gainAP(s,n,'節約部署 · +'+n+' AP')}break;
    case 'char_151_myrtle':if(prev&&prevSpent>=v(m.def.th,e)&&(st.uses[m.key]||0)<v(m.def.uses,e)){st.uses[m.key]=(st.uses[m.key]||0)+1;gainAP(s,1,'治癒之歌 · +1 AP');if(e===2){const t=allies(s).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];heal(t,m.atk*.1)}}break;
    case 'char_128_plosis':{const hurt=allies(s).filter(a=>a.hp<a.max);if(hurt.length){const t=hurt[Math.floor(rnd()*hurt.length)];heal(t,m.atk*v(m.def.val,e));if(e===2)FrontierOperatorStatusDictionaryV31.cleanse(s,pseudo(m),t,1);log('隨機援護 · '+name(t))}break}
   }}
@@ -243,7 +243,7 @@ window.FrontierSupport175=(()=>{
 
  /* ---------- 介面 ---------- */
  let hold=null,tip=null;
- function describe(m){const a=m.def.type==='A',st=a?status(m):null;return '<b>'+esc(m.unit?.name)+' · '+esc(m.def.name)+'</b><p>'+(a?'主動 · '+apCost(m)+' 行動點'+(m.def.cd?' · 冷卻 '+m.def.cd+' 回合':'')+(m.def.uses!=null?' · 每場 '+v(m.def.uses,m.e)+' 次':''):'被動')+' · E'+m.e+'</p><p>'+esc(m.def.text(m.e))+'</p>'+(st?.remaining?'<p>冷卻中：還需 '+st.remaining+' 回合</p>':'')+(st&&st.left<=0?'<p>本場次數已用完</p>':'')+'<small>放開即關閉</small>'}
+ function describe(m){const a=m.def.type==='A',st=a?status(m):null;return '<b>'+esc(m.unit?.name)+' · '+esc(m.def.name)+'</b><p>'+(a?'主動 · '+apCost(m)+' AP'+(m.def.cd?' · 冷卻 '+m.def.cd+' 回合':'')+(m.def.uses!=null?' · 每場 '+v(m.def.uses,m.e)+' 次':''):'被動')+' · E'+m.e+'</p><p>'+esc(m.def.text(m.e))+'</p>'+(st?.remaining?'<p>冷卻中：還需 '+st.remaining+' 回合</p>':'')+(st&&st.left<=0?'<p>本場次數已用完</p>':'')+'<small>放開即關閉</small>'}
  function rail(){
   const b=R()?.battle,list=members();document.querySelectorAll('.sp175-rail').forEach(x=>x.remove());
   const first=document.querySelector('.team-actor.v113-actor-row');if(!b||!list.length||!first)return;
@@ -252,7 +252,7 @@ window.FrontierSupport175=(()=>{
   for(const m of list){const active=m.def.type==='A',st=active?status(m,b):null;const btn=document.createElement('button');btn.type='button';btn.className='sp175-unit '+(active?'is-active':'is-passive');btn.dataset.sp175=m.key;
    const cooling=active&&(st.remaining>0||st.left<=0),img=window.FrontierAppearance80?.src(m.id,'portrait',m.form)||'assets/'+m.unit.image+'.png';
    if(cooling||active&&st.used)btn.classList.add('is-cooling');
-   btn.setAttribute('aria-label',m.unit.name+' · '+m.def.name+(active?' · 主動 '+st.cost+' 行動點':' · 被動'));
+   btn.setAttribute('aria-label',m.unit.name+' · '+m.def.name+(active?' · 主動 '+st.cost+' AP':' · 被動'));
    let html='<span class="sp175-face"><img src="'+esc(img)+'" alt="" draggable="false"></span>';
    if(active&&st.remaining>0){const deg=Math.round((st.cd-st.remaining)/st.cd*360);html+='<span class="sp175-color" style="--done:'+deg+'deg"><img src="'+esc(img)+'" alt="" draggable="false"></span><span class="sp175-clock"><i class="sp175-hand"></i><i class="sp175-hand" style="transform:rotate('+deg+'deg)"></i></span><b class="sp175-cd">'+st.remaining+'</b>'}
    else if(active&&st.left<=0)html+='<b class="sp175-cd">0</b>';

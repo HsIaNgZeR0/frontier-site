@@ -14,7 +14,7 @@ window.FrontierContainmentYard=(()=>{
  /* 篩選：一區 普通／菁英，二區 普通／閃光／色違，三區 已命名／喜愛（勾了才限制，符合任一即可） */
  const filt={common:true,elite:true,normal:true,shiny:true,color:true,named:false,fav:false};
  function shown(m){const el=(FrontierCapture.units[m.i.species]?.rarity||1)>=3;if(el?!filt.elite:!filt.common)return false;if(!filt[m.v||'normal'])return false;if(filt.named||filt.fav)return(filt.named&&!!m.i.nickname)||(filt.fav&&!!m.i.favorite);return true}
- const FILTER_GROUPS=[['類型',[['common','普通敵人'],['elite','菁英敵人']]],['型態',[['normal','普通'],['shiny','閃光'],['color','色違']]],['標記',[['named','已自定名字'],['fav','已加愛心']]]];
+ const FILTER_GROUPS=[['類型',[['common','普通敵人'],['elite','精英敵人']]],['形態',[['normal','普通'],['shiny','閃光'],['color','色違']]],['標記',[['named','已自定名字'],['fav','已加愛心']]]];
  function filterHtml(){return '<div class="yard-filter-panel" hidden>'+FILTER_GROUPS.map(([t,items])=>'<fieldset><legend>'+t+'</legend>'+items.map(([k,l])=>'<label><input type="checkbox" data-yard-filter="'+k+'"'+(filt[k]?' checked':'')+'><span>'+l+'</span></label>').join('')+'</fieldset>').join('')+'<p class="yard-filter-note">未勾選標記時不限制</p></div>'}
  function updateCount(){const el=yard?.querySelector('.yard-count');if(!el)return;const n=mobs.length,s=mobs.filter(shown).length;el.textContent=s===n?'收容個體 '+n:'顯示 '+s+' / '+n;yard.querySelector('[data-yard-filter-open]')?.classList.toggle('is-on',s!==n)}let gesture=null,assets=null,ctx=null,renderer=null,shader=null,clock=0;
  const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

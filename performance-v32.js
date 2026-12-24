@@ -60,7 +60,7 @@ window.FrontierRender32=(()=>{
   const animation=host.animate(frames,{duration:180,easing:'cubic-bezier(.2,.65,.35,1)'});
   animation.id='frontier-enter78';motions.set(host,animation);return animation;
  }
- const previousModal=modal;modal=function(...args){const result=previousModal(...args);const host=document.querySelector('#modal .screen-simple-dialog')||document.getElementById('modal');const title=String(args[0]||''),economic=/購買|購入|兌換|交易|售出|回收|領取|已獲得|調校|強化|升級|配方/.test(title);if(economic){motions.get(host)?.cancel();motions.delete(host)}else if(window.FrontierBootReady)enter(host,/背包與保險箱|局內裝備詞條/.test(title)?'fixed':'panel');return result};
+ const previousModal=modal;modal=function(...args){const result=previousModal(...args);const host=document.querySelector('#modal .screen-simple-dialog')||document.getElementById('modal');const title=String(args[0]||''),economic=/購買|購入|兌換|交易|售出|回收|領取|已獲得|調校|強化|升級|配方/.test(title);if(economic){motions.get(host)?.cancel();motions.delete(host)}else if(window.FrontierBootReady)enter(host,/背包與安全箱|局內裝備詞條/.test(title)?'fixed':'panel');return result};
  document.addEventListener('click',e=>{if(e.target.closest?.('nav button,.tabs button,.survey-periods button,[role="tab"]'))queueMicrotask(transition)},true);
  window.FrontierMotion78={enter};
  reduced.addEventListener?.('change',()=>{if(reduced.matches){document.getAnimations().filter(a=>a.id==='frontier-enter78').forEach(a=>a.cancel());motion=null;rewardSignal?.remove();rewardSignal=null;}});

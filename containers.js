@@ -365,7 +365,7 @@ window.FrontierContainers=(()=>{
  function scoutReport(scene){
   const carried=new Set(accessItems(R()).filter(r=>r.uses>=r.cost).map(r=>r.id));
   return '<div class="search605-scout"><b>偵查結果</b>'+scene.targets.map((t,i)=>{const need=targetNeeds(scene,t),name=scene.lock?.targetNames?.[i]||catalog[t.box.itemId].name;
-   return '<p><span>'+(['左前','右前','左後','右後','左中','右中'][i]||'第'+(i+1)+'區')+' · '+esc(name)+'</span><small>'+esc(need.label)+'</small>'+(need.free?'<em>不需開鎖裝置</em>':'<span class="search605-need">'+need.ids.map(id=>'<i class="'+(carried.has(id)?'have':'')+'" title="'+esc(locks.catalog[id].name)+(carried.has(id)?'（已攜帶）':'（未攜帶）')+'"><img src="assets/search174/'+id+'.png" alt="'+esc(locks.catalog[id].name)+'"></i>').join('')+'</span>'+(need.ids.some(id=>carried.has(id))?'<em class="ok">已攜帶可用裝置</em>':'<em class="warn">未攜帶'+(need.force?'，只能強拆（+'+need.force+' 警戒、暗格可能損毀）':'，仍可搜索表層')+'</em>'))+'</p>'}).join('')+'</div>';
+   return '<p><span>'+(['左前','右前','左後','右後','左中','右中'][i]||'第 '+(i+1)+' 區')+' · '+esc(name)+'</span><small>'+esc(need.label)+'</small>'+(need.free?'<em>不需開鎖裝置</em>':'<span class="search605-need">'+need.ids.map(id=>'<i class="'+(carried.has(id)?'have':'')+'" title="'+esc(locks.catalog[id].name)+(carried.has(id)?'（已攜帶）':'（未攜帶）')+'"><img src="assets/search174/'+id+'.png" alt="'+esc(locks.catalog[id].name)+'"></i>').join('')+'</span>'+(need.ids.some(id=>carried.has(id))?'<em class="ok">已攜帶可用裝置</em>':'<em class="warn">未攜帶'+(need.force?'，只能強拆（+'+need.force+' 警戒、暗格可能損毀）':'，仍可搜索表層')+'</em>'))+'</p>'}).join('')+'</div>';
  }
  function openSearchDoor(method="careful",uid=null,preferred=null){
   if(searchScene()?.search141?.rollStep<2)return false;
@@ -412,7 +412,7 @@ window.FrontierContainers=(()=>{
  function chooseBreach(uid){
   const run=R(),scene=searchScene(),row=accessItems(run).find(x=>x.item.uid===uid);if(!scene||scene.open||!row)return;
   const params=breachParams(scene,run,row,null),names=['左前','右前','左後','右後','左中','右中'];
-  modal('定向切割：選擇犧牲區域','<p>選定的區域會被切毀；另有 40% 機率波及 1 個鄰近區域。</p><div class="search174-door-options">'+params.targets.map((t,i)=>{const ok=locks.breachPlan({...params,preferred:t.id,roll:0});return '<button '+(ok?'':'disabled ')+'onclick="FrontierContainers.openSearchDoor(&quot;breach&quot;,'+esc(JSON.stringify(uid))+','+esc(JSON.stringify(t.id))+')">'+(names[i]||'第'+(i+1)+'區')+' · '+esc(scene.lock?.targetNames?.[i]||catalog[scene.targets?.[i]?.box?.itemId]?.name||'容器')+'</button>'}).join('')+'</div>','<button onclick="FrontierContainers.showSearchDoor()">返回</button>');
+  modal('定向切割：選擇犧牲區域','<p>選定的區域會被切毀；另有 40% 機率波及 1 個鄰近區域。</p><div class="search174-door-options">'+params.targets.map((t,i)=>{const ok=locks.breachPlan({...params,preferred:t.id,roll:0});return '<button '+(ok?'':'disabled ')+'onclick="FrontierContainers.openSearchDoor(&quot;breach&quot;,'+esc(JSON.stringify(uid))+','+esc(JSON.stringify(t.id))+')">'+(names[i]||'第 '+(i+1)+' 區')+' · '+esc(scene.lock?.targetNames?.[i]||catalog[scene.targets?.[i]?.box?.itemId]?.name||'容器')+'</button>'}).join('')+'</div>','<button onclick="FrontierContainers.showSearchDoor()">返回</button>');
  }
  function doorOption(row,title,cost,penalty,onclick,disabled){
   const icon=row?FrontierIcons.access(row.item).replace(row.item?.uid?'':/<span class="search174-uses">[^<]*<\/span>/,''):'';
@@ -431,7 +431,7 @@ window.FrontierContainers=(()=>{
    out.push(doorOption(row||{item:{itemId:'search174_'+id}},'用'+info[id][0]+'炸開'+why,info[id][1],info[id][2],click,!!why));
   }
   const scout=items.find(r=>r.id==='S1'&&r.uses>=r.cost),scoutAny=items.find(r=>r.id==='S1');
-  if(!scene.scouted605)out.push(doorOption(scout||scoutAny||{item:{itemId:'search174_S1'}},'啟用'+locks.catalog.S1.name+(scout?'':scoutAny?'（點數不足）':'（未攜帶）'),(scoutAny?'預計消耗 '+scoutAny.cost+' 點（剩 '+scoutAny.uses+' 點）':'每次消耗 普通1／困難2／極限4／折磨5／高危5 點')+' · 警戒 +'+(globalThis.FrontierAlert310?.preview(R(),1)??1)+' · 不開門','消耗偵查儀點數，顯示門後容器需要的開鎖裝置等級。',scout?"FrontierContainers.openSearchDoor(&quot;scout&quot;,"+esc(JSON.stringify(scout.item.uid))+")":'',!scout));
+  if(!scene.scouted605)out.push(doorOption(scout||scoutAny||{item:{itemId:'search174_S1'}},'啟用'+locks.catalog.S1.name+(scout?'':scoutAny?'（點數不足）':'（未攜帶）'),(scoutAny?'預計消耗 '+scoutAny.cost+' 點（剩 '+scoutAny.uses+' 點）':'每次消耗：普通 1／突襲 2／險境 4／磨難、高危 5 點')+' · 警戒 +'+(globalThis.FrontierAlert310?.preview(R(),1)??1)+' · 不開門','消耗偵查儀點數，顯示門後容器需要的開鎖裝置等級。',scout?"FrontierContainers.openSearchDoor(&quot;scout&quot;,"+esc(JSON.stringify(scout.item.uid))+")":'',!scout));
   if(canSearchExterior(scene))out.push('<button onclick="FrontierContainers.openSearchDoor(&quot;exterior&quot;)">只搜外圍 · 不增加警戒</button>');
   return out.join('');
  }

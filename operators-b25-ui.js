@@ -15,7 +15,7 @@
    case 'char_112_siege':if(q.crushTurn===turn)add('b25crush','粉碎 '+q.crush,'本回合「粉碎」已觸發 '+q.crush+'/'+[2,2,3][lv(a)]+' 次。',q.crush,[2,2,3][lv(a)]);if(q.doubleUntil>=turn)add('b25sig','萬獸×2','「萬獸之王」效果翻倍，持續至第 '+q.doubleUntil+' 回合。');break;
    case 'char_340_shwaz':if(q.sigUntil>=turn)add('b25sig','終局','攻擊牌傷害提升，且必定觸發「破甲箭頭」，持續至第 '+q.sigUntil+' 回合。');if(q.mark?.turn===turn)add('b25mark','觀測','本回合對 '+name(b,q.mark.uid)+' 必定觸發「破甲箭頭」。');break;
    case 'char_188_helage':{const l=1-a.hp/a.max,m=Math.min(28,Math.floor(Math.max(l,q.sigUntil>=turn?.5:0)*10+1e-9)*4);add('b25moon','堅忍 +'+m,'月盈星虧：攻擊牌每段倍率 +'+m+'%。',m,28);break}
-   case 'char_248_mgllan':{const d=q.drones||[];add('b25drone','無人機 '+d.length+'/3','無人機：在場 '+d.length+'/3 架，本戰已部署 '+(q.droneUsed||0)+'/'+(lv(a)===2?6:5)+' 架；'+(modeName[q.mode]||'無')+'模組，目標 '+name(b,q.target)+'。',d.length,3);break}
+   case 'char_248_mgllan':{const d=q.drones||[];add('b25drone','無人機 '+d.length+'/3','無人機：在場 '+d.length+'/3 架，本場已部署 '+(q.droneUsed||0)+'/'+(lv(a)===2?6:5)+' 架；'+(modeName[q.mode]||'無')+'模組，目標 '+name(b,q.target)+'。',d.length,3);break}
    case 'char_472_pasngr':if(q.storm)add('b25storm','雷暴','第 '+q.storm.turn+' 回合開始時，再對隨機敵人造成 3 段法傷。');if(q.sigTurns?.some(t=>t>=turn))add('b25sig','雷暴降臨','回合結束時對 HP 最高的敵人發動鏈擊，剩餘 '+q.sigTurns.filter(t=>t>=turn).length+' 次。');break;
    case 'char_4123_ela':{const live=(b?.enemies||[]).filter(e=>A(e)&&e.b25Mine?.owner===a.uid).length;add('b25mine','地雷 '+(q.stock||0),'剩餘地雷 '+(q.stock||0)+' 枚，已埋設 '+live+'/3 枚。'+(q.stunNext===turn?'本回合首枚引爆的地雷使目標暈眩。':''),q.stock||0,6);break}
    case 'char_115_headbr':if(q.sigUntil>=turn)add('b25sig','戰吼','烏薩斯戰吼：先鋒幹員 ATK 與 DEF 提升，持續至第 '+q.sigUntil+' 回合。');break;

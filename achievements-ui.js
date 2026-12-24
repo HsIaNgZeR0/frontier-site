@@ -18,7 +18,7 @@ window.FrontierAchievements=(()=>{
  function basic(){
   const data=A.walletHistory(db),created=FrontierIdentity.account?.createdAt;
   const date=Number.isFinite(created)&&created>0?new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',dateStyle:'medium',timeStyle:'short'}).format(created):'未記錄';
-  return '<h3>博士檔案</h3>'+tiles([['帳號創立時間',date],['遠征出發次數',fmt(db.runs)]])+'<h3>累計獲得</h3>'+tiles([['龍門幣',fmt(data.earned.lmd)],['合成玉',fmt(data.earned.synth)],['初期憑證（綠票）',fmt(data.earned.green)],['資深憑證（黃票）',fmt(data.earned.yellow)],['調查點數',fmt(db.survey27?.totalEarned??0)]])+'<p class="tiny muted">'+(data.partial?'早期紀錄不完整，僅統計可查到的部分。':'')+'</p>';
+  return '<h3>博士檔案</h3>'+tiles([['帳號創立時間',date],['遠征出發次數',fmt(db.runs)]])+'<h3>累計獲得</h3>'+tiles([['龍門幣',fmt(data.earned.lmd)],['合成玉',fmt(data.earned.synth)],['初期憑證',fmt(data.earned.green)],['資深憑證',fmt(data.earned.yellow)],['調查點數',fmt(db.survey27?.totalEarned??0)]])+'<p class="tiny muted">'+(data.partial?'早期紀錄不完整，僅統計可查到的部分。':'')+'</p>';
  }
  function combat(){
   const best=A.combat(db);
@@ -48,7 +48,7 @@ window.FrontierAchievements=(()=>{
     ['物理傷害',combatValue(totals.physical)],['法術傷害',combatValue(totals.arts)],
     ['真實傷害',combatValue(totals.true)],['破韌傷害',combatValue(totals.poise)],
     ['承受傷害',combatValue(totals.taken)],['護盾＋有效治療',combatValue(totals.care)],
-    ['累計出牌',fmt(totals.cards||0)],['額外抽牌＋行動點',fmt(totals.support||0)]
+    ['累計出牌',fmt(totals.cards||0)],['額外抽牌與 AP',fmt(totals.support||0)]
    ])+'<p class="tiny muted">傷害以實際扣除的 HP 計算。早期遠征沒有戰鬥紀錄。</p>';
  }
  function operator(){

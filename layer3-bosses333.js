@@ -91,7 +91,7 @@ globalThis.FrontierMidBoss333=(()=>{
    incoming(s,b,m,v,raw,sp){if(sp)m.castOpen=s.turn+1;},
    afterHit(s,b,m,a,sp){m.weak??={};m.weak[a.uid]=Math.min(3,(m.weak[a.uid]||0)+1);if(sp&&m.phase===2)weaken(a);},
    phase2(s,b,m){scaleAtk(b,1.15);},
-   status:(s,m)=>m.breakOpen>=s.turn?'破綻（受傷＋20%）':m.castOpen>=s.turn?'破綻':'減傷50%'},
+   status:(s,m)=>m.breakOpen>=s.turn?'破綻（受到的傷害 +20%）':m.castOpen>=s.turn?'破綻':'減傷 50%'},
   /* ---------- 炎國熔岩帶：灼燒與火山研究 ---------- */
   enemy_10137_pycvol:{label:'熔岩汙染',dmg:'arts',
    text:'攻擊造成法傷並波及全隊（主目標 80%，其餘減半），附加灼燒。\n特殊攻擊【熔岩汙染】：命中者 2 回合內，每回合結束時受到 15 法傷。\n半血進入第二階段：普通攻擊恢復完整傷害並 +25%，灼燒再 +1 層。',
@@ -104,7 +104,7 @@ globalThis.FrontierMidBoss333=(()=>{
    before(s,b,m,t,f){return t===b&&s.turn%3===0?f*1.3:f;},
    incoming(s,b,m,v,raw,sp){if(sp){stun(s,v);const n=m.phase===2?4:3;return {raw:Math.floor(raw*(n===4?.28:.33)),hits75:n};}},
    afterHit(s,b,m,a,sp){shred(m,a,8,5);if(sp&&m.phase===2&&a.hp<=0)b.nextSpecialTurn=s.turn+1;},
-   status:(s,m)=>s.turn%3===0?'熱力排氣（受傷＋30%）':'下次排氣：第'+(Math.ceil((s.turn+1)/3)*3)+'回合'},
+   status:(s,m)=>s.turn%3===0?'熱力排氣（受到的傷害 +30%）':'下次排氣：第 '+(Math.ceil((s.turn+1)/3)*3)+' 回合'},
   enemy_1522_captan:{label:'船隊',dmg:'arts',reborn:.5,hpScale:.75,
    text:'開戰時召喚 1 艘水手重艇，之後每第 3 回合再召喚 1 艘（最多同時 2 艘）。\n【水砲】第一形態：攻擊最大 HP 最高的幹員，造成法傷並附加腐蝕。\n首次被擊倒後隔一回合，以 50% HP 再起：【連射】改為物理攻擊 DEF 最高的幹員並附加 1 層破甲（每層使受到的敵方傷害 +10，最多 3 層）；【旋風】偶數回合結束時對全隊造成 20 物傷。\n每有 1 名幹員倒下，所有敵人攻擊永久 +10%。',
    dmgOf:m=>m.phase===2?'physical':'arts',
@@ -134,7 +134,7 @@ globalThis.FrontierMidBoss333=(()=>{
    afterHit(s,b,m,a,sp){if(sp)inflict(a,'burn',2);},
    before(s,b,m,t,f){return t===b&&m.ghost===s.turn?f*.6:f;},
    phase2(s,b,m){scaleAtk(b,1.25);},
-   status:(s,m)=>m.ghost===s.turn?'幽影（減傷40%）':'實體'},
+   status:(s,m)=>m.ghost===s.turn?'幽影（減傷 40%）':'實體'},
   /* ---------- 卡西米爾：騎士、穿甲與賞金 ---------- */
   enemy_1185_nmekgt_3:{label:'恐懼凝集',dmg:'physical',
    text:'【背襲】普通攻擊隊伍最後方的幹員，目標沒有護盾時傷害 +30%。\n特殊攻擊【恐懼凝集】：攻擊全隊，沒有護盾的幹員附加 1 層流血，下一張攻擊牌傷害 -20%。\n半血進入第二階段：攻擊 +20%。',
@@ -162,7 +162,7 @@ globalThis.FrontierMidBoss333=(()=>{
    afterHit(s,b,m,a,sp){if(sp)inflict(a,'cold',1);},
    round(s,b,m){if(s.turn%3===0)for(const e of others(s,b))e.block=(e.block||0)+60;},
    phase2(s,b,m){scaleAtk(b,1.1);for(let i=0;i<2;i++)minion(s,b,'enemy_1067_snslime_2',{hp:.06,atk:.35},2);},
-   status:(s,m)=>s.turn%3===0?'霜護展開':'下次霜護：第'+(Math.ceil((s.turn+1)/3)*3)+'回合'},
+   status:(s,m)=>s.turn%3===0?'霜護展開':'下次霜護：第 '+(Math.ceil((s.turn+1)/3)*3)+' 回合'},
   enemy_1574_xdagt:{label:'凜冽寒意',dmg:'arts',
    text:'【凜冽寒意】開戰時凝聚 2 道「寒意」，在場時她無法被攻擊。每道需命中 3 次擊破；2 回合後會在回合結束時爆裂，對全隊造成 25 法傷並附加 1 層寒冷。\n每逢偶數回合攻擊 +6%、DEF +5（最多 5 次）。\n第 12 回合起，每回合結束時全隊受到 10 真傷，每回合遞增 10。\n半血進入第二階段【寒潮侵襲】：再凝聚 2 道「寒意」。',
    start(s,b,m){for(let i=0;i<2;i++)place(s,b,'ice',{hits:3,due:s.turn+2});},
@@ -210,7 +210,7 @@ globalThis.FrontierMidBoss333=(()=>{
    incoming(s,b,m,v,raw,sp){if(sp)return {raw:Math.floor(raw*.85),hits75:1};},
    round(s,b,m){if(s.turn%2===0)tax(s,1);if(s.turn%3===0)b.block=(b.block||0)+Math.floor(b.max*.1);},
    phase2(s,b,m){scaleAtk(b,1.15);},
-   status:(s,m)=>s.turn%2===1?'本回合結束時壓縮補給':'減傷25%'},
+   status:(s,m)=>s.turn%2===1?'本回合結束時壓縮補給':'減傷 25%'},
   /* ---------- 哥倫比亞：機械、科研與改裝 ---------- */
   enemy_1257_lydrty:{label:'共振裝置',dmg:'arts',
    text:'【部署陷阱】偶數回合結束時（第二階段每回合），對 ATK 最高的幹員部署 1 個共振裝置，最多 2 個。需命中 2 次拆除；否則下回合結束時觸發，造成 40 法傷，並使該幹員下回合無法出牌。\n半血進入第二階段：攻擊 +10%。',
@@ -225,7 +225,7 @@ globalThis.FrontierMidBoss333=(()=>{
    round(s,b,m){if(tokens(s,'cube').length){m.push=(m.push||0)+1;if(m.push>=4){m.push=0;hurtAll(s,35,'arts');tax(s,1);}}else if((m.cubeAt||0)<=s.turn){m.push=0;place(s,b,'cube',{hp:Math.max(100,Math.floor(b.max*.15))});}
     if(m.phase===2||s.turn%2===0)m.ice=Math.min(3,(m.ice||0)+1);},
    tokenDown(s,b,m,t){if(t.t333==='cube'){m.cubeAt=s.turn+3;m.push=0;}},
-   status:(s,m)=>'冰盾 '+(m.ice||0)+'/3 · '+(tokens(s,'cube').length?'源階方 '+(m.push||0)+'/4':'源階方第'+(m.cubeAt||0)+'回合出現')},
+   status:(s,m)=>'冰盾 '+(m.ice||0)+'/3 · '+(tokens(s,'cube').length?'源階方 '+(m.push||0)+'/4':'源階方第 '+(m.cubeAt||0)+' 回合出現')},
   enemy_7075_xbthdr:{label:'雷暴天氣',dmg:'arts',
    text:'攻擊波及另一名幹員。\n【雷暴天氣】每回合首次受傷時雷暴 +1（最多 6）；敵方行動前雷暴達 3 時歸零，每層對全隊造成 8 法傷。\n特殊攻擊【避雷針】：單體攻擊 ATK 最高的幹員，並使其下回合無法出牌。\n半血進入第二階段：攻擊 +15%、DEF +20。',
    after(s,b,m,t,loss){if(t===b&&loss>0&&m.stormTurn!==s.turn){m.stormTurn=s.turn;m.storm=Math.min(6,(m.storm||0)+1);}},
@@ -296,7 +296,7 @@ globalThis.FrontierMidBoss333=(()=>{
    incoming(s,b,m,v,raw,sp){if(!sp&&this.inside(s,m,v))return {raw:Math.floor(raw*1.4)};},
    afterHit(s,b,m,a,sp){if(sp)inflict(a,'bleed',1);},
    round(s,b,m){for(const a of team(s))if(this.inside(s,m,a))weaken(a);},
-   status:(s,m)=>m.phase===2?'國度：全隊':'國度：最前方2名'},
+   status:(s,m)=>m.phase===2?'國度：全隊':'國度：最前方 2 名'},
   enemy_2053_smgia2:{label:'纏繞',dmg:'physical',
    text:'受到的法傷 +50%、物傷 -30%。\n【纏繞】每第 3 次攻擊（第二階段每第 2 次）使目標下回合無法出牌。\n特殊攻擊【絞殺】：主目標下回合無法出牌，命中者下一張攻擊牌傷害 -20%。\n半血進入第二階段：攻擊 +15%。',
    before(s,b,m,t,f,type){if(t!==b)return f;return type==='arts'?f*1.5:type==='physical'?f*.7:f;},
@@ -463,7 +463,7 @@ globalThis.FrontierMidBoss333=(()=>{
   else{b.intent='attack';b.damageType=dmgOf(D,m);}};
 
  /* ================= 說明 ================= */
- function status(s,m){const D=SPEC[m.id];let text='';try{text=D?.status?.call(D,s,m)||'';}catch{text='';}return (m.hideTurn===s.turn?'隱去 · ':'')+'第'+m.phase+'階段'+(text?' · '+text:'');}
+ function status(s,m){const D=SPEC[m.id];let text='';try{text=D?.status?.call(D,s,m)||'';}catch{text='';}return (m.hideTurn===s.turn?'隱去 · ':'')+'第 '+m.phase+' 階段'+(text?' · '+text:'');}
  function label(m){return SPEC[m?.id]?.label||'首領機制';}
  function tokenText(s,e){const who=e.target333&&(s?.team||run()?.team||[]).find(a=>a.uid===e.target333),target=who?'目標：'+opName(who)+'。':'',hits=e.hits333?'再命中 '+e.hp+' 次可擊破。':'',when=e.due333?'第 '+e.due333+' 回合結束時':'';
   return ({c4:'炸藥包：'+target+when+'引爆，對目標造成大量物傷，其他幹員受到一半。',trap:'共振裝置：'+target+when+'觸發，造成 40 法傷，並使目標下回合無法出牌。',cube:'源階方：不攻擊。每回合推進 1 格，滿 4 格引發【擾動】；擊破後 3 回合重新出現。',gear:({frontier333_gear_wand:'衝擊式施術單元：每回合結束時，對 HP 最低的幹員造成 20 法傷，並使其下一張攻擊牌傷害 -20%。',frontier333_gear_vest:'防護背心：每回合結束時，阿利斯泰爾獲得 40 護盾。'})[e.species]||'未裝配刀片：每回合結束時，對 HP 最低的幹員造成 25 物傷。',ice:'「寒意」：在場時少女無法被攻擊；'+when+'爆裂。',crystal:'源石冰晶：啟動時對全隊造成法傷並附加寒冷。',flaw:'「瑕」：'+target+'每回合造成 10 法傷；被 2 枚以上圍住的幹員下回合無法出牌。',food:'飲啄：'+when+'若仍在，無饜會恢復 HP。'})[e.t333]+hits;}

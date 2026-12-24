@@ -60,7 +60,7 @@ window.FrontierEndings=(()=>{
   const types=[['search','camp'],['elite'],['merchant'],['boss']];
   const rows=types.map((types,row)=>types.map((type,i)=>{
    const lane=types.length===1?2:i===0?0:4;
-   return {id:e.regionId+':'+e.difficulty+':'+layer+':'+row+':'+lane,layer,row,lane,mapX:lane===2?50:lane===0?25:75,type,hidden:false,risk:type==='boss'?3:type==='elite'?2:0,reward:'第'+(layer+1)+'層',links:[]};
+   return {id:e.regionId+':'+e.difficulty+':'+layer+':'+row+':'+lane,layer,row,lane,mapX:lane===2?50:lane===0?25:75,type,hidden:false,risk:type==='boss'?3:type==='elite'?2:0,reward:'第 '+(layer+1)+' 層',links:[]};
   }));
   rows.slice(0,-1).forEach((row,i)=>row.forEach(node=>node.links=[rows[i+1][0].id]));
   e.layers.push({rows});const paths=e.extension?.paths|| (e.extension?[e.extension.path]:[]);e.extension={version:2,path:paths[0]||path,paths:[...paths,path]};

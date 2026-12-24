@@ -13,8 +13,8 @@ window.FrontierOperatorBattleUIV31=(()=>{
   const lane=document.createElement('section');lane.className='v31-signature-lane';lane.setAttribute('aria-label','已就緒招牌技能，獨立於普通手牌');
   for(const row of team?.querySelectorAll('.team-actor')||[]){const original=row.querySelector('button[onclick]'),id=row.dataset.inspectActor,actor=run.team.find(a=>a.id===id),definition=FrontierCombat.operators[id];if(!original||!actor||!definition)continue;original.classList.add('v31-inline-legacy-skill');
    if(original.disabled||actor.hp<=0||FrontierMedicine.skillLocked(actor,run.battle.turn))continue;
-   const card=original.cloneNode(false);card.className='v31-virtual-skill';card.dataset.v31SkillOwner=id;card.dataset.virtual='true';card.setAttribute('aria-label',definition.skill+'，招牌技能，'+FrontierMedicine.skillCost(id)+' 行動點');
-   const image=row.querySelector('img')?.cloneNode(false);if(image){image.alt='';card.append(image)}const title=document.createElement('b');title.textContent=definition.skill;const cost=document.createElement('small');cost.textContent=FrontierMedicine.skillCost(id)+' 行動點';card.append(title,cost);lane.append(card);
+   const card=original.cloneNode(false);card.className='v31-virtual-skill';card.dataset.v31SkillOwner=id;card.dataset.virtual='true';card.setAttribute('aria-label',definition.skill+'，招牌技能，'+FrontierMedicine.skillCost(id)+' AP');
+   const image=row.querySelector('img')?.cloneNode(false);if(image){image.alt='';card.append(image)}const title=document.createElement('b');title.textContent=definition.skill;const cost=document.createElement('small');cost.textContent=FrontierMedicine.skillCost(id)+' AP';card.append(title,cost);lane.append(card);
   }
   if(lane.childElementCount)board.append(lane);
  }
@@ -36,7 +36,6 @@ window.FrontierOperatorBattleUIV31=(()=>{
   if(dock){dock.classList.add('v31-old-dock');for(const button of [...dock.querySelectorAll('button')])panel.append(button)}
   toggle.addEventListener('click',()=>{FrontierGestures.cancel();clearPreview();expanded=!expanded;panel.hidden=!expanded;toggle.setAttribute('aria-expanded',String(expanded))});controls.append(panel,toggle);host.append(controls);
   if(run.operatorSystemVersion===31){const nav=document.querySelector('#nav')?.getBoundingClientRect(),height=Math.min(innerHeight,visualViewport?.height||innerHeight);controls.style.bottom=Math.max(10,nav?.height?height-nav.top+8:12)+'px';}else controls.style.bottom='12px';
-  const source=board.querySelector('.combat-hud');if(source){for(const node of source.querySelectorAll('span,small,b'))if(node.childElementCount===0&&/\bAP\b/.test(node.textContent))node.textContent=node.textContent.replace(/\bAP\b/g,'行動點')}
  }
  const oldRender=render;render=function(){oldRender();mount();allyTargets()};
  const originalChoose=FrontierSupport.choose;FrontierSupport.choose=function(...args){const result=originalChoose(...args);allyTargets();return result};

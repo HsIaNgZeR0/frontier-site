@@ -1,6 +1,6 @@
 'use strict';
 window.FrontierEnvironment=(()=>{
- const definitions={chernobog:{id:'originium_pollution',name:'源石污染',max:6,thresholds:[3,5],counter:'污染 3 起，受到的治療 -10%。營地與淨化補給可降低。'},lungmen:{id:'wanted',name:'通緝',max:5,thresholds:[3,5],counter:'3 星起遭到盤查，4 星起行商限制交易。交涉可降低。'},siesta:{id:'heat',name:'火山熱壓',max:6,thresholds:[3,5],counter:'熱壓 3 起，戰鬥出現灼熱地形。營地與抗灼補給可降低。'},sargon:{id:'water',name:'飲水補給',max:6,thresholds:[2,0],counter:'每 3 站消耗 1 份；缺水時部分支線無法辨識。營地可補水。'},kazimierz:{id:'exposure',name:'賽事曝光',max:5,thresholds:[3,5],counter:'曝光 3 起，勝利獲得額外源石錠，但會吸引挑戰者。'},kjerag:{id:'cold',name:'寒冷',max:6,thresholds:[3,5],counter:'3 起首回合 AP -1，5 起每回合 AP -1（最低 2）。營地與抗寒補給可降低。'},siracusa:{id:'families',name:'家族關係',max:5,thresholds:[3],counter:'信任降低行商價格；敵意 3 起，敵方先鋒攻擊提高。'},columbia:{id:'interference',name:'設施干擾',max:3,thresholds:[2,3],counter:'干擾 2 起，敵方先鋒開場獲得護盾。營地與淨化補給可降低。'},victoria:{id:'frontline',name:'戰線',max:2,thresholds:[-1,1],counter:'交付物資使戰線前進，撤離則後退；影響補給與敵人行動。'},iberia:{id:'tide',name:'潮汐',max:3,thresholds:[1,3],counter:'每 2 次行動推進潮汐；2～3 階段封閉右側淺灘，高潮時戰鬥附加神經損傷。燈塔與營地可重設。'},sami:{id:'collapse',name:'坍縮',max:12,thresholds:[4,8,12],counter:'4 起節點被遮蔽，8 起首回合卡牌費用增加，12 起敵人攻擊提高。營地與淨化補給可降低。'},kazdel:{id:'echoes',name:'戰場殘響',max:6,thresholds:[2,4],counter:'接受契約時，出牌傷害 +15%，但牌組加入負面牌。'},yan:{id:'suimeng',name:'歲夢',max:6,thresholds:[3,5],counter:'3 起敵方先鋒開場獲得護盾，5 起所有敵人攻擊提高。營地與已知事件可降低。'}};
+ const definitions={chernobog:{id:'originium_pollution',name:'源石污染',max:6,thresholds:[3,5],counter:'污染 3 起，受到的治療 -10%。營地與淨化補給可降低。'},lungmen:{id:'wanted',name:'通緝',max:5,thresholds:[3,5],counter:'3 星起遭到盤查，4 星起行商限制交易。交涉可降低。'},siesta:{id:'heat',name:'火山熱壓',max:6,thresholds:[3,5],counter:'熱壓 3 起，戰鬥出現灼熱地形。營地與抗灼補給可降低。'},sargon:{id:'water',name:'飲水補給',max:6,thresholds:[2,0],counter:'每 3 站消耗 1 份；缺水時部分支線無法辨識。營地可補水。'},kazimierz:{id:'exposure',name:'賽事曝光',max:5,thresholds:[3,5],counter:'曝光 3 起，勝利獲得額外源石錠，但會吸引挑戰者。'},kjerag:{id:'cold',name:'寒冷',max:6,thresholds:[3,5],counter:'3 起首回合 AP -1，5 起每回合 AP -1（最低 2）。營地與抗寒補給可降低。'},siracusa:{id:'families',name:'家族關係',max:5,thresholds:[3],counter:'信任降低行商價格；敵意 3 起，最前方的敵人攻擊提高。'},columbia:{id:'interference',name:'設施干擾',max:3,thresholds:[2,3],counter:'干擾 2 起，最前方的敵人開場獲得護盾。營地與淨化補給可降低。'},victoria:{id:'frontline',name:'戰線',max:2,thresholds:[-1,1],counter:'交付物資使戰線前進，撤離則後退；影響補給與敵人行動。'},iberia:{id:'tide',name:'潮汐',max:3,thresholds:[1,3],counter:'每 2 次行動推進潮汐；2～3 階段封閉右側淺灘，高潮時戰鬥附加神經損傷。燈塔與營地可重設。'},sami:{id:'collapse',name:'坍縮',max:12,thresholds:[4,8,12],counter:'4 起節點被遮蔽，8 起首回合卡牌費用增加，12 起敵人攻擊提高。營地與淨化補給可降低。'},kazdel:{id:'echoes',name:'戰場殘響',max:6,thresholds:[2,4],counter:'接受契約時，出牌傷害 +15%，但牌組加入負面牌。'},yan:{id:'suimeng',name:'歲夢',max:6,thresholds:[3,5],counter:'3 起最前方的敵人開場獲得護盾，5 起所有敵人攻擊提高。營地與已知事件可降低。'}};
  function current(){const r=R(),s=r?.environment;return s&&(!r.expedition||s.region===r.expedition.regionId)?s:undefined}
  function create(region){return{version:1,rulesVersion:3,region,id:definitions[region].id,value:region==='sargon'?4:['chernobog','siesta','kjerag'].includes(region)?1:0,actions:0,trust:0,hostility:0,front:0,forecasts:[],flags:{}}}
  function adjust(n,reason){const s=current();if(!s)return;s.value=Math.max(0,Math.min(definitions[s.region].max,s.value+n));s.forecasts.push({at:Date.now(),action:s.actions,value:s.value,reason});if(s.forecasts.length>40)s.forecasts.shift()}
@@ -8,18 +8,18 @@ window.FrontierEnvironment=(()=>{
  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
  const regionalRules={
   chernobog:'戰鬥與搜索提高污染（緊急作戰 +2），已知事件與營地降低。\n3 起：受到的治療 -20%。\n5 起：受到的治療 -30%，開場時前 2 名幹員附加 3 層中毒，每回合再使 1 人附加 2 層中毒。',
-  lungmen:'戰鬥與搜索提高通緝，已知事件、營地與交涉降低。\n3 星起：先鋒 ATK +25。\n4 星起：行商停售封存箱。\n5 星：其餘敵人 ATK +15。',
+  lungmen:'戰鬥與搜索提高通緝，已知事件、營地與交涉降低。\n3 星起：最前方的敵人 ATK +25。\n4 星起：行商停售封存箱。\n5 星：其餘敵人 ATK +15。',
   siesta:'搜索、緊急作戰與每 2 次行動提高熱壓，營地和行商降低。\n3 起：開場時全隊附加 2 層灼燒。\n5 起：每回合再使 1 人附加 2 層灼燒。',
   sargon:'每 2 次行動與開箱搜索消耗飲水，營地和行商可補水。\n剩 1 份：開場少抽 1 張。\n缺水：開場少抽 2 張，視野縮短。',
-  kazimierz:'戰鬥提高曝光（緊急作戰 +2），已知事件與營地降低。\n3 起：先鋒 ATK +25，勝利多得 8 源石錠。\n5 起：先鋒再獲得 60 護盾，勝利多得 12 源石錠。',
+  kazimierz:'戰鬥提高曝光（緊急作戰 +2），已知事件與營地降低。\n3 起：最前方的敵人 ATK +25，勝利多得 8 源石錠。\n5 起：最前方的敵人再獲得 60 護盾，勝利多得 12 源石錠。',
   kjerag:'移動、搜索與緊急作戰提高寒冷，行商與營地降低。\n3 起：首回合 AP -1。\n5 起：每回合 AP -1（最低 2）。',
-  siracusa:'戰鬥提高敵意，已知事件與營地降低；交涉提高信任。\n信任每層：行商價格 -5%。\n敵意 3 起：先鋒 ATK +30，行商價格 +20%。',
-  columbia:'戰鬥與搜索提高干擾，營地、行商與已知事件降低。\n2：先鋒開場獲得 80 護盾。\n3：所有敵人開場獲得 100 護盾。',
-  victoria:'緊急作戰與首領使戰線後退，已知事件與營地使其推進。\n推進：開場時全隊獲得 40／60 護盾，勝利獲得額外物資。\n後退：先鋒 ATK +30；退至最低時改為所有敵人 ATK +30。',
-  iberia:'每 2 次行動切換潮段，搜索與緊急作戰會加速，營地與燈塔可重設。\n低潮：開場時全隊獲得 40 護盾。\n滿潮：封閉部分淺灘，先鋒獲得 100 護盾，每回合使最前方的幹員附加 2 層神經損傷。',
+  siracusa:'戰鬥提高敵意，已知事件與營地降低；交涉提高信任。\n信任每層：行商價格 -5%。\n敵意 3 起：最前方的敵人 ATK +30，行商價格 +20%。',
+  columbia:'戰鬥與搜索提高干擾，營地、行商與已知事件降低。\n2：最前方的敵人開場獲得 80 護盾。\n3：所有敵人開場獲得 100 護盾。',
+  victoria:'緊急作戰與首領使戰線後退，已知事件與營地使其推進。\n推進：開場時全隊獲得 40／60 護盾，勝利獲得額外物資。\n後退：最前方的敵人 ATK +30；退至最低時改為所有敵人 ATK +30。',
+  iberia:'每 2 次行動切換潮段，搜索與緊急作戰會加速，營地與燈塔可重設。\n低潮：開場時全隊獲得 40 護盾。\n滿潮：封閉部分淺灘，最前方的敵人獲得 100 護盾，每回合使最前方的幹員附加 2 層神經損傷。',
   sami:'緊急作戰、未知節點與移動提高坍縮，營地與行商降低。\n4 起：視野縮短。\n8 起：開場 2 張手牌費用 +1。\n12 起：所有敵人 ATK +25。',
-  kazdel:'戰鬥與緊急作戰提高殘響，已知事件與營地降低。\n4 起：先鋒 ATK +25。\n6：先鋒再獲得 80 護盾。\n接受契約：牌組加入負面牌，出牌傷害 +15%。',
-  yan:'戰鬥與未知路線提高歲夢（緊急作戰 +2），已知事件、行商與營地降低。\n3 起：先鋒開場獲得 80 護盾，ATK +20。\n5 起：所有敵人 ATK +20。'
+  kazdel:'戰鬥與緊急作戰提高殘響，已知事件與營地降低。\n4 起：最前方的敵人 ATK +25。\n6：最前方的敵人再獲得 80 護盾。\n接受契約：牌組加入負面牌，出牌傷害 +15%。',
+  yan:'戰鬥與未知路線提高歲夢（緊急作戰 +2），已知事件、行商與營地降低。\n3 起：最前方的敵人開場獲得 80 護盾，ATK +20。\n5 起：所有敵人 ATK +20。'
  };
  function travelPlan(s,node){
   const combat=['battle','elite','boss','ambush'].includes(node.type),heavy=['elite','boss','ambush'].includes(node.type);
@@ -178,33 +178,33 @@ window.FrontierEnvironment=(()=>{
  function effect(s){
   if(s.rulesVersion>=3){
    switch(s.region){
-    case 'chernobog':return s.value>=5?'毒霧 · 治療 −30%':s.value>=3?'治療 −20%':'';
-    case 'lungmen':return s.value>=3?'先鋒 ATK＋25'+(s.value>=5?' · 其餘敵人 ATK＋15':'')+(s.value>=4?' · 封存箱停售':''):'';
+    case 'chernobog':return s.value>=5?'受到的治療 -30% · 中毒':s.value>=3?'受到的治療 -20%':'';
+    case 'lungmen':return s.value>=3?'最前方敵人 ATK +25'+(s.value>=5?' · 其餘敵人 ATK +15':'')+(s.value>=4?' · 封存箱停售':''):'';
     case 'siesta':return s.value>=3?'開場全隊灼燒 2 層'+(s.value>=5?' · 每回合再使 1 人灼燒':''):'';
     case 'sargon':return s.value===0?'缺水 · 開場少抽 2 張':s.value===1?'開場少抽 1 張':'';
-    case 'kazimierz':return s.value>=5?'先鋒 ATK +25、60 護盾 · 勝利 +12 源石錠':s.value>=3?'先鋒 ATK +25 · 勝利 +8 源石錠':'';
-    case 'siracusa':return s.hostility>=3?'先鋒 ATK +30 · 行商價格 +20%':s.trust>0?'行商折扣':'';
-    case 'columbia':return s.value===3?'所有敵人開場 +100 護盾':s.value===2?'先鋒開場 +80 護盾':'';
-    case 'victoria':return s.front>0?'開場全隊 +'+(s.front===2?60:40)+' 護盾':s.front<0?(s.front===-2?'所有敵人':'先鋒')+' ATK +30':'';
-    case 'iberia':return ['開場全隊 +40 護盾','','先鋒 +100 護盾 · 神經損傷',''][s.value];
+    case 'kazimierz':return s.value>=5?'最前方敵人 ATK +25、60 護盾 · 勝利 +12 源石錠':s.value>=3?'最前方敵人 ATK +25 · 勝利 +8 源石錠':'';
+    case 'siracusa':return s.hostility>=3?'最前方敵人 ATK +30 · 行商價格 +20%':s.trust>0?'行商折扣':'';
+    case 'columbia':return s.value===3?'所有敵人開場 +100 護盾':s.value===2?'最前方敵人開場 +80 護盾':'';
+    case 'victoria':return s.front>0?'開場全隊 +'+(s.front===2?60:40)+' 護盾':s.front<0?(s.front===-2?'所有敵人':'最前方敵人')+' ATK +30':'';
+    case 'iberia':return ['開場全隊 +40 護盾','','最前方敵人 +100 護盾 · 神經損傷',''][s.value];
     case 'sami':return s.value>=12?'所有敵人 ATK +25 · 開場 2 張手牌費用 +1':s.value>=8?'開場 2 張手牌費用 +1':s.value>=4?'視野縮短':'';
-    case 'kazdel':return [s.value>=4?'先鋒 ATK +25'+(s.value===6?'、80 護盾':''):'',R().story?.flags.pact?'契約 · 出牌傷害 +15%':''].filter(Boolean).join(' · ');
-    case 'yan':return s.value>=5?'先鋒 +80 護盾 · 所有敵人 ATK +20':s.value>=3?'先鋒 +80 護盾 · ATK +20':'';
+    case 'kazdel':return [s.value>=4?'最前方敵人 ATK +25'+(s.value===6?'、80 護盾':''):'',R().story?.flags.pact?'契約 · 出牌傷害 +15%':''].filter(Boolean).join(' · ');
+    case 'yan':return s.value>=5?'最前方敵人 +80 護盾 · 所有敵人 ATK +20':s.value>=3?'最前方敵人 +80 護盾、ATK +20':'';
    }
   }
-  const effects={chernobog:()=>s.value>=5?'毒霧 · 治療−10%':s.value>=3?'治療−10%':'',
-   lungmen:()=>s.value>=4?'封存箱停售':s.value>=3?'先鋒盤查':'',
+  const effects={chernobog:()=>s.value>=5?'受到的治療 -10%':s.value>=3?'受到的治療 -10%':'',
+   lungmen:()=>s.value>=4?'封存箱停售':s.value>=3?'最前方敵人 ATK 提高':'',
    siesta:()=>s.value>=3?'敵方階段全隊受灼燒':'',
    sargon:()=>s.value===0?'缺水 · 偵察受限':'',
-   kazimierz:()=>s.value>=3?'勝利＋5外勤點':'',
-   kjerag:()=>s.value>=5?'每回合−1 AP':s.value>=3?'首回合−1 AP':'',
-   siracusa:()=>s.hostility>=3?'先鋒攻擊＋2':s.trust>0?'行商折扣':'',
-   columbia:()=>s.value>=2?'先鋒開場＋4盾':'',
-   victoria:()=>s.front>0?'開場全隊＋2盾':s.front<0?'敵方先鋒強攻':'',
+   kazimierz:()=>s.value>=3?'勝利 +5 源石錠':'',
+   kjerag:()=>s.value>=5?'每回合 AP -1':s.value>=3?'首回合 AP -1':'',
+   siracusa:()=>s.hostility>=3?'最前方敵人 ATK 提高':s.trust>0?'行商折扣':'',
+   columbia:()=>s.value>=2?'最前方敵人開場獲得護盾':'',
+   victoria:()=>s.front>0?'開場全隊獲得護盾':s.front<0?'最前方敵人 ATK 提高':'',
    iberia:()=>s.value===3?'高潮 · 神經損傷':s.value===2?'淺灘封鎖':'',
    sami:()=>s.value>=12?'追擊與卡牌干擾':s.value>=8?'開場 1 張手牌費用 +1':s.value>=4?'後續節點遮蔽':'',
    kazdel:()=>R().story?.flags.pact?'契約 · 出牌傷害 +15%':'',
-   yan:()=>s.value>=3?'先鋒墨痕護盾':''};
+   yan:()=>s.value>=3?'最前方敵人獲得護盾':''};
   return effects[s.region]();
  }
  function label(s=current()){

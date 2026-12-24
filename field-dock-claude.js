@@ -134,7 +134,7 @@ window.FrontierFieldDock=(()=>{
  if(window.FrontierBagUX?.create){const create=FrontierBagUX.create;FrontierBagUX.create=function(...args){const host=create(...args);
   const zoom=host.querySelector('.bag-zoom-controls30');
   if(zoom){const b=document.createElement('button');b.type='button';b.className='fd-pack-edit';b.textContent='編輯幹員背包';b.onclick=()=>FrontierPack.open();zoom.replaceWith(b)}
-  const hint=host.querySelector('.bag-ux-hint');if(hint)hint.textContent='雙指縮放 · 空白處移動 · 長按查看 · 拖近保險箱存入';
+  const hint=host.querySelector('.bag-ux-hint');if(hint)hint.textContent='雙指縮放 · 空白處移動 · 長按查看 · 拖近安全箱存入';
   const fit=()=>{if(!host.isConnected)return;FrontierViewZoom.change('bag','fit');
 };requestAnimationFrame(()=>requestAnimationFrame(fit));
   return host}}
@@ -221,7 +221,7 @@ window.FrontierFieldDock=(()=>{
   /* 第三層首領的裝置：顯示官方名稱與處理方式。 */
   if(e.t333){const due=e.due333?left(e.due333):0,act={c4:['拆除，否則引爆',due?due+' 回合後引爆':'本回合引爆'],trap:['拆除，否則暈眩目標',due?due+' 回合後觸發':'本回合觸發'],cube:['擊破可中止擾動','推進 '+(m.push||0)+'/4'],gear:['每回合結束時活化',({frontier333_gear_wand:'法術射擊並削弱',frontier333_gear_vest:'首領獲得 40 護盾'})[e.species]||'射擊 HP 最低的幹員'],ice:['擊破解除'+bn+'的無敵',due?due+' 回合後爆裂':'本回合爆裂'],crystal:['擊破可減少法術傷害與寒冷','週期性寒潮'],flaw:['圍困幹員，擊破解圍','每回合傷害目標'],food:['擊破以免被吃掉恢復生命','首領會吃掉它']}[e.t333];if(act)return[e.name,window.FrontierRegional75?.detail?.({...b,team:r333()},e)||act[0],act[1]];}
   const x=e.extra75;if(!x)return null;
-  const map={afterimage:['尊主的殘影','【揮砍】時追加劍氣，擊破可阻止','揮砍追加劍氣'],lotus:['托生蓮座','存在時'+bn+'無敵','擊破解除無敵'],portal:['幽影門扉','擊破：'+bn+'損失 10% HP','擊破 首領-10%'],limb:['子代','擊破：'+bn+'損失 6% HP','擊破 首領-6%'],cage:['繭縛','被囚禁的幹員無法出牌，擊破可解救','擊破解救幹員'],vortex:['魂靈渦流',(e.extraDue75?'第'+e.extraDue75+'回合':'')+'使'+bn+'恢復 8% HP；擊破可阻止',(e.extraDue75?left(e.extraDue75)+' 回合後':'')+'回血'],crystal:['結晶','每塊使'+bn+'受到的傷害 -25%；可擊破或用結晶消除樁清除','首領減傷25%'],experiment:m.kind==='carnival'?['家族士兵','搶在首領之前擊倒可得分','搶先擊殺']:['Dor-1號失敗品','為'+bn+'分擔一半傷害','分擔首領傷害']};
+  const map={afterimage:['尊主的殘影','【揮砍】時追加劍氣，擊破可阻止','揮砍追加劍氣'],lotus:['托生蓮座','存在時'+bn+'無敵','擊破解除無敵'],portal:['幽影門扉','擊破：'+bn+'損失 10% HP','擊破 首領-10%'],limb:['子代','擊破：'+bn+'損失 6% HP','擊破 首領-6%'],cage:['繭縛','被囚禁的幹員無法出牌，擊破可解救','擊破解救幹員'],vortex:['魂靈渦流',(e.extraDue75?'第 '+e.extraDue75+' 回合':'')+'使'+bn+'恢復 8% HP；擊破可阻止',(e.extraDue75?left(e.extraDue75)+' 回合後':'')+'回血'],crystal:['結晶','每塊使'+bn+'受到的傷害 -25%；可擊破或用結晶消除樁清除','首領減傷 25%'],experiment:m.kind==='carnival'?['家族士兵','搶在首領之前擊倒可得分','搶先擊殺']:['Dor-1號失敗品','為'+bn+'分擔一半傷害','分擔首領傷害']};
   return map[x]||[e.name,'機制單位','機制單位']}
  function mechTags(){const r=R(),b=r?.battle;if(!b?.region75||page!=='run')return;const cards=[...document.querySelectorAll('.enemy-card[data-enemy-id]')],crowded=true;/* 卡片一律只放短說明，完整內容看長按。 */
   for(const card of cards){const e=b.enemies.find(x=>x.id===card.dataset.enemyId);card.querySelector('.fd-mech-tag')?.remove();if(!e||e.hp<=0)continue;

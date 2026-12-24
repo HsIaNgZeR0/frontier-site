@@ -23,7 +23,7 @@
 .command148-wallet b{font-size:16px!important;margin-left:auto;line-height:1}
 .command148-ingot{background:linear-gradient(90deg,#1e524d,#1c2b30)!important}
 .command148-survey .survey16-indicator{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:67px;height:52px;padding:4px;background:#172932;border:1px solid #7199a4;border-radius:3px;box-shadow:inset 0 -3px #78b4bd30}
-.command148-survey .survey16-indicator::after{content:"勘察指數";font-size:10px;line-height:1;color:#bcdee1}
+.command148-survey .survey16-indicator::after{content:"勘探點數";font-size:10px;line-height:1;color:#bcdee1}
 .recruit147-card.recruit-unaffordable{filter:grayscale(1) brightness(.64)}.recruit147-card.recruit-unaffordable:focus-visible{filter:grayscale(1) brightness(.85)}
 .command148-ingot-mark{position:absolute;left:-10px;top:3px;width:24px;height:21px;clip-path:polygon(50% 0,100% 100%,0 100%);background:#72e2d5;filter:drop-shadow(0 1px 2px #0008);z-index:2}.command148-ingot-mark::after{content:"";position:absolute;inset:5px 6px 3px;background:#236b67;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .command148-hud .command148-survey .survey16-indicator{display:grid!important;grid-template-rows:1fr auto;width:66px!important;height:54px!important;gap:1px;border:1px solid #7199a4!important;background:#172932!important;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}

@@ -134,7 +134,7 @@ function pointBase(id){return catalog[id].key?accessPointBase[catalog[id].rarity
 const accessPoints={3:40,4:40,5:20,6:20,T1:20,T2:20,T3:20,T4:20,S1:20};
 const openCosts={normal:1,hard:2,extreme:4,torment:5,highrisk:5};
 const bonusRatios={normal:1.5,hard:1.8,extreme:2.2,torment:2.6,highrisk:3};
-const difficultyNames={normal:'普通',hard:'困難',extreme:'極限',torment:'折磨',highrisk:'高危'};
+const difficultyNames={normal:'普通',hard:'突襲',extreme:'險境',torment:'磨難',highrisk:'高危'};
 function usesPoints(id){return !!catalog[id]&&(!!catalog[id].key||id[0]==='T'||id[0]==='S')}
 function maxPoints(id){return usesPoints(id)?accessPoints[catalog[id].key?catalog[id].rarity:id]:catalog[id]?.uses}
 function pointsLeft(item){const id=item?.itemId?.slice(10),d=catalog[id];if(!d)return 0;if(!usesPoints(id))return item.searchUses174??d.uses;if(Number.isInteger(item.searchPoints604))return item.searchPoints604;const max=maxPoints(id);return item.searchUses174==null?max:Math.round(item.searchUses174/d.uses*max)}
@@ -170,9 +170,9 @@ function register(definitions,recipes){
   const kind=accessKind(id);
   definitions[key]={id:key,name:item.name,category:'searchTool',accessKind:kind,rarity:item.rarity,
    description:{
-    scout:'開門前使用，顯示門後容器需要的開鎖裝置等級。共 '+maxPoints(id)+' 點，每次消耗：普通 1／困難 2／極限 4／折磨、高危 5。',
-    keycard:'開啟對應的房門，容器全數保全。共 '+maxPoints(id)+' 點，每次消耗：普通 1／困難 2／極限 4／折磨、高危 5。',
-    lockpick:'開啟上鎖的容器，並獲得額外素材。共 '+maxPoints(id)+' 點，每次消耗：普通 1／困難 2／極限 4／折磨、高危 5。',
+    scout:'開門前使用，顯示門後容器需要的開鎖裝置等級。共 '+maxPoints(id)+' 點，每次消耗：普通 1／突襲 2／險境 4／磨難、高危 5。',
+    keycard:'開啟對應的房門，容器全數保全。共 '+maxPoints(id)+' 點，每次消耗：普通 1／突襲 2／險境 4／磨難、高危 5。',
+    lockpick:'開啟上鎖的容器，並獲得額外素材。共 '+maxPoints(id)+' 點，每次消耗：普通 1／突襲 2／險境 4／磨難、高危 5。',
     explosive:id==='B1'?'沒有房卡時炸開房門。只留下 1～2 個容器，較稀有的先炸毀；警戒 +25（第二次 +40）。':'沒有房卡時切開房門。犧牲自選的 1 個容器，40% 機率再損失 1 個；警戒 +18（第二次 +30）。每趟 1 次。'
    }[kind],effect:{type:'searchAccess',id},
    sources:['container.exploration'],recipe:null,gridSize:{w:item.size[0],h:item.size[1]},stack:1,rv:0,dropDisabled141:true};

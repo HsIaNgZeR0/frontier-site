@@ -67,7 +67,7 @@ window.FrontierEnemyTactics=(()=>{
    if(p.weaken)parts.push('特殊攻擊造成 HP 損失時，使目標下一張攻擊牌傷害 -20%。');
    if(p.special)parts.push('特殊攻擊傷害 +'+Math.round((p.special-1)*100)+'%。');
    if(p.tax)parts.push('施放特殊攻擊後，下回合 AP -1。');
-   if(p.fear)parts.push('特殊攻擊造成 HP 損失時，使目標的卡牌 +1 AP；對扎羅造成最大 HP 20% 的傷害後解除。');
+   if(p.fear)parts.push('特殊攻擊造成 HP 損失時，目標的卡牌費用 +1；對扎羅造成最大 HP 20% 的傷害後解除。');
   }
   return parts[0]+'\n'+parts.slice(1).join('\n');
  }

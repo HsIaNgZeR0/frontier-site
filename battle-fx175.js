@@ -224,7 +224,7 @@ window.FrontierBattleFX=(()=>{
  /* ── 傷害數字：本家風格粗斜體＋描邊，依傷害量放大 ── */
  const numColor={damage:'#ff4a3d',arts:'#4fb6ff',heal:'#6dff9c',shield:'#8fd4ff',absorbed:'#c9d6e4',buff:'#ffe07a',hurt:'#ff5a4a',ap:'#ffd86a'};
  function number(x,y,type,amount,o={}){const el=document.createElement('span');el.className='bfx-num';el.dataset.type=type;el.setAttribute('aria-hidden','true');
-  const big=o.ratio>=.25||o.heavy;el.textContent=type==='buff'?'增益':type==='ap'?'行動點 +'+amount:(type==='heal'||type==='shield'?'+':'')+amount;if(type==='absorbed')el.textContent='護盾 −'+amount;
+  const big=o.ratio>=.25||o.heavy;el.textContent=type==='buff'?'增益':type==='ap'?'AP +'+amount:(type==='heal'||type==='shield'?'+':'')+amount;if(type==='absorbed')el.textContent='護盾 −'+amount;
   el.style.cssText=`left:${x}px;top:${y}px;color:${numColor[type]||'#fff'};font-size:${big?34:type==='buff'?18:25}px`;document.body.append(el);
   const dx=o.dx||0;if(reduced()||!el.animate){setTimeout(()=>el.remove(),700);return el}
   el.animate([{transform:`translate(calc(-50% + ${dx}px),6px) scale(${big?2.1:1.6})`,opacity:0},{transform:`translate(calc(-50% + ${dx}px),-6px) scale(.92)`,opacity:1,offset:.14},{transform:`translate(calc(-50% + ${dx}px),-10px) scale(1)`,opacity:1,offset:.26},{transform:`translate(calc(-50% + ${dx*1.6}px),-22px) scale(1)`,opacity:1,offset:.7},{transform:`translate(calc(-50% + ${dx*2}px),-40px) scale(.9)`,opacity:0}],{duration:1150,delay:o.delay||0,easing:'cubic-bezier(.2,.8,.3,1)',fill:'both'}).onfinish=()=>el.remove();

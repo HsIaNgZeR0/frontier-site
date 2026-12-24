@@ -48,7 +48,7 @@ window.FrontierVariants=(()=>{
  window.addEventListener('pointerdown',e=>{pressed=e.target.closest?.('[data-inspect-enemy]')?.dataset.inspectEnemy||null},true);
  if(window.FrontierInspector?.attach){const oldAttach=FrontierInspector.attach;FrontierInspector.attach=function(tip){
   try{const e=pressed&&R()?.battle?.enemies.find(x=>x.id===pressed);
-   if(e&&FrontierCapture.units[e.species]?.kind==='enemy'){const k=of(e)||'normal',n=counts(e.species)[k];if(n>0){const b=document.createElement('span');b.className='hold-captured-badge';b.textContent='已收容('+n+')';b.title=KIND_LABEL[k]+'型態已收容 '+n+' 次';tip.style.position||='';tip.prepend(b)}}
+   if(e&&FrontierCapture.units[e.species]?.kind==='enemy'){const k=of(e)||'normal',n=counts(e.species)[k];if(n>0){const b=document.createElement('span');b.className='hold-captured-badge';b.textContent='已收容('+n+')';b.title=KIND_LABEL[k]+'形態已收容 '+n+' 次';tip.style.position||='';tip.prepend(b)}}
   }catch(err){}
   return oldAttach.call(this,tip);
  }}
