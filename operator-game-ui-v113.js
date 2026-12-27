@@ -295,9 +295,9 @@ window.FrontierOperatorUIV113=(()=>{
    hp.setAttribute('aria-label','生命 '+enemy.hp+'／'+enemy.max+(shieldAmount?'，護盾 '+shieldAmount:''));
    const stats=document.createElement('span');stats.className='v113-enemy-stats';
    if(!enemy.device75&&enemy.damageType!=='none')for(const [kind,name,amount,path] of [
-    ['attack','攻擊力',enemy.atk,'M5 19 17 7l3-3v6l-11 9M5 14l5 5M5 19l-2 2'],
-    ['defense','物理防禦',enemy.def,'m12 3 8 4v5c0 4-4 7-8 9-4-2-8-5-8-9V7z'],
-    ['resistance','法術抗性',enemy.res,'m12 2 8 10-8 10-8-10z M12 7v10M9 12h6']
+    ['attack','ATK',enemy.atk,'M5 19 17 7l3-3v6l-11 9M5 14l5 5M5 19l-2 2'],
+    ['defense','DEF',enemy.def,'m12 3 8 4v5c0 4-4 7-8 9-4-2-8-5-8-9V7z'],
+    ['resistance','RES',enemy.res,'m12 2 8 10-8 10-8-10z M12 7v10M9 12h6']
    ]){
     const line=document.createElement('span');line.dataset.enemyStat=kind;
     line.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';

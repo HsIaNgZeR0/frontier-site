@@ -31,7 +31,7 @@ window.FrontierSupport175=(()=>{
   hibiscus:{name:'預防處方',type:'A',ap:1,cd:2,target:'ally',val:[.4,.6],text:e=>'指定 1 名出戰幹員：本回合受到的下一次異常無效，改為恢復 '+pct(v([.4,.6],e))+' ATK 的 HP。'},
   operator_v31_ansel:{name:'遠程後送',type:'P',runUses:[1,2],val:[0,.2],text:e=>'戰鬥勝利後，倒地的出戰幹員'+(e?'以 20% HP':'以 10 HP')+'歸隊（每趟 '+v([1,2],e)+' 次）。'},
   operator_v31_orchid:{name:'遲滯咒',type:'A',ap:1,cd:2,uses:2,target:'enemy',text:e=>'指定 1 名'+(e?'':'普通')+'敵人：跳過它下一次普通行動，特殊技能不受影響。每場 2 次。'},
-  char_151_myrtle:{name:'治癒之歌',type:'P',th:[4,3,3],uses:[3,4,5],text:e=>'本回合花費 '+v([4,3,3],e)+' AP 以上時，下回合 +1 AP'+(e===2?'，HP 比例最低的幹員恢復 10% ATK':'')+'（每場 '+v([3,4,5],e)+' 次）。'},
+  char_151_myrtle:{name:'治癒之歌',type:'P',th:[4,3,3],uses:[3,4,5],text:e=>'本回合花費 '+v([4,3,3],e)+' AP 以上時，下回合 +1 AP'+(e===2?'，HP 比例最低的幹員恢復 10% ATK 的 HP':'')+'（每場 '+v([3,4,5],e)+' 次）。'},
   char_355_ethan:{name:'誘捕',type:'A',ap:1,cd:3,target:'enemy',val:[2,3,3],text:e=>'指定 1 名敵人附加 '+v([2,3,3],e)+' 層纏繞'+(e===2?'；若因此束縛，返還 1 AP':'')+'。'},
   char_272_strong:{name:'行商',type:'P',val:[.15,.2,.25],text:e=>'戰鬥勝利時有 '+pct(v([.15,.2,.25],e))+' 機率額外獲得 3 源石錠。'},
   operator_v31_ambriel:{name:'高點觀測',type:'A',ap:1,cd:4,target:'none',val:[.5,.6,.75],text:e=>'本回合我方物傷無視 '+pct(v([.5,.6,.75],e))+' DEF。'},
@@ -40,14 +40,14 @@ window.FrontierSupport175=(()=>{
   'amiya:guard':{name:'破勢指揮',type:'P',val:[.08,.1,.12],text:e=>'敵人被破韌時，下一張攻擊牌傷害 +'+pct(v([.08,.1,.12],e))+'（每回合 1 次）。'},
   'amiya:medic':{name:'淨化祈願',type:'A',ap:1,cd:3,target:'none',val:[.05,.08,.1],text:e=>'全隊各淨化 1 層負面狀態；有淨化的幹員下一張牌效果 +'+pct(v([.05,.08,.1],e))+'。'},
   char_102_texas:{name:'企鵝物流',type:'P',text:e=>'第 1 回合 +1 AP'+(e?'，並抽 '+(e===2?2:1)+' 張':'')+'。'},
-  operator_v31_lapluma:{name:'收割',type:'P',val:[.05,.08,.1],heal:[.1,.12,.15],text:e=>'同一回合連續攻擊同一敵人時，第 2 張起傷害 +'+pct(v([.05,.08,.1],e))+'；擊倒敵人時，出牌幹員恢復 '+pct(v([.1,.12,.15],e))+' ATK（每回合 1 次）。'},
+  operator_v31_lapluma:{name:'收割',type:'P',val:[.05,.08,.1],heal:[.1,.12,.15],text:e=>'同一回合連續攻擊同一敵人時，第 2 張起傷害 +'+pct(v([.05,.08,.1],e))+'；擊倒敵人時，出牌幹員恢復 '+pct(v([.1,.12,.15],e))+' ATK 的 HP（每回合 1 次）。'},
   char_140_whitew:{name:'狼群威嚇',type:'A',ap:1,cd:3,target:'none',val:[1,1,2],text:e=>'全體敵人 +'+v([1,1,2],e)+' 精神損傷'+(e?'；若觸發精神崩潰，返還 1 AP':'')+'。'},
   operator_v31_cantabile:{name:'迅捷號角',type:'A',ap:0,cd:1,uses:[2,2,3],target:'none',text:e=>'費用最高的先鋒手牌本回合費用 -'+(e===2?2:1)+(e===1?'，並抽 1 張':'')+'。每場 '+v([2,2,3],e)+' 次。'},
-  char_128_plosis:{name:'隨機援護',type:'P',val:[.15,.2,.25],text:e=>'每回合開始時，隨機 1 名受傷的出戰幹員恢復 '+pct(v([.15,.2,.25],e))+' ATK'+(e===2?'，並淨化 1 層負面':'')+'。'},
+  char_128_plosis:{name:'隨機援護',type:'P',val:[.15,.2,.25],text:e=>'每回合開始時，隨機 1 名受傷的出戰幹員恢復 '+pct(v([.15,.2,.25],e))+' ATK 的 HP'+(e===2?'，並淨化 1 層負面狀態':'')+'。'},
   operator_v31_projektred:{name:'狩獵',type:'A',ap:1,cd:2,uses:[1,1,2],target:'enemy',val:[.3,.35,.4],text:e=>'指定 HP ≤'+pct(v([.3,.35,.4],e))+' 的敵人：我方下一擊必定擊倒；對首領改為下一次受到的傷害 +30%。每場 '+v([1,1,2],e)+' 次。'},
   operator_v31_heavyrain:{name:'雨幕',type:'P',val:[.1,.15,.2],text:e=>'受到群體攻擊的傷害 -'+pct(v([.1,.15,.2],e))+'。'},
   operator_v31_warfarin:{name:'緊急輸血',type:'A',ap:1,cd:3,target:'ally',val:[.2,.25,.3],text:e=>'指定 1 名出戰幹員失去 20% 目前 HP，本回合攻擊牌傷害 +'+pct(v([.2,.25,.3],e))+(e===2?'；若擊倒敵人，恢復失去的 HP':'')+'。'},
-  operator_v31_specter:{name:'不死之軀',type:'P',runUses:[1,2,3],text:e=>'每場第一名將倒下的出戰幹員保留 10 HP、傷害 +20%，下回合結束時才倒下'+(e===2?'（期間擊倒敵人則不倒下）':'')+'。每趟 '+v([1,2,3],e)+' 次。'},
+  operator_v31_specter:{name:'不死之軀',type:'P',runUses:[1,2,3],text:e=>'每場首名受到致命攻擊的出戰幹員保留 10 HP、傷害 +20%，下回合結束時倒下'+(e===2?'（期間擊倒敵人則不倒下）':'')+'。每趟 '+v([1,2,3],e)+' 次。'},
   char_103_angel:{name:'彈藥補給',type:'P',val:[.3,.35,.4],text:e=>'每回合第一張多段攻擊牌後，追加一次 '+pct(v([.3,.35,.4],e))+' ATK 物傷。'},
   char_202_demkni:{name:'鈣化弱點',type:'A',ap:1,cd:3,uses:2,target:'none',val:[.1,.12,.15],text:e=>'2 回合內，全體敵人受到的法傷 +'+pct(v([.1,.12,.15],e))+'，且無法保留護盾。每場 2 次。'},
   char_172_svrash:{name:'喀蘭號令',type:'A',ap:1,cd:2,uses:[1,1,2],target:'none',text:e=>'本回合我方物傷無視 DEF，但手中攻擊牌費用 +1'+(e?'；每擊倒 1 名敵人獲得 2 源石錠':'')+'。每場 '+v([1,1,2],e)+' 次。'},
@@ -177,7 +177,7 @@ window.FrontierSupport175=(()=>{
   const list=members();const prev=sp.turnSeen;const prevEnd=sp.lastEnergy,prevSpent=sp.spent;sp.turnSeen=b.turn;
   if(!list.length){sp.spent=0;sp.lastEnergy=b.energy;return}
   const s=G().snapshot(),st=state(s);for(const m of list)m.def.turnStart163?.(s,m);st.turnSeen=b.turn;st.gained=0;st.chain=null;delete st.chainBonus;st.flags={};
-  for(const a of s.team){if(a.sp175Taunt&&a.sp175Taunt.turn<s.turn){a.def=Math.max(0,(a.def||0)-a.sp175Taunt.def);a.taunt=0;delete a.sp175Taunt}if(a.sp175Undying&&s.turn>a.sp175Undying.until+1){if(!(a.sp175Undying.elite===2&&a.sp175Undying.killed)){a.hp=0;a.downed=true;a.rescueTimer??=3;log('不死之軀結束 · '+name(a)+' 倒下')}delete a.sp175Undying}if(a.sp175Prevent&&a.sp175Prevent.turn<s.turn)delete a.sp175Prevent;if(a.sp175Transfusion&&a.sp175Transfusion.turn<s.turn)delete a.sp175Transfusion}
+  for(const a of s.team){if(a.sp175Taunt&&a.sp175Taunt.turn<s.turn){a.def=Math.max(0,(a.def||0)-a.sp175Taunt.def);a.taunt=0;delete a.sp175Taunt}if(a.sp175Undying&&s.turn>a.sp175Undying.until){if(!(a.sp175Undying.elite===2&&a.sp175Undying.killed)){a.hp=0;a.downed=true;a.rescueTimer??=3;log('不死之軀結束 · '+name(a)+' 倒下')}delete a.sp175Undying}if(a.sp175Prevent&&a.sp175Prevent.turn<s.turn)delete a.sp175Prevent;if(a.sp175Transfusion&&a.sp175Transfusion.turn<s.turn)delete a.sp175Transfusion}
   for(const e of s.enemies){delete e.sp175Multi;delete e.sp175MissRolled;delete e.sp175MissHit;if(e.sp175NoShield>=s.turn)e.block=0;if(e.sp175Mark&&e.sp175Mark.until<s.turn)delete e.sp175Mark;if(e.sp175Burn>0&&alive(e)){G().adapters().damage(s,{uid:'support175:burn',operator:'support175',atk:0},e,e.sp175Burn*10,'true',{dot:true,sourceKind:'support175'});e.sp175Burn--}}
   for(const m of list){const e=m.e;switch(m.key){
    case 'char_123_fang':if(s.turn===1||e&&s.turn===2)gainAP(s,1,'先遣調度 · +1 AP');break;
@@ -268,7 +268,7 @@ window.FrontierSupport175=(()=>{
  document.addEventListener('pointercancel',hide,true);
  document.addEventListener('contextmenu',e=>{if(e.target.closest?.('[data-sp175]'))e.preventDefault()});
  function meter(){const b=R()?.battle,el=document.querySelector('.v113-ap-meter');if(!b||!el)return;el.querySelector('.sp175-next')?.remove();const n=nextBonus(b);if(n>0){const tag=document.createElement('b');tag.className='sp175-next';tag.textContent='+'+n;tag.setAttribute('aria-label','下回合額外 AP '+n);el.prepend(tag)}}
- function intentExtra(e){const k=has('char_124_kroos'),b=R()?.battle;if(!k||!b||e.hp<=0)return '';const i=b.enemies.indexOf(e),out=[];for(let d=1;d<=(k.e?2:1);d++){const T=b.turn+d,x=e.boss?(T%3===0?'強化':'攻擊'):(T+i)%3===0?'防禦':'攻擊';out.push('+'+d+' '+x)}return ' ｜'+out.join(' ')}
+ function intentExtra(e){const k=has('char_124_kroos'),b=R()?.battle;if(!k||!b||e.hp<=0)return '';const i=b.enemies.filter(x=>x.hp>0).indexOf(e),out=[];for(let d=1;d<=(k.e?2:1);d++){const T=b.turn+d,x=e.boss?(T%3===0?'強化':'攻擊'):(T+i)%3===0?'防禦':'攻擊';out.push('+'+d+' '+x)}return ' ｜'+out.join(' ')}
 
  /* ---------- 安裝 ---------- */
  function install(){

@@ -57,7 +57,7 @@ globalThis.FrontierExpeditionRecruit144=(()=>{
    const e=run.event,validSource=a.source==='scout'?e?.id==='ahead153':a.source==='camp'?e?.type==='camp'&&!!e.camp215:a.source==='gift'?e?.id==='gift_choice'&&e.gifts?.some(x=>x.hope215===1):e?.surveyGate16&&run.survey16?.usedOrSkippedEntrances[e.surveyGate16]!=='used';if(!validSource)throw Error('此處不能領取節點獎勵。');
    if(a.kind==='hope'){const n=a.source==='scout'?2:a.source==='camp'?3:1;gain(g,n,'node215',a.source+':'+a.node)}
    else if(a.kind==='capacity'&&a.source==='camp'){g.carry215=Math.min(9,(g.carry215||0)+1)}
-   else if(a.kind==='promote'&&a.source==='camp'){const u=g.roster.find(u=>u.id===a.operator),max=u&&Math.min(catalog[u.id].rarity===3?1:2,g.snapshot.unlockedElite[u.id]||0);if(!u||u.away153||u.elite>=max)throw Error('沒有可進階的幹員。');u.elite=max}
+   else if(a.kind==='promote'&&a.source==='camp'){const u=g.roster.find(u=>u.id===a.operator),max=u&&Math.min(catalog[u.id].rarity===3?1:2,g.snapshot.unlockedElite[u.id]||0);if(!u||u.away153||u.elite>=max)throw Error('沒有可晉升的幹員。');u.elite=max}
    else throw Error('無效的節點增益。');
   }else if(cmd.type==='original237'){FrontierOriginal237Rules.apply(g,a,catalog,run);
   }else if(cmd.type==='dismiss'){const i=g.roster.findIndex(x=>x.id===a.operator);if(i<0||g.roster.length===1)throw Error('無法離隊。');g.roster.splice(i,1);

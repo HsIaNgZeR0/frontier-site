@@ -57,7 +57,7 @@ window.FrontierSearchRecovery158=(()=>{
   if(!FrontierRuntime.active)return FrontierRuntime.perform('search-recovery165',exit);
   pending=true;try{
    const {candidate,record}=await prepare();db=candidate;selected=null;page='run';closeModal();save();render();
-   toast('PRTS｜搜索現場已備份，已返回地圖。已取得物資與對局保留。'+(record.quarantined.length?' 異常容器已封存，可在存檔備份中查看。':''));return true;
+   toast('PRTS｜搜索現場已備份，已返回地圖。已取得物資與對局保留。'+(record.quarantined.length?'異常容器已封存，可在存檔備份中查看。':''));return true;
   }finally{pending=false}
  }
  function mount(){

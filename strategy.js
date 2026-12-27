@@ -8,7 +8,7 @@ window.FrontierStrategy=(()=>{
  function back(){const s=R()?.reward?.strategy;if(s){s.stage='choose';save();render()}}
  const oldChoose=chooseReward;chooseReward=function(index){const s=R()?.reward?.strategy;if(s&&s.stage!=='cards')return;oldChoose(index)};
  function analysis(){const deck=R()?.deck||[],stats=deck.map(cardStats),counts={attack:0,defense:0,heal:0,support:0},owners={};for(const d of stats){const type=['attack','all'].includes(d.kind)?'attack':d.block?'defense':d.heal?'heal':'support';counts[type]++;owners[d.owner]=(owners[d.owner]||0)+1}return{total:deck.length,average:stats.length?stats.reduce((n,d)=>n+d.cost,0)/stats.length:0,counts,owners}}
- function analysisView(){const a=analysis();return `<details class="panel"><summary>牌組分析 · ${a.total} 張 · 平均 ${a.average.toFixed(1)} AP</summary><p>攻擊${a.counts.attack}／防禦${a.counts.defense}／治療${a.counts.heal}／支援${a.counts.support}</p><p class="tiny muted">${Object.entries(a.owners).map(([id,n])=>(FrontierCapture.units[id]?.name||'通用')+' '+n).join(' · ')}<br>建議 15～22 張。本趟的升級與移除不會保留。</p></details>`}
+ function analysisView(){const a=analysis();return `<details class="panel"><summary>牌組分析 · ${a.total} 張 · 平均 ${a.average.toFixed(1)} AP</summary><p>攻擊 ${a.counts.attack}／防禦 ${a.counts.defense}／治療 ${a.counts.heal}／支援 ${a.counts.support}</p><p class="tiny muted">${Object.entries(a.owners).map(([id,n])=>(FrontierCapture.units[id]?.name||'通用')+' '+n).join(' · ')}<br>建議 15～22 張。本趟的升級與移除不會保留。</p></details>`}
  let removalReward, removalOwner;
  const escapeReward=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function removalView(r){

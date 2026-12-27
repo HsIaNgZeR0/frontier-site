@@ -64,26 +64,30 @@ window.FrontierEnvironment=(()=>{
  function travel(node,s,r){
   const plan=travelPlan({...s,actions:s.actions-1},node),next=travelValue(s,plan);
   if(plan.tide){s.tideStep=plan.tick;if(next!==s.value)adjust(next-s.value,'海況變化');return}
-  if(plan.key){s[plan.key]=next;return}
-  if(!plan.delta||next===s.value)return;
-  const draining=s.region==='sargon'?plan.delta<0:plan.delta>0&&['chernobog','siesta','kjerag'].includes(s.region);
-  if(s.region==='kjerag'&&draining&&s.actions%4===0&&r.story?.relics?.includes('thermal_core'))return;
-  if(draining&&r.staminaWard){r.staminaWard=0;adjust(next-s.value-Math.sign(plan.delta),'行軍應變包抵銷 1 點消耗');return}
-  adjust(plan.delta,node.type==='camp'?'營地環境緩解':node.searchAction?'開箱搜尋':'路線環境變化');
+  const key=plan.key||'value',delta=next-s[key];
+  if(!delta)return;
+  const worse=s.region==='sargon'||plan.key==='front'?delta<0:delta>0;
+  if(s.region==='kjerag'&&worse&&s.actions%4===0&&r.story?.relics?.includes('thermal_core'))return;
+  let left=Math.abs(delta),reason=node.type==='camp'?'營地環境緩解':node.searchAction?'開箱搜尋':'路線環境變化';
+  if(worse){
+   if(r.staminaWard){r.staminaWard--;left--;reason='行軍應變包抵銷 1 點'}
+   if(left&&r.equipment139)left=globalThis.FrontierEquipmentExplore139?.reduce(db,'environmentAlarm',left)??left;
+  }
+  if(plan.key)s[key]+=Math.sign(delta)*left;else adjust(Math.sign(delta)*left,reason);
  }
  function rules(s=current()){return s&&(s.rulesVersion>=3?regionalRules[s.region]:definitions[s.region].counter)||'';}
  function visibilityPenalty(r){
   const s=r?.environment;
   return s?.rulesVersion>=3&&s.region===r.expedition?.regionId&&((s.region==='sami'&&s.value>=4)||(s.region==='sargon'&&!s.value))?1:0;
  }
- function enterBase(node){const s=current();if(!s)return;s.actions++;const r=R(),d=definitions[s.region];if(window.FrontierExplorer?.mitigation(s.region))return;if(bagSize()/capacity()>(window.FrontierExplorer?.has(13)? .935:.85)){if(r.weightWard)r.weightWard--;else r.alarm++;}if(s.rulesVersion>=3){travel(node,s,r);if(s.region==='sargon'&&s.value===0&&r.fatigueConvert){r.fatigueConvert=0;FrontierCombat.heal(20);FrontierMedicine.scout(2)}return}if(['kjerag','siesta','chernobog'].includes(s.region)&&s.actions%2===0){const insulated=s.region==='kjerag'&&R().story?.relics?.includes('thermal_core')&&Math.floor(s.actions/2)%2===0;if(!insulated){if(r.staminaWard){r.staminaWard=0;adjust(0,'耐力補給抵銷環境暴露')}else adjust(1,'環境暴露')}}if(s.region==='sami'&&(node.hidden||node.type==='elite'||s.actions%2===0))adjust(node.type==='elite'?2:1,'異常接觸');if(s.region==='sargon'&&s.actions%3===0){if(r.staminaWard){r.staminaWard=0;adjust(0,'耐力補給節水')}else adjust(-1,'沙海行軍')}if(s.region==='iberia')s.value=Math.floor(s.actions/2)%4;const combat=['battle','elite','boss','ambush'].includes(node.type);
+ function enterBase(node){const s=current();if(!s)return;s.actions++;const r=R(),d=definitions[s.region];if(window.FrontierExplorer?.mitigation(s.region))return;if(bagSize()/capacity()>(window.FrontierExplorer?.has(13)? .935:.85)){if(r.weightWard)r.weightWard--;else r.alarm++;}if(s.rulesVersion>=3){travel(node,s,r);if(s.region==='sargon'&&s.value===0&&r.fatigueConvert){r.fatigueConvert=0;FrontierCombat.heal(20);FrontierMedicine.scout(2)}return}if(['kjerag','siesta','chernobog'].includes(s.region)&&s.actions%2===0){const insulated=s.region==='kjerag'&&R().story?.relics?.includes('thermal_core')&&Math.floor(s.actions/2)%2===0;if(!insulated){if(r.staminaWard){r.staminaWard--;adjust(0,'耐力補給抵銷環境暴露')}else adjust(1,'環境暴露')}}if(s.region==='sami'&&(node.hidden||node.type==='elite'||s.actions%2===0))adjust(node.type==='elite'?2:1,'異常接觸');if(s.region==='sargon'&&s.actions%3===0){if(r.staminaWard){r.staminaWard--;adjust(0,'耐力補給節水')}else adjust(-1,'沙海行軍')}if(s.region==='iberia')s.value=Math.floor(s.actions/2)%4;const combat=['battle','elite','boss','ambush'].includes(node.type);
  if(s.region==='columbia'&&(combat||node.type==='container'))adjust(1,'機械干擾');
  if(s.region==='lungmen'&&combat)adjust(1,'公開交戰');
  if(s.region==='kazimierz'&&combat)adjust(1,'賽事轉播');
  if(s.region==='siracusa'&&combat)s.hostility=Math.min(5,s.hostility+1);
  if(s.region==='victoria'&&['elite','boss'].includes(node.type))s.front=Math.max(-2,s.front-1);if(s.region==='sargon'&&s.value===0){if(r.fatigueConvert){r.fatigueConvert=0;FrontierCombat.heal(20);FrontierMedicine.scout(2)}else r.scoutLevel=Math.min(1,r.scoutLevel||0)}if(s.region==='sami'&&s.value>=4){const e=r.expedition,layer=e.layers[e.layer];for(const row of layer.rows.slice(e.row+1,e.row+2))for(const n of row)n.hidden=true}}
  function routeAccessible(node){const s=current();return !(s?.rulesVersion===2&&s.region==='iberia'&&s.value>=2&&node?.lane===2&&!node.storyEvent&&!node.requiredCombat&&['search','container','merchant'].includes(node.type))}
- function forceMove(reason){const r=R(),e=r?.expedition;if(!e)return false;if(r.forcedMoveShield){r.forcedMoveShield=0;return false}if(window.FrontierDefense?.blockDisplacement()){return false}e.lastLane=e.lastLane===1?0:1;r.alarm++;return true}
+ function forceMove(reason){const r=R(),e=r?.expedition;if(!e)return false;if(r.forcedMoveShield){r.forcedMoveShield=0;return false}if(window.FrontierDefense?.blockDisplacement()){return false}e.lastLane=e.lastLane===1?0:1;r.alarm++;globalThis.FrontierAlert310?.shift(r,1,reason);return true}
  function needsRelief(s=current()){
   if(!s)return false;
   if(s.region==='victoria')return s.front<0;

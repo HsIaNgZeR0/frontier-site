@@ -9,11 +9,11 @@
  /* 主動 */
  add('char_134_ifrit','源石技藝共振','enemy',e=>'一名敵人本回合 RES -'+[15,20,25][e]+'。',(s,m,t)=>{B.resFlat(s,t,lv(m,[15,20,25]),s.turn)});
  add('char_248_mgllan','無人機巡航','enemy',e=>'造成 '+[60,80,100][e]+'% ATK 法傷，並附加遲滯。',(s,m,t)=>{shot(s,m,t,lv(m,[.6,.8,1]),'arts');if(B.A(t))B.slow(s,pseudo(m),t)});
- add('char_472_pasngr','雷鳴電弧','enemy',e=>'所有敵人各受 '+[25,35,45][e]+'% ATK 法傷。',(s,m)=>{for(const e of foes(s))shot(s,m,e,lv(m,[.25,.35,.45]),'arts')});
+ add('char_472_pasngr','雷鳴電弧','none',e=>'所有敵人各受 '+[25,35,45][e]+'% ATK 法傷。',(s,m)=>{for(const e of foes(s))shot(s,m,e,lv(m,[.25,.35,.45]),'arts')});
  add('char_4123_ela','預埋警戒','enemy',e=>'對一名敵人埋設地雷：其行動前引爆，造成 '+[50,70,90][e]+'% ATK 物傷，下次普通攻擊傷害 -20%。',(s,m,t)=>{if(t.b25Mine)throw Error('該敵人身上已有地雷');t.b25Mine={support:m.id,atk:m.atk,rate:lv(m,[.5,.7,.9]),pause:.2}});
  add('char_185_frncat','抓撓警告','enemy',e=>'一名敵人本回合 ATK -'+[10,15,20][e]+'%（首領減半）。',(s,m,t)=>{B.pctDown(s,pseudo(m),t,'atk',lv(m,[.1,.15,.2])*(t.boss?.5:1),s.turn,'mouSupport')});
  add('char_106_franka','熱能刃','ally',e=>'一名近衛幹員本回合下一張攻擊牌首段無視 '+[30,40,50][e]+'% DEF。',(s,m,t)=>{if(t.profession!=='近衛')throw Error('請選擇近衛幹員');s.b25Mods??=[];s.b25Mods.push({source:m.id,owner:t.uid,kind:'b25IgnorePct',amount:lv(m,[.3,.4,.5]),until:s.turn})/* 不放 supportMods163：163 支援加成會把清單內任何種類都標記已用 */});
- add('char_431_ashlok','火力支援','enemy',e=>'所有敵人各受 '+[25,35,45][e]+'% ATK 物傷。',(s,m)=>{for(const e of foes(s))shot(s,m,e,lv(m,[.25,.35,.45]),'physical')});
+ add('char_431_ashlok','火力支援','none',e=>'所有敵人各受 '+[25,35,45][e]+'% ATK 物傷。',(s,m)=>{for(const e of foes(s))shot(s,m,e,lv(m,[.25,.35,.45]),'physical')});
  add('char_219_meteo','彈道修正','enemy',e=>'一名敵人本回合 DEF -'+[10,15,20][e]+'%。',(s,m,t)=>{B.pctDown(s,pseudo(m),t,'def',lv(m,[.1,.15,.2]),s.turn,'metSupport')});
  add('char_363_toddi','攻城指引','enemy',e=>'一名精英或首領本回合受到的物傷 +'+[8,10,12][e]+'%。',(s,m,t)=>{if(!t.boss&&!t.elite)throw Error('請選擇精英或首領');t.b25SiegeMark={until:s.turn,amount:lv(m,[.08,.1,.12])}});
  add('char_344_beewax','沙原庇護','ally',e=>'一名幹員本回合 DEF +'+[30,40,50][e]+'、RES +10。',(s,m,t)=>{X.def(s,pseudo(m),t,lv(m,[30,40,50]));t.b25SupRes={turn:s.turn,amount:10};X.refreshAuras?.(s)/* 支援施放不經同步，立即刷新光環讓 RES +10 生效 */});

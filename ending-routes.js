@@ -157,7 +157,7 @@ window.FrontierEndings=(()=>{
   if(event.id===eventIds.fate||event.id===eventIds.exchange){
    const kind=event.id===eventIds.fate?'fate':'exchange';
    if(take){if(info().version===1)s.path=kind;s.phase='seeking';FrontierAdventure.note('ending_key:'+kind,'取得劇情藏品「'+route(kind).key+'」。',{choice:'accept'})}
-   else if(kind==='exchange'||info().version===2){s.phase='abandoned';FrontierAdventure.note('ending_abandon:'+kind,'未接受'+labels[kind]+'證物。',{choice:'decline'});}
+   else if(kind==='exchange'||info().version===2){s.phase='abandoned';FrontierAdventure.note('ending_abandon:'+kind,'未接受「'+labels[kind]+'」的證物。',{choice:'decline'});}
   }else if(event.id===eventIds.follow&&s.phase==='seeking'){
    const step=route(path).steps[s.stage];
    if(!take){s.phase='abandoned';FrontierAdventure.note('ending_abandon','放棄這條結局線索。',{choice:'decline'})}
@@ -251,7 +251,7 @@ window.FrontierEndings=(()=>{
  function hint(){
   const s=info(),r=R();if(!s)return '';
   const paths=s.version===2?['fate','exchange','fourth']:[s.path];
-  return paths.map(path=>{const b=progress(path),d=route(path);if(!b||!d||!['ready','seeking'].includes(b.phase))return '';return b.phase==='ready'?labels[path]+' · 第'+(path==='fourth'?(ready('exchange')?'七':'六'):path==='exchange'&&s.version===2?'六':'五')+'層：'+d.boss:'已持有「'+d.key+'」 · 第 '+(path==='fourth'?(b.slots[b.stage]?.layer+1):(3+b.stage))+' 層有結局線索';}).filter(Boolean).join(' ／ ');
+  return paths.map(path=>{const b=progress(path),d=route(path);if(!b||!d||!['ready','seeking'].includes(b.phase))return '';return b.phase==='ready'?labels[path]+' · 第 '+(path==='fourth'?(ready('exchange')?7:6):path==='exchange'&&s.version===2?6:5)+' 層：'+d.boss:'已持有「'+d.key+'」 · 第 '+(path==='fourth'?(b.slots[b.stage]?.layer+1):(3+b.stage))+' 層有結局線索';}).filter(Boolean).join(' ／ ');
  }
  function epilogue(r,path){if(path==='fourth')return FrontierRegionDesign75.regions[r?.expedition?.regionId]?.trial+'已完成；調查隊帶著這條獨立路線的記錄返航。';return epilogues[r?.expedition?.regionId]?.[path==='fate'?0:1]}
  function finalBoss(layer){return route(bossPath(R(),layer))?.boss||null}

@@ -4,10 +4,10 @@
 globalThis.FrontierAlert310=(()=>{
  const bands=[
   {min:0,name:'靜默',enemy:0,price:0,evac:0,text:'無額外效果。'},
-  {min:25,name:'注意',enemy:.05,price:.1,evac:0,text:'敵人生命與攻擊 +5%；行商價格 +10%。'},
-  {min:50,name:'戒備',enemy:.12,price:.2,evac:3,text:'敵人生命與攻擊 +12%；行商價格 +20%；撤離需支付源石錠。'},
-  {min:75,name:'追緝',enemy:.2,price:.3,evac:6,text:'敵人生命與攻擊 +20%；行商價格 +30%；每層第一次離開搜索房間會遭追兵攔截。'},
-  {min:90,name:'封鎖',enemy:.3,price:.5,evac:10,text:'敵人生命與攻擊 +30%；行商價格 +50%；每次離開搜索房間都會遭追兵攔截。'}
+  {min:25,name:'注意',enemy:.05,price:.1,evac:0,text:'敵人 HP 與 ATK +5%；行商價格 +10%。'},
+  {min:50,name:'戒備',enemy:.12,price:.2,evac:3,text:'敵人 HP 與 ATK +12%；行商價格 +20%；撤離需 3 源石錠。'},
+  {min:75,name:'追緝',enemy:.2,price:.3,evac:6,text:'敵人 HP 與 ATK +20%；行商價格 +30%；撤離需 6 源石錠；每層第一次離開搜索房間會遭追兵攔截。'},
+  {min:90,name:'封鎖',enemy:.3,price:.5,evac:10,text:'敵人 HP 與 ATK +30%；行商價格 +50%；撤離需 10 源石錠；每次離開搜索房間都會遭追兵攔截。'}
  ];
  const diffMult={normal:1,hard:1.5,extreme:1.75,torment:2};
  const searchGain={surface:1,normal:2,compartment:2,deep:3};
@@ -25,25 +25,43 @@ globalThis.FrontierAlert310=(()=>{
   if(!live(r)||!amount)return false;r.alertLedger??=[];if(r.alertLedger.some(x=>x.key===key))return false;
   const before=value(r);r.alert=Math.min(100,Math.max(0,before+(amount>0?scale(r,amount):amount)));r.alertLedger.push({key,before,after:r.alert,reason});return true;
  }
+ // 350 固定增減：說明直接寫出數字的補給、裝備、收容與事件，不套難度倍率。回傳實際變化量。
+ function shift(r,n,reason){
+  if(!live(r)||!n)return 0;r.alertLedger??=[];const before=value(r);r.alert=Math.min(100,Math.max(0,before+n));
+  if(r.alert!==before)r.alertLedger.push({key:'shift350:'+r.alertLedger.length,before,after:r.alert,reason});return r.alert-before;
+ }
+ // 350 這次搜索實際會增加的警戒：難度倍率 → 裝備減免 → 靜音牽引索。
+ function searchCost(r,mode){
+  const gain=searchGain[mode];if(!gain)return 0;if(!live(r))return gain;
+  let n=Math.min(100-value(r),scale({expedition:r.expedition,alertCarry310:r.alertCarry310},gain));const X=globalThis.FrontierEquipmentExplore139;
+  if(n>0&&r.equipment139&&X)n=X.reduce({run:{...r,equipment139:{...r.equipment139,flags:structuredClone(r.equipment139.flags||{})}}},'searchAlarm',n);
+  return mode==='deep'?Math.max(0,n-(r.deepSearchReduction||0)):n;
+ }
  function describe(r){
   const v=value(r),b=band(r),m=mult(r),next=bands.find(x=>x.min>v);
-  return '警戒 '+v+'/100（'+b.name+'）：'+b.text+(next?' 到 '+next.min+' 進入「'+next.name+'」。':'')+
-   ' 本難度累積倍率 ×'+m+'。交戰、搜索容器、消耗勘探點數與部分事件會提高警戒。'+(cool(r)?'換層時警戒 -'+cool(r)+'；':'')+'在安全的角落選擇「隱蔽休整」可大幅降低。';
+  return '警戒 '+v+'/100（'+b.name+'）：'+b.text+(next?'達 '+next.min+' 進入「'+next.name+'」。':'')+
+   (m!==1?'本難度累積倍率 ×'+m+'。':'')+'交戰、搜索容器、消耗勘探點數、收容失敗與部分事件會提高警戒。'+(cool(r)?'換層時警戒 -'+cool(r)+'；':'')+'在安全的角落選擇「隱蔽休整」可大幅降低。';
  }
  // 搜索房間：每個容器的搜索方式都會留下痕跡。
  const S=globalThis.FrontierSearch141;
  if(S?.begin&&!S.begin.alert310){
   const begin=S.begin;S.begin=function(mode='normal',...rest){
    const r=R(),s=r?.event?.searchScene,t=s?.targets?.[s.focus],uid=t?.box?.uid;
-   const ok=begin.call(this,mode,...rest);
-   if(ok&&uid&&searchGain[mode]&&add(R()||r,uid+':s310:'+mode,searchGain[mode],{surface:'掠過浮塵',normal:'清點遺存',compartment:'叩問夾層',deep:'追索深藏'}[mode])){save();render()}
+   const quiet=mode==='deep'?r?.deepSearchReduction||0:0,ok=begin.call(this,mode,...rest);
+   if(ok&&uid&&searchGain[mode]){
+    const n=R()||r,before=value(n);
+    if(add(n,uid+':s310:'+mode,searchGain[mode],{surface:'掠過浮塵',normal:'清點遺存',compartment:'叩問夾層',deep:'追索深藏'}[mode])){
+     const up=value(n)-before,X=globalThis.FrontierEquipmentExplore139,left=up>0&&n.equipment139&&X?X.reduce(db,'searchAlarm',up):up,cut=up-left+Math.min(left,quiet);
+     if(cut>0)shift(n,-cut,'搜索減免');save();render()}
+   }
    return ok};
   S.begin.alert310=true;
  }
  // 敵人強化：依開戰當下的警戒階段。
  if(typeof startBattle==='function'&&!startBattle.alert310){
   const old=startBattle;startBattle=function(...args){
-   const out=old.apply(this,args);const r=R(),b=r?.battle;
+   const start=R(),alert0=start?.expedition?value(start):0,out=old.apply(this,args);const r=R(),b=r?.battle;
+   if(b&&r===start&&live(r)&&r.quietBattle350&&value(r)>alert0){shift(r,-Math.min(value(r)-alert0,r.quietBattle350),'靜音牽引索');delete r.quietBattle350}
    if(b&&live(r)&&!b.alert310){const k=band(r).enemy;b.alert310={band:band(r).name,bonus:k};
     if(k>0){for(const e of b.enemies||[]){e.max=Math.max(1,Math.round(e.max*(1+k)));e.hp=Math.max(1,Math.round(e.hp*(1+k)));if(e.atk){e.atk=Math.max(1,Math.round(e.atk*(1+k)));e.baseAttack=e.atk}}
      globalThis.FrontierCombat?.plan?.();save();render()}}
@@ -71,5 +89,5 @@ globalThis.FrontierAlert310=(()=>{
  function hide(){const r=R(),s=r?.event?.camp215;if(!live(r)||r.event?.type!=='camp'||!s||s.done||s.selecting||hideUsed(r)||!(value(r)>0))return false;add(r,'hide310:'+r.expedition.layer,-HIDE,'安全的角落：隱蔽休整');s.done=true;completeNode();save();render();toast('警戒已降低。');return true}
  function campNote(){const r=R(),s=r?.event?.camp215;const host=document.querySelector('.screen-shell .reward139-stage .event135-options, .screen-shell .reward139-stage .reward139-options');if(!host||!live(r)||r.event?.type!=='camp'||!s||s.done||s.selecting)return;if(host.querySelector('.alert310-hide')||document.querySelector('.fd-camp-alert'))return;const v=value(r),used=hideUsed(r),b=document.createElement('button');b.className='alert310-hide'+(host.classList.contains('event135-options')?' event135-choice':'');b.disabled=used||v<=0;b.innerHTML='<b class="event135-choice-title">隱蔽休整</b><small class="event135-choice-effect">'+(used?'本層已隱蔽過':'警戒 '+v+' → '+Math.max(0,v-HIDE)+'；取代休整效果，每層 1 次')+'</small>';b.setAttribute('onclick','FrontierAlert310.hide()');const skip=[...host.children].find(x=>/不休整/.test(x.textContent));if(skip)skip.before(b);else host.append(b)}
  const app=document.getElementById('app');if(app)new MutationObserver(()=>{storeNote();battleNote();campNote()}).observe(app,{childList:true,subtree:true});
- return{hide,bands,mult,band,value,scale,add,describe,preview:(r,n)=>n>0?Math.max(1,Math.round(n*mult(r))):n,searchGain,evac:r=>band(r).evac,LAYER_COOL,cool};
+ return{hide,bands,mult,band,value,scale,add,shift,searchCost,describe,preview:(r,n)=>n>0?Math.max(1,Math.round(n*mult(r))):n,searchGain,evac:r=>band(r).evac,LAYER_COOL,cool};
 })();

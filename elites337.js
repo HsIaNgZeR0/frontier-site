@@ -92,14 +92,14 @@ globalThis.FrontierElite337=(()=>{
  const SPEC={
   enemy_1133_harchn:{
    text:'【週期分裂】每逢偶數回合結束時，分裂出 1 隻畸變贅生物（最多同時 2 隻）。\n【死亡分裂】被擊倒時分裂出 2 隻；收容則不會。',
-   status:(s,e,z)=>'下次分裂：第 '+(s.turn%2?s.turn+1:s.turn+2)+' 回合結束',
+   status:(s,e,z)=>'下次分裂：第 '+(s.turn%2?s.turn+1:s.turn)+' 回合結束',
    round(s,e){if(s.turn%2===0&&spawn(s,e,1,2))say(e.name+' 分裂出畸變贅生物。');},
    down(s,e){if(spawn(s,e,2,4,true))say(e.name+' 倒下時分裂出畸變贅生物。');}
   },
   enemy_1137_plasm:{
    text:'【鑽入】出現後第 2 回合結束時，對 HP 比例最低的幹員造成攻擊 200% 的真傷，然後消失。',
    status:(s,e,z)=>z.due?'第 '+z.due+' 回合結束時鑽入':'',
-   round(s,e,z){if(!z.due||s.turn<z.due)return;const t=team(s).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(t){hurt(s,t,e.atk*2,'true');say(e.name+' 鑽進隊伍，'+opName(t)+' 受到真實傷害。');}e.hp=0;e.mechanicRemoved=true;}
+   round(s,e,z){if(!z.due||s.turn<z.due)return;const t=team(s).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(t){hurt(s,t,e.atk*2,'true');say(e.name+' 鑽進隊伍，'+opName(t)+' 受到真傷。');}e.hp=0;e.mechanicRemoved=true;}
   },
   enemy_1184_cadkgt_3:{
    text:'【隱匿】未蓄力時，受到的物傷與法傷 -40%。\n【微光之觸】蓄力特殊攻擊：對 3 名幹員造成大量法傷。蓄力期間失去隱匿，受到的傷害 +20%。破韌可取消。',
@@ -118,8 +118,8 @@ globalThis.FrontierElite337=(()=>{
    act(s,e,z){if(z.phase===2||e.special&&e.special.due<=s.turn)return true;if(e.baseAttack==null&&!e.special&&!controlled(e))z.pray=(z.pray||0)+1;return false;},
    begin(s,e,z){if(z.phase!==2&&due(s,e))e.special.targets=5;},
    incoming(s,e,z,victim,raw,special){if(z.phase!==2&&special){z.prayTurn=s.turn;return {raw:Math.floor(raw*.55)};}if(z.phase===2&&victim)victim.block=0;},
-   afterHit(s,e,z,a,special){if(z.phase!==2&&special&&z.stunned!==s.turn){z.stunned=s.turn;stun(s,a);say('喀蘭聖女的祈禱完成，'+opName(a)+' 陷入癱瘓。');}},
-   round(s,e,z){if(z.phase!==2&&e.baseAttack==null&&!e.special&&(z.pray||0)>=2){z.pray=0;for(const a of team(s))hurt(s,a,baseAtk(e)*.9,'arts');const t=team(s).sort((a,b)=>b.atk-a.atk)[0];if(t){stun(s,t);say('喀蘭聖女的祈禱完成，'+opName(t)+' 陷入癱瘓。');}}},
+   afterHit(s,e,z,a,special){if(z.phase!==2&&special&&z.stunned!==s.turn){z.stunned=s.turn;stun(s,a);say('喀蘭聖女的祈禱完成，'+opName(a)+' 下回合無法出牌。');}},
+   round(s,e,z){if(z.phase!==2&&e.baseAttack==null&&!e.special&&(z.pray||0)>=2){z.pray=0;for(const a of team(s))hurt(s,a,baseAtk(e)*.9,'arts');const t=team(s).sort((a,b)=>b.atk-a.atk)[0];if(t){stun(s,t);say('喀蘭聖女的祈禱完成，'+opName(t)+' 下回合無法出牌。');}}},
    limit(s,e,z,loss){if(z.phase!==2&&loss>=e.hp){z.reborn=true;return Math.max(0,e.hp-1);}return loss;},
    after(s,e,z){if(!z.reborn)return;delete z.reborn;z.phase=2;z.pray=0;e.hp=Math.max(1,Math.floor(e.max*.6));if(e.special){e.special=null;e.nextSpecialTurn=s.turn+2;}say('喀蘭聖女重生，進入第二形態：破障之心。');}
   },
@@ -142,7 +142,7 @@ globalThis.FrontierElite337=(()=>{
    afterHit(s,e,z,a,special,loss){if(!special&&loss>0&&z.slashTurn!==s.turn)globalThis.FrontierMedicine?.inflict(a,'burn',1);}
   },
   enemy_10219_klhjdd:{
-   text:'【塑能基質】開場 4 層，每層使受到的物傷與法傷 -8%、攻擊 +6%。每回合結束時 +1 層，受到法傷時 -1 層。\n【過載癱瘓】超過 6 層時失去全部層數，下回合不行動。\n【橫掃】普通攻擊波及 2 人，副目標傷害減半。',
+   text:'【塑能基質】開場 4 層，每層使受到的物傷與法傷 -8%、攻擊 +6%。每回合結束時 +1 層，受到法傷時 -1 層。\n【過載癱瘓】超過 6 層時失去全部層數，下回合不行動。\n【橫掃】普通攻擊波及 1 人，副目標傷害減半。',
    init:()=>({stacks:4}),
    status:(s,e,z)=>(z.paralyzed>=s.turn?'癱瘓中 · ':'')+'塑能基質 '+(z.stacks||0)+'/6',
    idle(s,e,z){return z.paralyzed>=s.turn;},
@@ -168,7 +168,7 @@ globalThis.FrontierElite337=(()=>{
    incoming:(s,e,z,victim,raw)=>({raw:Math.floor(raw*1.2)})
   },
   enemy_1359_ekulsr:{
-   text:'【能量】開場 5 點；受到法傷時 +1，每回合結束時 -1。\n【過載】達 6 點時過載至下回合結束：受到的物傷與法傷 -40%，普通攻擊改為對同一目標連射 2 次。之後能量歸零。\n【榴彈】未過載時，普通攻擊波及 2 人，副目標傷害減半。',
+   text:'【能量】開場 5 點；受到法傷時 +1，每回合結束時 -1。\n【過載】達 6 點時過載至下回合結束：受到的物傷與法傷 -40%，普通攻擊改為對同一目標連射 2 次。之後能量歸零。\n【榴彈】未過載時，普通攻擊波及 1 人，副目標傷害減半。',
    damage:()=>'physical',
    init:()=>({energy:5}),
    status:(s,e,z)=>z.over?'過載中 · 至第 '+z.over+' 回合結束':'能量 '+(z.energy||0)+'/6',
@@ -228,10 +228,10 @@ globalThis.FrontierElite337=(()=>{
    round(s,e,z){if(z.spat){delete z.spat;z.coin=0;e.spineStage75='B';}if(z.coin)return;const t=others(s,e).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(!t)return;t.hp=Math.max(1,t.hp-Math.floor(t.max*.1));z.coin=1;e.spineStage75='A';say(e.name+' 捕食 '+t.name+'，補回 1 枚銅幣。');}
   },
   enemy_1350_mgcshp:{
-   text:'【洋紅蒸汽】開場 1 格，每回合結束時 +1 格。滿 2 格時，下一次普通攻擊波及 3 人（副目標傷害減半），受傷的幹員下一張攻擊牌傷害 -20%。\n【魔法帽】同一回合受到的物傷達最大 HP 15% 時，蒸汽歸零，本回合不再累積。',
+   text:'【洋紅蒸汽】開場 1 格，每回合結束時 +1 格。滿 2 格時，下一次普通攻擊波及 2 人（副目標傷害減半），受傷的幹員下一張攻擊牌傷害 -20%。\n【魔法帽】同一回合受到的物傷達最大 HP 15% 時，蒸汽歸零，本回合不再累積。',
    damage:()=>'arts',
    init:()=>({steam:1}),
-   status:(s,e,z)=>z.hat===s.turn?'帽子被打落':z.steam>=2?'蒸汽已滿 · 下次普通攻擊波及 3 人':'洋紅蒸汽 '+(z.steam||0)+'/2',
+   status:(s,e,z)=>z.hat===s.turn?'帽子被打落':z.steam>=2?'蒸汽已滿 · 下次普通攻擊波及 2 人':'洋紅蒸汽 '+(z.steam||0)+'/2',
    after(s,e,z,loss,type){if(type!=='physical'||!(loss>0)||e.hp<=0||z.hat===s.turn)return;if(addTurn(s,z,'phy',loss)>=e.max*.15){z.hat=s.turn;z.steam=0;say(e.name+' 的魔法帽被打落，蒸汽散去。');}},
    incoming(s,e,z,victim,raw,special){delete z.shot;if(special||z.steam<2)return;z.shot=true;return {raw,splash:3};},
    afterHit(s,e,z,a,special,loss){if(!special&&z.shot&&loss>0&&living(a))a.regionalAttackWeaken=true;},
@@ -291,7 +291,7 @@ globalThis.FrontierElite337=(()=>{
    down(s,e){for(const a of team(s))graze(s,a,baseAtk(e)*.8,'physical');for(const o of others(s,e))o.hp=Math.max(1,o.hp-Math.floor(o.max*.15));say(e.name+' 墜落爆炸，波及全場。');}
   },
   enemy_1216_cansld:{
-   text:'【炮筒】開場 2 發彈藥。普通攻擊消耗 1 發並波及 3 人（副目標傷害減半）；蓄力特殊攻擊消耗全部彈藥，每發使傷害 +30%。\n【近身搏鬥】彈藥用完後只攻擊 1 人，傷害 +25%。',
+   text:'【炮筒】開場 2 發彈藥。普通攻擊消耗 1 發並波及 2 人（副目標傷害減半）；蓄力特殊攻擊消耗全部彈藥，每發使傷害 +30%。\n【近身搏鬥】彈藥用完後只攻擊 1 人，傷害 +25%。',
    damage:()=>'physical',
    init:()=>({ammo:2}),
    status:(s,e,z)=>z.ammo?'彈藥 '+z.ammo+'/2':'彈藥用盡 · 近身搏鬥',
@@ -299,7 +299,7 @@ globalThis.FrontierElite337=(()=>{
    round(s,e,z){if(z.fire){z.ammo=Math.max(0,(z.ammo||0)-z.fire);delete z.fire;}}
   },
   enemy_9024_acsgnt:{
-   text:'【覆雪甦醒】奇數回合普通攻擊波及 2 人，造成 HP 損失時附加 1 層寒冷。\n【覆雪坐定】偶數回合受到的物傷與法傷 -40%；普通攻擊波及 3 人，目標帶有寒冷或凍結時傷害 +60%，並清除寒冷。\n副目標傷害減半。',
+   text:'【覆雪甦醒】奇數回合普通攻擊波及 1 人，造成 HP 損失時附加 1 層寒冷。\n【覆雪坐定】偶數回合受到的物傷與法傷 -40%；普通攻擊波及 2 人，目標帶有寒冷或凍結時傷害 +60%，並清除寒冷。\n副目標傷害減半。',
    damage:()=>'arts',
    moves:stage=>stage==='B'?['A_Change']:['B_Change'],
    stage:()=>'A',
@@ -311,7 +311,7 @@ globalThis.FrontierElite337=(()=>{
    round(s,e){e.spineStage75=(s.turn+1)%2===0?'B':'A';}
   },
   enemy_9005_aicemn:{
-   text:'【冰晶箭】普通攻擊波及 2 人（副目標傷害減半），造成 HP 損失時附加 1 層寒冷；蓄力特殊攻擊附加 2 層。\n【失溫】優先攻擊寒冷層數最高的幹員，目標帶有寒冷或凍結時傷害 +25%。',
+   text:'【冰晶箭】普通攻擊波及 1 人（副目標傷害減半），造成 HP 損失時附加 1 層寒冷；蓄力特殊攻擊附加 2 層。\n【失溫】優先攻擊寒冷層數最高的幹員，目標帶有寒冷或凍結時傷害 +25%。',
    damage:()=>'physical',
    status:(s,e)=>{const t=team(s).sort((a,b)=>(b.status?.cold||0)-(a.status?.cold||0))[0];return t?.status?.cold>0?'追獵寒冷的 '+opName(t):'尋找目標';},
    target:(s,e,z,list)=>{const n=a=>a.status?.cold||0,t=list.slice().sort((a,b)=>n(b)-n(a))[0];return n(t)>0?t:null;},
@@ -387,10 +387,10 @@ globalThis.FrontierElite337=(()=>{
    incoming(s,e,z,victim,raw){if(victim&&this.weak(victim))return {raw:Math.floor(raw*1.35)};}
   },
   enemy_1113_empace:{
-   text:'【投擲】HP 高於一半時，普通攻擊波及 2 人，副目標傷害減半。\n【士氣高漲】HP 降到一半以下時只攻擊 1 人，傷害 +60%。',
+   text:'【投擲】HP 高於一半時，普通攻擊波及 1 人，副目標傷害減半。\n【士氣高漲】HP 降到一半以下時只攻擊 1 人，傷害 +60%。',
    damage:()=>'physical',
    high:e=>e.hp<=e.max/2,
-   status(s,e){return this.high(e)?'士氣高漲 · 攻擊 +60%':'投擲 · 波及 2 人';},
+   status(s,e){return this.high(e)?'士氣高漲 · 攻擊 +60%':'投擲 · 波及 1 人';},
    incoming(s,e,z,victim,raw,special){if(this.high(e))return {raw:Math.floor(raw*1.6)};if(!special)return {raw,splash:2};}
   },
   enemy_10260_dsjzds:{
@@ -471,7 +471,7 @@ globalThis.FrontierElite337=(()=>{
    text:'【咒印】普通攻擊傷害 -50%，造成 HP 損失時附加 1 層咒印（每人最多 5 層）。每回合結束時，每層造成攻擊 22% 的法傷。擊倒或收容後解除全部咒印。',
    damage:()=>'arts',
    init:()=>({curse:{}}),
-   status:(s,e,z)=>{const l=team(s).filter(a=>z.curse?.[a.uid]).map(a=>opName(a)+' '+z.curse[a.uid]+'層');return l.length?'咒印：'+l.join('、'):'尚未施加咒印';},
+   status:(s,e,z)=>{const l=team(s).filter(a=>z.curse?.[a.uid]).map(a=>opName(a)+' '+z.curse[a.uid]+' 層');return l.length?'咒印：'+l.join('、'):'尚未施加咒印';},
    incoming:(s,e,z,victim,raw)=>({raw:Math.max(1,Math.floor(raw*.5))}),
    afterHit(s,e,z,a,special,loss){if(!(loss>0)||!a?.uid)return;z.curse??={};z.curse[a.uid]=Math.min(5,(z.curse[a.uid]||0)+1);},
    round(s,e,z){for(const a of team(s)){const n=z.curse?.[a.uid];if(n)hurt(s,a,e.atk*.22*n,'arts');}}
@@ -479,7 +479,7 @@ globalThis.FrontierElite337=(()=>{
   enemy_10014_sgrich:{
    text:'【裂痕】攻擊傷害 +30%，但每回合結束時失去 20% 最大 HP。\n【寶石飛濺】被擊倒時，對全隊造成攻擊 60% 的物傷（不致死）。自行碎裂或被收容則不會。',
    damage:()=>'physical',
-   status:(s,e)=>'再過 '+Math.max(1,Math.ceil(e.hp/Math.max(1,Math.ceil(e.max*.2))))+' 個敵方階段會自行碎裂',
+   status:(s,e)=>'再過 '+Math.max(1,Math.ceil(e.hp/Math.max(1,Math.ceil(e.max*.2))))+' 回合後自行碎裂',
    incoming:(s,e,z,victim,raw)=>({raw:Math.floor(raw*1.3)}),
    round(s,e){e.hp=Math.max(0,e.hp-Math.ceil(e.max*.2));if(e.hp<=0){e.down337=true;say(e.name+' 裂痕擴大，自行碎裂。');}},
    down(s,e){for(const a of team(s))graze(s,a,baseAtk(e)*.6,'physical');say(e.name+' 碎裂，寶石四處飛濺。');}
@@ -530,17 +530,17 @@ globalThis.FrontierElite337=(()=>{
    incoming:(s,e,z,victim,raw)=>z.awake?{raw:Math.floor(raw*1.4)}:undefined
   },
   enemy_10132_pyceat:{
-   text:'【吞食】飢餓時，每回合結束時吃掉 1 名 HP 低於 40% 的一般敵人，恢復 20% 最大 HP 並吃飽。\n【飽食重擊】吃飽後的下一次普通攻擊波及 3 人（副目標傷害減半），傷害 +30%，之後恢復飢餓。',
+   text:'【吞食】飢餓時，每回合結束時吃掉 1 名 HP 低於 40% 的一般敵人，恢復 20% 最大 HP 並吃飽。\n【飽食重擊】吃飽後的下一次普通攻擊波及 2 人（副目標傷害減半），傷害 +30%，之後恢復飢餓。',
    damage:()=>'physical',
    stage:z=>z.full?'B':'A',
    moves:stage=>stage==='B'?['Skill']:['Idle_A'],
    prey:(s,e)=>others(s,e).filter(o=>!o.elite&&!bossy(o)&&o.hp/o.max<.4).sort((a,b)=>a.hp-b.hp)[0],
-   status(s,e,z){const t=!z.full&&this.prey(s,e);return z.full?'吃飽了 · 下次普通攻擊波及 3 人':t?'盯上了 '+t.name:'飢餓中';},
+   status(s,e,z){const t=!z.full&&this.prey(s,e);return z.full?'吃飽了 · 下次普通攻擊波及 2 人':t?'盯上了 '+t.name:'飢餓中';},
    incoming(s,e,z,victim,raw,special){if(special||!z.full)return;z.swing=true;return {raw:Math.floor(raw*1.3),splash:3};},
    round(s,e,z){if(z.swing){delete z.swing;z.full=false;e.spineStage75='A';}if(z.full)return;const t=this.prey(s,e);if(!t)return;leave(t);z.full=true;e.spineStage75='B';e.hp=Math.min(e.max,e.hp+Math.floor(e.max*.2));say(e.name+' 吃掉了 '+t.name+'。');}
   },
   enemy_1415_mmkabi:{
-   text:'【緩步】每 2 回合普通攻擊一次，傷害 +70%，波及 2 人（副目標傷害減半）。\n【大摔一跤】同一回合受到 4 次傷害或被破韌時：取消蓄力、本回合不行動，其他敵人失去 12% 最大 HP（首領 3%，不致死）。下回合不會再觸發。',
+   text:'【緩步】每 2 回合普通攻擊一次，傷害 +70%，波及 1 人（副目標傷害減半）。\n【大摔一跤】同一回合受到 4 次傷害或被破韌時：取消蓄力、本回合不行動，其他敵人失去 12% 最大 HP（首領 3%，不致死）。下回合不會再觸發。',
    idleText:(s,e,z)=>z.trip>=s.turn?'摔倒 · 本回合不行動':'緩步前進 · 下回合攻擊',
    damage:()=>'physical',
    moves:stage=>stage==='B'?['Skill_Begin','Skill_Loop']:['Skill_End'],
@@ -632,7 +632,7 @@ globalThis.FrontierElite337=(()=>{
    down(s,e){const l=others(s,e).filter(o=>!bossy(o)&&!o.immuneStun);for(const o of l)o.skipNextOrdinaryAction=true;if(l.length)say(e.name+' 脫軌撞向四周，其他敵人陷入暈眩。');}
   },
   enemy_10024_vtstrn:{
-   text:'【撿拾裝備】其他敵人被擊倒時，獲得 20% 最大 HP 的護盾，之後受到的物傷與法傷 -25%。每場 1 次。\n【蓄力重擊】每第 2 次普通攻擊傷害 +40%，並波及 2 人（副目標傷害減半）。',
+   text:'【撿拾裝備】其他敵人被擊倒時，獲得 20% 最大 HP 的護盾，之後受到的物傷與法傷 -25%。每場 1 次。\n【蓄力重擊】每第 2 次普通攻擊傷害 +40%，並波及 1 人（副目標傷害減半）。',
    damage:()=>'physical',
    init:()=>({n:0,dead:0}),
    tally(s,e,z){const k=fallen(s,e);if(k<=(z.dead||0))return;z.dead=k;if(z.gear)return;z.gear=true;e.block=(e.block||0)+Math.floor(e.max*.2);say(e.name+' 撿起了一件裝備。');},
@@ -686,7 +686,7 @@ globalThis.FrontierElite337=(()=>{
   enemy_2024_synut:{
    text:'【侵蝕】攻擊造成 HP 損失時，附加 1 層腐蝕。\n【流逝】每回合結束時失去 34% 最大 HP。',
    damage:()=>'physical',
-   status:(s,e)=>'再過 '+Math.max(1,Math.ceil(e.hp/Math.max(1,Math.ceil(e.max*.34))))+' 個敵方階段消逝',
+   status:(s,e)=>'再過 '+Math.max(1,Math.ceil(e.hp/Math.max(1,Math.ceil(e.max*.34))))+' 回合後消逝',
    afterHit(s,e,z,a,special,loss){if(loss>0)inflict(a,'corrosion',1);},
    round(s,e){e.hp=Math.max(0,e.hp-Math.ceil(e.max*.34));if(e.hp<=0)leave(e);}
   },
@@ -730,7 +730,7 @@ globalThis.FrontierElite337=(()=>{
    afterHit(s,e,z,a,special,loss){if(loss>0)inflict(a,'neural',1);}
   },
   enemy_10070_ftkbtt:{
-   text:'【伏擊】整回合未受傷時，普通攻擊傷害 +50%。\n【灰燼】普通攻擊波及 2 人，副目標傷害減半。',
+   text:'【伏擊】整回合未受傷時，普通攻擊傷害 +50%。\n【灰燼】普通攻擊波及 1 人，副目標傷害減半。',
    damage:()=>'arts',
    stage:()=>'A',
    moves:stage=>stage==='base'?['A_Die']:['A_Idle'],
@@ -836,10 +836,10 @@ globalThis.FrontierElite337=(()=>{
 
   /* 切爾諾伯格 */
   enemy_1111_ucommd:{
-   text:'【突破】攻擊沒有護盾的幹員時，傷害 +35%。\n【遠程武器】偶數回合改為攻擊 DEF 最低的幹員，並波及 2 人（副目標傷害減半）。',
+   text:'【突破】攻擊沒有護盾的幹員時，傷害 +35%。\n【遠程武器】偶數回合改為攻擊 DEF 最低的幹員，並波及 1 人（副目標傷害減半）。',
    damage:()=>'physical',
    ranged:s=>s.turn%2===0,
-   status(s,e,z){return this.ranged(s)?'遠程武器 · 波及 2 人':'近身突破 · 對無護盾者傷害 +35%';},
+   status(s,e,z){return this.ranged(s)?'遠程武器 · 波及 1 人':'近身突破 · 對無護盾者傷害 +35%';},
    target(s,e,z,list){return this.ranged(s)?list.slice().sort((a,b)=>(a.def||0)-(b.def||0))[0]:null;},
    incoming(s,e,z,victim,raw,special){const r={raw:Math.floor(raw*((victim?.block||0)>0?1:1.35))};if(this.ranged(s)&&!special)r.splash=2;return r;}
   },
@@ -853,7 +853,7 @@ globalThis.FrontierElite337=(()=>{
    plan(s,e,z){born(s,z);},
    incoming:(s,e,z,victim,raw)=>z.heat?{raw:Math.floor(raw*(1+.15*z.heat)+1e-6)}:undefined,
    afterHit(s,e,z,a,special,loss){if(loss>0)inflict(a,'bleed',1);},
-   round(s,e,z){const t=this.host(s,e);if(!t){z.heat=Math.min(3,(z.heat||0)+1);return;}if(s.turn<born(s,z)+1)return;t.hp=Math.min(t.max,t.hp+Math.floor(t.max*(bossy(t)?.06:.2)));leave(e);say(e.name+' 融入 '+t.name+'，使其恢復生命。');}
+   round(s,e,z){const t=this.host(s,e);if(!t){z.heat=Math.min(3,(z.heat||0)+1);return;}if(s.turn<born(s,z)+1)return;t.hp=Math.min(t.max,t.hp+Math.floor(t.max*(bossy(t)?.06:.2)));leave(e);say(e.name+' 融入 '+t.name+'，使其恢復 HP。');}
   },
 
   /* 汐斯塔 */
@@ -1043,7 +1043,7 @@ globalThis.FrontierElite337=(()=>{
    round(s,e,z){for(const[u,n]of Object.entries(z.poke||{})){const t=team(s).find(a=>a.uid===u);if(t)graze(s,t,e.atk*.2*n,'physical');}delete z.poke;e.spineStage75='A';}
   },
   enemy_10018_sgrobh:{
-   text:'【雙線攻擊】普通攻擊波及 2 人，副目標傷害減半。\n【結晶彈跳】偶數回合改為攻擊 HP 比例最低的幹員，傷害 +25%，但受到的傷害 +20%。',
+   text:'【雙線攻擊】普通攻擊波及 1 人，副目標傷害減半。\n【結晶彈跳】偶數回合改為攻擊 HP 比例最低的幹員，傷害 +25%，但受到的傷害 +20%。',
    damage:()=>'arts',
    high:s=>s.turn%2===0,
    status(s,e,z){return this.high(s)?'站上結晶 · 傷害 +25%、受到的傷害 +20%':'下回合跳上結晶';},

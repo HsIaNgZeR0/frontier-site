@@ -21,7 +21,7 @@ window.FrontierOriginal237Rules=(()=>{
   if(a.receipt!==receipt)throw Error('事件獎勵識別不符。');
   if(a.action==='promote'){
    const u=g.roster.find(x=>x.id===a.operator),max=u&&Math.min(catalog[u.id].rarity===3?1:2,g.snapshot.unlockedElite[u.id]||0);
-   if(!['veteran','advance'].includes(kind)||!u||u.away153||u.elite>=max||kind==='advance'&&catalog[u.id].rarity>5)throw Error('此幹員不符合免費進階條件。');
+   if(!['veteran','advance'].includes(kind)||!u||u.away153||u.elite>=max||kind==='advance'&&catalog[u.id].rarity>5)throw Error('此幹員不符合免費晉升條件。');
    u.elite=max;
   }else if(a.action==='ticket'){
    if(!['commission','royal','feeding'].includes(kind)||!['pair','all','royal'].includes(a.key)||kind==='feeding'&&a.key!=='pair')throw Error('無效的事件招募券。');
@@ -42,7 +42,7 @@ window.FrontierOriginal237=(()=>{
  const active=(r=R())=>!!r&&!r.grayDepth156&&r.recruitment144?.snapshot.nodeRules215===1;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const titles={veteran:'高盧老兵',advance:'先遣小隊',royal:'「皇家爭執」',music:'音樂挑戰',commission:'委託冒險者',art:'藝術與瘋狂',scholar:'海嗣學者',feeding:'設身處地',physician:'醫者之志',debt:'遺物的追索者'};
- const bodies={veteran:'老兵講述著早已消逝的榮耀。聽完故事後，他願意分出補給，協助一名幹員完成進階。',advance:'先遣隊與你交換沿路消息，並提供一次訓練支援。',royal:'兩位自稱皇帝的旅人爭執不休。他們各自提出招募支援，想請你為自己作證。',music:'樂手邀請你共同完成一首曲子。每多嘗試一次，成功的機會就高一些。',commission:'即將離開的冒險者願意替你聯絡後援。招募券可以留待稍後使用。',art:'兩件作品似乎出自同一位作者。你可以補齊缺少的作品，或將《坎德之花》與《麻木與庸俗》交還，換取《世間的美與醜》。',scholar:'學者希望你協助測試實驗裝備。它可能是有用的收藏品，也可能是帶有副作用的活體樣本。',feeding:'你看見教徒餵食恐魚。想要靠近，得有人付出一點血肉。',physician:'行醫請你護送採藥。他願意以遺物或藥草作為報酬，只是那些遺物似乎另有主人。',debt:'追索者攔住隊伍，要求交出先前收下的經書。你可以支付旅費化解，或讓一名幹員擋下他們。'};
+ const bodies={veteran:'老兵講述著早已消逝的榮耀。聽完故事後，他願意分出補給，協助一名幹員晉升。',advance:'先遣隊與你交換沿路消息，並提供一次訓練支援。',royal:'兩位自稱皇帝的旅人爭執不休。他們各自提出招募支援，想請你為自己作證。',music:'樂手邀請你共同完成一首曲子。每多嘗試一次，成功的機會就高一些。',commission:'即將離開的冒險者願意替你聯絡後援。招募券可以留待稍後使用。',art:'兩件作品似乎出自同一位作者。你可以補齊缺少的作品，或將《坎德之花》與《麻木與庸俗》交還，換取《世間的美與醜》。',scholar:'學者希望你協助測試實驗裝備。它可能是有用的收藏品，也可能是帶有副作用的活體樣本。',feeding:'你看見教徒餵食恐魚。想要靠近，得有人付出一點血肉。',physician:'醫者請你護送他去採藥，願意以遺物或藥草作為報酬，只是那些遺物似乎另有主人。',debt:'追索者攔住隊伍，要求交出先前收下的經書。你可以支付旅費化解，或讓一名幹員擋下他們。'};
  const additions=[['commission','victoria'],['art','victoria'],['scholar','iberia'],['feeding','iberia'],['physician','iberia']];
  for(const[k,region]of additions)FrontierAdventure.registerRegional143({id:'original237:'+k,region,index:0,original237:true,title:titles[k],body:bodies[k],profile:0});
  FrontierAdventure.events['original237:debt']={title:titles.debt,choice:bodies.debt};
@@ -67,7 +67,7 @@ window.FrontierOriginal237=(()=>{
   if(s.phase==='feeding')return[row('reward:coins','取走源石錠','源石錠 +4。'),row('reward:hope','換取希望','希望 +1。'),row('reward:ticket','聯絡後援','取得 1 張雙職招募券。',g.tickets.some(t=>t.id.includes(':feeding:pair')))];
   if(s.phase==='again')return[row('feed','繼續餵食','一名幹員失去 10% 目前 HP，有 50% 機率成功。',s.feeds>=5||!r.team.some(a=>a.hp>costHp(a))),row('leave','就此收手','')];
   if(s.phase==='offer')return s.offers.map(id=>row('take:'+id,entries[id].name,entries[id].effect)).concat(row('skip','放棄物品','付出的代價不退還。'));
-  if(['advance','veteran'].includes(s.kind))return[row('promote','選擇幹員進階',s.kind==='advance'?'一名五星以下幹員提升至已解鎖的最高精英階段。':'一名幹員提升至已解鎖的最高精英階段。',!promotable().length),row('leave','繼續前行','')];
+  if(['advance','veteran'].includes(s.kind))return[row('promote','選擇幹員晉升',s.kind==='advance'?'一名五星以下幹員晉升至已解鎖的最高精英階段。':'一名幹員晉升至已解鎖的最高精英階段。',!promotable().length),row('leave','繼續前行','')];
   if(['royal','commission'].includes(s.kind))return[row('pair',s.kind==='royal'?'接受招募支援':'委託聯絡兩個職業',(s.kind==='royal'?'':'消耗 2 源石錠，')+'取得 1 張雙職招募券。',r.fieldPoints<(s.kind==='royal'?0:2)),row(s.kind==='royal'?'royal':'all',s.kind==='royal'?'請皇帝親自舉薦':'委託通用招募',s.kind==='royal'?'消耗 8 源石錠，取得 1 張免希望的通用招募券。':'消耗 5 源石錠，取得 1 張通用招募券。',r.fieldPoints<(s.kind==='royal'?8:5)),row('leave','離開','')];
   if(s.kind==='music')return[row('play','共同完成曲子','消耗 3 源石錠，有 '+Math.min(100,(s.attempts+1)*20)+'% 機率取得「華美容貌」。',r.fieldPoints<3||!available('E237M')),row('leave','就此離開','')];
   if(s.kind==='art')return[row('art:exchange','交還兩件作品','交出《坎德之花》與《麻木與庸俗》，取得《世間的美與醜》。',!owned('R138')||!owned('R139')||!available('E237A')),row('art:R138','尋找《坎德之花》','消耗 4 源石錠，取得該收藏品。',r.fieldPoints<4||!available('R138')),row('art:R139','尋找《麻木與庸俗》','消耗 4 源石錠，取得該收藏品。',r.fieldPoints<4||!available('R139')),row('leave','離開','')];
@@ -82,7 +82,7 @@ window.FrontierOriginal237=(()=>{
   if(id==='leave')return finish('你們繼續前行。');
   if(id==='back'){s.phase=s.kind==='feeding'&&s.feeds?'again':'choose';save();render();return true}
   if(id==='promote'){s.phase='promote';save();render();return true}
-  if(id.startsWith('promote:')){const op=id.slice(8);command('promote','promote',op);return finish(U[op].name+'已進階。')}
+  if(id.startsWith('promote:')){const op=id.slice(8);command('promote','promote',op);return finish(U[op].name+'已晉升。')}
   if(['pair','all','royal'].includes(id)){const cost=s.kind==='royal'?(id==='pair'?0:8):(id==='pair'?2:5);command('ticket',id);r.fieldPoints-=cost;return finish('取得'+(id==='pair'?'雙職招募券':id==='royal'?'皇家人事函（免希望）':'通用招募券')+(cost?'，消耗 '+cost+' 源石錠':'')+'。')}
   if(id==='play'){r.fieldPoints-=3;s.attempts++;if(random()<s.attempts*.2||s.attempts===5){give('E237M');r.musicAcquired237=r.expedition.current;return finish('曲子終於完成。取得「華美容貌」。')}s.result='這次沒有完成曲子。已花費 '+s.attempts*3+' 源石錠。';save();render();return true}
   if(id.startsWith('art:')){if(id==='art:exchange'){if(!give('E237A'))return false;r.curios.owned=r.curios.owned.filter(x=>!['R138','R139'].includes(x.id));return finish('交還兩件作品，取得《世間的美與醜》。')}const curio=id.slice(4);if(!give(curio))return false;r.fieldPoints-=4;return finish('消耗 4 源石錠，取得'+entries[curio].name+'。')}

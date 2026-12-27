@@ -317,7 +317,7 @@ window.FrontierGrayDepth156 = (() => {
   };
   function open(kind){
     if(!active())return;
-    if(['team','ticket','curio'].includes(kind)){FrontierFieldDock.toggle(kind);const empty=document.querySelector('.fd-sheet-curio .fd-empty');if(empty)empty.textContent='本趟尚未取得收藏品，每波結束後可三選一。';}
+    if(['team','ticket','curio'].includes(kind)){FrontierFieldDock.toggle(kind);const empty=document.querySelector('.fd-sheet-curio .fd-empty');if(empty)empty.textContent='本趟尚未取得收藏品。每 5 波中，第 2、4、5 波結束後可三選一。';}
     if(kind==='module')FrontierEquipmentUI139.manage();
     if(kind==='supply')modal('戰術補給',FrontierMedicine.view(),'<button onclick="closeModal()">關閉</button>');
   }
@@ -481,6 +481,6 @@ window.FrontierGrayDepth156 = (() => {
   });
   for(const event of ['pointerup','pointercancel','pointermove'])document.addEventListener(event,()=>clearTimeout(timer));
   document.addEventListener('click',event=>{if(held&&event.target.closest('[data-gray-curio]')){held=false;event.preventDefault();event.stopImmediatePropagation();}},true);
-  function confirmFinish(){modal('結束本趟','<p class="gray196-warn">結束後本趟作戰判定為撤離，已獲得的合成玉 <b>'+(state()?.reward||0)+'</b> 會依本週上限結算，但無法再繼續推進波次。</p>','<button class="gray196-danger" onclick="closeModal();FrontierGrayDepth156.finish()">確認結束</button><button onclick="closeModal()">繼續整備</button>');}
+  function confirmFinish(){modal('結束本趟','<p class="gray196-warn">結束後無法再推進，已獲得的合成玉 <b>'+(state()?.reward||0)+'</b> 依本週上限發放。</p>','<button class="gray196-danger" onclick="closeModal();FrontierGrayDepth156.finish()">確認結束</button><button onclick="closeModal()">繼續整備</button>');}
   return {active,entry,launch,next,choose,buy,refresh,leave,finish,confirmFinish,pick,askBuy,unpick,toast,open,eligible,paint,killRewards,resume,park,scaleEnemies,commandDetails,curioDetails};
 })();

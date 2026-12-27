@@ -142,23 +142,28 @@ window.FrontierAdventure=(()=>{
   kazdel:['把刻痕抄進地圖','拾取鑄匠遺留的材料','用靜默儀式平息殘響','收回寄放的報酬','請牧醫協助整隊','與說書人交換另一種答案'],
   yan:['依烽燧殘灰辨認退路','翻找倀物房的舊零件','用晨鐘與節氣歌平復歲夢','替鏢局結清酬金','請郎中照看傷員','回應畫中游魚的提問']
  };
+ // 事件選項直接寫出該地區的實際增減，與 treat()／pressure() 一致。
+ const gauge350=()=>FrontierEnvironment.definitions[FrontierEnvironment.current()?.region]?.name||'地區數值';
+ const relief350=()=>({sargon:'飲水補給 +3',siracusa:'敵意 -2，信任 +1',victoria:'戰線推進 1',iberia:'潮汐回到低潮'})[FrontierEnvironment.current()?.region]||gauge350()+' -3';
+ const pressure350=()=>({sargon:'飲水補給 -1',siracusa:'敵意 +1',victoria:'戰線後退 1',iberia:'潮汐趨向滿潮'})[FrontierEnvironment.current()?.region]||gauge350()+' +1';
+ const itemText350=(id,n)=>'取得'+FrontierInventory.definitions[id].name+' ×'+n;
+ const supplyIds350=['med_aid_t3','med_shield_t3','med_neural_t3','med_antidote_t3','med_stamina_t3'],materialFamilies350=['iron','device','rock','ketone','sugar'];
  function regionalOptions(event,r=R()){
   const choice=(id,name,text,cost=0,disabled=false)=>({id,name,text,cost,disabled});
-  const field=FrontierEnvironment.current(),name=FrontierEnvironment.definitions[field?.region]?.name||'地區環境';
   const credits=6+event.index;
   const wealth=choice('cred','記錄所見並領取謝金','源石錠 +'+credits);
   const scout=choice('survey','循線校對方向','勘探點數 +1',0,!r.survey16||r.survey16.surveyIndex>=6);
-  const calm=choice('relief','沿安全做法處理','緩解'+name);
+  const calm=choice('relief','沿安全做法處理',relief350());
   const heal=choice('heal','分出一段時間照護','全隊恢復 8% 最大 HP');
   const curio=choice('curio','仔細檢查留下的物件','支付 6 源石錠，從 3 件收藏品中選 1 件',6,!r.curios);
   const surveyGain=Math.max(0,Math.min(2,6-(r.survey16?.surveyIndex??6)));
   const options=[
    [scout,wealth],
-   [choice('material','收下實用零件','取得 2 份普通加工素材'),curio],
-   [calm,choice('trade','轉交紀錄但繼續趕路','源石錠 +'+(credits+3)+'，'+name+'加重')],
+   [choice('material','收下實用零件',itemText350(FrontierProgress.materialId(materialFamilies350[event.index],2),2)),curio],
+   [calm,choice('trade','轉交紀錄但繼續趕路','源石錠 +'+(credits+3)+'，'+pressure350())],
    [wealth,choice('paidSurvey','付費取得完整路書','支付 5 源石錠，勘探點數 +'+surveyGain,5,!surveyGain)],
-   [heal,choice('supply','帶走應急補給','取得 1 份戰術補給')],
-   [choice('gamble','接受對方的提議','可能發現 1 件收藏品，也可能落空並使地區環境惡化',0,!r.curios),event.index%2?wealth:scout]
+   [heal,choice('supply','帶走應急補給',itemText350(supplyIds350[event.index],1))],
+   [choice('gamble','接受對方的提議','可能從 3 件收藏品中選 1 件；落空時，'+pressure350(),0,!r.curios),event.index%2?wealth:scout]
   ][event.profile];
   options[0]={...options[0],name:localApproaches[event.region][event.profile]};
   if(FrontierEnvironment.needsRelief()&&!options.some(x=>x.id==='relief'))options.push(calm);
@@ -180,10 +185,10 @@ window.FrontierAdventure=(()=>{
    case 'survey':case 'paidSurvey':FrontierSurvey16.gain(id==='survey'?1:2,d.title,key);break;
    case 'relief':FrontierEnvironment.treat();break;
    case 'heal':for(const a of r.team)if(a.hp>0)a.hp=Math.min(a.max,a.hp+FrontierEnvironment.healing(Math.ceil(a.max*.08)));break;
-   case 'supply':reward(['med_aid_t3','med_shield_t3','med_neural_t3','med_antidote_t3','med_stamina_t3'][d.index],1);break;
-   case 'material':reward(FrontierProgress.materialId(['iron','device','rock','ketone','sugar'][d.index],2),2);break;
+   case 'supply':reward(supplyIds350[d.index],1);break;
+   case 'material':reward(FrontierProgress.materialId(materialFamilies350[d.index],2),2);break;
    case 'curio':case 'gamble':
-    if(id==='gamble'&&e.roll>=60){FrontierEnvironment.pressure();outcome='沒有找到收藏品，地區環境惡化';}
+    if(id==='gamble'&&e.roll>=60){FrontierEnvironment.pressure();outcome='沒有找到收藏品，'+pressure350();}
     else{FrontierCurios.offer(key);if(r.curios?.offers?.some(o=>o.key===key))outcome='找到收藏品線索';else{r.fieldPoints+=option.cost;outcome=option.cost?'已沒有可取得的收藏品，未消耗源石錠。':'已沒有可取得的收藏品。';}}
     break;
   }
@@ -229,18 +234,18 @@ window.FrontierAdventure=(()=>{
  function availableChain(id){const f=story().flags;return id==='chain_device'||id==='chain_relay'||id==='chain_analyze'&&f.device===1&&R().fieldPoints>=8||id==='chain_decode'&&f.device===2||id==='chain_core'&&f.device===3||id==='chain_route'&&f.relay===1&&R().fieldPoints>=6||id==='chain_repair'&&f.relay===2&&R().fieldPoints>=10||id==='escort'&&!story().escort&&R().expedition.layers[3]?.rows.some(row=>row.some(n=>n.escortGoal))||id==='ending'&&R().expedition.regionId==='kjerag'&&f.device===4}
  function select(accept){const r=R(),e=r?.event,s=story();if(!s||e?.type!=='frontierEvent'||e.claimed)return;const id=e.id,d=events[id],chain=chainDescription(id);if(regionalEvents[id]&&accept)return;if(accept&&chain&&!availableChain(id))return;if(accept&&d&&!apply(d))return;if(!accept&&id==='battlefield'&&r.environment?.region==='victoria'&&r.environment.rulesVersion>=2){r.environment.front=Math.max(-2,r.environment.front-1);e.frontRetreat=r.environment.front}if(!accept&&id==='broken_bridge')FrontierEnvironment.forceMove('斷橋繞行');e.claimed=true;if(accept&&chain){if(id==='chain_device')s.flags.device=1;if(id==='chain_analyze'){r.fieldPoints-=8;s.flags.device=2}if(id==='chain_decode'){s.flags.device=3;r.scoutLevel=Math.max(4,r.scoutLevel||0)}if(id==='chain_core'){s.flags.device=4;giveRelic('thermal_core');gain(3)}if(id==='chain_relay')s.flags.relay=1;if(id==='chain_route'){r.fieldPoints-=6;s.flags.relay=2}if(id==='chain_repair'){r.fieldPoints-=10;s.flags.relay=3;s.flags.specialExit=true;giveRelic('relay_key');gain(3)}if(id==='escort')s.escort={id:'researcher',name:'隨隊研究員',hp:240,max:240,block:0,status:'traveling',usedTurn:0};if(id==='ending')s.ending='hidden'}note(id,(chain?.[0]||d?.title||regionalEvents[id]?.title||id)+'：'+(accept?'接受':'放棄')+(e.frontRetreat!=null?'；戰線後退至'+e.frontRetreat:''),{choice:accept?'accept':'decline'});completeNode()}
  function canApply(d,r=R()){const cost=['research','scout','heal','paidSupply','regionalSurvey'].includes(d?.effect)?d.value:0;return !!r&&r.fieldPoints>=cost&&(d?.effect!=='medicine'||r.field.materials.med_aid_t3>0)&&(d?.effect!=='regionalSurvey'||(db.exploration?.regions[r.expedition.regionId]?.level||0)>=5)}
- function apply(d){const r=R(),env=FrontierEnvironment.current(),cost=['research','scout','heal','paidSupply'].includes(d.effect)?d.value:0;if(r.fieldPoints<cost){toast('源石錠不足。');return false}if(d.effect==='medicine'&&!(r.field.materials.med_aid_t3>0)){toast('需要 1 份戰地急救包。');return false}r.fieldPoints-=cost;switch(d.effect){case'material':case'mine':r.field.materials[FrontierProgress.materialId(d.family,2)]=(r.field.materials[FrontierProgress.materialId(d.family,2)]||0)+d.value;if(d.effect==='mine')FrontierEnvironment.adjust(1,'高風險開採');break;case'research':r.field.materials.mat_device_t3=(r.field.materials.mat_device_t3||0)+2;break;case'medicine':r.field.materials.med_aid_t3--;r.intel+=4;break;case'scout':r.scoutLevel=Math.max(3,r.scoutLevel||0);break;case'negotiate':if(env?.region==='lungmen')FrontierEnvironment.adjust(-2,'交涉');else if(env?.region==='siracusa'){env.trust=Math.min(5,env.trust+1);env.hostility=Math.max(0,env.hostility-1)}else r.fieldPoints+=4;break;case'cleanse':FrontierEnvironment.treat();break;case'intel':r.intel+=d.value;break;case'barrier':giveRelic('barricade');break;case'heal':r.team.filter(a=>a.hp>0).forEach(a=>a.hp=Math.min(a.max,a.hp+60));FrontierCombat.sync();break;case'paidSupply':case'supplies':r.field.materials.med_aid_t3=(r.field.materials.med_aid_t3||0)+1;break;case'sponsor':r.fieldPoints+=d.value;if(env?.region==='kazimierz')FrontierEnvironment.adjust(1,'公開贊助');else r.alarm+=2;break;case'family':if(env?.region==='siracusa'){env.trust=Math.min(5,env.trust+2);env.hostility=Math.min(5,env.hostility+1)}else r.intel+=2;break;case'repair':r.intel+=2;break;case'front':if(env?.region==='victoria')env.front=Math.min(2,env.front+1);r.field.materials.mat_iron_t2=(r.field.materials.mat_iron_t2||0)+3;break;case'lighthouse':if(env?.region==='iberia')FrontierEnvironment.treat();r.team.forEach(a=>{if(a.status)a.status.neural=0});break;case'anomaly':r.intel+=3;if(env?.region==='sami')FrontierEnvironment.adjust(1,'研究異常');break;case'pact':r.deck.push({id:'story_burden',up:false});safeflag();break}return true}
+ function apply(d){const r=R(),env=FrontierEnvironment.current(),cost=['research','scout','heal','paidSupply'].includes(d.effect)?d.value:0;if(r.fieldPoints<cost){toast('源石錠不足。');return false}if(d.effect==='medicine'&&!(r.field.materials.med_aid_t3>0)){toast('需要 1 份戰地急救包。');return false}r.fieldPoints-=cost;switch(d.effect){case'material':case'mine':r.field.materials[FrontierProgress.materialId(d.family,2)]=(r.field.materials[FrontierProgress.materialId(d.family,2)]||0)+d.value;if(d.effect==='mine')FrontierEnvironment.adjust(1,'高風險開採');break;case'research':r.field.materials.mat_device_t3=(r.field.materials.mat_device_t3||0)+2;break;case'medicine':r.field.materials.med_aid_t3--;r.intel+=4;break;case'scout':r.scoutLevel=Math.max(3,r.scoutLevel||0);break;case'negotiate':if(env?.region==='lungmen')FrontierEnvironment.adjust(-2,'交涉');else if(env?.region==='siracusa'){env.trust=Math.min(5,env.trust+1);env.hostility=Math.max(0,env.hostility-1)}else r.fieldPoints+=4;break;case'cleanse':FrontierEnvironment.treat();break;case'intel':r.intel+=d.value;break;case'barrier':giveRelic('barricade');break;case'heal':r.team.filter(a=>a.hp>0).forEach(a=>a.hp=Math.min(a.max,a.hp+60));FrontierCombat.sync();break;case'paidSupply':case'supplies':r.field.materials.med_aid_t3=(r.field.materials.med_aid_t3||0)+1;break;case'sponsor':r.fieldPoints+=d.value;if(env?.region==='kazimierz')FrontierEnvironment.adjust(1,'公開贊助');else{r.alarm+=2;globalThis.FrontierAlert310?.shift(r,2,'公開贊助')}break;case'family':if(env?.region==='siracusa'){env.trust=Math.min(5,env.trust+2);env.hostility=Math.min(5,env.hostility+1)}else r.intel+=2;break;case'repair':r.intel+=2;break;case'front':if(env?.region==='victoria')env.front=Math.min(2,env.front+1);r.field.materials.mat_iron_t2=(r.field.materials.mat_iron_t2||0)+3;break;case'lighthouse':if(env?.region==='iberia')FrontierEnvironment.treat();r.team.forEach(a=>{if(a.status)a.status.neural=0});break;case'anomaly':r.intel+=3;if(env?.region==='sami')FrontierEnvironment.adjust(1,'研究異常');break;case'pact':r.deck.push({id:'story_burden',up:false});safeflag();break}return true}
  function safeflag(){story().flags.pact=true;if(R().environment?.region==='kazdel')FrontierEnvironment.adjust(1,'自願簽訂殘響契約')}
  function attackBonus(){const b=R()?.battle;if(!b||FrontierEnvironment.current()?.region!=='kazdel'||R().operatorSystemVersion===113||!story()?.flags.pact||b.storyPactTurn===b.turn)return 0;b.storyPactTurn=b.turn;return 2}
  function npcAction(action){const r=R(),n=story()?.escort,b=r?.battle,key=r?.number+':'+r?.depth+':'+r?.expedition?.current;if(!['shield','heal'].includes(action)||!n||n.status!=='traveling'||n.hp<=0||!b||b.energy<1||n.usedTurn===b.turn&&(n.usedBattle==null||n.usedBattle===key))return;b.energy--;n.usedTurn=b.turn;n.usedBattle=key;if(action==='shield')n.block+=60;else if(action==='heal')n.hp=Math.min(n.max,n.hp+40);else return;save();render()}
  function npcPanel(){const n=story()?.escort;if(!n)return'';return `<section class="panel npc-panel"><h3>${n.name} · ${n.status==='traveling'?'護送中':n.status==='success'?'護送完成':n.status==='partial'?'已抵達（HP 未達 70%）':'任務失敗'}</h3><p>HP ${n.hp}/${n.max} · 護盾 ${n.block} · 目的地：第四層中段營地</p>${R().battle&&n.status==='traveling'?'<button onclick="FrontierAdventure.npcAction(\'shield\')">保護 · 1 AP／60 護盾</button><button onclick="FrontierAdventure.npcAction(\'heal\')">治療 · 1 AP／40 HP</button><p class="tiny muted">每回合 1 次。</p>':''}</section>`}
  function prepareBattle(){const r=R(),b=r?.battle,s=story();if(b&&s){if(!b.storyReady){b.storyReady=true;if(s.escort?.status==='traveling'){s.escort.usedTurn=0;s.escort.usedBattle=r.number+':'+r.depth+':'+r.expedition.current;}if(s.relics.includes('barricade')){r.team.filter(a=>a.hp>0).forEach(a=>a.block+=30);s.relics=s.relics.filter(id=>id!=='barricade')}if(s.ending==='hidden'&&b.type==='boss'&&!b.enemies[0].regionRoster){b.enemies[0].name='冰封中繼核心';b.enemies[0].block+=60;b.hiddenCore=true}}b.enemies.forEach(e=>e.npcTarget=false);if(s.escort?.status==='traveling'&&b.turn%2===0){const e=b.enemies.filter(e=>e.hp>0).at(-1);if(e){e.npcTarget=true;e.intent='attack'}}}}
  const oldBattle=battleView;battleView=function(){prepareBattle();const s=story();oldBattle();if(s)$('#app').insertAdjacentHTML('beforeend',npcPanel())};
- const oldIntent=intentText;intentText=function(e){return e.npcTarget?'攻擊護送NPC '+e.atk+'傷':oldIntent(e)};
+ const oldIntent=intentText;intentText=function(e){return e.npcTarget?'攻擊隨隊研究員 '+e.atk:oldIntent(e)};
  const oldTurn=endTurn;endTurn=function(){const r=R(),b=r?.battle,n=story()?.escort,attack=b?.enemies.find(e=>e.hp>0&&e.npcTarget);if(n?.status==='traveling'&&attack){const damage=Math.max(0,attack.atk-n.block);n.block=Math.max(0,n.block-attack.atk);n.hp=Math.max(0,n.hp-damage);attack.intent='defend';if(!n.hp){n.status='failed';note('escort_failed','研究員倒下，護送失敗。')}}if(b?.hiddenCore){const e=b.enemies.find(e=>e.hp>0);if(e)e.block+=40}return oldTurn()};
- const oldComplete=completeNode;completeNode=function(){const r=R(),e=r?.expedition,node=e?.layers[e.layer].rows[e.row]?.find(n=>n.id===e.current),n=story()?.escort;if(node?.escortGoal&&n?.status==='traveling'){n.status=n.hp>=Math.ceil(n.max*.7)?'success':'partial';if(n.status==='success'){story().flags.specialExit=true;r.fieldPoints+=n.hp===n.max?25:15;gain(3)}note('escort_arrived','護送抵達：'+n.hp+'/'+n.max+'HP，'+(n.status==='success'?'可在第四層撤離。':'HP 未達 70%，取得部分情報。'));r.intel+=2}return oldComplete()};
+ const oldComplete=completeNode;completeNode=function(){const r=R(),e=r?.expedition,node=e?.layers[e.layer].rows[e.row]?.find(n=>n.id===e.current),n=story()?.escort;if(node?.escortGoal&&n?.status==='traveling'){n.status=n.hp>=Math.ceil(n.max*.7)?'success':'partial';if(n.status==='success'){story().flags.specialExit=true;r.fieldPoints+=n.hp===n.max?25:15;gain(3)}note('escort_arrived','護送抵達：'+n.hp+'/'+n.max+' HP，'+(n.status==='success'?'可在第四層撤離。':'HP 未達 70%，取得部分情報。'));r.intel+=2}return oldComplete()};
  function specialExit(){const r=R();if(!story()?.flags.specialExit||r.expedition.layer!==3||r.battle||r.event||r.reward||r.result)return;note('special_exit','經安全通道撤離');endRun('extract')}
- function logView(log=story()?.log||[]){return '<section class="panel"><h3>遠征事件日誌</h3>'+log.map(x=>{const region=FrontierExpedition.regions.find(r=>r.id===x.region)?.name,items=(x.importantItems||[]).map(id=>relics[id]?.name||id),flags=x.flags?Object.entries(x.flags).filter(([,v])=>v).map(([k,v])=>({device:'裝置調查',relay:'中繼修復',specialExit:'特殊撤離'}[k]||k)+':'+v):[];return '<article class="event-log-entry"><p class="tiny">'+(region?esc(region)+' · ':'')+'第 '+x.layer+' 層 · '+esc(x.text)+'</p>'+(Number.isFinite(x.at)?'<p class="tiny muted">'+esc(new Date(x.at).toLocaleString('zh-TW',{hour12:false}))+'</p>':'')+(items.length?'<p class="tiny">重要物品：'+(x.importantItems||[]).map(id=>window.FrontierIcons?.html(id)||'').join('')+esc(items.join('、'))+'</p>':'')+(flags.length?'<p class="tiny muted">'+esc(flags.join(' · '))+'</p>':'')+(x.mapEffects?.specialExit?'<p class="tiny">已開啟第四層撤離通道</p>':'')+(x.hiddenEndingInvolved?'<p class="tiny muted">與隱藏結局相關</p>':'')+'</article>'}).join('')+'</section>'}
+ function logView(log=story()?.log||[]){return '<section class="panel"><h3>遠征事件日誌</h3>'+log.map(x=>{const region=FrontierExpedition.regions.find(r=>r.id===x.region)?.name,items=(x.importantItems||[]).map(id=>relics[id]?.name||id),flags=x.flags?Object.entries(x.flags).filter(([,v])=>v).map(([k,v])=>({device:'裝置調查 '+v+'/4',relay:'中繼修復 '+v+'/3',pact:'殘響契約'})[k]).filter(Boolean):[];return '<article class="event-log-entry"><p class="tiny">'+(region?esc(region)+' · ':'')+'第 '+x.layer+' 層 · '+esc(x.text)+'</p>'+(Number.isFinite(x.at)?'<p class="tiny muted">'+esc(new Date(x.at).toLocaleString('zh-TW',{hour12:false}))+'</p>':'')+(items.length?'<p class="tiny">重要物品：'+(x.importantItems||[]).map(id=>window.FrontierIcons?.html(id)||'').join('')+esc(items.join('、'))+'</p>':'')+(flags.length?'<p class="tiny muted">'+esc(flags.join(' · '))+'</p>':'')+(x.mapEffects?.specialExit?'<p class="tiny">已開啟第四層撤離通道</p>':'')+(x.hiddenEndingInvolved?'<p class="tiny muted">與隱藏結局相關</p>':'')+'</article>'}).join('')+'</section>'}
  // One action title and one outcome. Numeric costs come from the same
  // definition used by canApply/apply, including old runs without survey.
  const actions341={
@@ -254,7 +259,7 @@ window.FrontierAdventure=(()=>{
   if(d.id==='trail_intel')return (scan?survey:'情報 +2')+'，偵察前方一站。';
   switch(d.effect){
    case 'intel':return scan?survey:'情報 +'+value;
-   case 'scout':return fee+(scan?survey+((R().survey16.legacyScoutLevel||0)<3?'，視野 +'+Math.ceil((3-(R().survey16.legacyScoutLevel||0))/2)+' 站':''):'偵察前方路線');
+   case 'scout':return fee+(scan?survey+((R().survey16.legacyScoutLevel||0)<3?'，額外辨識 '+Math.ceil((3-(R().survey16.legacyScoutLevel||0))/2)+' 個節點':''):'偵察前方路線');
    case 'material':return (d.family==='iron'?'鐵系素材':d.family==='grindstone'?'研磨石素材':'素材')+' ×'+value;
    case 'research':return fee+'取得裝置 ×2。';
    case 'heal':return fee+'全隊恢復 60 HP。';
@@ -265,10 +270,10 @@ window.FrontierAdventure=(()=>{
    case 'mine':return '岩石系素材 ×'+value+'，'+gauge+' +1。';
    case 'sponsor':return '源石錠 +'+value+'，'+(area==='kazimierz'?'曝光 +1。':'警戒 +2。');
    case 'negotiate':return area==='lungmen'?'通緝 -2。':area==='siracusa'?'信任 +1，敵意 -1。':'源石錠 +4。';
-   case 'cleanse':return ({sargon:'飲水補給 +3。',siracusa:'敵意 -2，信任 +1。',victoria:'戰線推進 1。',iberia:'潮汐歸零。'})[area]||gauge+' -3。';
+   case 'cleanse':return relief350()+'。';
    case 'family':return area==='siracusa'?'信任 +2，敵意 +1。':'情報 +2。';
    case 'front':return (area==='victoria'?'戰線推進 1，':'')+'鐵系素材 ×3。';
-   case 'lighthouse':return (area==='iberia'?'潮汐歸零，':'')+'清除全隊神經異常。';
+   case 'lighthouse':return (area==='iberia'?'潮汐回到低潮，':'')+'清除全隊神經異常。';
    case 'anomaly':return (scan?survey+'，':'')+'情報 +3'+(area==='sami'?'，坍縮 +1。':'。');
    default:return d.choice;
   }
@@ -290,7 +295,7 @@ window.FrontierAdventure=(()=>{
    for(const ending of endings){
     const branch=window.FrontierEndings?.definitions[r.expedition.regionId]?.[ending],key=r.expedition.regionId+':'+ending;
     ensure().endings[key]??={at:Date.now(),run:r.number};
-    note('ending:'+ending,branch?'完成'+FrontierEndings.labels[ending]+'：'+branch.boss+'。'+FrontierEndings.epilogue(r,ending):ending==='hidden'?'完成隱藏結局：雪線之外的回聲':'完成一結局：平安歸航');
+    note('ending:'+ending,branch?'完成'+FrontierEndings.labels[ending]+'：'+branch.boss+'。'+FrontierEndings.epilogue(r,ending):ending==='hidden'?'完成隱藏結局：雪線之外的回聲':'完成結局：平安歸航');
    }
   }
   oldEnd(result,index);
@@ -306,7 +311,7 @@ window.FrontierAdventure=(()=>{
   $('#app').innerHTML+=logView();
  };
  const oldDetail=FrontierStatistics.detail;FrontierStatistics.detail=function(number){oldDetail(number);const row=db.statistics.raids.find(r=>r.number===number);if(row?.events)(document.querySelector('#modal .screen-simple-dialog,#modal .modal-box,#modal .modal-content')||document.querySelector('#modal'))?.insertAdjacentHTML('beforeend',logView(row.events))};
- const oldPrepare=prepare;prepare=function(){oldPrepare();const select=document.querySelector('#exp-region');if(select){const box=document.createElement('p');box.className='tiny muted';const update=()=>{const s=ensure().regions[select.value];box.textContent='地區探索 Lv.'+s.level+' · '+s.exp+'EXP；下級門檻 '+(thresholds[s.level+1]||'已滿級')};select.after(box);update();select.addEventListener('change',update)}};
+ const oldPrepare=prepare;prepare=function(){oldPrepare();const select=document.querySelector('#exp-region');if(select){const box=document.createElement('p');box.className='tiny muted';const update=()=>{const s=ensure().regions[select.value];box.textContent='地區探索 Lv.'+s.level+' · '+s.exp+' EXP · '+(thresholds[s.level+1]?'下一級 '+thresholds[s.level+1]+' EXP':'已滿級')};select.after(box);update();select.addEventListener('change',update)}};
  const oldValid=validSave;validSave=function(v){const ev=v.run?.event;let copy=ev?.type==='frontierEvent'?{...v,run:{...v.run,event:null}}:v;if(!oldValid(copy))return false;if(ev?.type==='frontierEvent'&&(!events[ev.id]&&!regionalEvents[ev.id]&&!['chain_device','chain_analyze','chain_decode','chain_core','chain_relay','chain_route','chain_repair','escort','ending'].includes(ev.id)||typeof ev.claimed!=='boolean'))return false;if(regionalEvents[ev?.id]&&(regionalEvents[ev.id].region!==v.run.expedition?.regionId||!Number.isInteger(ev.roll)||ev.roll<0||ev.roll>=100))return false;const s=v.run?.story,p=v.exploration;return(!p||p.version===1&&FrontierExpedition.regions.every(r=>Number.isInteger(p.regions[r.id]?.exp)&&p.regions[r.id].exp>=0&&p.regions[r.id].level===thresholds.filter(n=>p.regions[r.id].exp>=n).length-1))&&(!s||s.version===1&&Array.isArray(s.relics)&&s.relics.every(id=>relics[id])&&Array.isArray(s.log)&&s.log.length<=80&&['normal','hidden'].includes(s.ending)&&(!s.escort||s.escort.hp>=0&&s.escort.hp<=s.escort.max&&[24,240].includes(s.escort.max)&&['traveling','success','partial','failed'].includes(s.escort.status)))};
  ensure();return{registerRegional143(entry){if(regionalEvents[entry.id]||events[entry.id]||!regionalCatalog[entry.region])throw Error("Invalid regional event "+entry.id);regionalEvents[entry.id]=entry;regionalCatalog[entry.region].push(entry)},events,regionalCatalog,regionalOptions,chooseRegional,resolveRegional,general,snow,relics,thresholds,ensure,story,gain,note,giveRelic,select,apply,canApply,attackBonus,npcAction,npcPanel,prepareBattle,specialExit,logView};
 })();

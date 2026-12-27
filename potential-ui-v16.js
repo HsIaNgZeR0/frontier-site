@@ -1,7 +1,7 @@
 'use strict';
 window.FrontierPotentialUIV16=(()=>{
  const E=FrontierPotentialEngineV16,c={units:FrontierCapture.units};let busy=false;
- const names={hp:'生命上限',atk:'攻擊力',def:'防禦力',res:'法術抗性'},text=step=>Object.entries(step).map(([k,n])=>names[k]+' +'+n+(k==='res'?'個百分點':'')).join('、');
+ const names={hp:'HP',atk:'ATK',def:'DEF',res:'RES'},text=step=>Object.entries(step).map(([k,n])=>names[k]+' +'+n).join('、');
  const button=(label,fn,disabled=false)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.addEventListener('click',fn);return b};
  function open(id,form){const unit=c.units[id];if(!unit)return;const p=FrontierPotential.ensure(),level=p.levels[id]||1,tokens=p.tokens[id]||0,owned=!!db.personnel.units[id],inRaid=R()&&!R().result&&R().team?.some(a=>a.id===id);modal(unit.name+' · 潛能 P'+level,'<section class="potential-panel"><div class="potential-summary"></div><ol class="potential-steps"></ol><div class="potential-actions"></div></section>','');const host=document.querySelector('.potential-panel'),summary=host.querySelector('.potential-summary');summary.innerHTML='<img src="assets/potential/p'+level+'.png" alt="潛能P'+level+'"><div><b>P'+level+'／P6</b><p>'+unit.name+'的信物 × '+tokens+'</p></div>';const hint=document.createElement('p');hint.textContent='消耗 1 個信物可提升一階，效果永久生效。';host.insertBefore(hint,host.querySelector('ol'));
   E.steps(unit.rarity).forEach((step,index)=>{const rank=index+2,row=document.createElement('li');row.className=rank<=level?'unlocked':'';row.dataset.potentialRank=rank;row.innerHTML='<img src="assets/potential/p'+rank+'.png" alt="P'+rank+'"><span>P'+rank+' · '+text(step)+'</span><small>'+(rank<=level?'已啟用':'未啟用')+'</small>';host.querySelector('ol').append(row)});

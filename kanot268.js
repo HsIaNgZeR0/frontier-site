@@ -112,9 +112,9 @@ globalThis.FrontierKanot268=(()=>{
  /* ---------- 說明 ---------- */
  const baseDetail=X.detail;
  X.detail=function(s,e){const m=mine(s);
-  if(isKanot(e)){const st=STAGES[s?.kanot268?.stage||'trial'],next=s?.turn<2?2:s.turn%2?s.turn+1:s.turn+2;return '無敵，不攻擊。擊倒所有其他敵人即可勝利。\n【藥劑噴灑】第 2 回合起，每 2 回合隨機施放一種：\n沉睡：所有敵人本回合不行動並恢復 40% 最大 HP，至下回合前無敵。\n不死：2 名敵人本回合攻擊 +100% 並攻擊 2 次，至下回合前不會倒下。'+(m?'\n下次施放：第 '+next+' 回合。':'')+(st?'\n'+st.code+' '+st.name+'：'+st.text:'');}
-  if(m&&e?.sleep268)return '【沉睡】不行動且無敵，下回合醒來。';
-  if(m&&e?.undying268)return '【不死】攻擊 +100% 並攻擊 2 次，至下回合前不會倒下。';
+  if(isKanot(e)){const st=STAGES[s?.kanot268?.stage||'trial'],next=s?.turn<2?2:s.turn%2?s.turn+1:m?.kanotRound===s.turn?s.turn+2:s.turn;return '無敵，不攻擊。擊倒所有其他敵人即可勝利。\n【藥劑噴灑】第 2 回合起，每 2 回合隨機施放一種：\n沉睡：所有敵人本回合不行動並恢復 40% 最大 HP，到下回合敵方行動前無敵。\n不死：2 名敵人本回合攻擊 +100% 並攻擊 2 次，到下回合敵方行動前不會倒下。'+(m?'\n下次施放：第 '+next+' 回合。':'')+(st?'\n'+st.code+' '+st.name+'：'+st.text:'');}
+  if(m&&e?.sleep268)return '【沉睡】無敵，敵方行動時醒來。';
+  if(m&&e?.undying268)return '【不死】HP 不會低於 1，到下次敵方行動時解除。';
   return baseDetail(s,e);};
 
  /* 商店介面樣式：左下角「試探性碰碰商品」、激怒對話、洗劫後與離開後的畫面。 */

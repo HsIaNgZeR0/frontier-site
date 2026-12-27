@@ -5,10 +5,10 @@
  const mod=(s,m,a,row)=>{s.supportMods163??=[];s.supportMods163.push({source:m.id,owner:a.uid,until:s.turn,...row})};
  const shot=(s,m,t,scale,type='physical',opts={})=>D().damage(s,pseudo(m),t,m.atk*scale,type,{sourceKind:'support',chargeEligible:false,...opts});
  const heal=(s,m,t,scale)=>D().heal(s,pseudo(m),t,m.atk*scale,{sourceKind:'support',direct:true,targeted:true});
- add('char_003_kalts','醫療預案','ally',e=>'一名隊友恢復 '+[120,145,170][e]+'% ATK HP，其 HP 低於 50% 時倍率 +35%。',(s,m,t)=>heal(s,m,t,lv(m,[1.2,1.45,1.7])+(t.hp/t.max<.5?.35:0)));
+ add('char_003_kalts','醫療預案','ally',e=>'一名隊友恢復 '+[120,145,170][e]+'% ATK 的 HP；HP 低於 50% 時倍率 +35%。',(s,m,t)=>heal(s,m,t,lv(m,[1.2,1.45,1.7])+(t.hp/t.max<.5?.35:0)));
  add('char_401_elysm','前線接通','enemy',e=>'一名敵人本回合 DEF -'+[10,15,20][e]+'%，且無法隱匿。',(s,m,t)=>{t.revealed163={owner:pseudo(m).uid,until:s.turn};X.reduce(s,pseudo(m),t,'def',lv(m,[.1,.15,.2]),s.turn,'support')});
  add('char_254_vodfox','人偶警戒','enemy',e=>'一名準備攻擊的敵人，本回合首次攻擊傷害 -'+[15,20,25][e]+'%。',(s,m,t)=>{if(t.intent!=='attack'&&t.action?.kind!=='attack'&&!t.special)throw Error('請選擇準備攻擊的敵人');t.supportAtk163={until:s.turn,percent:lv(m,[.15,.2,.25]),action:null}});
- add('char_1012_skadi2','岸邊和聲','ally2',e=>'兩名隊友本回合獲得此幹員 '+[12,16,20][e]+'% 的 ATK，並各恢復 40% ATK HP。',(s,m,t,t2)=>{for(const a of[t,t2]){a.supportInspire163={turn:s.turn,atk:Math.floor(m.atk*lv(m,[.12,.16,.2]))};heal(s,m,a,.4)}X.refreshAuras(s)});
+ add('char_1012_skadi2','岸邊和聲','ally2',e=>'兩名隊友本回合增加此幹員 '+[12,16,20][e]+'% 的 ATK，並各恢復 40% ATK 的 HP。',(s,m,t,t2)=>{for(const a of[t,t2]){a.supportInspire163={turn:s.turn,atk:Math.floor(m.atk*lv(m,[.12,.16,.2]))};heal(s,m,a,.4)}X.refreshAuras(s)});
  add('char_365_aprl','伏擊交接','ally',e=>'一名狙擊幹員本回合獲得迷彩，下一張攻擊牌首段無視 '+[30,45,60][e]+' DEF。每場 '+[1,1,2][e]+' 次。',(s,m,t)=>{if(t.profession!=='狙擊')throw Error('請選擇狙擊幹員');mod(s,m,t,{kind:'ignoreDef',amount:lv(m,[30,45,60])});t.supportCamouflage163=s.turn},{uses:[1,1,2]});
  add('char_4014_lunacu','獵物追蹤','enemyAlly',e=>'選擇 DEF 最低的敵人與一名狙擊幹員，該幹員本回合對其首次攻擊倍率 +'+[25,35,45][e]+'%。',(s,m,t,a)=>{if(a.profession!=='狙擊'||t.def!==Math.min(...foes(s).map(e=>e.def||0)))throw Error('請選擇 DEF 最低的敵人與狙擊幹員');mod(s,m,a,{kind:'powerPP',target:t.uid,amount:lv(m,[.25,.35,.45])})});
  add('char_4193_lemuen','協助追緝','enemy',e=>'選擇精英或首領，本回合下一張單體狙擊攻擊牌對其首段無視 '+[40,55,70][e]+' DEF。',(s,m,t)=>{if(!t.boss&&!t.elite)throw Error('請選擇精英或首領');s.supportMods163??=[];s.supportMods163.push({source:m.id,profession:'狙擊',single:true,target:t.uid,kind:'ignoreDef',amount:lv(m,[40,55,70]),until:s.turn})});

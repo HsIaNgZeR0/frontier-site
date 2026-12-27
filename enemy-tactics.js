@@ -46,7 +46,7 @@ window.FrontierEnemyTactics=(()=>{
  for(const [,p]of Object.values(bosses))for(const k of ['shield','recover','rally','attack'])if(typeof p[k]==='number')p[k]*=10;
  const threshold=e=>Math.max(1,Math.ceil(e.max*.5));
  const rings=(battle,boss)=>battle.enemies.filter(e=>e.regionalFragment&&e.fragmentOwner===boss.uid&&e.hp>0);
- const tierNames={physical:'物理',arts:'法術',true:'真實',none:'不攻擊'};
+ const tierNames={physical:'物傷',arts:'法傷',true:'真傷',none:'不攻擊'};
  function describeBoss(id){
   const custom={enemy_1528_manfri:'manfred',enemy_1524_bldkgt:'bloodknight',enemy_1523_mandra:'mandragora',enemy_1532_minima:'minimalist'}[id];
   if(custom&&globalThis.FrontierRegional75)return FrontierRegional75.legacyNotices[custom];
@@ -61,8 +61,8 @@ window.FrontierEnemyTactics=(()=>{
    if(p.ward)parts.push((p.dodge?'每回合首次':'')+'受到的物傷與法傷 -'+Math.round(p.ward*100)+'%。'+(p.siege?'被破韌時失去減傷，至下回合結束。':''));
    if(p.target)parts.push('優先攻擊 '+(p.target==='weakest'?'HP 比例最低':'ATK 最高')+'的幹員。');
    if(p.splash)parts.push('普通攻擊波及 '+(p.splash-1)+' 人，副目標傷害減半。');
-   if(p.second)parts.push('偶數回合切換優先目標。');
-   if(p.damage)parts.push('攻擊改為'+tierNames[p.damage]+'傷害。');
+   if(p.second)parts.push('偶數回合改為優先攻擊 '+(p.second==='weakest'?'HP 比例最低':'ATK 最高')+'的幹員。');
+   if(p.damage)parts.push('攻擊改為'+tierNames[p.damage]+'。');
    if(p.status)parts.push('攻擊造成 HP 損失時，附加 1 層'+ailment[p.status]+'。');
    if(p.weaken)parts.push('特殊攻擊造成 HP 損失時，使目標下一張攻擊牌傷害 -20%。');
    if(p.special)parts.push('特殊攻擊傷害 +'+Math.round((p.special-1)*100)+'%。');

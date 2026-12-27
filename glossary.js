@@ -31,7 +31,7 @@ window.FrontierGlossary=(()=>{
   {id:'embers',name:'餘燼',aliases:['餘燼'],side:'幹員',effect:'史爾特爾首次受到致命傷害時觸發：2 回合內不受傷害也無法被治療，之後退場。每場 1 次。'},
   {id:'disarm',name:'繳械',aliases:['繳械'],side:'敵人 → 幹員',effect:'無法使用攻擊牌。'},
   {id:'texasEcho',name:'殘響',aliases:['殘響'],side:'幹員 → 敵人',effect:'緘默德克薩斯的延遲傷害，於敵方行動後造成法傷。'},
-  {id:'mapEcho',name:'戰場殘響',aliases:['戰場殘響'],side:'地區',effect:'卡茲戴爾的地區數值，交戰後上升；達到 4 時，前排敵人獲得強化。情報與營地可使其下降。'},
+  {id:'mapEcho',name:'戰場殘響',aliases:['戰場殘響'],side:'地區',effect:'卡茲戴爾的地區數值，交戰後上升；達到 4 時，最前方的敵人 ATK +25。情報與營地可使其下降。'},
   {id:'shock',name:'震盪',aliases:['震盪'],side:'幹員 → 敵人',effect:'下次攻擊時，每層使傷害 -20，之後清除。'},
   {id:'texasMark',name:'劍雨印記',aliases:['劍雨印記'],side:'幹員 → 敵人',effect:'德克薩斯的標記，使部分卡牌產生額外效果。'},
   {id:'ambrielLock',name:'遠距鎖定',aliases:['遠距鎖定'],side:'幹員 → 敵人',effect:'安比爾的標記，使部分卡牌產生額外效果。'},
