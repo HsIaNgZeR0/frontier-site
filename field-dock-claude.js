@@ -477,6 +477,8 @@ window.FrontierFieldDock=(()=>{
    if(edit&&R()?.number===run&&!R().battle)toggle('team')
   }
   dialog.addEventListener('cancel',ev=>{ev.preventDefault();const cancel=dialog.querySelector('[data-cancel323]');if(cancel)cancel.click();else back(false)});
+  // 連按返回或 Esc 時瀏覽器會略過 cancel 直接關閉；清掉紀錄，遭遇戰則重新開啟。
+  dialog.addEventListener('close',()=>{if(briefing319!==dialog)return;dismiss319();if(!node&&page==='run'&&R()?.number===run&&R().battle?.awaitSortie319)brief319()});
   dialog.addEventListener('click',ev=>{
    const slot=ev.target.closest('[data-unit323]');
    if(slot&&!locked&&editable&&briefing319===dialog&&!dialog.querySelector('.pick323')){

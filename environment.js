@@ -16,7 +16,7 @@ window.FrontierEnvironment=(()=>{
   siracusa:'戰鬥提高敵意，已知事件與營地降低；交涉提高信任。\n信任每層：行商價格 -5%。\n敵意 3 起：最前方的敵人 ATK +30，行商價格 +20%。',
   columbia:'戰鬥與搜索提高干擾，營地、行商與已知事件降低。\n2：最前方的敵人開場獲得 80 護盾。\n3：所有敵人開場獲得 100 護盾。',
   victoria:'緊急作戰與首領使戰線後退，已知事件與營地使其推進。\n推進：開場時全隊獲得 40／60 護盾，勝利獲得額外物資。\n後退：最前方的敵人 ATK +30；退至最低時改為所有敵人 ATK +30。',
-  iberia:'每 2 次行動切換潮段，搜索與緊急作戰會加速，營地與燈塔可重設。\n低潮：開場時全隊獲得 40 護盾。\n滿潮：最前方的敵人獲得 100 護盾，每回合使最前方的幹員附加 2 層神經損傷。',
+  iberia:'每 2 次行動切換潮段，搜索與緊急作戰會加速，營地與燈塔可重設。\n低潮：開場時全隊獲得 40 護盾。\n滿潮：最前方的敵人獲得 100 護盾，每回合使最前方的幹員附加 2 層神經損傷。\n滿潮與退潮：最右側的塵封之所與詭異行商無法進入。',
   sami:'緊急作戰、未知節點與移動提高坍縮，營地與行商降低。\n4 起：視野縮短。\n8 起：開場 2 張手牌費用 +1。\n12 起：所有敵人 ATK +25。',
   kazdel:'戰鬥與緊急作戰提高殘響，已知事件與營地降低。\n4 起：最前方的敵人 ATK +25。\n6：最前方的敵人再獲得 80 護盾。\n接受契約：牌組加入負面牌，出牌傷害 +15%。',
   yan:'戰鬥與未知路線提高歲夢（緊急作戰 +2），已知事件、行商與營地降低。\n3 起：最前方的敵人開場獲得 80 護盾，ATK +20。\n5 起：所有敵人 ATK +20。'
@@ -226,7 +226,7 @@ window.FrontierEnvironment=(()=>{
  function turn(){return window.FrontierCurios?FrontierCurios.withEnvironment(()=>turnBase()):turnBase()}
  const oldStart=startRun;startRun=function(){const before=R();oldStart();if(R()&&R()!==before&&R().expedition){R().environment=create(R().expedition.regionId);save();render()}};
  const oldEnter=FrontierExpedition.enterNode;FrontierExpedition.enterNode=function(id){const e=R()?.expedition,n=e?.layers[e.layer].rows[e.row]?.find(n=>n.id===id);if(n&&FrontierExpedition.available(n)&&current())enter(n);return oldEnter(id)};
- const oldPreview=FrontierExpedition.preview;FrontierExpedition.preview=function(id){const exp=R()?.expedition,node=exp?.layers[exp.layer].rows[exp.row]?.find(n=>n.id===id);if(node&&!routeAccessible(node)){modal('淺灘封閉','<p>滿潮時無法通過右側淺灘，請改走其他路線。</p>','');return}return oldPreview(id)};
+ const oldPreview=FrontierExpedition.preview;FrontierExpedition.preview=function(id){const exp=R()?.expedition,node=exp?.layers[exp.layer].rows[exp.row]?.find(n=>n.id===id);if(node&&!routeAccessible(node)){modal('淺灘封閉','<p>滿潮與退潮時無法通過右側淺灘，請改走其他路線。</p>','');return}return oldPreview(id)};
  const oldHeader=runHeader;runHeader=function(){return oldHeader()+view()};
  const oldBattle=battleView;battleView=function(){battle();oldBattle()};
  const oldStats=cardStats;cardStats=function(c){const d=oldStats(c);if(c.environmentCost)d.cost+=c.environmentCost;return d};
