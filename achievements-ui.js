@@ -33,7 +33,7 @@ window.FrontierAchievements=(()=>{
  }
  function explore(){
   const regions=FrontierExpedition.regions,data=A.explore(db,regions.map(r=>r.id));
-  return '<h3>全區通關總覽</h3>'+score(data.all)+'<p class="tiny muted">勝率不計入第三層撤離（'+data.early+' 次）、短程偵察與模擬作戰。</p><h3>地區與結局</h3>'+regions.map(r=>{
+  return '<h3>全區通關總覽</h3>'+score(data.all)+'<p class="tiny muted">勝率不計入第三層撤離（'+data.early+' 次）、高危探索與模擬作戰。</p><h3>地區與結局</h3>'+regions.map(r=>{
    const row=data.rows[r.id],badges=['normal','fate','exchange','fourth',...(row.badges.hidden!==undefined?['hidden']:[])];
    return '<details class="achievement-region"><summary><b>'+escape(r.name)+'</b><span>'+row.counts.reduce((n,x)=>n+x.clears,0)+' 次通關</span></summary>'+score(row.counts)+'<div class="achievement-badges">'+badges.map(k=>badge(k,row.badges[k])).join('')+'</div></details>';
   }).join('');

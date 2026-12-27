@@ -111,7 +111,7 @@
   const ordered=[steps[0],steps[1]];if(steps.find(s=>s.name==='環境'))ordered.push(steps.find(s=>s.name==='環境'));
   if(power>0)ordered.push({ico:img(portrait),name:'自身強化',kind:'幹員自身 ATK 提升',op:'+',v:power});
   if(flats.links)ordered.push({ico:mates.map(x=>img(portraitOf(x))).join('')||'<span>連</span>',name:'隊友連結',kind:'隊友提供的加成',op:'+',v:flats.links});
-  if(flats.medicine)ordered.push({ico:mates.map(x=>img(portraitOf(x))).join('')||'<span>醫</span>',name:'醫療增益',kind:'醫療幹員提供',op:'+',v:flats.medicine});
+  if(flats.medicine)ordered.push({ico:'<span>補</span>',name:'戰術補給',kind:'本場補給提供的加成',op:'+',v:flats.medicine});
   if(flats.adventure)ordered.push({ico:'<span>冒</span>',name:'冒險加成',kind:'本趟冒險效果',op:'+',v:flats.adventure});
   const eq=steps.find(s=>s.name==='裝備');if(eq)ordered.push(eq);
   const ar=steps.find(s=>s.name==='專屬裝備');if(ar)ordered.push(ar);

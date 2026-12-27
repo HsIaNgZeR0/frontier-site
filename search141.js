@@ -5,9 +5,15 @@ window.FrontierSearch141=(()=>{
  const clone=structuredClone,esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const scene=(r=R())=>(r?.event?.searchScene||r?.searchGuard174?.searchScene),live=()=>!!scene()?.search141,hard=r=>r.expedition.mode==='highrisk'||r.expedition.difficulty==='torment';
  function goldBox(r,node){const pool=Object.values(D()).filter(d=>d.category==='container'&&d.rarity===6&&!d.retired&&!d.balance?.legacy&&!d.balance?.surveyEquipment);const d=pool[rnd(pool.length)];return C().create(5,'industrial',{source:node.id,run:r.number},d.id)}
+ /* 354：天賦「分級鑑別」「拾荒技巧」作用於搜索容器內的白、綠素材。 */
+ function talentLoot(items){const T=globalThis.FrontierTalent43,up=T?.active(db,'searchUpgrade')||0,more=T?.active(db,'searchExtra')||0;if(!up&&!more)return items;
+  for(const item of items){const d=D()[item.itemId];if(d?.category!=='material'||![2,3].includes(d.rarity))continue;
+   if(up&&d.effect?.type==='craftResource'&&random()*100<up){const next=FrontierProgress.materialId(d.family,d.rarity+1);if(D()[next])item.itemId=next}
+   if(more&&random()*100<more)item.qty++;}
+  return items}
  function upgrade(s,node){if(window.FrontierSearch141?.generationEnabled===false)return false;const r=R(),apDie=1+rnd(6),countDie=1+rnd(6),count=[3,3,3,4,5,6][countDie-1];s.version=2;s.focus=-1;s.active=null;s.targets=s.targets.slice(0,count);while(s.targets.length<count)s.targets.push({box:C().drop(Math.max(2,node.containerQuality||2),'industrial',{source:node.id,run:r.number}),structure174:true,status:'waiting'});
   const gold=hard(r)?1+rnd(2):0;for(let i=0;i<gold;i++)if(D()[s.targets[i].box.itemId].rarity<6)s.targets[i].box=goldBox(r,node);
-  let locks=0;for(const t of s.targets){window.FrontierSurveyV27?.prepareSealedDrop(t.box);delete t.core;const locked=locks<2&&random()<.25;if(locked)locks++;t.search141={locked,level:Math.max(1,Math.min(4,D()[t.box.itemId].rarity-2)),unlocked:false,first:null,extra:null,mode:null,paused:false,original:clone(t.box.sealed.contents),baseCount:t.box.sealed.contents.length,rounds:[]};}
+  let locks=0;for(const t of s.targets){window.FrontierSurveyV27?.prepareSealedDrop(t.box);talentLoot(t.box.sealed.contents);delete t.core;const locked=locks<2&&random()<.25;if(locked)locks++;t.search141={locked,level:Math.max(1,Math.min(4,D()[t.box.itemId].rarity-2)),unlocked:false,first:null,extra:null,mode:null,paused:false,original:clone(t.box.sealed.contents),baseCount:t.box.sealed.contents.length,rounds:[]};}
   const ap=Math.max(hard(r)?4:2,apDie*2);s.search141={version:1,apDie,countDie,apMax:ap,ap,rollStep:0,log:[]};r.event.box=s.targets[0].box;
  }
  function record(s,type,index,cost=0){const v=s.search141,before=v.ap;v.ap-=cost;v.log.push({type,index,cost,before,after:v.ap});}
@@ -17,7 +23,7 @@ window.FrontierSearch141=(()=>{
  function unlock(uid){const s=scene(),t=s?.targets[s.focus],v=t?.search141;if(!s?.open||s.active!==null||!v||v.first||v.unlocked)return false;const row=toolRows(s,t).find(x=>x.item.uid===uid);if(!row)return false;C().consumeAccess141(R(),row);v.unlocked=true;record(s,'unlock',s.focus);save();render();return true}
  function syncActive(){const r=R(),s=scene(r),t=s?.targets[s.active];if(!s?.search141||!t||!r.event?.box||t.box.uid!==r.event.box.uid)return;t.box=r.event.box;const row=t.search141.rounds.at(-1);if(row)row.box=clone(t.box)}
  function cap(t,mode){return mode==='compartment'?Math.max(3,Math.min(Math.ceil(t.search141.baseCount*.7),Math.max(3,t.search141.baseCount-2))):t.search141.baseCount}
- function freshBox(r,t,mode){const old=t.box,n=cap(t,mode),box=C().create(old.sealed.quality,old.sealed.kind,{source:old.origin?.source||'search141',run:r.number},old.itemId),items=box.sealed.contents.slice(0,n);while(items.length<n)items.push(C().reward(old.sealed.tier,old.sealed.kind,r.expedition.regionId));
+ function freshBox(r,t,mode){const old=t.box,n=cap(t,mode),box=C().create(old.sealed.quality,old.sealed.kind,{source:old.origin?.source||'search141',run:r.number},old.itemId),items=box.sealed.contents.slice(0,n);while(items.length<n)items.push(C().reward(old.sealed.tier,old.sealed.kind,r.expedition.regionId));talentLoot(items);
   if(JSON.stringify(items)===JSON.stringify(t.search141.original)){const d=Object.values(D()).find(d=>d.category==='material'&&!d.retired&&d.rarity===Math.min(6,old.sealed.tier)&&d.id!==items[0].itemId);if(d)items[0]={itemId:d.id,qty:1};else throw Error('無法產生不同的搜索物資，原進度保留。');}
   box.sealed.tier=old.sealed.tier;box.sealed.contents=items;box.sealed.claimed=items.map(()=>false);box.sealed.revealed=0;delete box.sealed.preview139;window.FrontierSurveyV27?.prepareSealedDrop(box);return box;
  }
