@@ -11,7 +11,7 @@ window.FrontierStorage = (() => {
   function info(){return{status,error,revision,pending,mirrorsDiffer,mode:database?'indexeddb':'localStorage',fallback,conflict}}
   function localRead(k){try{return localStorage.getItem(k)}catch{fallback=false;return null}}
   function localWrite(k,v){try{localStorage.setItem(k,v);if(localStorage.getItem(k)!==v)throw Error();return true}catch{fallback=false;return false}}
-  function transaction(mode,run){return new Promise((resolve,reject)=>{let result;const tx=database.transaction('records',mode);tx.oncomplete=()=>resolve(result);tx.onerror=tx.onabort=()=>reject(tx.error||Error('IndexedDB transaction failed'));try{run(tx.objectStore('records'),v=>result=v)}catch(e){tx.abort();reject(e)}})}
+  function transaction(mode,run){return new Promise((resolve,reject)=>{let result;const tx=database.transaction('records',mode);tx.oncomplete=()=>resolve(result);tx.onerror=tx.onabort=()=>reject(tx.error||Error('本機存檔寫入失敗。'));try{run(tx.objectStore('records'),v=>result=v)}catch(e){tx.abort();reject(e)}})}
   function open(){return new Promise(resolve=>{
     if(!window.indexedDB){resolve(null);return}
     let settled=false,request;
@@ -92,7 +92,7 @@ window.FrontierStorage = (() => {
     if(conflict&&k===KEY)throw Error('本機存檔版本有衝突，尚未覆寫。');
     value=String(value);let rev=k===KEY?revision+1:revision;
     const localOK=localWrite(k,value);
-    if(!localOK&&!database)throw Error('storage unavailable');
+    if(!localOK&&!database)throw Error('無法使用本機儲存空間。');
     cache.set(k,value);
     if(k===KEY){revision=rev;if(localOK)localWrite(META,JSON.stringify({format:1,revision:rev,hash:hash(value)}))}
     if(database)enqueue(k,value,rev);else emit('degraded');
@@ -101,7 +101,7 @@ window.FrontierStorage = (() => {
     // Backups are immutable. Confirm persistence, including IndexedDB when LS is unavailable.
     const existing=getItem(k);if(existing!==null)return existing;
     if(database){let prior=await transaction('readonly',(s,done)=>{const r=s.get(k);r.onsuccess=()=>done(r.result?.raw??null)});if(prior!==null){cache.set(k,prior);return prior}}
-    setItem(k,value);if(!await queue)throw Error('backup failed');return getItem(k);
+    setItem(k,value);if(!await queue)throw Error('備份失敗。');return getItem(k);
   }
   function write(value){try{setItem(KEY,JSON.stringify(value));return true}catch{return false}}
   async function commit(value, expected=revision){

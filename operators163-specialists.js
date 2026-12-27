@@ -2,7 +2,7 @@
 /* Authored mechanics: Platinum, Utage, Indigo. Tables are mastery coefficients, not prose parsing. */
 (()=>{
  const X=FrontierOperators163,Q=X.state,L=X.lv,A=X.alive;const PLA='char_204_platnm',UTA='char_337_utage',LUX='char_469_indigo';
- const flying=t=>t.flying===true||t.tags?.includes('flying')||t.motion==='fly';
+ const flying=t=>!!globalThis.FrontierOperatorsB25?.flying(t)||t.flying===true||t.tags?.includes('flying')||t.motion==='fly';
  const windowed=t=>t.action?.breakable&&t.action.breakWindow;
  const bound=t=>t.skipNextControllableAction||t.statuses?.some(x=>x.id==='bind'&&x.stacks>0);
  function bind(s,a,t){if(X.breakOne(t))return;if(t.immuneBind||t.boss||t.elite)return;t.skipNextControllableAction=true;t.statuses??=[];t.statuses.push({id:'bind',source:a.uid,stacks:1,expiresEnemyPhase:s.turn})}
@@ -34,7 +34,7 @@
   register('PLA-02','enemy',(s,a,t,c)=>{arrow(s,a,t,c,[1,1.15,1.3,flying(t)?1.65:1.45,1.3][c.rank]);if(c.rank===4&&flying(t))X.breakOne(t)});
   register('PLA-03','self',(s,a,t,c)=>{a.attackLockedTurn=s.turn;c.drawDiscard([2,2,3,3,2][c.rank],1);if(c.rank===3)Q(a).nextArrow={turn:s.turn+1,amount:.25};if(c.rank===4)Q(a).discount={turn:s.turn+1,used:false}},{attack:false});
   register('PLA-04','enemy',(s,a,t,c)=>{const charged=firstPlatinum(s,a)>=.25;arrow(s,a,t,c,[1.75,1.95,2.15,2.35,2.05][c.rank],{ignoreDef:c.rank===3&&charged?30:c.rank===4&&flying(t)?50:0})});
-  register('PLA-05','enemy',(s,a,t,c)=>{arrow(s,a,t,c,[1.9,2.1,2.25,2.45,2.15][c.rank]);if(Q(a).scopeStart<=s.turn){if(c.rank===3&&windowed(t)&&(flying(t)||t.ranged))X.breakOne(t);if(c.rank===4&&X.once(a,'pla-free-arrow','battle'))Q(a).freeArrowTurn=s.turn+1}});
+  register('PLA-05','enemy',(s,a,t,c)=>{arrow(s,a,t,c,[1.9,2.1,2.25,2.45,2.15][c.rank]);if(Q(a).scopeStart<=s.turn){if(c.rank===3&&windowed(t)&&(flying(t)||X.isRanged(t)))X.breakOne(t);if(c.rank===4&&X.once(a,'pla-free-arrow','battle'))Q(a).freeArrowTurn=s.turn+1}});
   register('UTA-01','enemy',(s,a,t,c)=>utageHit(s,a,t,c,[1.15,1.3,1.45,c.before.team.find(x=>x.uid===a.uid).hp/a.max<=.3?1.8:1.6,1.4][c.rank],'physical',true,c.rank===4?20:0));
   register('UTA-02','self',(s,a,t,c)=>{a.attackLockedTurn=s.turn;Q(a).rest={turn:s.turn,rate:[.1,.12,.14,.17,.13][c.rank],early:c.rank===4&&a.hp/a.max<=.5};X.def(s,a,a,[65,80,95,120,85][c.rank]);delete a.guard},{attack:false});
   register('UTA-03','enemy',(s,a,t,c)=>{let n=0;for(let i=0;i<2&&A(t);i++)if(utageHit(s,a,t,c,[.8,.9,1,1.15,.95][c.rank],'physical',i===0)?.damage>0)n++;if(c.rank===4&&n===2)c.heal(a,35)});

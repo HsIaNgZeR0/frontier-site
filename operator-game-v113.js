@@ -62,7 +62,7 @@ window.FrontierOperatorGameV113=(()=>{
  const onceFlag=id=>oncePerBattleFlags[E.definitions.get(id)?.designId];
  function finishPlayed(s,card){(onceFlag(card.id)?(s.exhaust??=[]):s.discard).push(card)}
  function exhaustSpent(s){let changed=false;for(const pile of ['hand','draw','discard']){const keep=[];for(const card of s[pile]||[]){const def=E.definitions.get(card.id),flag=onceFlag(card.id),actor=flag&&s.team.find(a=>a.operator===def.owner&&a.form===def.form);if(actor?.[flag]){(s.exhaust??=[]).push(card);changed=true}else keep.push(card)}s[pile]=keep}return changed}
- function apply(s){const prior=R().battle;s.operatorTurnEnergy=prior.turn===s.turn?Math.max(prior.operatorTurnEnergy??5,s.energy):s.energy;s=automaticChoices(s);exhaustSpent(s);const r=R();globalThis.FrontierCombatMetricsV18?.apply(r,s);globalThis.FrontierCombatMetricsV18?.commit(db,r,s);const previousEnemies=r.battle.enemies;for(const e of s.enemies)FrontierOperatorStatusDictionaryV31.convertStatus(e,previousEnemies.find(old=>old.uid===e.uid));const loot=r.battle.pending,{team,pending,events,phase,...battle}=s;r.team=team.filter(a=>!a.friendly75);battle.friendly75=team.filter(a=>a.friendly75&&!a.exited);if(s.tuning15Remainders)r.tuning15Remainders=structuredClone(s.tuning15Remainders);r.battle={...battle,pending:loot,operatorPending:pending,operatorEvents:events,operatorPhase:phase};if(r.battle.curioShuffleQueued){delete r.battle.curioShuffleQueued;FrontierCurios.emit('shuffle')}r.hp=r.teamTotal=r.team.reduce((n,a)=>n+a.hp,0);r.max=r.team.reduce((n,a)=>n+a.max,0);for(const e of r.battle.enemies)if(e.special&&!e.special.solved&&e.action?.specialId===e.special.id&&e.action.breakProgress>=e.action.breakRequired){e.special.solved=true;e.special.method='points';e.breakWeakness=.15;if(e.special.kind==='ward'){FrontierCurios.environmentCost(-1);e.specialDelay=1}FrontierCurios.emit('break',{target:e,charge:e.special.kind==='charge',interrupt:true,method:'points'})}selected=null;return r.battle}
+ function apply(s){const prior=R().battle;s.operatorTurnEnergy=prior.turn===s.turn?Math.max(prior.operatorTurnEnergy??5,s.energy):s.energy;s=automaticChoices(s);exhaustSpent(s);const r=R();globalThis.FrontierCombatMetricsV18?.apply(r,s);globalThis.FrontierCombatMetricsV18?.commit(db,r,s);const previousEnemies=r.battle.enemies;for(const e of s.enemies)FrontierOperatorStatusDictionaryV31.convertStatus(e,previousEnemies.find(old=>old.uid===e.uid),s.turn);const loot=r.battle.pending,{team,pending,events,phase,...battle}=s;r.team=team.filter(a=>!a.friendly75);battle.friendly75=team.filter(a=>a.friendly75&&!a.exited);if(s.tuning15Remainders)r.tuning15Remainders=structuredClone(s.tuning15Remainders);r.battle={...battle,pending:loot,operatorPending:pending,operatorEvents:events,operatorPhase:phase};if(r.battle.curioShuffleQueued){delete r.battle.curioShuffleQueued;FrontierCurios.emit('shuffle')}r.hp=r.teamTotal=r.team.reduce((n,a)=>n+a.hp,0);r.max=r.team.reduce((n,a)=>n+a.max,0);for(const e of r.battle.enemies)if(e.special&&!e.special.solved&&e.action?.specialId===e.special.id&&e.action.breakProgress>=e.action.breakRequired){e.special.solved=true;e.special.method='points';e.breakWeakness=.15;if(e.special.kind==='ward'){FrontierCurios.environmentCost(-1);e.specialDelay=1}FrontierCurios.emit('break',{target:e,charge:e.special.kind==='charge',interrupt:true,method:'points'})}selected=null;return r.battle}
  function openingBlessing(s){
   const pending=s.pending[0];
   const owner=s.team.find(a=>a.uid===pending.owner);
@@ -196,10 +196,11 @@ window.FrontierOperatorGameV113=(()=>{
  }
  function resolveEnemyActions(s,ad,preview=false){
   if(!s.team.some(a=>a.hp>0&&!a.exited))return s;
+  const block352=new Map(s.enemies.map(e=>[e.uid,e.block||0]));
   bound(s,()=>FrontierBreaks?.beforeEnemies(),preview);
   s=B.beginEnemyPhase(s,ad);s=globalThis.FrontierOperators163?.beginEnemyPhase(s,ad)||s;globalThis.FrontierRegional75?.begin(s);
   for(const original of s.enemies.filter(e=>e.hp>0)){
-   const enemy=s.enemies.find(e=>e.uid===original.uid);if(!enemy||enemy.hp<=0||window.FrontierEnemyTactics?.beforeEnemy(enemy,s)===false||globalThis.FrontierOperators163?.beforeEnemyAction?.(s,enemy)===false)continue;enemy.block=0;FrontierRegionalEnemies.healBeforeAction(enemy);
+   const enemy=s.enemies.find(e=>e.uid===original.uid);if(!enemy||enemy.hp<=0||window.FrontierEnemyTactics?.beforeEnemy(enemy,s)===false||globalThis.FrontierOperators163?.beforeEnemyAction?.(s,enemy)===false)continue;enemy.block=0;block352.set(enemy.uid,0);FrontierRegionalEnemies.healBeforeAction(enemy);
    const due=enemy.special&&enemy.special.due<=s.turn;
    const bind=enemy.skipNextControllableAction&&(!due||!enemy.boss&&!enemy.elite);
    const stun=enemy.skipNextOrdinaryAction&&!due;
@@ -210,6 +211,7 @@ window.FrontierOperatorGameV113=(()=>{
     if(bind&&due&&!enemy.boss&&!enemy.elite){bound(s,()=>FrontierBreaks.solve(enemy,'bind'),preview);continue;}
     if(!due)continue;
    }
+   if(enemy.delayNextAim&&!due&&enemy.intent==='attack'){delete enemy.delayNextAim;continue;}
    FrontierRegionalEnemies.prepareAction(enemy,s);
    if(enemy.intent==='attack'||due){
     let victim=slots({team:s.team}).find(a=>a.uid===enemy.operatorTarget||a.id===enemy.target)||s.team.find(a=>a.hp>0&&!a.exited);const intended347=victim;victim=globalThis.FrontierOperators163?FrontierOperators163.retarget(s,victim,enemy):victim;if(!victim)break;const evaded347=victim!==intended347&&intended347.supportCamouflage163>=s.turn?intended347.camouflageOwner:null;
@@ -232,7 +234,9 @@ window.FrontierOperatorGameV113=(()=>{
    }else if(enemy.intent==='defend')enemy.block=70;else enemy.atk+=20;
   }
   window.FrontierEnemyTactics?.afterRound(s);
-  s=B.endEnemyPhase(s,ad);return globalThis.FrontierOperators163?.endEnemyPhase(s,ad)||s;
+  s=B.endEnemyPhase(s,ad);s=globalThis.FrontierOperators163?.endEnemyPhase(s,ad)||s;
+  for(const e of s.enemies){const cut=e.shieldGainReduction;if(!cut)continue;const gain=(e.block||0)-(block352.get(e.uid)||0);if(cut.turn>=s.turn&&gain>0)e.block-=Math.floor(gain*cut.amount);if(cut.turn<=s.turn)delete e.shieldGainReduction;}
+  return s;
  }
  function previewIncoming(){
   const saved=db;db=clonePreviewDb(db);previewSandbox=true;

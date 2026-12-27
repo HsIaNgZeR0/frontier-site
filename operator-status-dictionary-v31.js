@@ -23,7 +23,15 @@ globalThis.FrontierOperatorStatusDictionaryV31=(()=>{
   target.action.breakProgress=Math.min(target.action.breakRequired,(target.action.breakProgress||0)+1);
   return true;
  }
- function convertStatus(target,prior){
+ function convertStatus(target,prior,turn){
+  convertBase352(target,prior);
+  // 安潔莉納 E2：失重期間首次累積失衡時額外 +1（施放當下不計）。
+  if(target.weightlessBreak352?.until<turn){delete target.weightlessBreak352;return;}
+  if(!target.weightlessBreak352||!prior?.weightlessBreak352||!target.special||target.special.solved||!target.action?.breakWindow)return;
+  const before=prior.special?.id===target.special.id?prior.action?.breakProgress||0:0;
+  if((target.action.breakProgress||0)>before){delete target.weightlessBreak352;breakStatus(target);}
+ }
+ function convertBase352(target,prior){
   if(!target.special||target.special.solved||!target.action?.breakWindow)return;
   // Ordinary enemies retain a binding action skip; only elites/bosses convert it to disruption progress.
   if(!target.boss&&!target.elite&&target.skipNextControllableAction)return;

@@ -44,10 +44,66 @@ let page='home',selected=null;const $=s=>document.querySelector(s),R=()=>db.run,
 function random(){return window.FrontierRandom?FrontierRandom.next(db):Math.random()}
 function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=rnd(i+1);[b[i],b[j]]=[b[j],b[i]]}return b}
 function save(){if(window.FrontierRuntime)return window.FrontierRuntime.active?true:window.FrontierRuntime.persist();if(!window.FrontierSaveGuard.write(db)){toast('儲存失敗，進度尚未保存。請先匯出存檔備份。');return false}return true}
+/* 352：條件不足時引擎丟出的英文訊息改成玩家看得懂的提示；診斷紀錄仍保留原文。 */
+const NOTICE352=[
+ [/^(?:Resolve current battle action first|Resolve pending choice first|An action still requires resolution|No pending draw choice)$/,'請先完成目前的選擇。'],
+ [/^(?:Card owner or action points unavailable|Insufficient action points)$/,'幹員無法行動，或 AP 不足。'],
+ [/^Actor is sustaining/,'目前無法打出自身攻擊牌。'],
+ [/^Actor is unable to play/,'此幹員本回合無法打出這張牌。'],
+ [/^Actor unavailable/,'此幹員目前無法行動。'],
+ [/^Signature owner/,'此幹員目前無法施放招牌技能。'],
+ [/^Signature is not affordable/,'招牌技能尚未就緒，或 AP 不足。'],
+ [/^Signature use limit/,'招牌技能的使用次數已用完。'],
+ [/^(?:Card|Same) name (?:is )?locked/,'同名牌本回合無法再打出。'],
+ [/^(?:Illegal (?:card )?target|Invalid geothermal ally)$/,'無法選擇此目標。'],
+ [/^(?:No legal (?:enemy|high-defense target)|(?:Vanilla signature|Signature|Enemy|Sword rain) target unavailable)$/,'請選擇可攻擊的敵人。'],
+ [/^Choose (?:a legal secondary teammate|a second different (?:ally|teammate)|another (?:living )?ally)$/,'請選擇另一名隊友。'],
+ [/^Choose a living (?:teammate|plasma recipient)$/,'請選擇一名幹員。'],
+ [/^Choose up to three different allies$/,'至多選擇 3 名幹員。'],
+ [/^(?:Choose up to two allies|Invalid protective covenant targets)$/,'至多選擇 2 名幹員。'],
+ [/^Choose two (?:geothermal|legal blood)/,'請選擇兩名幹員。'],
+ [/^Choose another vulnerable/,'無法對此目標注射。'],
+ [/^(?:Choose another living fire support recipient|Dangerous vitality requires|Fang requires)/,'沒有可選擇的隊友。'],
+ [/^Choose a single enemy$/,'請選擇一名敵人。'],
+ [/^(?:Choose legal (?:ordinary )?stun targets|Cannot stun this enemy|Invalid sword rain control targets)$/,'只能暈眩普通敵人。'],
+ [/^Choose one legal ordinary enemy/,'請選擇 1 名要暈眩的普通敵人。'],
+ [/^(?:Choose (?:distinct legal|at most two legal) enem|Invalid (?:secondary fireball target|(?:grenade|fireburst|sword rain) targets))/,'請重新選擇敵人。'],
+ [/^Enemy is outside a legal break window$/,'此敵人不在蓄力中。'],
+ [/^Invalid blood spending$/,'血氣不足。'],
+ [/^(?:Insufficient momentum|Sword draw requires momentum)$/,'蓄勢不足。'],
+ [/^(?:Medical observation|Dangerous stimulation) requires medicine$/,'藥劑不足。'],
+ [/^(?:Mercy ultimate already used|This battle has already used)/,'本場已使用過。'],
+ [/^(?:Mercy ultimate unavailable|Ultimate is unavailable)$/,'目前無法使用此模式。'],
+ [/^(?:Flow is unavailable|Flow must be restored first)$/,'流形不在場。'],
+ [/^Flow transcription limit/,'本場使用次數已用完。'],
+ [/^(?:Choose a|Invalid) flow template$/,'請選擇要複製的隊友。'],
+ [/^(?:Choose a revealed draw card|Peek card unavailable)$/,'請選擇預覽的牌。'],
+ [/^(?:Choose a normal card to discard|Illegal discard)$/,'請選擇一張手牌棄置。'],
+ [/^Retention must select/,'請選擇本次抽到的牌。'],
+ [/^Invalid retention choice$/,'保留張數已達上限。'],
+ [/^(?:Native retention has priority|Choose the native-retention)/,'請先選擇必定保留的牌。'],
+ [/^Cancel retention/,'請先取消保留，再棄置。'],
+ [/^Free action-phase discard/,'目前無法棄牌。'],
+ [/^(?:Selected card|Card) is not in hand$/,'此牌已不在手上。'],
+ [/^Enemy phase must finish/,'敵方結算中，請稍候再操作。'],
+ [/^Use a normal card this turn/,'本回合需先打出一張牌。'],
+ [/^True silver slash/,'本回合需先打出 2 張自身攻擊牌。'],
+ [/^True gold slash/,'上回合未打出自身攻擊牌時才能施放。'],
+ [/^Volcano requires/,'本回合需先打出 2 張自身法術攻擊牌。'],
+ [/^Twilight requires/,'第 3 回合起才能施放。'],
+ [/^Undying cannot/,'效果仍在持續，無法再次施放。']
+];
+function notice352(raw){
+ const known=NOTICE352.find(([re])=>re.test(raw));
+ if(known)return {text:known[1],expected:true};
+ if(/[\u4e00-\u9fff]/.test(raw))return {text:raw,expected:!/存檔|備份|資料|衝突|異常|版本|不合法|連線/.test(raw)};
+ if(!/[A-Za-z]{3}/.test(raw))return {text:raw,expected:false};
+ return {text:/fetch|network|timeout|offline/i.test(raw)?'連線失敗，請稍後再試。':'操作未完成，請再試一次。',expected:false};
+}
 function toast(message,options={}){
- const raw=String(message??''),unexpected=/Cannot (?:read|set) properties|is not defined|is not a function|TypeError|ReferenceError/.test(raw),level=options.level||(/不足|需要|無法|請先|未能|失敗|不能|異常|衝突|取消/.test(raw)?'warning':'info');
+ const raw=String(message??''),unexpected=/Cannot (?:read|set) properties|is not defined|is not a function|TypeError|ReferenceError/.test(raw),level=options.level&&!(options.level==='error'&&options.details&&!unexpected&&notice352(raw).expected)?options.level:(options.details||/不足|需要|無法|請先|未能|失敗|不能|異常|衝突|取消/.test(raw)?'warning':'info');
  if(unexpected||options.details){window.FrontierDiagnostics??=[];window.FrontierDiagnostics.push({at:Date.now(),message:raw,details:String(options.details||raw)});if(window.FrontierDiagnostics.length>30)window.FrontierDiagnostics.shift()}
- const text=unexpected?'介面模組暫時無法回應。請重試此操作；診斷代碼 E-UI-001。':raw,node=toast.node||document.querySelector('#toast')||document.createElement('div');toast.node=node;node.id='toast';node.dataset.level=level;node.setAttribute('role',level==='error'?'alert':'status');node.setAttribute('aria-live',level==='error'?'assertive':'polite');node.replaceChildren();const head=document.createElement('div');head.className='prts-notice-head';head.textContent='PRTS / '+(level==='error'?'異常回報':level==='warning'?'操作提示':'行動回報');const body=document.createElement('div');body.className='prts-notice-message';body.textContent=text;node.append(head,body);if(!node.isConnected)document.body.append(node);
+ const text=unexpected?'介面模組暫時無法回應。請重試此操作；診斷代碼 E-UI-001。':notice352(raw).text,node=toast.node||document.querySelector('#toast')||document.createElement('div');toast.node=node;node.id='toast';node.dataset.level=level;node.setAttribute('role',level==='error'?'alert':'status');node.setAttribute('aria-live',level==='error'?'assertive':'polite');node.replaceChildren();const head=document.createElement('div');head.className='prts-notice-head';head.textContent='PRTS / '+(level==='error'?'異常回報':level==='warning'?'操作提示':'行動回報');const body=document.createElement('div');body.className='prts-notice-message';body.textContent=text;node.append(head,body);if(!node.isConnected)document.body.append(node);
  const promote=()=>{if(document.querySelector('#base-construction-modal[open]')){if(typeof node.hidePopover==='function'&&node.matches(':popover-open'))node.hidePopover();return}if(!node.isConnected)document.body.append(node);if(!node.classList.contains('show'))return;const host=[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;if(typeof node.showPopover==='function'){node.style.removeProperty('inset');node.style.removeProperty('width');node.setAttribute('popover','manual');try{if(node.matches(':popover-open'))node.hidePopover();if(node.parentElement!==host)host.append(node);node.showPopover()}catch{}}else{if(node.parentElement!==host)host.append(node);if(host!==document.body){const r=host.getBoundingClientRect();node.style.setProperty('inset',(r.top+8)+'px auto auto '+(r.left+8)+'px','important');node.style.setProperty('width',Math.max(0,r.width-16)+'px','important')}else{node.style.removeProperty('inset');node.style.removeProperty('width')}}};
  if(!toast.observer){toast.observer=new MutationObserver(records=>{if(!node.isConnected||records.some(r=>r.type==='attributes'&&r.target.matches('dialog')))promote()});toast.observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});document.addEventListener('toggle',event=>{if(event.target!==node&&event.newState==='open')promote()},true)}
  node.classList.add('show');promote();clearTimeout(toast.timer);toast.timer=setTimeout(()=>{node.classList.remove('show');if(typeof node.hidePopover==='function')try{if(node.matches(':popover-open'))node.hidePopover()}catch{}},options.duration||(level==='error'?6000:level==='warning'?4500:3000));
