@@ -30,7 +30,7 @@
   if(Number.isFinite(q.beams))add('beam163','光束 '+q.beams,'光束：齊射時全部消耗，每束追加 55% ATK 法傷。',q.beams,[1,2,3][a.elite]);
   if(Number.isFinite(q.stock))add('stock163','庫存 '+q.stock,'尚可部署的觸手數量。',q.stock,[2,3,4][a.elite]);
   if(q.doll)add('doll163','替身','替身期間無法打出自身牌；存活至第 '+q.doll.returnTurn+' 回合結束時，本體滿 HP 返回。');
-  if(q.window===turn||q.entryTurn===turn)add('window163','介入','本回合視為剛入場。');
+  if(q.window===turn||q.entryTurn===turn)add('window163','介入','本回合為介入回合。');
   if(q.thornsMode)add('thorns163','至高 '+q.thornsMode,'至高之術第 '+q.thornsMode+' 階段，'+(q.thornsMode===2?'持續至戰鬥結束。':'持續至第 '+q.modeUntil+' 回合結束。'));
   if(q.sandbeast)add('sand163','巡查','沙地獸巡查目標：'+(R().battle.enemies.find(e=>e.uid===q.sandbeast.target)?.name||'無')+'；最多返還 '+q.sandbeast.limit+' 發子彈。');
   if(q.wanted)add('wanted163','通緝','通緝目標：'+(R().battle.enemies.find(e=>e.uid===q.wanted)?.name||'下回合重新指定')+'。');

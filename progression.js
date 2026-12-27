@@ -4,7 +4,7 @@ window.FrontierProgress=(()=>{
  const colors=['','黑','白','綠','藍','銀','金'],caps={3:[60,55],4:[60,60,70],5:[60,80,80],6:[60,80,90]},coefficient={3:.8,4:.9,5:1,6:1.15},eliteFees={3:[8000],4:[12000,30000],5:[18000,55000],6:[25000,90000]};
  const recordValues={record_commission:100,record_basic:200,record_primary:400,record_mid:1000,record_high:2000},recordNames={record_commission:'委託作戰紀錄',record_basic:'基礎作戰紀錄',record_primary:'初級作戰紀錄',record_mid:'中級作戰紀錄',record_high:'高級作戰紀錄'};
  const familyKeys=Object.keys(families),catalog=FrontierInventory.definitions,recipes=FrontierInventory.recipes;
- FrontierInventory.sources['modern.battle']={id:'modern.battle',name:'新遠征戰鬥補給（依深度／精英）',system:'battle'};FrontierInventory.sources['modern.boss']={id:'modern.boss',name:'新遠征首領稀有補給（金階每日最多一份候選）',system:'battle'};
+ FrontierInventory.sources['modern.battle']={id:'modern.battle',name:'遠征戰鬥掉落',system:'battle'};FrontierInventory.sources['modern.boss']={id:'modern.boss',name:'首領掉落（金階每日最多 1 份）',system:'battle'};
  const materialId=(family,tier)=>'mat_'+family+'_t'+tier;
  for(const[family,names]of Object.entries(families))for(let tier=1;tier<=6;tier++){
   const id=materialId(family,tier),recipe=tier>=2&&tier<=5?'recipe.material.'+family+'.'+tier:null;

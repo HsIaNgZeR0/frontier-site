@@ -983,7 +983,7 @@ window.FrontierConquest=(()=>{
  }
  function stationPanel(tileId){
   const s=state(),unlocked=HQ[s.hq-1].squads;
-  overlay('駐紮資源點','<p class="cq-note">駐紮的分隊無法出擊，每名成員使此地產量 +10%。</p>'+s.squads.slice(0,unlocked).map(q=>{const info=squadInfo(q),here=q.station===tileId;return '<article class="cq-attack-row"><div><b>'+esc(q.name)+'</b><small>'+info.members.length+' 人'+(q.station&&!here?' · 駐紮他處':'')+'</small></div><button '+(here?'data-cq-unstation="'+q.id+'"':'class="is-primary" data-cq-set-station="'+tileId+'" data-cq-squad="'+q.id+'"')+' '+(!info.members.length?'disabled':'')+'>'+(here?'撤回':'駐紮')+'</button></article>'}).join(''));
+  overlay('駐紮資源點','<p class="cq-note">駐紮的分隊無法出擊，每名成員使此地材料產量 +10%，貪食個體再 +20%。</p>'+s.squads.slice(0,unlocked).map(q=>{const info=squadInfo(q),here=q.station===tileId;return '<article class="cq-attack-row"><div><b>'+esc(q.name)+'</b><small>'+info.members.length+' 人'+(q.station&&!here?' · 駐紮他處':'')+'</small></div><button '+(here?'data-cq-unstation="'+q.id+'"':'class="is-primary" data-cq-set-station="'+tileId+'" data-cq-squad="'+q.id+'"')+' '+(!info.members.length?'disabled':'')+'>'+(here?'撤回':'駐紮')+'</button></article>'}).join(''));
  }
   function helpHtml(){
    return '<div class="cq-help"><p>以收容個體組成分隊，從中央的<b>收容前哨</b>向外佔領相鄰地塊。越外圍的地塊等級越高。</p>'
@@ -998,7 +998,7 @@ window.FrontierConquest=(()=>{
    +'<h4>戰地補給</h4><p>勝利後可能出現，從 3 項中選 1 項。遺跡與敵方據點必定出現。</p>'
    +'<h4>敵勢反撲</h4><p>領地達 6 格後，每 6 小時有一格邊境地塊遭到反撲，該地停止產出。迎擊獲勝可恢復並取得獎勵；12 小時內未擊退則失去期間產出，不會失去地塊。</p>'
    +'<h4>前線網路</h4><ul class="cq-klist"><li><b>立足</b>：同一地區佔領 '+CONTROL+' 格。全分隊獲得該區加成，並開通前線補給線。</li><li><b>前線據點</b>：佔領約 1/4 地塊並建設 1 座。遠征該地區時可求援 1 次。</li><li><b>區域網路</b>：佔領約一半地塊並建設 3 座。可求援 2 次，費用較低。</li></ul><p>求援在「不期而遇」事件中使用，消耗征拓資源並取代該事件的其他選項：</p><ul class="cq-klist"><li><b>傷員後送</b>：有幹員 HP 低於 50% 時，存活幹員恢復 25%（區域網路 35%）最大 HP。</li><li><b>據點工兵處理環境</b>：地區環境惡化時，改善一次。</li><li><b>調派駐紮分隊</b>：需區域網路且該區有分隊駐紮。下一場戰鬥開場全隊獲得護盾，該分隊結束駐紮。</li></ul>'
-   +'<h4>地塊</h4><ul class="cq-klist"><li><b>資源點</b>：持續產出材料，★ 為富礦。</li><li><b>稀有捕獲點</b>：可用收容裝置捕獲該地物種。</li><li><b>遺跡</b>：首次佔領時取得獎勵。</li><li><b>敵方據點</b>：位於六個角落的 ★10 地塊。</li><li><b>山嶺</b>：不可通行。</li></ul>'
+   +'<h4>地塊</h4><ul class="cq-klist"><li><b>資源點</b>：持續產出材料，★ 為富礦。</li><li><b>稀有捕獲點</b>：可用收容裝置捕獲該地物種。</li><li><b>遺跡</b>：首次佔領時取得獎勵。</li><li><b>敵方據點</b>：位於六個角落的 Lv10 地塊，地圖上標示 ★10。</li><li><b>山嶺</b>：不可通行。</li></ul>'
    +'<h4>今日懸賞</h4><p>每天指定一格地塊（地圖上標「懸」），攻下時取得額外獎勵。</p></div>';
   }
  /* ----- 事件 ----- */

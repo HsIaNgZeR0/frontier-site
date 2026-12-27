@@ -1,7 +1,7 @@
 'use strict';
 window.FrontierInvestigation=(()=>{
  const id='regional_survey';
- const findings={chernobog:'交戰與搜索補給都會提高污染。',lungmen:'通緝升高時，情報交涉可恢復交易。',siesta:'熱壓與灼燒需分別處理。',sargon:'行動會消耗飲水，輕裝與營地可延長續航。',kazimierz:'公開挑戰可取得收益，也會提高敵人的戰意。',kjerag:'跨層的未知裝置與穩定熱源有關。留下完整研究紀錄，終段可能出現不同訊號。',siracusa:'家族信任與敵意分開計算，取得信任不會降低敵意。',columbia:'設施干擾會影響技能節奏。',victoria:'支援物資可推進戰線，推進後開場獲得護盾。',iberia:'探索行動會推進潮汐，高潮時敵人更容易造成神經損傷。',sami:'接觸與探索會提高坍縮。',kazdel:'殘響契約可以拒絕，不影響普通結局。',yan:'交戰與未知路線會加深歲夢，營地與已知事件可使其下降。'};
+ const findings={chernobog:'交戰與搜索補給都會提高污染。',lungmen:'通緝升高時，情報交涉可恢復交易。',siesta:'熱壓與灼燒要分別處理。',sargon:'行動會消耗飲水，輕裝與營地可延長續航。',kazimierz:'公開挑戰可取得收益，也會提高敵人的戰意。',kjerag:'循裝置殘片的線索可取得穩定熱源核心，並在第五層挑戰隱藏首領。',siracusa:'家族信任與敵意分開計算，取得信任不會降低敵意。',columbia:'設施干擾升高時，敵人開場獲得護盾。',victoria:'支援物資可推進戰線，推進後開場獲得護盾。',iberia:'探索行動會推進潮汐，滿潮時最前方的幹員會受到神經損傷。',sami:'接觸與探索會提高坍縮。',kazdel:'殘響契約可以拒絕，不影響普通結局。',yan:'交戰與未知路線會加深歲夢，營地與已知事件可使其下降。'};
  FrontierAdventure.events[id]={id,title:'高階地區調查',choice:'需地區探索 Lv.5。消耗 6 源石錠，永久記錄地區調查檔案；首次完成取得 2 研究情報。',effect:'regionalSurvey',family:'',value:6};
  function records(){const e=FrontierAdventure.ensure();return e.investigations??={}}
  function install(){const r=R(),e=r?.expedition;if(!e||e.mode!=='standard'||(db.exploration?.regions[e.regionId]?.level||0)<5)return;const n=e.layers.slice(1).flatMap(l=>l.rows.flat()).find(n=>!n.requiredCombat&&!n.storyEvent&&!n.escortGoal&&['search','container'].includes(n.type)&&n.lane===(e.graphVersion>=2?4:2));if(!n)return;n.type='event';n.risk=0;n.hidden=false;n.storyEvent=id;n.toolRevealed=true;n.toolInfo='Lv.5 地區調查：可記錄調查檔案。';r.regionalSurvey={version:1,node:n.id,claimed:false}}

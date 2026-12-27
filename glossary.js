@@ -6,7 +6,7 @@ window.FrontierGlossary=(()=>{
   {id:'break113',name:'破韌',aliases:['破韌'],side:'幹員 → 敵人',effect:'敵人蓄力時，對其造成的傷害會累積破韌值；累積達標即取消該次特殊攻擊。'},
   {id:'imbalance',name:'失衡',aliases:['失衡'],side:'幹員 → 敵人',effect:'敵人蓄力時，暈眩、束縛等控制會改為累積失衡；累積達標即取消該次特殊攻擊。未蓄力時無效。'},
   {id:'burn',name:'灼燒',aliases:['灼燒'],opTwin:'ignite',side:'敵人 → 幹員',effect:'回合結束時每層受到 20 傷害，之後減少 1 層。'},
-  {id:'ignite',name:'灼燃',aliases:['灼燃'],side:'幹員 → 敵人',effect:'敵方行動後每層受到法傷，最多 3 層。'},
+  {id:'ignite',name:'灼燃',aliases:['灼燃'],side:'幹員 → 敵人',effect:'回合結束時每層受到法傷，最多 3 層。'},
   {id:'bleed',name:'流血',aliases:['流血'],side:'敵人 → 幹員',effect:'回合結束時每層受到 10 傷害，之後減少 1 層。'},
   {id:'poison',name:'中毒',aliases:['中毒'],side:'敵人 → 幹員',effect:'回合結束時每層受到 10 傷害，之後減少 1 層。'},
   {id:'cold',name:'寒冷',aliases:['寒冷'],side:'敵人 → 幹員',effect:'累積 3 層時轉為凍結。'},

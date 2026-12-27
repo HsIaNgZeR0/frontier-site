@@ -76,7 +76,7 @@ window.FrontierContainers=(()=>{
   catalog[id]={...catalog['container_c'+q],id,name,rarity,gridSize:{w,h},description:id===grand?'無燈港最後一班貨船的密櫃，內有至少 15 格的物資。':'可在遠征或基地開啟。',balance:{...catalog['container_c'+q].balance,legacy:false,kind,premium:id===grand}};
  }
  catalog.red_research_core={id:'red_research_core',name:'戰略研究封存核心',category:'researchCore',rarity:7,description:'可留作紀念，或提交研究一次，解鎖收藏館的紅階徽章。',effect:{type:'archiveBadge',badge:'strategic_core'},sources:['container.globalRed'],recipe:null,gridSize:{w:2,h:2},stack:1,rv:30000,balance:{globalRare:true}};
- FrontierInventory.sources['container.exploration']={id:'container.exploration',name:'分支地圖封存補給、隱藏區與首領',system:'exploration'};FrontierInventory.sources['container.globalRed']={id:'container.globalRed',name:'高階封存箱（每週最多 3 件）',system:'rare'};
+ FrontierInventory.sources['container.exploration']={id:'container.exploration',name:'遠征封存補給、隱藏區與首領',system:'exploration'};FrontierInventory.sources['container.globalRed']={id:'container.globalRed',name:'高階封存箱（每週最多 3 件）',system:'rare'};
  let baseBox=db.containers?.activeBox||null;
  function day(now=Date.now()){return new Date(now).toISOString().slice(0,10)}
  function week(now=Date.now()){const d=new Date(now);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)}

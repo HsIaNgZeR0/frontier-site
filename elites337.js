@@ -136,7 +136,7 @@ globalThis.FrontierElite337=(()=>{
   enemy_1293_duswrd_3:{
    text:'【點燃】普通攻擊造成 HP 損失時，附加 1 層灼燒。\n【五重斬擊】每第 2 次普通攻擊改為對同一目標斬擊 5 次，每次造成 45% 傷害。',
    init:()=>({count:0}),
-   status:(s,e,z)=>(z.count||0)%2?'下一次普通攻擊：五重斬擊':'普通攻擊 '+((z.count||0)%2)+'/2',
+   status:(s,e,z)=>(z.count||0)%2?'下一次普通攻擊：五重斬擊':'再 1 次普通攻擊後：五重斬擊',
    act(s,e,z){z.slash=false;if(attacking(s,e)&&!due(s,e)){z.count=(z.count||0)+1;z.slash=z.count%2===0;}return true;},
    incoming(s,e,z,victim,raw,special){if(z.slash&&!special){z.slash=false;z.slashTurn=s.turn;return {raw:Math.max(1,Math.floor(raw*.45)),hits75:5,splash:0};}},
    afterHit(s,e,z,a,special,loss){if(!special&&loss>0&&z.slashTurn!==s.turn)globalThis.FrontierMedicine?.inflict(a,'burn',1);}
@@ -910,7 +910,7 @@ globalThis.FrontierElite337=(()=>{
    round(s,e,z){if(z.fire===s.turn)z.shot=s.turn;delete z.fire;}
   },
   enemy_1217_rescar:{
-   text:'【糖果車】攜帶 3 發彈藥，每 2 回合消耗 1 發，派出 1 輛糖果車（HP 12%，最多同時 2 輛）。\n【惹怒】攻擊本場對他造成最多傷害的幹員時，傷害 +40%。',
+   text:'【糖果車】攜帶 3 發彈藥，每 2 回合消耗 1 發，派出 1 輛糖果車（HP 12%，最多同時 2 輛）。\n【惹怒】攻擊本場對他造成最多傷害的幹員時，普通攻擊傷害 +40%。',
    damage:()=>'physical',
    init:()=>({ammo:3}),
    foe(s,z){const t=Object.entries(z.hate||{}).sort((a,b)=>b[1]-a[1])[0];return t?team(s).find(a=>a.uid===t[0])||null:null;},

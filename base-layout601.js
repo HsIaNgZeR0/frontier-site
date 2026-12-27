@@ -71,7 +71,7 @@ window.FrontierBaseLayout601=(()=>{
   if(r.kind==='commission'){const q=s.base151.special_commissions;return{line:q.active.length>=4?'欄位已滿，請先領取':'下張約 '+(p?hm(Math.max(0,p.time-r.work)/(E.rate(s,r,c)||1)):'—')+(staff?' · '+staff:''),value:q.active.length+'/4',unit:'委託',ready:false,pct:p?Math.min(1,r.work/p.time):null}}
   if(p){const rate=E.rate(s,r,c)||1;return{line:'下次 '+hm(Math.max(0,p.time-r.work)/rate)+(staff?' · '+staff:''),value:String(pend),unit:'待領',ready:pend>0,pct:Math.min(1,r.work/p.time)}}
   if(r.kind==='personnel')return{line:'增加公開招募欄位',value:E.publicSlots(s)+'/4',unit:'招募欄',ready:false,pct:null};
-  if(r.kind==='dispatch')return{line:'提供外派隊位'+(staff?' · '+staff:''),value:String([1,1,2,2,3][r.level-1]),unit:'隊位',ready:false,pct:null};
+  if(r.kind==='dispatch')return{line:'外勤戰力 +'+Math.round(E.dispatchBonus(s,c)*1000)/10+'%'+(staff?' · '+staff:''),value:String(Math.max(5,E.dispatchSlots(s))),unit:'小隊',ready:false,pct:null};
   if(r.kind==='logistics')return{line:'白／綠／藍素材同階交換',value:'',unit:'',ready:false,pct:null};
   if(r.kind==='workshop')return{line:'即時加工，無需派駐',value:'',unit:'',ready:false,pct:null};
   if(r.kind==='hub')return{line:'可建 '+s.base151.rooms.length+'/'+E.capacity[r.level-1]+' 間',value:'',unit:'',ready:false,pct:null};

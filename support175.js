@@ -22,7 +22,7 @@ window.FrontierSupport175=(()=>{
   operator_v31_popukar:{name:'電鋸橫掃',type:'P',text:e=>'每回合首次以群體攻擊牌命中 2 名以上敵人時，抽 1 張'+(e?'，被命中的敵人失衡 +1':'')+'。'},
   operator_v31_midnight:{name:'夜場魅惑',type:'A',ap:1,cd:3,target:'enemy',val:[.3,.4],text:e=>'指定 1 名敵人：它本回合的攻擊有 '+pct(v([.3,.4],e))+' 機率落空。'},
   operator_v31_cardigan:{name:'營養便當',type:'P',val:[.05,.08],text:e=>'戰鬥勝利後，存活的出戰幹員恢復 '+pct(v([.05,.08],e))+' 最大 HP。'},
-  operator_v31_spot:{name:'掩護換位',type:'A',ap:[1,0],cd:3,target:'ally2',text:e=>'選擇 2 名出戰幹員，互換敵人預告攻擊他們的目標。'},
+  operator_v31_spot:{name:'掩護換位',type:'A',ap:[1,0],cd:3,target:'ally2',text:e=>'選擇 2 名出戰幹員，預告攻擊他們的敵人互換目標。'},
   char_124_kroos:{name:'偵查射擊',type:'P',text:e=>'額外顯示敵人之後 '+(e?2:1)+' 回合的行動。'},
   operator_v31_adnachiel:{name:'連射標定',type:'A',ap:1,cd:3,target:'enemy',val:[10,20],text:e=>'標定 1 名敵人 2 回合：我方每段攻擊對它追加 '+v([10,20],e)+' 傷害。'},
   operator_v31_catapult:{name:'爆破回收',type:'P',val:[4,6],text:e=>'單張牌擊倒 2 名以上敵人時，獲得 '+v([4,6],e)+' 源石錠（每場 1 次）。'},
@@ -45,7 +45,7 @@ window.FrontierSupport175=(()=>{
   operator_v31_cantabile:{name:'迅捷號角',type:'A',ap:0,cd:1,uses:[2,2,3],target:'none',text:e=>'費用最高的先鋒手牌本回合費用 -'+(e===2?2:1)+(e===1?'，並抽 1 張':'')+'。每場 '+v([2,2,3],e)+' 次。'},
   char_128_plosis:{name:'隨機援護',type:'P',val:[.15,.2,.25],text:e=>'每回合開始時，隨機 1 名受傷的出戰幹員恢復 '+pct(v([.15,.2,.25],e))+' ATK 的 HP'+(e===2?'，並淨化 1 層負面狀態':'')+'。'},
   operator_v31_projektred:{name:'狩獵',type:'A',ap:1,cd:2,uses:[1,1,2],target:'enemy',val:[.3,.35,.4],text:e=>'指定 HP ≤'+pct(v([.3,.35,.4],e))+' 的敵人：我方下一擊必定擊倒；對首領改為下一次受到的傷害 +30%。每場 '+v([1,1,2],e)+' 次。'},
-  operator_v31_heavyrain:{name:'雨幕',type:'P',val:[.1,.15,.2],text:e=>'受到群體攻擊的傷害 -'+pct(v([.1,.15,.2],e))+'。'},
+  operator_v31_heavyrain:{name:'雨幕',type:'P',val:[.1,.15,.2],text:e=>'受到群體與多段攻擊的傷害 -'+pct(v([.1,.15,.2],e))+'。'},
   operator_v31_warfarin:{name:'緊急輸血',type:'A',ap:1,cd:3,target:'ally',val:[.2,.25,.3],text:e=>'指定 1 名出戰幹員失去 20% 目前 HP，本回合攻擊牌傷害 +'+pct(v([.2,.25,.3],e))+(e===2?'；若擊倒敵人，恢復失去的 HP':'')+'。'},
   operator_v31_specter:{name:'不死之軀',type:'P',runUses:[1,2,3],text:e=>'每場首名受到致命攻擊的出戰幹員保留 10 HP、傷害 +20%，下回合結束時倒下'+(e===2?'（期間擊倒敵人則不倒下）':'')+'。每趟 '+v([1,2,3],e)+' 次。'},
   char_103_angel:{name:'彈藥補給',type:'P',val:[.3,.35,.4],text:e=>'每回合第一張多段攻擊牌後，追加一次 '+pct(v([.3,.35,.4],e))+' ATK 物傷。'},
@@ -268,7 +268,7 @@ window.FrontierSupport175=(()=>{
  document.addEventListener('pointercancel',hide,true);
  document.addEventListener('contextmenu',e=>{if(e.target.closest?.('[data-sp175]'))e.preventDefault()});
  function meter(){const b=R()?.battle,el=document.querySelector('.v113-ap-meter');if(!b||!el)return;el.querySelector('.sp175-next')?.remove();const n=nextBonus(b);if(n>0){const tag=document.createElement('b');tag.className='sp175-next';tag.textContent='+'+n;tag.setAttribute('aria-label','下回合額外 AP '+n);el.prepend(tag)}}
- function intentExtra(e){const k=has('char_124_kroos'),b=R()?.battle;if(!k||!b||e.hp<=0)return '';const i=b.enemies.filter(x=>x.hp>0).indexOf(e),out=[];for(let d=1;d<=(k.e?2:1);d++){const T=b.turn+d,x=e.boss?(T%3===0?'強化':'攻擊'):(T+i)%3===0?'防禦':'攻擊';out.push('+'+d+' '+x)}return ' ｜'+out.join(' ')}
+ function intentExtra(e){const k=has('char_124_kroos'),b=R()?.battle;if(!k||!b||e.hp<=0)return '';const i=b.enemies.indexOf(e),out=[];for(let d=1;d<=(k.e?2:1);d++){const T=b.turn+d,x=e.boss?(T%3===0?'強化':'攻擊'):(T+i)%3===0?'防禦':'攻擊';out.push('+'+d+' '+x)}return ' ｜'+out.join(' ')}
 
  /* ---------- 安裝 ---------- */
  function install(){

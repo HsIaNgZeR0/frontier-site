@@ -5,7 +5,7 @@
  function inspire(s,a){const q=Q(a);let pct=0,def=0;if(q.inspire?.until>=s.turn)pct=def=q.inspire.rate;if(q.permanent){pct=Math.max(pct,q.permanent.inspire);def=Math.max(def,q.permanent.inspire)}if(q.tide?.until>=s.turn)pct=Math.max(pct,[.35,.4,.45][L(a)]);return{atk:a.atk*pct,def:a.def*def}}
  X.refreshAuras=s=>{
   for(const t of s.team){const p=t.inspire163;if(p){t.atk-=p.atk;t.def-=p.def;delete t.inspire163}const q=t.o163;if(q?.bardOwnDelta){t.atk-=q.bardOwnDelta;q.bardOwnDelta=0}}
-  for(const a of X.allies(s).filter(a=>a.operator===ID)){const q=Q(a);if(L(a)===2&&q.seaborn?.until>=s.turn){const hunters=['operator_v31_skadi','operator_v31_specter','char_263_skadi','char_143_ghost'];q.bardOwnDelta=Math.floor(a.atk*(X.allies(s).some(t=>t!==a&&hunters.includes(t.operator))?.15:.1));a.atk+=q.bardOwnDelta}}
+  for(const a of X.allies(s).filter(a=>a.operator===ID)){const q=Q(a);if(L(a)===2&&q.seaborn?.until>=s.turn){const hunters=['operator_v31_skadi','operator_v31_specter','char_263_skadi','char_143_ghost','char_474_glady'];q.bardOwnDelta=Math.floor(a.atk*(X.allies(s).some(t=>t!==a&&hunters.includes(t.operator))?.15:.1));a.atk+=q.bardOwnDelta}}
   const requested=new Map(s.team.filter(t=>t.supportInspire163?.turn>=s.turn).map(t=>[t.uid,{atk:t.supportInspire163.atk,def:0}]));for(const a of X.allies(s).filter(a=>a.operator===ID)){const b=inspire(s,a);for(const t of covered(s,a)){const old=requested.get(t.uid)||{atk:0,def:0};old.atk=Math.max(old.atk,Math.floor(b.atk));old.def=Math.max(old.def,Math.floor(b.def));requested.set(t.uid,old)}}
   for(const t of s.team){const d=requested.get(t.uid);if(d&&(d.atk||d.def)){t.inspire163=d;t.atk+=d.atk;t.def+=d.def}}
  };
