@@ -277,7 +277,7 @@ window.FrontierOperatorUIV113=(()=>{
     if(unit&&enemy.intent==='attack'&&!enemy.skipNextOrdinaryAction&&!enemy.skipNextControllableAction&&!enemy.npcTarget){
      const img=document.createElement('img');img.src=window.FrontierAppearance80?.src(target.id,'portrait',target.form)||'assets/'+unit.image+'.png';img.alt=unit.name;
      const amount=document.createElement('span');amount.textContent=enemy.atk;intent.append(img,amount);
-    }else intent.textContent=enemy.npcTarget?'護送目標':enemy.skipNextOrdinaryAction||enemy.skipNextControllableAction?'受控':enemy.intent==='defend'?'防守':'強化';
+    }else intent.textContent=enemy.npcTarget?'護送目標':enemy.skipNextOrdinaryAction||enemy.skipNextControllableAction?'受控':enemy.intent==='attack'?'攻擊':G.stance(enemy)[0];
    }
    const figure=el.querySelector('.enemy-figure');{const v177=window.FrontierVariants?.of(enemy);el.dataset.variant=v177||'';if(v177)el.style.setProperty('--vhue',FrontierVariants.hue(enemy.species)+'deg')}
    const art=figure?.querySelector('.enemy-art');

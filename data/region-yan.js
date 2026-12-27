@@ -28,7 +28,7 @@
   enemy_1585_suiwei:unit('enemy_1585_suiwei','歲・尾','岁·尾',4,[300000,800,2000,60],{boss:true,text:'與歲共享生命；【天傾地陷】連續戳擊三次。',stage:'歲的界園志異'}),
   enemy_1211_msfsui:unit('enemy_1211_msfsui','磷火','磷火',1,[10,0,0,0],{text:'無法被阻擋，需命中 3 次擊破。被歲相吸收後使其恢復，或強化【十方吐納】。',stage:'登臨意'}),
   enemy_10172_sheart:unit('enemy_10172_sheart','「未熄」','“未熄”',2,[10000,700,550,20],{text:'被【十方懟怒】引爆後，對周圍造成法術傷害。',stage:'歲的界園志異'}),
-  frontier75_yan_emerge:unit('frontier75_yan_emerge','山海眾散兵','山海众散兵',2,[4500,400,200,20],{image:'enemy_1296_ymknif',source:'enemy_1296_ymknif',stage:'邊境紀行・大炎',text:'第 1 回合受到的傷害 -60%；偶數回合攻擊波及 1 人。',frontier75:{region:'yan',type:'emerge',role:'common'}}),
+  frontier75_yan_emerge:unit('frontier75_yan_emerge','山海眾散兵','山海众散兵',2,[4500,400,200,20],{image:'enemy_1296_ymknif',source:'enemy_1296_ymknif',stage:'邊境紀行・大炎',text:'第 1 回合受到的傷害 -60%；偶數回合攻擊波及 1 人（副目標傷害減半）。',frontier75:{region:'yan',type:'emerge',role:'common'}}),
   frontier75_yan_scholar:unit('frontier75_yan_scholar','皮書生','皮书生',2,[13000,350,50,10],{image:'enemy_2102_dytmbr',source:'enemy_2102_dytmbr',stage:'邊境紀行・大炎',text:'HP 首次低於一半時，恢復 25% 最大 HP；受控制時不會觸發。',frontier75:{region:'yan',type:'scholar',role:'common'}}),
   frontier75_yan_peeper:unit('frontier75_yan_peeper','山海眾窺魅人','山海众窥魅人',3,[10000,400,200,40],{image:'enemy_1300_ymmir',source:'enemy_1300_ymmir',ranged:true,stage:'邊境紀行・大炎',text:'每 2 回合鎖定 ATK 最高的幹員並蓄力，命中後攻擊永久 +20%。破韌可取消。',frontier75:{region:'yan',type:'peeper',role:'elite'}}),
   frontier75_yan_eight:unit('frontier75_yan_eight','小八界','小八界',3,[25000,500,200,30],{image:'enemy_2125_dylnpp',source:'enemy_2125_dylnpp',stage:'邊境紀行・大炎',text:'每受到 5 次傷害，對全隊造成 35 法傷，並使 ATK 最高的幹員下回合無法出牌。',frontier75:{region:'yan',type:'eight',role:'elite'}}),

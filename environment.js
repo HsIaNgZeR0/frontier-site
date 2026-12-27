@@ -216,7 +216,7 @@ window.FrontierEnvironment=(()=>{
   const d=definitions[s.region],state=s.region==='siracusa'?'信任 '+s.trust+'／敵意 '+s.hostility:s.region==='victoria'?['退卻','僵持','推進'][Math.sign(s.front)+1]:s.region==='iberia'&&s.rulesVersion>=3?tideNames[s.value]:s.value+'/'+d.max;
   return d.name+' · '+state;
  }
- function view(){const s=current();if(!s)return'';const active=effect(s);return `<section class="panel environment-panel"><b>${label(s)}${active?' · '+active:''}</b><p class="tiny muted">${rules(s)}</p>${s.region==='sami'&&s.value>=4?'<p>坍縮範式：'+(s.value>=12?'遮蔽、認知干擾、追擊':s.value>=8?'遮蔽、認知干擾':'遮蔽')+'</p>':''}</section>`}
+ function view(){const s=current();if(!s)return'';const active=effect(s);return `<section class="panel environment-panel"><b>${label(s)}${active?' · '+active:''}</b><p class="tiny muted">${rules(s)}</p></section>`}
  function forecast(region){const d=definitions[region],level=db.exploration?.regions[region]?.level||0,brief={chernobog:['工業污染','抗毒、淨化補給與治療'],lungmen:['都市盤查','優先走事件節點，預留源石錠'],siesta:['火山熱流','抗灼補給'],sargon:['乾燥沙海','耐力補給，減輕負重'],kazimierz:['公開賽事','破盾攻擊'],kjerag:['持續降雪','抗寒補給、低費用卡牌'],siracusa:['家族巡查','優先走事件節點，減少戰鬥'],columbia:['設施干擾','淨化補給、破盾攻擊'],victoria:['交錯戰線','護盾與治療'],iberia:['週期潮汐','神經穩定補給，避開滿潮時戰鬥'],sami:['異常坍縮','淨化補給與情報工具'],kazdel:['戰場殘響','急救補給；簽約後記得移除負面牌'],yan:['歲夢侵擾','護盾與抗灼補給']}[region];return `<h3>${d.name}</h3><p style="white-space:pre-line">${regionalRules[region]}</p>${level>=2?`<section class="forecast-detail"><b>建議整備</b><p>${brief[1]}</p></section>`:'<p class="tiny muted">地區探索 Lv.2 解鎖整備建議。</p>'}${level>=5?'<p class="tiny">可能出現高階地區調查。</p>':''}`}
 
  function enter(node){return window.FrontierCurios?FrontierCurios.withEnvironment(()=>enterBase(node)):enterBase(node)}

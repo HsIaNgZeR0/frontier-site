@@ -682,3 +682,10 @@ body.in-battle.v132-tools-active #app .screen-workspace-body .card-battle.v113-b
  }
  body.in-battle .screen-workspace-body .card-battle.v113-battle-board .v113-hand .play-card:where(:not(.fan-focused,.v113-signature-card,.v113-special-card,.v113-derived-card)) .card-cost{box-shadow:0 1px 0 #0005!important}
 }
+/* 353：敵人多時首領的破韌值／失衡維持一行，不蓋住上方的蓄力回合 */
+.v113-battle-board .enemy-card>.v113-enemy-intent:has(.v113-toughness48){margin-inline:-3px!important}
+.v113-toughness48{gap:2px!important;container-type:inline-size}
+.toughness-stat48{flex:1 1 auto!important;gap:1px!important;padding:2px 0!important}
+.toughness-stat48 b{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+@container (max-width:90px){.toughness-stat48 svg{width:8px!important;height:8px!important}.toughness-stat48{gap:0!important}}
+@container (max-width:66px){.toughness-stat48 svg{display:none}}

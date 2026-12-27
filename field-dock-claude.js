@@ -227,9 +227,9 @@ window.FrontierFieldDock=(()=>{
   for(const card of cards){const e=b.enemies.find(x=>x.id===card.dataset.enemyId);card.querySelector('.fd-mech-tag')?.remove();if(!e||e.hp<=0)continue;
    let tag=mechTag(b,e),warn=false;const isBoss=e.uid===b.region75.bossUid;
    if(!tag&&isBoss){const k=b.region75.kind,blocked=FrontierRegional75.blocked({...b},e),stRaw=window.FrontierRegionStatus75?.(b,b.region75),st=stRaw&&!/^第 \d+ 回合$/.test(stRaw)?stRaw:'';
-    if(blocked){warn=true;const why={quilon:'先擊破托生蓮座',faust:'第 1 回合隱匿',soul:'需擊破門扉',sami:'充能後露出破綻'}[k]||(it=>/^無敵 · /.test(it)?it.slice(5):'需先解除場上機制')(String(intentText(e)));tag=['無敵',why+(st?'（'+st+'）':''),why]}
+    if(blocked){warn=true;const why={quilon:'先擊破托生蓮座',faust:'第 1 回合隱匿',soul:'需擊破門扉',sami:'充能後露出破綻'}[k]||(it=>it.split(' · ')[1]||'需先解除場上機制')(String(intentText(e)));tag=['無敵',why+(st?'（'+st+'）':''),why]}
     else{const alive=b.enemies.filter(x=>x.hp>0&&!x.exited),half=e.hp/e.max<=.5;
-     const hint={awaken:'失敗品 '+alive.filter(x=>x.extra75==='experiment').length+' 隻存活時，本體受到的傷害 -50%',bigugly:'倒下後彈出大祭司，需在 2 回合內擊倒',deer:half?'物傷與法傷減半，真傷不受影響':'HP 低於 50% 後，物傷與法傷減半',degen:'被突進命中的幹員下回合繳械；破韌可阻止',faust:'每 3 回合強化一次紫箭',kazimierz:'裁決公布的傷害類型 -55%',mouse:'沙塵輪流瞄準最大 HP 最高／最低的幹員',pursuer:'每失去 25% HP 施放自我泯滅',saint:'單發重擊後下一回合換彈'}[k];
+     const hint={awaken:(n=>n?'失敗品 '+n+' 隻：本體受到的傷害 -50%':'失敗品已清除')(alive.filter(x=>x.extra75==='experiment').length),bigugly:'倒下後彈出大祭司，需在 2 回合內擊倒',deer:half?'物傷與法傷減半，真傷不受影響':'HP 低於 50% 後，物傷與法傷減半',degen:'特殊攻擊使目標下回合無法打攻擊牌；破韌可取消',faust:'每 3 回合強化一次紫箭',kazimierz:'裁決公布的傷害類型 -55%',mouse:'沙塵輪流瞄準最大 HP 最高／最低的幹員',pursuer:'每失去 25% HP 施放自我泯滅',saint:'單發重擊後下一回合換彈'}[k];
      if(st)tag=['首領機制',st+(hint?'：'+hint:''),st];else if(hint)tag=['首領機制',hint,hint.split(/[：，；]/)[0]]}}
    if(!tag)continue;const el=document.createElement('div');el.className='fd-mech-tag'+(warn?' is-warn':'')+(crowded?' is-short':'');el.title=tag[0]+'：'+tag[1];el.setAttribute('aria-label',el.title);el.innerHTML='<b>'+esc(tag[0])+'</b><span>'+esc(crowded?tag[2]:tag[1])+'</span>';(card.querySelector('.v113-enemy-vital')?.parentNode||card).append(el)}} /* 2026-11-22：移除沒有官方模型的「積雪銀凇」，名冊改由「爪獸」遞補；舊存檔中的收容／研究／圖鑑紀錄一併移除（只執行一次）。 */
  const removedSpecies=['enemy_2047_smtree'];

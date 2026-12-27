@@ -52,7 +52,7 @@ window.FrontierEnemyTactics=(()=>{
   if(custom&&globalThis.FrontierRegional75)return FrontierRegional75.legacyNotices[custom];
   const data=bosses[id];if(!data)return '';
   const [name,p]=data,parts=['半血進入第二形態。'];
-  if(p.rings)parts.push('【星環】開場 2 顆，每 2 回合 +1 顆，最多 4 顆，每顆使受到的傷害 -15%。進入第二形態時發動【熱寂】：每顆對全隊造成攻擊 40% 的法傷，並補充最多 2 顆，之後不再補充。第二形態普通攻擊波及 1 人；擊破星環時，下回合 AP -1（不疊加）。');
+  if(p.rings)parts.push('【星環】開場 2 顆，每 2 回合 +1 顆，最多 4 顆，每顆使受到的傷害 -15%。進入第二形態時發動【熱寂】：每顆對全隊造成攻擊 40% 的法傷，並補充最多 2 顆，之後不再補充。第二形態普通攻擊波及 1 人（副目標傷害減半）；擊破星環時，下回合 AP -1（不疊加）。');
   else{
    if(p.shield)parts.push('獲得 '+p.shield+' 護盾。');
    if(p.attack)parts.push('攻擊永久 +'+p.attack+'。');
@@ -137,10 +137,11 @@ window.FrontierEnemyTactics=(()=>{
  function formationDetail(e){
   const title=formationTraits[e.regionalTrait];if(!title||e.boss)return '';
   if(e.regionalTrait==='heal')return '【'+title+'】每回合結束時，使另一名受傷的敵人恢復 40 HP。';
-  if(e.regionalTrait==='artillery')return '【'+title+'】每第 3 回合的普通攻擊再波及 1 人。';
+  if(e.regionalTrait==='artillery')return '【'+title+'】每第 3 次普通攻擊再波及 1 人。';
   return '【'+title+'】第 1 回合結束時，使另一名 HP 比例最低的敵人獲得 50 護盾。';
  }
- function splash(e,s){return s.enemyTacticsVersion&&!e.boss&&e.regionalTrait==='artillery'&&s.turn%3===0?3:0}
+ /* 353：依自己的普通攻擊計次；原本看回合數，遇到防守的回合就整場不會發動。 */
+ function splash(e,s){if(!s.enemyTacticsVersion||e.boss||e.regionalTrait!=='artillery')return 0;if(e.crossfireTurn!==s.turn){e.crossfireTurn=s.turn;e.crossfire=(e.crossfire||0)+1;}return e.crossfire%3===0?3:0}
  function afterRound(s){
   if(!s.enemyTacticsVersion)return;
   for(const e of s.enemies.filter(x=>x.hp>0&&!x.boss&&!x.regionalFragment)){

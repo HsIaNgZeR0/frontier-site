@@ -32,9 +32,9 @@ window.FrontierRegionalEnemies=(()=>{
   tax:{title:'狼群威壓',tax:1,text:'施放特殊攻擊後，下回合 AP -1。'},
   gravity:{title:'重力擾動',tax:1,arts:true,text:'攻擊造成法傷。施放特殊攻擊後，下回合 AP -1。'},
   redBlade:{title:'紅刃狂怒',phaseAttack:6,text:'HP 首次低於一半時，攻擊永久 +60。'},
-  iceCast:{title:'蓄積寒氣',arts:true,status:'cold',statusEvery:3,text:'攻擊造成法傷。每造成 3 次 HP 損失，附加 1 層寒冷。'},
+  iceCast:{title:'蓄積寒氣',arts:true,status:'cold',statusEvery:3,text:'攻擊造成法傷。每第 3 次攻擊造成 HP 損失時，附加 1 層寒冷。'},
   packFang:{title:'群獵',pack:10,text:'每有 1 名其他敵人，普通攻擊傷害 +10，最多 +30。'},grayTail:{title:'破盾突進',start:8,artsBreakShield:true,text:'開場獲得 80 護盾。帶盾時首次受到法傷，會失去護盾並使攻擊 +25。'},
-  longShot:{title:'狙擊壓制',target:'weakest',stunEvery:3,text:'優先攻擊 HP 比例最低的幹員。每造成 3 次 HP 損失，使目標下回合無法出牌。'},
+  longShot:{title:'狙擊壓制',target:'weakest',stunEvery:3,text:'優先攻擊 HP 比例最低的幹員。每第 3 次攻擊造成 HP 損失時，使目標下回合無法出牌。'},
   volleyCar:{title:'連續扣殺',ramp:15,text:'連續回合攻擊時，每次傷害再 +15，最多 +45；中斷一回合後歸零。'},
   unlitArcher:{title:'暗處弩矢',artsUntil:2,text:'前 2 回合攻擊造成法傷，之後改為物傷。'},
   bloodKnight:{title:'沸血競技',rallyFromDefeat:15,text:'其他敵人被擊倒時，攻擊永久 +15，最多 3 次。'},
@@ -210,7 +210,8 @@ window.FrontierRegionalEnemies=(()=>{
   return {raw,splash:!specialAttack&&(extra||window.FrontierEnemyTactics?.splash(enemy,battle)||splashCount(trait))||0};
  }
  const splashCount=trait=>trait?.splash===true?2:trait?.splash||0;
- function ordinaryIntent(enemy){const count=(enemy.tacticsBoss===2?window.FrontierEnemyTactics?.profile(enemy)?.splash:0)||splashCount(traits[enemy.regionalTrait]);return count?' · 波及 '+(count-1)+' 人':'';}
+ function ordinaryIntent(enemy){const hit=globalThis.FrontierOperatorGameV113?.reach?.(enemy);if(hit)return hit.hits>1?' · '+hit.hits+' 次':hit.count>1?' · 波及 '+(hit.count-1)+' 人':'';
+  const count=(enemy.tacticsBoss===2?window.FrontierEnemyTactics?.profile(enemy)?.splash:0)||splashCount(traits[enemy.regionalTrait]);return count?' · 波及 '+(count-1)+' 人':'';}
  function prepareAction(enemy,battle){
   const trait=traits[enemy.regionalTrait];
   if(trait?.decay)enemy.hp=Math.max(1,enemy.hp-Math.ceil(enemy.max*trait.decay));

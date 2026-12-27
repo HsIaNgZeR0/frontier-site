@@ -219,7 +219,7 @@ window.FrontierOperatorGameV113=(()=>{
     const incoming=bound(s,()=>FrontierBreaks?.incoming(enemy,enemy.atk)||{raw:enemy.atk},preview);
     if(incoming.cancel)continue;
     const adapted=FrontierRegionalEnemies.action(enemy,victim,s,globalThis.FrontierOperators163?.enemyRaw?.(s,enemy,incoming.raw)??incoming.raw,special);
-    const count=incoming.targets||adapted.splash;
+    const count=Math.max(incoming.targets||0,adapted.splash||0);
     const targets=adapted.hits75?Array.from({length:adapted.hits75},()=>victim):count?[victim,...slots({team:s.team}).filter(a=>a.uid!==victim.uid&&a.operator!=='flow')].slice(0,count):[victim];
     const actionId=identity(s,'enemy');
     const tier=enemy.mechanicTier||0;
@@ -238,6 +238,29 @@ window.FrontierOperatorGameV113=(()=>{
   for(const e of s.enemies){const cut=e.shieldGainReduction;if(!cut)continue;const gain=(e.block||0)-(block352.get(e.uid)||0);if(cut.turn>=s.turn&&gain>0)e.block-=Math.floor(gain*cut.amount);if(cut.turn<=s.turn)delete e.shieldGainReduction;}
   return s;
  }
+ /* 353：在副本上試算敵人這一次行動會打到幾人、是否真的行動；蓄力與意圖說明都用這個結果，不影響實際戰鬥與亂數。 */
+ function reach(enemy,special=false){
+  const r=R(),b=r?.battle;if(!enemy||b?.operatorVersion!==113)return null;
+  const sandbox=previewSandbox,rng=structuredClone(db.rng),keep=[r.curios,r.environment];
+  try{
+   previewSandbox=true;r.curios=structuredClone(r.curios);r.environment=structuredClone(r.environment);
+   const s=structuredClone({...b,team:[...r.team,...(b.friendly75||[])],operatorEvents:[],operatorPending:[],operatorActorBaseline:null,draw:[],discard:[],exhaust:[],receipts:{},log:[]});
+   Object.assign(s,{events:structuredClone((b.operatorEvents||[]).slice(-60)),pending:[],phase:'enemy',operatorMetricsPreview:true});
+   const e=s.enemies.find(x=>x.uid===enemy.uid),m=s.region75;if(!e||e.hp<=0)return null;
+   const charge=special&&e.special&&!e.special.solved?e.special:null;const last=charge?Math.max(s.turn,charge.due):s.turn;
+   return bound(s,()=>{
+    for(let t=b.turn;t<=last;t++){s.turn=t;globalThis.FrontierRegional75?.begin(s);if(t<last&&m?.pressure>=3)m.pressure=0;}
+    if(e.hp<=0)return null;
+    if(window.FrontierEnemyTactics?.beforeEnemy(e,s)===false)return {idle:true};
+    const list=slots({team:s.team}),victim=list.find(a=>a.uid===e.operatorTarget)||list[0];if(!victim)return null;
+    if(charge)e.special=null;const hit=FrontierRegionalEnemies.action(e,victim,s,e.atk,!!charge);
+    if(hit.hits75)return {hits:hit.hits75,count:1};
+    return {hits:1,count:Math.max(1,Math.min(Math.max(charge?.targets||0,hit.splash||0),1+list.filter(a=>a.uid!==victim.uid&&a.operator!=='flow').length))};
+   });
+  }catch{return null}finally{previewSandbox=sandbox;[r.curios,r.environment]=keep;if(rng===undefined)delete db.rng;else db.rng=rng;}
+ }
+ /* 非攻擊回合的行動：[短標籤, 完整說明]。 */
+ function stance(e){if(e.extra75==='portal')return ['治療','治療另一扇門'];if(reach(e)?.idle)return ['不行動','本回合不行動'];return e.intent==='defend'?['防守','防守：獲得 70 護盾']:['強化','強化：攻擊永久 +20'];}
  function previewIncoming(){
   const saved=db;db=clonePreviewDb(db);previewSandbox=true;
   try{
@@ -265,7 +288,7 @@ window.FrontierOperatorGameV113=(()=>{
   const oldText=cardText;cardText=function(c){return active()&&E.definitions.has(c.id)?cardStats(c).text:oldText(c)};
   const oldPlay=playCard;playCard=function(index,target){if(!active())return oldPlay(index,target);const c=R()?.battle?.hand[index];if(c&&E.definitions.has(c.id))return FrontierOperatorUIV113.choose(index,target);if(c&&tactics.includes(c.id)&&selectedTactics(R().doctorTactics).includes(c.id))return playTactic(index,target);const result=oldPlay(index,target);if(R()?.battle)R().battle.energy=Math.min(5,R().battle.energy);return result};
   const oldEnd=endTurn;endTurn=function(){if(!active())return oldEnd();return endChoice()};
-  const oldRender=render;render=function(){retireOldCards();plan();oldRender();if(active()){plan();FrontierOperatorUIV113?.mount()}};const oldIntent=intentText;intentText=function(e){if(!active()||R()?.battle?.operatorVersion!==113)return oldIntent(e);const target=slots().find(a=>a.uid===e.operatorTarget),label=target?.operator==='flow'?'流形':FrontierCapture.units[target?.id]?.name||'隊伍';if(e.hp<=0)return '已擊敗';if(e.regionalFragment)return '星環 · 保護本體';const telegraph=FrontierBreaks.telegraph(e,R().battle.turn);if(telegraph)return telegraph;if(e.skipNextControllableAction||e.skipNextOrdinaryAction)return '本回合行動受控';return e.intent==='attack'?(e.damageType==='arts'?'法術 ':'物理 ')+e.atk+' → '+label+FrontierRegionalEnemies.ordinaryIntent(e):oldIntent(e)};const oldControl=FrontierBreaks.control;FrontierBreaks.control=function(e,kind){if(!active())return oldControl(e,kind);if(!e.special||!e.action?.breakable||!e.action?.breakWindow)return false;e.operatorBreakSources??=[];const key=R().battle.operatorSeq+':'+kind;if(e.operatorBreakSources.includes(key))return false;e.operatorBreakSources.push(key);e.action.breakProgress=Math.min(e.action.breakRequired,(e.action.breakProgress||0)+1);if(e.action.breakProgress>=e.action.breakRequired){e.special.solved=true;e.special.method='points';e.breakWeakness=.15;if(e.special.kind==='ward'){FrontierCurios.environmentCost(-1);e.specialDelay=1}FrontierCurios.emit('break',{target:e,charge:e.special.kind==='charge',interrupt:true,method:'points'});return true}return false};
+  const oldRender=render;render=function(){retireOldCards();plan();oldRender();if(active()){plan();FrontierOperatorUIV113?.mount()}};const oldIntent=intentText;intentText=function(e){if(!active()||R()?.battle?.operatorVersion!==113)return oldIntent(e);const target=slots().find(a=>a.uid===e.operatorTarget),label=target?.operator==='flow'?'流形':FrontierCapture.units[target?.id]?.name||'隊伍';if(e.hp<=0)return '已擊敗';if(e.regionalFragment)return '星環 · 保護本體';const telegraph=FrontierBreaks.telegraph(e,R().battle.turn);if(telegraph)return telegraph;if(e.skipNextControllableAction||e.skipNextOrdinaryAction)return '本回合行動受控';return e.intent==='attack'?(e.damageType==='arts'?'法術 ':'物理 ')+e.atk+' → '+label+FrontierRegionalEnemies.ordinaryIntent(e):stance(e)[1]};const oldControl=FrontierBreaks.control;FrontierBreaks.control=function(e,kind){if(!active())return oldControl(e,kind);if(!e.special||!e.action?.breakable||!e.action?.breakWindow)return false;e.operatorBreakSources??=[];const key=R().battle.operatorSeq+':'+kind;if(e.operatorBreakSources.includes(key))return false;e.operatorBreakSources.push(key);e.action.breakProgress=Math.min(e.action.breakRequired,(e.action.breakProgress||0)+1);if(e.action.breakProgress>=e.action.breakRequired){e.special.solved=true;e.special.method='points';e.breakWeakness=.15;if(e.special.kind==='ward'){FrontierCurios.environmentCost(-1);e.specialDelay=1}FrontierCurios.emit('break',{target:e,charge:e.special.kind==='charge',interrupt:true,method:'points'});return true}return false};
  }
- return {restoreActors,tactics,tacticText,tacticalLoadout,active,formFor,snapshot,freezeGrowth,mastery,apply,adapters,execute,attackSelection,previewOutgoing,play,discard,cast,resolve,endChoice,cancelEndChoice,retain,enemyPhase,previewIncoming,plan,initializeBattle,install,rewardPool,retireOldCards,effects:E,signatures:S,rules};
+ return {restoreActors,tactics,tacticText,tacticalLoadout,active,formFor,snapshot,freezeGrowth,mastery,apply,adapters,execute,attackSelection,previewOutgoing,play,discard,cast,resolve,endChoice,cancelEndChoice,retain,enemyPhase,previewIncoming,reach,stance,plan,initializeBattle,install,rewardPool,retireOldCards,effects:E,signatures:S,rules};
 })();
