@@ -285,7 +285,7 @@ globalThis.FrontierMidBoss333=(()=>{
   enemy_2039_syskad:{label:'腐化之心',dmg:'arts',
    text:'行動時先使 HP 比例最低的 3 名同伴各恢復 5% 最大 HP；攻擊只造成 70% 傷害，造成 HP 損失時附加神經損傷。\n【腐化】偶數回合結束時召出 1 隻退行的獵食者（最多同時 2 隻），第一次攻擊傷害 +50%。\n【轉化】半血進入第二階段：當回合不行動也無法被攻擊，之後攻擊改為真傷並命中 3 人（主目標 60%、其餘 30%）。',
    dmgOf:m=>m.phase===2?'true':'arts',
-   incoming(s,b,m,v,raw,sp){if(m.phase===1){for(const e of [b,...others(s,b)].sort((x,y)=>x.hp/x.max-y.hp/y.max).slice(0,3))heal(e,.05);return {raw:Math.floor(raw*.7)};}if(!sp)return {raw:Math.floor(raw*.6),splash:3};},
+   incoming(s,b,m,v,raw,sp){if(m.phase===1){for(const e of others(s,b).sort((x,y)=>x.hp/x.max-y.hp/y.max).slice(0,3))heal(e,.05);return {raw:Math.floor(raw*.7)};}if(!sp)return {raw:Math.floor(raw*.6),splash:3};},
    round(s,b,m){if(s.turn%2===0)minion(s,b,'enemy_1231_dsrunr_4',{hp:.08,atk:.4,charge:1.5},2);},
    phase2(s,b,m){m.hideTurn=s.turn;b.damageType='true';},
    status:(s,m)=>m.phase===1?'腐化之心':'轉化'},
