@@ -4,6 +4,15 @@ window.FrontierRuntime = (()=>{
   let active=false,busy=false;const queued=[];const context=()=>[typeof page==='string'?page:'',db.run?.number||0,db.run?.result||'',db.run?.battle?'battle:'+db.run.battle.turn:db.run?.reward?'reward':db.run?.event?.type||'route',db.run?.event?.box?.uid||db.containers?.activeBox||''].join(':');function drain(){const next=queued.shift();if(!next)return;if(next.context!==context()){next.resolve(false);drain();return}queueMicrotask(()=>perform(next.label,next.action,next.id).then(next.resolve))}
   function view(action){try{return action()}catch(e){toast(e.message||'畫面暫時無法開啟。',{level:'error',details:e.stack});return false}}
   function paintSelection(){const b=R()?.battle;if(!b)return;for(const el of document.querySelectorAll('.hand .play-card[data-hand-index]')){const picked=Number(el.dataset.handIndex)===selected;el.classList.toggle('picked',picked);el.setAttribute('aria-pressed',String(picked))}for(const el of document.querySelectorAll('.enemy-card'))el.classList.toggle('targetable',selected!==null&&!el.disabled);const caption=document.querySelector('.hand-caption>span:first-child:not(:only-child)');if(caption)caption.textContent=selected!==null&&b.hand[selected]?'已選：'+cardName(b.hand[selected])+' → 點選上方敵人':'將攻擊牌拖到敵人身上，其他牌向上拖出。長按查看。'}
+  // Another tab saved newer progress: this view can only be reloaded.
+  const localOnly=()=>!!window.FrontierStorage&&!window.FrontierCloud?.info().onlineRequired;
+  function staleNotice(){
+    if(!localOnly()||!FrontierStorage.info().conflict)return false;if(document.hidden)return true;
+    modal('進度已在其他分頁更新','<p>重新載入後即可繼續。</p>','<button class="primary" data-reload357>重新載入</button>');
+    document.querySelector('#modal [data-reload357]').addEventListener('click',()=>location.reload());return true;
+  }
+  function refreshStale(){if(document.hidden||busy||!window.FrontierBootReady||!localOnly()||!(FrontierStorage.info().conflict||FrontierStorage.stale()))return;window.FrontierBootReady=false;location.reload()}
+  document.addEventListener('visibilitychange',refreshStale);window.addEventListener?.('pageshow',event=>{if(event.persisted)refreshStale()});
   const copy=value=>JSON.parse(JSON.stringify(value));
   const balance=()=>({credits:db.credits,intel:db.intel,materials:copy(db.world?.materials||{}),balls:copy(db.world?.balls||{}),stock:copy(db.stock),wallet:copy(db.wallet||{}),trainingMaterials:copy(db.progress?.materials||{}),records:copy(db.progress?.records||{})});
   async function perform(label,action,id){
@@ -48,7 +57,7 @@ window.FrontierRuntime = (()=>{
       }
       return result??true;
     }catch(e){
-      window.FrontierRender32?.end(batched,false);batched=false;if(before)db=before;page=priorPage;selected=priorSelected;closeModal();render();toast(e.message||'操作未完成，進度已回復。',{level:'error',details:e.stack});return false;
+      window.FrontierRender32?.end(batched,false);batched=false;if(before)db=before;page=priorPage;selected=priorSelected;closeModal();render();if(!staleNotice())toast(e.message||'操作未完成，進度已回復。',{level:'error',details:e.stack});return false;
     }finally{window.FrontierRender32?.end(batched,false);active=false;busy=false;document.body?.classList.remove('save-busy');drain()}
   }
   function persist(){

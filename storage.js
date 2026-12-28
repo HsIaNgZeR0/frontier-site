@@ -21,11 +21,16 @@ window.FrontierStorage = (() => {
   })}
   async function initialize(){
     if(initialized)return info();
-    initialized=true;const local=localRead(KEY);database=await open();let stored=null,meta=null;
+    initialized=true;let local=localRead(KEY);database=await open();let stored=null,meta=null;
     observedMeta=localRead(META);try{meta=JSON.parse(observedMeta||'null')}catch{}
     if(database){
       database.onversionchange=()=>{database.close();database=null;emit('degraded','儲存版本已更新，請重新開啟。')};
       try{stored=await transaction('readonly',(s,done)=>{const r=s.get(KEY);r.onsuccess=()=>done(r.result||null)})}catch{database.close();database=null}
+    }
+    // Another tab may be between its two writes. Read again before calling it a conflict.
+    for(let i=0;i<4&&stored&&local!==null&&local!==stored.raw&&!(meta?.format===1&&meta.hash===hash(local)&&meta.revision!==stored.revision);i++){
+      await new Promise(done=>setTimeout(done,120));local=localRead(KEY);observedMeta=localRead(META);meta=null;try{meta=JSON.parse(observedMeta||'null')}catch{}
+      try{stored=await transaction('readonly',(s,done)=>{const r=s.get(KEY);r.onsuccess=()=>done(r.result||null)})}catch{break}
     }
     observedLocal=local;observedStored=stored;mirrorsDiffer=!!stored&&local!==null&&local!==stored.raw;
     if(stored&&(stored.format!==1||typeof stored.raw!=='string'||stored.hash!==hash(stored.raw)||!Number.isSafeInteger(stored.revision))){conflict=true;emit('error','IndexedDB 存檔記錄不完整，已保留原資料。');return info()}
@@ -48,6 +53,7 @@ window.FrontierStorage = (() => {
     if(!database&&!fallback){emit('error','瀏覽器不允許任何本地儲存。');return info()}
     emit(database?'saved':'degraded');return info();
   }
+  function stale(){try{const meta=JSON.parse(localRead(META)||'null');return meta?.format===1&&Number.isSafeInteger(meta.revision)&&meta.revision>revision}catch{return false}}
   function getItem(k){if(cache.has(k))return cache.get(k);const v=localRead(k);if(v!==null)cache.set(k,v);return v}
   function enqueue(k,value,rev){
     pending++;emit('saving');
@@ -127,5 +133,5 @@ window.FrontierStorage = (() => {
     };
     try{return window.navigator?.locks?await navigator.locks.request('rhodes-frontier-save',run):await run()}catch(e){emit('error',e.message);throw e}
   }
-  async function listBackups(accountId){const keys=new Set(cache.keys());if(database){try{const found=await transaction('readonly',(s,done)=>{const r=s.getAllKeys();r.onsuccess=()=>done(r.result)});found.forEach(k=>keys.add(String(k)))}catch{}}try{for(let i=0;i<localStorage.length;i++)keys.add(localStorage.key(i))}catch{}return[...keys].filter(k=>k===KEY+'-pre-m01-backup'||k===KEY+'-legacy-backup'||k.startsWith(KEY+'-before-cloud-')||k.startsWith(KEY+'-before-restart-')||k.startsWith(KEY+'-before-import-')||k.startsWith(KEY+'-before-equipment139-')||k.startsWith(KEY+'-before-base600-')||k===KEY+'-before-base151'||k.startsWith(KEY+'-before-emergency-cancel-')||k.startsWith(KEY+'-before-search-recovery-')||k.startsWith(KEY+'-search-recovery158-')||accountId&&k==='rhodes-frontier-v1-before-account-'+accountId).sort()}async function readRecord(k){if(database){try{const found=await transaction('readonly',(s,done)=>{const r=s.get(k);r.onsuccess=()=>done(r.result?.raw??null)});if(found!==null)return found}catch{}}return getItem(k)}function configureAccount(id){if(initialized||database||pending)throw Error('帳號命名空間必須在載入存檔前選定。');if(id!==null&&!/^[a-zA-Z0-9-]{8,80}$/.test(id))throw Error('帳號ID格式不正確。');BASE='rhodes-frontier-v1'+(id?'-account-'+id:'');KEY=BASE+(profile==='developer'?'-developer':'');META=KEY+'-storage-meta';cache.clear();revision=0}return {profile,get key(){return KEY},configureAccount,readRecord,listBackups,initialize,adoptCloud,getItem,setItem,backup,write,commit,info,hash,flush:()=>queue,subscribe(fn){listeners.add(fn);fn(info());return()=>listeners.delete(fn)}};
+  async function listBackups(accountId){const keys=new Set(cache.keys());if(database){try{const found=await transaction('readonly',(s,done)=>{const r=s.getAllKeys();r.onsuccess=()=>done(r.result)});found.forEach(k=>keys.add(String(k)))}catch{}}try{for(let i=0;i<localStorage.length;i++)keys.add(localStorage.key(i))}catch{}return[...keys].filter(k=>k===KEY+'-pre-m01-backup'||k===KEY+'-legacy-backup'||k.startsWith(KEY+'-before-cloud-')||k.startsWith(KEY+'-before-restart-')||k.startsWith(KEY+'-before-import-')||k.startsWith(KEY+'-before-equipment139-')||k.startsWith(KEY+'-before-base600-')||k===KEY+'-before-base151'||k.startsWith(KEY+'-before-emergency-cancel-')||k.startsWith(KEY+'-before-search-recovery-')||k.startsWith(KEY+'-search-recovery158-')||accountId&&k==='rhodes-frontier-v1-before-account-'+accountId).sort()}async function readRecord(k){if(database){try{const found=await transaction('readonly',(s,done)=>{const r=s.get(k);r.onsuccess=()=>done(r.result?.raw??null)});if(found!==null)return found}catch{}}return getItem(k)}function configureAccount(id){if(initialized||database||pending)throw Error('帳號命名空間必須在載入存檔前選定。');if(id!==null&&!/^[a-zA-Z0-9-]{8,80}$/.test(id))throw Error('帳號ID格式不正確。');BASE='rhodes-frontier-v1'+(id?'-account-'+id:'');KEY=BASE+(profile==='developer'?'-developer':'');META=KEY+'-storage-meta';cache.clear();revision=0}return {profile,get key(){return KEY},configureAccount,readRecord,listBackups,initialize,adoptCloud,stale,getItem,setItem,backup,write,commit,info,hash,flush:()=>queue,subscribe(fn){listeners.add(fn);fn(info());return()=>listeners.delete(fn)}};
 })();
