@@ -7,13 +7,13 @@ window.FrontierEnemyTactics=(()=>{
  // The effects translate lane, deployment and attack-speed mechanics into card-battle rules.
  // Values here are Frontier balance, while wiki references identify the source enemy.
  const bosses={
-  enemy_1500_skulsr:['源石榴彈',{splash:2,weaken:true,damage:'physical'}],
+  enemy_1500_skulsr:['源石榴彈',{splash:2,weaken:true}],
   enemy_1502_crowns:['煙幕轉位',{ward:.35,dodge:true,target:'weakest'}],
-  enemy_1505_frstar:['寒潮擴散',{status:'cold',splash:3,damage:'arts'}],
+  enemy_1505_frstar:['寒潮擴散',{status:'cold',splash:3}],
   enemy_1508_faust:['紫箭校準',{target:'strongest',special:1.28,ward:.22}],
   enemy_1509_mousek:['雙向沙暴',{target:'strongest',second:'weakest',status:'corrosion',splash:2,damage:'arts'}],
-  enemy_1510_frstar2:['冬痕回生',{status:'cold',splash:2,tax:1,damage:'arts'}],
-  enemy_1050_lslime:['熔核噴發',{status:'burn',splash:3,damage:'arts'}],
+  enemy_1510_frstar2:['冬痕回生',{status:'cold',splash:2,tax:1}],
+  enemy_1050_lslime:['熔核噴發',{status:'burn',splash:3}],
   enemy_1545_shpkg:['羊群泡泡',{shield:20,recover:6,splash:2,damage:'arts'}],
   enemy_1512_mcmstr:['外殼破裂',{shield:24,ward:.25,splash:2}],
   enemy_1532_minima:['工業過載',{status:'burn',special:1.24,second:'strongest',damage:'arts'}],
@@ -27,7 +27,7 @@ window.FrontierEnemyTactics=(()=>{
   enemy_1535_wlfmster:['溶血駭懼',{fear:true,target:'weakest',splash:3,damage:'arts'}],
   enemy_1531_bbrain:['裝置再啟',{shield:24,recover:7,damage:'arts'}],
   enemy_1543_cstlrs:['星環與熱寂',{rings:true,splash:2,damage:'arts'}],
-  enemy_1516_jakill:['雙形態格鬥',{status:'bleed',attack:2,damage:'physical',weaken:true}],
+  enemy_1516_jakill:['雙形態格鬥',{status:'bleed',attack:2,weaken:true}],
   enemy_1523_mandra:['石像護殼',{ward:.34,shield:18,damage:'arts'}],
   enemy_1528_manfri:['枯木新枝',{ward:.40,splash:2,damage:'arts',siege:true}],
   enemy_1533_stmkgt:['蒸汽再加壓',{shield:25,status:'burn',special:1.18}],
@@ -38,8 +38,8 @@ window.FrontierEnemyTactics=(()=>{
   enemy_2055_smlead:['木裂追獵',{target:'weakest',status:'bleed',attack:3}],
   enemy_2056_smedzi:['無垠迴盪',{status:'neural',ward:.25,tax:1,damage:'arts'}],
   enemy_1552_mmamiy:['情緒湧流',{damage:'true',splash:2,ward:.20}],
-  enemy_1554_lrtsia:['敘事再構',{shield:24,recover:8,splash:2,damage:'arts'}],
-  enemy_2089_skzjkl:['王劍重壓',{target:'strongest',weaken:true,tax:1,damage:'arts'}]
+  enemy_1554_lrtsia:['敘事再構',{shield:24,recover:8,splash:2}],
+  enemy_2089_skzjkl:['王劍重壓',{target:'strongest',weaken:true,tax:1}]
  };
  const ailment={burn:'灼燒',cold:'寒冷',bleed:'流血',neural:'神經損傷',corrosion:'腐蝕'};
  const profile=e=>e?.tacticsBoss?bosses[e.species]?.[1]:null;
@@ -57,7 +57,7 @@ window.FrontierEnemyTactics=(()=>{
    if(p.shield)parts.push('獲得 '+p.shield+' 護盾。');
    if(p.attack)parts.push('攻擊永久 +'+p.attack+'。');
    if(p.rally)parts.push('其他敵人攻擊永久 +'+p.rally+'。');
-   if(p.recover)parts.push('每次行動前恢復 '+p.recover+' HP，最多恢復至半血。');
+   if(p.recover)parts.push('每回合恢復 '+p.recover+' HP，最多恢復至半血。');
    if(p.ward)parts.push((p.dodge?'每回合首次':'')+'受到的物傷與法傷 -'+Math.round(p.ward*100)+'%。'+(p.siege?'被破韌時失去減傷，至下回合結束。':''));
    if(p.target)parts.push('優先攻擊 '+(p.target==='weakest'?'HP 比例最低':'ATK 最高')+'的幹員。');
    if(p.splash)parts.push('普通攻擊波及 '+(p.splash-1)+' 人，副目標傷害減半。');
@@ -136,7 +136,7 @@ window.FrontierEnemyTactics=(()=>{
  const formationTraits={armor:'護衛陣形',heal:'宿主互援',rally:'掩護指揮',artillery:'交叉砲火'};
  function formationDetail(e){
   const title=formationTraits[e.regionalTrait];if(!title||e.boss)return '';
-  if(e.regionalTrait==='heal')return '【'+title+'】每回合結束時，使另一名受傷的敵人恢復 40 HP。';
+  if(e.regionalTrait==='heal')return '【'+(/宿主/.test(e.name||'')?title:'治療')+'】每回合結束時，使另一名受傷的敵人恢復 40 HP。';
   if(e.regionalTrait==='artillery')return '【'+title+'】每第 3 次普通攻擊再波及 1 人。';
   return '【'+title+'】第 1 回合結束時，使另一名 HP 比例最低的敵人獲得 50 護盾。';
  }

@@ -96,10 +96,11 @@ window.FrontierBestiary=(()=>{
  function detail(id){
   viewed=id;
   const d=FrontierCapture.units[id],data=db.enemyArchive?.[id]||{},known=Object.keys(data).length>0;
-  const types=[...new Set(Object.values(data).flatMap(x=>x.damage))].map(x=>tactics.tierNames[x]).filter(Boolean);
+  /* 360：官方傷害類型修正後，舊紀錄裡的類型以現行設定為準（首領可能中途換類型，照紀錄顯示）。 */
+   const fixed=!d?.boss&&regional.official(id),damage=fixed&&known?[fixed]:[...new Set(Object.values(data).flatMap(x=>x.damage))],types=damage.map(x=>tactics.tierNames[x]).filter(Boolean);
   const traitIds=[...new Set(Object.values(data).flatMap(x=>x.traits))];
-  const details=traitIds.map(k=>regional.traits[k]).filter(Boolean).map(t=>t.title+'：'+t.text);
-  for(const key of new Set(Object.values(data).filter(x=>x.formation).flatMap(x=>x.traits))){const extra=tactics.formationDetail({regionalTrait:key});if(extra)details.push(extra)}
+  const details=traitIds.map(k=>regional.traitText({species:id,name:d?.name,regionalTrait:k,damageType:damage.includes('arts')?'arts':'physical'})).filter(Boolean);
+  for(const key of new Set(Object.values(data).filter(x=>x.formation).flatMap(x=>x.traits))){const extra=tactics.formationDetail({regionalTrait:key,name:d?.name});if(extra)details.push(extra)}
   if(id===tactics.fragment&&known)details.push(tactics.detail({regionalFragment:true}));
   const mech=known||captured(db,id)?mechanics(id).filter(x=>!details.includes(x)):[];
   const rows=Object.entries(ranks).map(([rank,label])=>{const hp=data[rank];return '<div><b>'+label+'</b><span>'+(hp?(hp.min===hp.max?hp.min:hp.min+'–'+hp.max)+' HP':'未擊敗')+'</span></div>'}).join('');

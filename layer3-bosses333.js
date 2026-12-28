@@ -41,7 +41,7 @@ globalThis.FrontierMidBoss333=(()=>{
  const GEAR344=['frontier333_gear','frontier333_gear_wand','frontier333_gear_vest'];
  const dropGear=(s,b,m)=>{if(tokens(s,'gear').length<3&&place(s,b,'gear',{hits:3,species:GEAR344[(m.gearSeq||0)%3]}))m.gearSeq=(m.gearSeq||0)+1;};
  function minion(s,b,species,o={},cap=3){const def=units()[species];if(!def||!living(b))return null;if(s.enemies.filter(e=>e.minion333&&living(e)&&e.species===species).length>=cap)return null;if(s.enemies.filter(e=>living(e)&&!e.t333&&!e.device75).length>=5)return null;
-  const uid=newUid(s),hp=Math.max(80,Math.floor(b.max*(o.hp||.1))),dmg=o.dmg||(def.ranged&&def.sourceStats.res>0?'arts':'physical');
+  const uid=newUid(s),hp=Math.max(80,Math.floor(b.max*(o.hp||.1))),dmg=o.dmg||FrontierRegionalEnemies.damageOf(species);
   return push(s,{id:uid,uid,species,name:o.name||def.name,minion333:true,owner333:b.uid,summoned75:true,boss:false,elite:false,regionBoss:false,hp,max:hp,atk:Math.max(25,Math.floor(A(b)*(o.atk||.4))),def:def.sourceStats.def>300?15:0,res:Math.min(25,Math.round(def.sourceStats.res/3)),intent:'attack',damageType:dmg,action:{kind:'attack',damageType:dmg,breakable:false,breakWindow:false},mechanicTier:b.mechanicTier||0,...(o.charge?{charge333:o.charge}:{})});}
  function resetBoss(t){t.special=null;t.statuses=[];t.ignite=[];t.counters={};t.counterExpiry={};if(t.resReduction){t.res=Math.min(100,t.res+t.resReduction.applied);delete t.resReduction;}for(const r of t.armorReductions||[])t.def+=r.applied;t.armorReductions=[];delete t.skipNextOrdinaryAction;delete t.skipNextControllableAction;t.nextSpecialTurn=Math.min(t.nextSpecialTurn||99,(run()?.battle?.turn||0)+2);}
  const counts=s=>{const c={};for(const t of tokens(s,'flaw'))c[t.target333]=(c[t.target333]||0)+1;return c;};
@@ -72,10 +72,10 @@ globalThis.FrontierMidBoss333=(()=>{
    status:(s,m)=>'炸藥包 '+tokens(s,'c4').length},
   /* ---------- 龍門：都市追擊與情報 ---------- */
   enemy_1507_mephi:{label:'宿主再生',dmg:'arts',
-   text:'開戰時召喚 1 名宿主士兵組長。\n【宿主再生】其他敵人每回合恢復 4% 最大 HP。\n【指揮】行動時先使 HP 比例最低的同伴（含自己）恢復 5% 最大 HP；攻擊只造成 60% 傷害。\n特殊攻擊【號令】：其他敵人攻擊永久 +10%（最多 3 次），並召喚 1 名宿主士兵（最多同時 3 名）。\n半血進入第二階段：治療提高為 8%，攻擊恢復完整傷害。',
+   text:'開戰時召喚 1 名宿主士兵組長。\n【宿主再生】其他敵人每回合恢復 4% 最大 HP。\n【指揮】行動時先使 HP 比例最低的同伴恢復 5% 最大 HP；攻擊只造成 60% 傷害。\n特殊攻擊【號令】：其他敵人攻擊永久 +10%（最多 3 次），並召喚 1 名宿主士兵（最多同時 3 名）。\n半血進入第二階段：治療提高為 8%，攻擊恢復完整傷害。',
    start(s,b,m){minion(s,b,'enemy_1043_zomsbr_2',{hp:.14,atk:.5},1);},
    begin(s,b,m){for(const e of others(s,b))heal(e,.04);},
-   incoming(s,b,m,v,raw,sp){const low=[b,...others(s,b)].sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];heal(low,m.phase===2?.08:.05);
+   incoming(s,b,m,v,raw,sp){/* 360：只治療同伴；連自己也補時，倒下幾人的隊伍會打不完 */const low=others(s,b).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];if(low)heal(low,m.phase===2?.08:.05);
     if(sp){if((m.orders||0)<3){m.orders=(m.orders||0)+1;for(const e of others(s,b))e.atk=Math.floor(e.atk*1.1);}minion(s,b,'enemy_1043_zomsbr',{hp:.1,atk:.4},3);}
     return {raw:Math.floor(raw*(m.phase===2?1:.6))};},
    status:(s,m)=>'號令 '+(m.orders||0)+'/3'},
@@ -116,7 +116,7 @@ globalThis.FrontierMidBoss333=(()=>{
    phase2(s,b,m){b.damageType='physical';},
    status:(s,m)=>m.phase===1?'水砲':'連射・旋風'},
   /* ---------- 薩爾貢：沙塵、補水與疲勞 ---------- */
-  enemy_1519_bgball:{label:'進化',dmg:'arts',noAutoPhase:true,
+  enemy_1519_bgball:{label:'進化',dmg:'physical',noAutoPhase:true,
    text:'HP 降至 60% 與 20% 時進化，當回合不行動也無法被攻擊。\n第一形態：受到隊伍最前方幹員的傷害 -60%。\n第二形態：受到隊伍最後方幹員的傷害 -60%。\n完美形態：受到的所有傷害 -60%，但每回合結束時失去 5% 最大 HP。\n偶數回合結束時對全隊造成真傷，三個形態分別為 15、20、25。',
    start(s,b,m){m.form=1;},
    before(s,b,m,t,f,type,a){if(t!==b)return f;if(m.form===3)return f*.4;const o=team(s);if(a&&o.length>=2){if(m.form===1&&a.uid===o[0].uid)return f*.4;if(m.form===2&&a.uid===o.at(-1).uid)return f*.4;}return f;},
@@ -163,7 +163,7 @@ globalThis.FrontierMidBoss333=(()=>{
    round(s,b,m){if(s.turn%3===0)for(const e of others(s,b))e.block=(e.block||0)+60;},
    phase2(s,b,m){scaleAtk(b,1.1);for(let i=0;i<2;i++)minion(s,b,'enemy_1067_snslime_2',{hp:.06,atk:.35},2);},
    status:(s,m)=>s.turn%3===0?'霜護展開':'下次霜護：第 '+(Math.ceil((s.turn+1)/3)*3)+' 回合'},
-  enemy_1574_xdagt:{label:'凜冽寒意',dmg:'arts',
+  enemy_1574_xdagt:{label:'凜冽寒意',dmg:'physical',
    text:'【凜冽寒意】開戰時凝聚 2 道「寒意」，在場時她無法被攻擊。每道需命中 3 次擊破；2 回合後會在回合結束時爆裂，對全隊造成 25 法傷並附加 1 層寒冷。\n每逢偶數回合攻擊 +6%、DEF +5（最多 5 次）。\n第 12 回合起，每回合結束時全隊受到 10 真傷，每回合遞增 10。\n半血進入第二階段【寒潮侵襲】：再凝聚 2 道「寒意」。',
    start(s,b,m){for(let i=0;i<2;i++)place(s,b,'ice',{hits:3,due:s.turn+2});},
    blocked(s,b,m){return tokens(s,'ice').length>0;},
@@ -212,21 +212,22 @@ globalThis.FrontierMidBoss333=(()=>{
    phase2(s,b,m){scaleAtk(b,1.15);},
    status:(s,m)=>s.turn%2===0?'本回合結束時使下回合 AP -1':'減傷 25%'},
   /* ---------- 哥倫比亞：機械、科研與改裝 ---------- */
-  enemy_1257_lydrty:{label:'共振裝置',dmg:'arts',
+  enemy_1257_lydrty:{label:'共振裝置',dmg:'physical',
    text:'【部署陷阱】偶數回合結束時（第二階段每回合），對 ATK 最高的幹員部署 1 個共振裝置，最多 2 個。需命中 2 次拆除；否則下回合結束時觸發，造成 40 法傷，並使該幹員下回合無法出牌。\n半血進入第二階段：攻擊 +10%。',
    round(s,b,m){for(const t of tokens(s,'trap'))if(t.due333<=s.turn){kill(t);const v=opBy(s,t.target333);if(v){hurtOne(s,v,40,'arts');stun(s,v);}}
     const cap=m.phase===2?2:1;if((m.phase===2||s.turn%2===0)&&tokens(s,'trap').length<cap){const used=new Set(tokens(s,'trap').map(t=>t.target333)),v=team(s).filter(a=>!used.has(a.uid)).sort((x,y)=>y.atk-x.atk)[0];if(v)place(s,b,'trap',{hits:2,due:s.turn+1,target:v.uid});}},
    phase2(s,b,m){scaleAtk(b,1.1);},
    status:(s,m)=>'共振裝置 '+tokens(s,'trap').length},
   enemy_2147_shophm:{label:'源階方',dmg:'arts',
-   text:'開戰時放出源階方（15% 最大 HP，不攻擊）。每回合結束時推進 1 格，滿 4 格引發【擾動】：全隊受到 35 法傷，下回合 AP -1。擊破後 3 回合重新出現。\n【冰盾】3 層，每層抵銷一次直接攻擊；偶數回合恢復 1 層（第二階段每回合）。\n特殊攻擊【象限封鎖】：使下回合 AP -1。\n半血進入第二階段。',
+   text:'開戰時放出源階方（15% 最大 HP，不攻擊）。每回合結束時推進 1 格，滿 4 格引發【擾動】：全隊受到 35 法傷，下回合 AP -1。擊破後 3 回合重新出現。\n【冰盾】3 層，每層抵銷一次直接攻擊；偶數回合恢復 1 層。\n特殊攻擊【象限封鎖】：使下回合 AP -1。\n半血進入第二階段：攻擊 +10%。',
+   phase2(s,b,m){scaleAtk(b,1.1);},
    start(s,b,m){m.ice=3;m.push=0;place(s,b,'cube',{hp:Math.max(100,Math.floor(b.max*.15))});},
    intercept(s,b,m,a,t,raw,type,meta){if((m.ice||0)>0&&raw>0&&!meta.dot&&!meta.equipmentDerived139){m.ice--;return {raw,damage:0,absorbed:0,hpLoss:0,hp:t.hp,block:t.block||0,poiseBreakValue:0,iceShield333:true};}},
    round(s,b,m){if(tokens(s,'cube').length){m.push=(m.push||0)+1;if(m.push>=4){m.push=0;hurtAll(s,35,'arts');tax(s,1);}}else if((m.cubeAt||0)<=s.turn){m.push=0;place(s,b,'cube',{hp:Math.max(100,Math.floor(b.max*.15))});}
-    if(m.phase===2||s.turn%2===0)m.ice=Math.min(3,(m.ice||0)+1);},
+    /* 360：原本第二階段每回合補盾，攻擊牌少的隊伍永遠打不穿 */if(s.turn%2===0)m.ice=Math.min(3,(m.ice||0)+1);},
    tokenDown(s,b,m,t){if(t.t333==='cube'){m.cubeAt=s.turn+3;m.push=0;}},
    status:(s,m)=>'冰盾 '+(m.ice||0)+'/3 · '+(tokens(s,'cube').length?'源階方 '+(m.push||0)+'/4':'源階方第 '+(m.cubeAt||0)+' 回合出現')},
-  enemy_7075_xbthdr:{label:'雷暴天氣',dmg:'arts',
+  enemy_7075_xbthdr:{label:'雷暴天氣',dmg:'physical',
    text:'普通攻擊波及 1 人（副目標傷害減半）。\n【雷暴天氣】每回合首次受傷時雷暴 +1；敵方行動前達 3 層時歸零，對全隊造成 24 法傷。\n特殊攻擊【避雷針】：單體攻擊 ATK 最高的幹員，並使其下回合無法出牌。\n半血進入第二階段：攻擊 +15%、DEF +20。',
    after(s,b,m,t,loss){if(t===b&&loss>0&&m.stormTurn!==s.turn){m.stormTurn=s.turn;m.storm=Math.min(6,(m.storm||0)+1);}},
    begin(s,b,m){if((m.storm||0)>=3){hurtAll(s,8*m.storm,'arts');m.storm=0;}},
@@ -342,7 +343,7 @@ globalThis.FrontierMidBoss333=(()=>{
    round(s,b,m){if(b.special&&!b.special.solved&&b.special.due===s.turn+1&&m.wardFor!==b.special.id){m.wardFor=b.special.id;b.block=(b.block||0)+Math.floor(b.max*.12);}},
    incoming(s,b,m,v,raw,sp){if(sp){const k=m.burst?1.5:1;m.burst=false;m.pol=1-m.pol;return {raw:Math.floor(raw*k)};}if(v){m.flip??={};m.flip[v.uid]=!m.flip[v.uid];}if(m.phase===2)return {raw:Math.floor(raw*.6),hits75:2};return {raw,splash:2};},
    status:(s,m)=>'屬性：'+POL[m.pol||0]},
-  enemy_1562_cjtaot:{label:'銅皮鐵骨',dmg:'physical',
+  enemy_1562_cjtaot:{label:'銅皮鐵骨',dmg:'arts',
    text:'【銅皮鐵骨】6 層，每層使受到的傷害 -8%。每次受傷 -1 層，每回合恢復 2 層（第二階段 3 層）。\n【吞食】偶數回合結束時擺出 1 份飲啄（需命中 3 次擊破）；下回合結束時仍在，則無饜恢復 6% 最大 HP，下一次特殊攻擊提前。\n半血進入第二階段【饕餮】：特殊攻擊改為對主目標 3 連擊，並使下回合 AP -1。',
    start(s,b,m){m.hide=6;},
    before(s,b,m,t,f){return t===b?f*(1-.08*(m.hide||0)):f;},

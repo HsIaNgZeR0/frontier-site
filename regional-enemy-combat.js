@@ -6,7 +6,7 @@ window.FrontierRegionalEnemies=(()=>{
   brace:{title:'迎擊甲片',mitigate:5,physical:true,text:'第一次受到物理攻擊時，傷害 -50。'},
   veil:{title:'掩護',mitigate:5,text:'第一次受到物理或法術攻擊時，傷害 -50。'},
   reflect:{title:'折射護層',mitigate:8,artsOnly:true,text:'第一次受到法術攻擊時，傷害 -80。'},
-  heal:{title:'宿主再生',heal:3,text:'每次行動前恢復 30 HP。'},
+  heal:{title:'宿主再生',heal:3,text:'每回合恢復 30 HP。'},
   artillery:{title:'範圍砲擊',splash:true,arts:true,text:'普通攻擊造成法傷並波及 1 人，副目標傷害減半。'},
   frostShooter:{title:'凍結獵手',frostBonus:4,text:'攻擊凍結的幹員時，傷害 +40。'},
   frostArts:{title:'冰原術法',status:'cold',arts:true,text:'攻擊造成法傷；造成 HP 損失時，附加 1 層寒冷。'},
@@ -48,7 +48,7 @@ window.FrontierRegionalEnemies=(()=>{
   emberReturn:{title:'餘燼復燃',status:'burn',revive:.25,text:'首次被擊倒時，恢復 25% 最大 HP 再起。攻擊造成 HP 損失時，附加 1 層灼燒。'},
   nutrientDodge:{title:'溟痕閃避',dodge:.3,text:'每回合首次受到的物傷或法傷 -30%；束縛、暈眩或沉默時失效。'},
   neuralChoir:{title:'神經共鳴',status:'neural',splash:3,arts:true,text:'普通攻擊造成法傷並波及 2 人，副目標傷害減半；造成 HP 損失時，附加 1 層神經損傷。'},
-  taintedAdvance:{title:'染污躁動',phaseAttack:3,text:'HP 首次低於一半時，攻擊永久 +30。'},
+  taintedAdvance:{title:'染汙躁動',phaseAttack:3,text:'HP 首次低於一半時，攻擊永久 +30。'},
   unladenGolem:{title:'卸載後加速',phaseAttack:5,text:'HP 首次低於一半時，攻擊永久 +50。'},
   lancer:{title:'穿刺衝鋒',opening:4,text:'第一次普通攻擊傷害 +40。'},
   casterChains:{title:'術式枷鎖',arts:true,stunSpecial:true,text:'攻擊造成法傷。特殊攻擊造成 HP 損失時，使目標下回合無法出牌。破韌可取消。'}
@@ -71,7 +71,25 @@ window.FrontierRegionalEnemies=(()=>{
   enemy_2043_smsbr:'rush',enemy_2044_smwiz:'arts',enemy_2045_smdrn:'veil',enemy_1187_krghd:'packFang',enemy_2046_smwar:'rush',enemy_2059_smbox:'barrier',
   enemy_1071_dftman:'reflect',enemy_1073_dscout:'alert',enemy_1410_mmelee:'brace',enemy_1411_mmrnge:'snipe',enemy_1412_mmjump:'veil',enemy_1074_dbskar:'artillery',enemy_1075_dmgswd:'arts',enemy_1076_bsthmr:'artillery',enemy_1413_mmstck:'fast',enemy_1429_lrwzrd:'artillery'
  };
- function profile(id,entry){const d=units[id];return entry||window.FrontierRegionalReinforcementTraits?.[id]||specialTraits[id]||(d?.archetype==='guard'?'armor':d?.ranged?'snipe':'fast');}
+ /* 360：傷害類型照官方敵人圖鑑（PRTS「敵人一覽」）。一般規則是「法傷特性，或遠程且有法抗」，這裡只列和規則不同的敵人；官方列為不攻擊或兩種皆有的沿用規則。 */
+  const officialSet=text=>new Set(text.trim().split(/\s+/).map(id=>id.startsWith('frontier')?id:'enemy_'+id));
+  const officialArts=officialSet(`10033_cnvbsk 10033_cnvbsk_2 10035_cnvdnc 10035_cnvdnc_2 10037_cnvpcar 10076_mpgrou 10076_mpgrou_2 10090_hlgrd 10090_hlgrd_2 10091_hlsttu 10091_hlsttu_2
+   10099_crvln 10099_crvln_2 10109_mjcgst 10109_mjcgst_2 10134_pycspy 10134_pycspy_2 10140_xdbird 10140_xdbird_2 10167_tjgsfj 10167_tjgsfj_2 10170_wangz 10170_wangz_2
+   10171_ssttz 10173_tjgbsf 10173_tjgbsf_2 10203_mumag_2 1023_jmage 1023_jmage_2 1041_lazerd 1041_lazerd_2 1049_eagent 1049_eagent_2 1068_snmage_2 1070_iced
+   1075_dmgswd 1075_dmgswd_2 1114_rgrdmn 1126_spslme 1126_spslme_2 1152_dsurch 1152_dsurch_2 1161_tidmag 1161_tidmag_2 1162_magmot_2 1168_dumage_2 1173_duspfr 1175_dushdo
+   1184_cadkgt 1191_krgrg 1191_krgrg_2 1229_darmy 1229_darmy_2 1230_dsbudr 1230_dsbudr_2 1230_dsbudr_4 1253_lysytc 1253_lysytc_2 1260_durmag_2 1262_durplc 1262_durplc_2
+   1288_duskls 1288_duskls_2 1292_duskld 1328_cbjedi 1328_cbjedi_2 1331_cbsisy 1413_mmstck 1554_lrtsia frontier75_yan_eight`);
+  const officialPhysical=officialSet(`10011_sgshot 10011_sgshot_2 10032_cnvsnp 10032_cnvsnp_2 10056_cjfish 10056_cjfish_2 10084_hlegle 10084_hlegle_2 10122_uacann 10122_uacann_2 10136_pycblk_2 10141_xdpeng
+   10155_mntjsd_2 1020_obsv 1024_mortar 1024_mortar_2 1028_mocock 1028_mocock_2 1043_zomsbr 1047_sagent 1069_icebrk 1071_dftman_2 1076_bsthmr 1079_sotisp 1079_sotisp_2
+   1082_soticn 1082_soticn_2 1092_mdgint_2 1094_ccspm 1112_emppnt 1112_emppnt_2 1117_liiprr 1124_spbow 1124_spbow_2 1140_merhd 1140_merhd_2 1142_mershd 1142_mershd_2
+   1150_dsjely 1153_dsexcu 1182_flasrt 1188_krgdrn 1190_krgbow 1190_krgbow_2 1194_krgmtr 1194_krgmtr_2 1201_sfzhi 1201_sfzhi_2 1233_dsshtr 1278_sgbow 1289_dubmb 1289_dubmb_2
+   1301_ymcnon 1301_ymcnon_2 1327_cbrokt 1327_cbrokt_2 1332_cbterm 1347_fyshp 1347_fyshp_2 1361_dthrow 1389_winbab 1389_winbab_2 1391_dhbow 1391_dhbow_2 1411_mmrnge 1435_dsflys 1435_dsflys_2
+   1500_skulsr 1508_faust 1521_dslily frontier75_columbia_fourth frontier75_iberia_fourth`);
+  const official=id=>officialArts.has(id)?'arts':officialPhysical.has(id)?'physical':null;
+  const damageOf=(id,trait)=>official(id)||(trait?.arts||units[id]?.ranged&&units[id].sourceStats?.res>0?'arts':'physical');
+  /* 官方是物理攻擊，原本只有「攻擊造成法傷」這類特性的敵人，改用相符的特性。 */
+  const retrait={enemy_1020_obsv:'fast',enemy_1140_merhd:'fast',enemy_1140_merhd_2:'fast',enemy_1142_mershd:'armor',enemy_1142_mershd_2:'armor',enemy_1092_mdgint_2:'armor',enemy_10136_pycblk_2:'armor',enemy_1071_dftman_2:'reflect',enemy_1190_krgbow_2:'iceHunter',enemy_1278_sgbow:'bloodDebtShot',enemy_1347_fyshp:'veil'};
+  function profile(id,entry){const d=units[id];return entry||retrait[id]||window.FrontierRegionalReinforcementTraits?.[id]||specialTraits[id]||(d?.archetype==='guard'?'armor':d?.ranged?'snipe':'fast');}
 
  function select(region,type,index,path,pick,mid=false){
   const spec=roster[region];
@@ -87,7 +105,7 @@ window.FrontierRegionalEnemies=(()=>{
    captureTries:0,boss:role==='boss',regionBoss:role==='boss',elite:role==='elite',
    def:def.archetype==='guard'?50:def.sourceStats.def>300?20:0,
    res:Math.min(35,Math.round(def.sourceStats.res/2)),
-   damageType:trait?.artsUntil?'arts':trait?.debtArts?debtActive()?'arts':'physical':trait?.arts||def.ranged&&def.sourceStats.res>0?'arts':'physical'
+   damageType:trait?.artsUntil?'arts':trait?.debtArts?debtActive()?'arts':'physical':damageOf(entry.id,trait)
   });
   enemy.block=(enemy.block||0)+(trait?.start||0);
   if(trait?.status&&!trait.statusEvery){enemy.status=trait.status;enemy.statusStacks=1;}
@@ -224,11 +242,20 @@ window.FrontierRegionalEnemies=(()=>{
   const amount=traits[enemy.regionalTrait]?.heal;
   if(amount)enemy.hp=Math.min(enemy.max,enemy.hp+amount);
  }
- function detail(enemy){
+ /* 特性說明依這隻敵人的實際情形顯示：物傷敵人不寫法傷，自有目標規則或不攻擊的不寫特性的攻擊規則。 */
+  const ownTarget=/^enemy_(1124_spbow|1129_spklr|1301_ymcnon|10165_tjggb|10056_cjfish)(_2)?$/,noAttack=new Set(['enemy_10085_hllevi','enemy_2066_skzlcp']);
+  function traitText(enemy){
+   const trait=traits[enemy.regionalTrait],id=enemy.species||'';
+   if(!trait||trait.target&&ownTarget.test(id))return '';
+   let text=trait.text;
+   if(trait.arts&&(enemy.damageType!=='arts'||noAttack.has(id)))text=text.replace('攻擊造成法傷；造成','攻擊造成').replace('普通攻擊造成法傷並波及','普通攻擊波及').replace('攻擊造成法傷。','');
+   return text&&'【'+(enemy.regionalTrait==='heal'&&!/宿主/.test(enemy.name||'')?'自我恢復':trait.title)+'】'+text;
+  }
+  function detail(enemy){
   const trait=traits[enemy.regionalTrait];
   const extra=[window.FrontierEnemyTactics?.detail(enemy),R()?.battle?.enemyTacticsVersion&&window.FrontierEnemyTactics?.formationDetail(enemy)].filter(Boolean).join('\n');
-  if(!trait)return extra;
-  return (extra?extra+'\n':'')+trait.title+'：'+trait.text+(enemy.regionalPhase||enemy.regionalWardSpent||enemy.regionalAlert||enemy.regionalOpened||enemy.regionalRevived?'（已觸發）':'');
+  const own=traitText(enemy);if(!own)return extra;
+  return (extra?extra+'\n':'')+own+(enemy.regionalPhase||enemy.regionalWardSpent||enemy.regionalAlert||enemy.regionalOpened||enemy.regionalRevived?'（已觸發）':'');
  }
- return {willRevive,roster,traits,profile,select,setup,phase,special,afterHit,corrosion,refill,target,detail,beforeDamage,afterDamage,action,ordinaryIntent,healBeforeAction,prepareAction};
+ return {official,damageOf,traitText,willRevive,roster,traits,profile,select,setup,phase,special,afterHit,corrosion,refill,target,detail,beforeDamage,afterDamage,action,ordinaryIntent,healBeforeAction,prepareAction};
 })();
