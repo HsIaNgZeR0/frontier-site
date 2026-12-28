@@ -99,6 +99,16 @@ window.FrontierConquest=(()=>{
    if(t.kind==='capture'){const pool=speciesPool(t.region,t.level);t.species=pool[hash(seed+'sp'+id)%pool.length]}
    tiles.set(id,t);
   }
+  /* 被山嶺圍住、連堡壘（2 格）也越不過的地塊會永遠打不到，打通離已連通區域最近的山嶺 */
+  const open=t=>!TERRAIN[t.terrain].block,near=t=>DIRS.map(([dq,dr])=>tiles.get(idOf(t.q+dq,t.r+dr))).filter(Boolean);
+  for(let pass=0;pass<30;pass++){
+   const seen=new Set(['0,0']),queue=[tiles.get('0,0')];
+   while(queue.length){const t=queue.pop(),jump=t.kind!=='hq'&&t.kind!=='resource';for(const a of near(t))for(const n of jump?[a,...near(a)]:[a])if(open(n)&&!seen.has(n.id)){seen.add(n.id);queue.push(n)}}
+   const lost=[...tiles.values()].find(t=>open(t)&&!seen.has(t.id));if(!lost)break;
+   const from=new Map([[lost.id,null]]),path=[lost];let hit=null;
+   while(path.length&&!hit){const t=path.shift();for(const n of near(t)){if(from.has(n.id))continue;from.set(n.id,t);if(seen.has(n.id)){hit=n;break}path.push(n)}}
+   if(!hit)break;for(let t=from.get(hit.id);t;t=from.get(t.id))if(!open(t))t.terrain='plain';
+  }
   return tiles;
  }
  function map(){const s=state();const seed=s?.seed??0;if(!mapCache||mapCache.seed!==seed)mapCache={seed,tiles:generate(seed)};return mapCache.tiles}
