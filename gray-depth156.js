@@ -122,7 +122,8 @@ window.FrontierGrayDepth156 = (() => {
   function scaleEnemies(battle){
       if(!active())return;
       const s=state();
-      s.baseline??={hp:battle.enemies[0].max,atk:battle.enemies[0].atk,def:Math.max(10,battle.enemies[0].def||0)};
+      /* 361：整趟敵人的基準固定（原本取第一波第一隻，血量依抽到的隻數與地區相差四倍）。舊存檔只降不升。 */const D=FrontierBattleRules.difficulties[s.difficulty],total=FrontierBattleRules.budget('battle',0,s.difficulty,.5),k=total/(650*D.hp),base={hp:Math.round(total*.68),atk:Math.round(60*D.attack*k),def:25+D.def,rule:361};
+      s.baseline??=base;if(s.baseline.rule!==361)s.baseline={hp:Math.min(s.baseline.hp,base.hp),atk:Math.min(s.baseline.atk,base.atk),def:Math.min(s.baseline.def,base.def),rule:361};
       const growth=rules.growth(s.wave);
       for(const enemy of battle.enemies){
         enemy.max=enemy.hp=Math.max(1,Math.round(s.baseline.hp*growth.hp));
